@@ -1,0 +1,222 @@
+regression:
+- NAV-005
+- NAV-010
+- SES-010
+- RTN-009
+phases:
+- id: history_client
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/history-api.md
+  - contracts.lock
+  - app/history/types.ts
+  - app/history/api.ts
+  - app/history/group.ts
+  - app/history/format.ts
+  - tests/history-api.test.ts
+  tests:
+  - tests/history-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/history-api.test.ts
+    name: the_client_calls_the_history_routes
+- id: list
+  review_depends_on:
+  - history_client
+  changes_data: false
+  paths:
+  - app/history/SessionHistory.tsx
+  - app/history/history.css
+  - app/app/entreno/page.tsx
+  - tests/session-history.test.tsx
+  - tests/his.test.ts
+  tests:
+  - tests/session-history.test.tsx
+  - tests/his.test.ts
+  - tests/nav.test.ts
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: finished_sessions_are_listed_newest_first
+- id: detail_delete
+  review_depends_on:
+  - history_client
+  - list
+  changes_data: false
+  paths:
+  - app/history/SessionDetail.tsx
+  - app/history/ConfirmDelete.tsx
+  - app/history/history.css
+  - app/app/entreno/sesiones/[id]/page.tsx
+  - tests/session-detail.test.tsx
+  - tests/his.test.ts
+  tests:
+  - tests/session-detail.test.tsx
+  - tests/his.test.ts
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: deleting_a_session_needs_confirmation
+verification_parts:
+- case: HIS-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: finished_sessions_are_listed_newest_first
+- case: HIS-004
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: deleting_a_session_needs_confirmation
+schema: 1
+repo: fitos-web
+task: T07
+proposal: 01-member-identity-strength-logging
+revision: eaa917881fb6ec21701321efd6497b105f36bff4
+base: 6ee9f4a672672460963e0653e9d7782c972b33d4
+agreement: 790800a188b0c1c22fecda293e6c024e2a8f7cd4463b663230defff48cefb57c
+task_definition:
+  id: T07
+  repo: fitos-web
+  title: History screens
+  cases:
+  - HIS-001
+  - HIS-004
+  depends_on:
+  - T06
+review:
+  reason: Clarify the auth contract and include web password recovery; accredit the
+    existing producer
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: shared contract changed
+    source: derived
+  - task: T02
+    repo: fitos-web
+    reason: shared contract changed; task definition changed
+    source: derived
+  - task: T03
+    repo: fitos-backend
+    reason: depends on affected task T02
+    source: derived
+  - task: T03
+    repo: fitos-web
+    reason: depends on affected task T02
+    source: derived
+  - task: T04
+    repo: fitos-backend
+    reason: depends on affected task T03
+    source: derived
+  - task: T04
+    repo: fitos-web
+    reason: depends on affected task T03
+    source: derived
+  - task: T05
+    repo: fitos-backend
+    reason: depends on affected task T04
+    source: derived
+  - task: T05
+    repo: fitos-web
+    reason: depends on affected task T04
+    source: derived
+  - task: T06
+    repo: fitos-backend
+    reason: depends on affected task T05
+    source: derived
+  - task: T06
+    repo: fitos-web
+    reason: depends on affected task T05
+    source: derived
+  - task: T07
+    repo: fitos-backend
+    reason: depends on affected task T06
+    source: derived
+  - task: T07
+    repo: fitos-web
+    reason: depends on affected task T06
+    source: derived
+  - task: T08
+    repo: fitos-backend
+    reason: depends on affected task T07
+    source: derived
+  - task: T08
+    repo: fitos-web
+    reason: depends on affected task T07
+    source: derived
+  - task: T09
+    repo: fitos-backend
+    reason: depends on affected task T02; shared contract changed; task added in review
+    source: derived
+  decisions:
+  - finding: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+    decision: resolved
+  - finding: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+    decision: resolved
+  - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
+    decision: resolved
+state: planned
+dependencies:
+  T06:
+    repo: fitos-web
+    commit: aeee1a55c67b3ddc516f2d820965829a97fd3f21
+    tested: 7bc81be805770a08852d7bf088ca308ed399f64f
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (shared context plus the three phase sections)
+  - propose.yaml T07/fitos-web, delta_HIS.md HIS-001 and HIS-004, verification points
+    at eaa9178
+  - contracts/history-api.md at b8d757e
+  - 'fitos-web base 6ee9f4a: app/app/entreno/page.tsx, contracts.lock, app/sessions/api.ts
+    and DraftSheet.tsx, ProfileProvider, units.ts, Shell, destinations, tests, concept-07
+    and manifest'
+  - T06 plan.md precedent for automated contributions to manual proposal points
+  evidence:
+  - history-api.md at b8d757e hashes to a57781c3...fd0, matching the plan and lock
+    values; contracts.lock at base has only auth, profile, routines and session, so
+    adding history-api is correct and contracts/ and contracts.lock are in history_client
+    paths
+  - entreno/page.tsx renders only <h2>Sesiones</h2> for sesiones; no sesiones/[id]
+    route exists; only nueva exists; Shell hides the bottom bar only when FocusedFlow
+    sets focused, so D01 holds without shell changes
+  - formatWeight, useUnits and useProfile (timezone, status) exist; SessionGuard loads
+    the profile; sessions api CSRF cookie pattern matches the plan; DraftSheet focus
+    pattern matches; concept-07 has Sesión no disponible, Volver a sesiones, empty/loading/error/saved;
+    manifest has exactly nine concepts
+  - 'Proposal test names match: HIS-001 web test tests/his.test.ts finished_sessions_are_listed_newest_first;
+    the HIS-004 web point is manual and the plan adds an automated contribution named
+    deleting_a_session_needs_confirmation, as T06 did and as the md states explicitly'
+  - Every file named in each markdown phase section appears in that phase's YAML paths;
+    review_depends_on is acyclic and justified (list and detail share history.css
+    and the client; history_client is independent); changes_data false is correct
+    (only a DELETE call, no store or migration); test_links classnames and names are
+    present in the corresponding phase tests lists
+  conclusion: The plan covers HIS-001 and HIS-004 for fitos-web and is consistent
+    with the pinned base, the contract and the proposal; no findings.
+  data_changes: []
+phase_reviews:
+  history_client:
+    fingerprint: 133e44d1728afa182c3ca29391942d80a0745d7bbc793bec362c6cad3028b566
+    review: *id001
+  list:
+    fingerprint: fc1b126c3be8988db1f089cc78a971fdd3bd26409c0aeea0634c917c0dcf5769
+    review: *id001
+  detail_delete:
+    fingerprint: 8b1a6e6d72737511f5596ead241dd885152ae53c98ee50d959cce26635ea7674
+    review: *id001
+markdown_sha256: 64e805b0525f17cd7557b621e409dc3f85e4f66dfa3522990cf13950625b82df
+completed_phases: []
