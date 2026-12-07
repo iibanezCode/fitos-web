@@ -1,0 +1,6 @@
+'use client';
+import {useState,type FormEvent} from 'react';
+import {auth,message} from './api';
+import {AuthFrame} from './AuthFrame';
+export function ForgotPassword(){const[email,setEmail]=useState(''),[busy,setBusy]=useState(false),[done,setDone]=useState(false),[error,setError]=useState('');async function submit(e:FormEvent){e.preventDefault();if(busy)return;setBusy(true);setError('');try{await auth.forgot(email);setDone(true);}catch(e){setError(message(e));}finally{setBusy(false);}}
+return done?<AuthFrame title="Revisa tu correo" description="Si existe una cuenta con ese correo, recibirás un enlace para crear una contraseña nueva."><p>Revisa también la carpeta de correo no deseado.</p><a href="/login">Volver a iniciar sesión</a></AuthFrame>:<AuthFrame title="Recupera tu acceso" description="Introduce tu correo y te enviaremos instrucciones para crear una nueva contraseña."><form onSubmit={submit}><label>Correo electrónico<input type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><p className="auth-error" role="alert">{error}</p><button disabled={busy}>{busy?'Enviando…':'Enviar instrucciones'}</button></form><p><a href="/login">Volver a iniciar sesión</a></p></AuthFrame>;}

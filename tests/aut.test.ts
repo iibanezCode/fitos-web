@@ -1,0 +1,11 @@
+import React from 'react';
+import {render,screen,fireEvent,waitFor} from '@testing-library/react';
+import {vi,test,expect,beforeEach} from 'vitest';
+import {RegisterForm} from '../app/auth/RegisterForm';
+import {LoginForm} from '../app/auth/LoginForm';
+import {auth} from '../app/auth/api';
+vi.mock('../app/auth/api',()=>({auth:{register:vi.fn(),login:vi.fn()},message:()=> 'Error'}));
+const replace=vi.fn(),refresh=vi.fn();vi.mock('next/navigation',()=>({useRouter:()=>({replace,refresh})}));
+beforeEach(()=>{vi.clearAllMocks();window.history.replaceState({},'', '/');});
+test('a_new_email_gets_the_check_your_email_response',async()=>{vi.mocked(auth.register).mockResolvedValue({status:'check_email'});render(React.createElement(RegisterForm));fireEvent.change(screen.getByLabelText('Correo electrónico'),{target:{value:'ana@example.com'}});fireEvent.change(screen.getByLabelText('Contraseña'),{target:{value:'abcdefghijkl'}});fireEvent.click(screen.getByRole('button',{name:'Crear cuenta'}));expect(await screen.findByText('Revisa tu correo')).toBeTruthy();expect(auth.register).toHaveBeenCalledWith('ana@example.com','abcdefghijkl');});
+test('a_verified_member_signs_in',async()=>{vi.mocked(auth.login).mockResolvedValue({member:{id:'1',email:'ana@example.com',display_name:null,onboarded:false}});render(React.createElement(LoginForm));fireEvent.change(screen.getByLabelText('Correo electrónico'),{target:{value:'ana@example.com'}});fireEvent.change(screen.getByLabelText('Contraseña'),{target:{value:'abcdefghijkl'}});fireEvent.click(screen.getByRole('button',{name:'Iniciar sesión'}));await waitFor(()=>expect(replace).toHaveBeenCalledWith('/app/hoy'));expect(auth.login).toHaveBeenCalledWith('ana@example.com','abcdefghijkl');});

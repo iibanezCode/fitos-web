@@ -1,0 +1,9 @@
+import {render,screen,fireEvent} from '@testing-library/react';
+import {expect,test,vi,beforeEach} from 'vitest';
+import {ForgotPassword} from '../app/auth/ForgotPassword';
+import {ResetPassword} from '../app/auth/ResetPassword';
+import {auth,AuthError} from '../app/auth/api';
+beforeEach(()=>{vi.restoreAllMocks();window.history.replaceState({},'', '/');});
+test('forgot_password_shows_generic_confirmation',async()=>{const fn=vi.spyOn(auth,'forgot').mockResolvedValueOnce({status:'check_email'});render(<ForgotPassword/>);fireEvent.change(screen.getByLabelText('Correo electrónico'),{target:{value:'unknown@example.com'}});fireEvent.click(screen.getByRole('button',{name:'Enviar instrucciones'}));expect(await screen.findByText(/Si existe una cuenta/)).toBeTruthy();expect(fn).toHaveBeenCalledWith('unknown@example.com');});
+test('reset_password_accepts_valid_token',async()=>{window.history.replaceState({},'', '/reset-password?token=abc');const fn=vi.spyOn(auth,'reset').mockResolvedValueOnce({status:'reset'});render(<ResetPassword/>);const input=await screen.findByLabelText('Nueva contraseña');fireEvent.change(input,{target:{value:'abcdefghijkl'}});fireEvent.click(screen.getByRole('button',{name:'Guardar contraseña'}));expect(await screen.findByText('Contraseña actualizada')).toBeTruthy();expect(fn).toHaveBeenCalledWith('abc','abcdefghijkl');expect(window.location.search).toBe('');});
+test('used_reset_link_offers_recovery',async()=>{window.history.replaceState({},'', '/reset-password?token=used');vi.spyOn(auth,'reset').mockRejectedValueOnce(new AuthError('token_expired_or_used',410));render(<ResetPassword/>);fireEvent.change(await screen.findByLabelText('Nueva contraseña'),{target:{value:'abcdefghijkl'}});fireEvent.click(screen.getByRole('button',{name:'Guardar contraseña'}));expect((await screen.findByRole('link',{name:'Solicitar otro enlace'})).getAttribute('href')).toBe('/forgot-password');});
