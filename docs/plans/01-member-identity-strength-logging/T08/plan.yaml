@@ -1,0 +1,205 @@
+regression:
+- NAV-005
+- NAV-010
+- HIS-001
+- HIS-004
+- SES-010
+phases:
+- id: progress_client
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/progress-api.md
+  - contracts.lock
+  - app/progress/types.ts
+  - app/progress/api.ts
+  - app/progress/format.ts
+  - app/progress/history.ts
+  - tests/progress-api.test.ts
+  tests:
+  - tests/progress-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-api.test.ts
+    name: the_client_calls_the_progress_routes
+- id: progreso
+  review_depends_on:
+  - progress_client
+  changes_data: false
+  paths:
+  - app/progress/WeekProgress.tsx
+  - app/progress/progress.css
+  - app/app/progreso/page.tsx
+  - tests/progress-view.test.tsx
+  - tests/his.test.ts
+  tests:
+  - tests/progress-view.test.tsx
+  - tests/his.test.ts
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: the_weekly_figures_count_the_week_s_sessions
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-view.test.tsx
+    name: progreso_shows_the_weekly_entreno_segment
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-view.test.tsx
+    name: progreso_handles_empty_loading_error_and_units
+- id: hoy
+  review_depends_on:
+  - progress_client
+  changes_data: false
+  paths:
+  - app/hoy/Hoy.tsx
+  - app/hoy/hoy.css
+  - app/app/hoy/page.tsx
+  - tests/hoy.test.tsx
+  - tests/nav.test.ts
+  tests:
+  - tests/hoy.test.tsx
+  - tests/nav.test.ts
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_lists_today_s_completed_sessions
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_shows_the_empty_state_before_any_session
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_says_there_are_no_sessions_today
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_handles_loading_error_and_retry
+verification_parts:
+- case: HIS-005
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: the_weekly_figures_count_the_week_s_sessions
+- case: HIS-012
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-view.test.tsx
+    name: progreso_shows_the_weekly_entreno_segment
+- case: NAV-007
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_shows_the_empty_state_before_any_session
+- case: NAV-008
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_says_there_are_no_sessions_today
+- case: NAV-009
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_lists_today_s_completed_sessions
+schema: 1
+repo: fitos-web
+task: T08
+proposal: 01-member-identity-strength-logging
+revision: 191dde75405a47e518ee8aeac4314825382b09b0
+base: c5215ae4c57875535665d0e823bbc402b2ef62da
+agreement: f8909cecf4d9a52abd5a3b34734f67aec35b5cd45ced81e18fb60390215578b1
+task_definition:
+  id: T08
+  repo: fitos-web
+  title: Progreso and Hoy
+  cases:
+  - HIS-005
+  - HIS-012
+  - NAV-007
+  - NAV-008
+  - NAV-009
+  depends_on:
+  - T07
+review:
+  reason: Add T10/fitos-backend to accredit the already implemented weekly progress
+    (T08) against the clarified progress contract (local YYYY-MM-DD week dates, today
+    ordered by started_at then id).
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T10
+    repo: fitos-backend
+    reason: task added in review
+    source: derived
+  decisions:
+  - finding: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+    decision: resolved
+  - finding: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+    decision: resolved
+  - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
+    decision: resolved
+state: planned
+dependencies:
+  T07:
+    repo: fitos-web
+    commit: eb25e6f5f3c3d71a9d72f841e401110f9738b5ae
+    tested: e12af766c84db87929840ba9ea3a51a17fb4c156
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md of the request
+  - model 4.7.2 and roles.md
+  - delta_NAV.md (NAV-007/008/009, NAV-R04), delta_HIS.md (HIS-005, HIS-012) and propose.yaml
+    points
+  - contracts/progress-api.md at 9aa8f20
+  - decisions D07, D08, D13, D17, D18, D20
+  - 'docs/information-architecture.md and docs/hoy-dashboard.md ''Delivery staging:
+    propose 01'''
+  - 'fitos-web@c5215ae: hoy and progreso pages, app/history, ProfileProvider, tests
+    nav/his/design-gates/tokens, contracts.lock, concept manifest and concept-03/08'
+  evidence:
+  - Each of the five cases maps to a phase and a named automated test with identical
+    names in verification_parts, test_links and plan.md; HIS-005 and NAV-009 match
+    the names fixed in propose.yaml; all parts are mode automated as 4.7.2 requires
+    and the manual points stay manual for delivery
+  - Contract sha256 93e318f9... at 9aa8f20 equals the plan pin; routes, shapes, YYYY-MM-DD
+    dates, ordering and 401 match
+  - 'Base code claims hold: h1-only pages, history client and formatters, profile
+    provider, nav.test.ts without mocks, nine-concept gate'
+  - plan.md is consistent about the Hoy header, summary, sin sesiones hoy, failed
+    today, history derivation and where deviations are recorded
+  - All phases declare changes_data false; the web writes nothing; review_depends_on
+    matches the file graph
+  conclusion: The plan covers all five assigned cases, conforms to the frozen contract
+    and decisions, its code claims hold at the base, and no undeclared persisted-data
+    change exists. The confirm markers are user decisions stated as chosen defaults.
+  data_changes: []
+phase_reviews:
+  progress_client:
+    fingerprint: c1835851fb3c2c4cfa4cfdd4aa49fc2f181e6674b9f3ce534d1a7e7a62fffbf2
+    review: *id001
+  progreso:
+    fingerprint: d764833e374728ca1ca795efe950b9bf6b26529915c02aa7aff4c402e96a66e0
+    review: *id001
+  hoy:
+    fingerprint: 74e8a3a03d86ddc7a3bbf46bb88734acfd2a962b306cc829e6fca14385b4e60e
+    review: *id001
+markdown_sha256: a0b52a30eb44ee46832eec1ec1885ddc917cab054c7ac5d0e11f1a281fe9dcdb
+completed_phases: []
