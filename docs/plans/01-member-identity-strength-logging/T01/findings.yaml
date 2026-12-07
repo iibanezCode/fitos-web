@@ -26,3 +26,19 @@ findings:
   blocks: true
   actor: Igor Ibañez
   phase: suite
+- id: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+  summary: NAV-004 verification does not exercise tab navigation or scroll restoration
+  evidence: At tested commit 774beedd3078a10996ef3750b85fde644f8220b0, tests/tab-memory.test.ts
+    calls remember and target directly but does not exercise TabLink, useTabMemory,
+    router.push or window.scrollTo. The reviewed plan requires switching tabs and
+    verifying restored href and scroll after rendering. JUnit attempt c6468833b0f04bf1
+    passed but does not establish that interaction.
+  repo: fitos-web
+  task: T01
+  source: 774beedd3078a10996ef3750b85fde644f8220b0
+  affected:
+  - - T01
+    - fitos-web
+  blocks: true
+  actor: Igor Ibañez
+  phase: tab-state
