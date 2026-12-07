@@ -19,18 +19,26 @@ phases:
   - app/account/units.ts
   - app/account/WeightField.tsx
   - app/account/ProfileProvider.tsx
+  - contracts/profile-api.md
+  - contracts.lock
   - app/layout.tsx
   - app/app/layout.tsx
   - tests/account-api.test.ts
+  - tests/profile-provider.test.tsx
   - tests/acc.test.ts
   tests:
   - tests/account-api.test.ts
+  - tests/profile-provider.test.tsx
   - tests/acc.test.ts
   test_links:
   - repo: fitos-web
     suite: default
     classname: tests/account-api.test.ts
     name: profile_calls_use_same_origin_me_routes
+  - repo: fitos-web
+    suite: default
+    classname: tests/profile-provider.test.tsx
+    name: profile_survives_route_changes_and_theme_resets_on_unmount
   - repo: fitos-web
     suite: default
     classname: tests/acc.test.ts
@@ -42,24 +50,33 @@ phases:
   changes_data: false
   paths:
   - app/auth/SessionGuard.tsx
+  - app/shell/Shell.tsx
   - app/account/timezone.ts
   - app/account/Onboarding.tsx
-  - app/app/bienvenida
-  - app/shell/destinations.ts
+  - app/account/onboarding.css
+  - app/onboarding
   - tests/onboarding.test.tsx
   - tests/session.test.tsx
-  - tests/nav.test.ts
+  - tests/aut.test.ts
+  - tests/shell.test.tsx
   - tests/acc.test.ts
   tests:
   - tests/onboarding.test.tsx
   - tests/session.test.tsx
-  - tests/nav.test.ts
+  - tests/aut.test.ts
+  - tests/shell.test.tsx
+  - tests/focused-flow.test.tsx
+  - tests/tab-memory.test.ts
   - tests/acc.test.ts
   test_links:
   - repo: fitos-web
     suite: default
+    classname: tests/acc.test.ts
+    name: saving_the_display_name_completes_onboarding
+  - repo: fitos-web
+    suite: default
     classname: tests/onboarding.test.tsx
-    name: saving_the_display_name_opens_hoy
+    name: non_onboarded_member_is_sent_to_onboarding
   - repo: fitos-web
     suite: default
     classname: tests/acc.test.ts
@@ -68,6 +85,10 @@ phases:
     suite: default
     classname: tests/session.test.tsx
     name: guard_hides_shell_until_session_confirmed
+  - repo: fitos-web
+    suite: default
+    classname: tests/aut.test.ts
+    name: a_verified_member_signs_in
   artifacts: &id001
   - repo: fitos-web
     path: docs/design/concepts/01/concept-02.html
@@ -204,8 +225,8 @@ verification_parts:
   tests:
   - repo: fitos-web
     suite: default
-    classname: tests/onboarding.test.tsx
-    name: saving_the_display_name_opens_hoy
+    classname: tests/acc.test.ts
+    name: saving_the_display_name_completes_onboarding
 - case: ACC-003
   mode: automated
   tests:
@@ -342,9 +363,125 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
     decision: resolved
-state: draft
+state: planned
 dependencies:
   T02:
     repo: fitos-web
     commit: a45597ad2e82732609c22f265ac1211048664e1c
     tested: bd640fd2139f96e5b89a9bae562801ff37b64eb3
+independent_review: &id002
+  examined:
+  - plan.md audit, decisions and verification parts, and all eight phase sections
+  - 'plan.yaml: phases, review_depends_on, paths, tests, test_links, verification_parts,
+    regression, task_definition, dependencies and the review block'
+  - 'proposal eaa9178: propose.yaml (T03/fitos-web task and verification parts for
+    ACC-001/003/007/008/009/010/013), delta_ACC.md and the contract pins'
+  - 'fitos-web f06d9b4: SessionGuard.tsx, app/layout.tsx, app/app/layout.tsx, auth/api.ts,
+    LoginForm.tsx (safeReturn), Shell.tsx, TopBar.tsx, ajustes/page.tsx, tokens.css,
+    contracts.lock, vitest.config.ts, tsconfig.json, and tests session/aut/shell/focused-flow/tab-memory/tokens/design-gates/nav/suite'
+  - profile-api.md at fitos-docs b8d757e (sha256 checked) and auth-api.md in fitos-web
+  - 'fitos-backend 06f85be: app/me/router.py, profile.py, schemas.py, security.py,
+    security/csrf.py, auth/sessions.py, auth/deps.py, errors.py'
+  - 'fitos-docs: DESIGN.md at 226835a, information-architecture.md and concepts README/manifest'
+  - T02 dependency pin (a45597a, tested bd640fd) against base f06d9b4
+  evidence:
+  - 'Current-state claims match f06d9b4. SessionGuard calls auth.me() on each key
+    change and ignores `onboarded`. ajustes/page.tsx is the stub `<h1>Ajustes</h1>`.
+    No /onboarding route exists. TopBar links to /app/ajustes. auth/api.ts call()
+    uses /api/auth/ and sends X-CSRF-Token only for logout. contracts.lock has only
+    the auth-api entry. app/layout.tsx has no `light` class. tokens.css uses `@media
+    (prefers-color-scheme: dark) :root:not(.light)`, plus .dark and .light blocks.
+    DESIGN.md says the system preference does not switch the theme and light is the
+    default.'
+  - 'Producer behaviour matches the plan. /api/me has csrf_dependency on the router:
+    a non-GET call needs an allowed origin or referer, and with a live session also
+    X-CSRF-Token equal to the fitos_csrf cookie, else 403 csrf_failed. The fitos_csrf
+    cookie is httponly=False. PUT /profile and PUT /preferences return the flat profile,
+    while the contract says `{profile}`; the plan''s `body.profile ?? body` handles
+    both. A blank name gives 422 blank_display_name. A bad zone gives ZoneInfo 422
+    invalid_timezone, and ZoneInfo(''+01:00'') is caught as ZoneInfoNotFoundError
+    or ValueError. POST /password gives 422 password_too_short at <12 characters and
+    403 wrong_current_password, revokes the other sessions and keeps the current one.
+    GET /sessions returns [{id, device, created_at, current}]. DELETE /sessions/{id}
+    gives 404 only for an unknown or foreign id. /api/auth/me reports onboarded as
+    display_name is not None. FastAPI validation errors map to 422 invalid_request.'
+  - 'Contracts: profile-api.md at b8d757e hashes to b112f58e…, matching the request
+    and the proposal. The route table matches the plan''s client design, and the CSRF
+    and PUT-response-shape omissions the plan calls contract findings are real.'
+  - 'Test impact: the session.test.tsx tests with `onboarded:false` are exactly three
+    (guard_hides_shell_until_session_confirmed, guard_retries_after_network_failure,
+    stale_session_check_cannot_expose_next_route). In aut.test.ts only `a_verified_member_signs_in`
+    mounts SessionGuard with the me fixture, which is what the plan changes. aut.test.ts
+    mocks ../app/auth/api without AuthError, so the plan''s rule of no load-time reads
+    of AuthError is needed and correct. shell.test.tsx, focused-flow.test.tsx and
+    tab-memory.test.ts mount Shell bare, so the inert useProfile default is required
+    and the regression list is justified. The test names named in the plan exist at
+    f06d9b4 (guard_hides_shell_until_session_confirmed, a_verified_member_signs_in).'
+  - 'Frozen links: the four tests/acc.test.ts names (ACC-001, 003, 007, 010) match
+    propose.yaml classname and name exactly. ACC-008, 009 and 013 are manual in the
+    proposal, so the plan adding automated parts is consistent with its stated reason.
+    The ACC-001 and ACC-010 backend and contract halves stay with fitos-backend T03/T09.'
+  - 'Routes and design: IA ''Authentication and onboarding (no tabs)'' places onboarding
+    outside the shell. It also specifies one name-only step, a browser timezone with
+    Europe/Madrid fallback, and the /app/ajustes/{perfil,preferencias,seguridad,datos}
+    subroutes with their own title and back action. The concept manifest records the
+    onboarding-in-shell deviation. The concepts README lists onboarding and Ajustes
+    under ''Not covered yet'', and DESIGN.md does not list concept-02 or concept-09
+    as accepted, so the plan''s statement that the design gate stays open is accurate.
+    DESIGN.md line 716 says export is ''always shown as available'' in the plan-gating
+    context, consistent with the plan''s ACC-013 resolution.'
+  - 'Dependency and tooling: T02 commit a45597a is an ancestor of f06d9b4 and bd640fd
+    exists. fitos-backend 06f85be is contained in develop. tsconfig lib esnext covers
+    Intl.supportedValuesOf. vitest runs jsdom and picks up tests/**/*.test.{ts,tsx}.
+    The suite command in product.yaml runs npm ci before vitest.'
+  - 'Structure: every phase declares changes_data false, which is consistent with
+    the plan adding no localStorage or persisted web data (the profile and theme live
+    on the server). Phase order and review_depends_on are consistent: the profile
+    and preferences phases run after onboarding in list order, and the security phase
+    declares the shared acc.test.ts dependency on onboarding. Every phase has at least
+    one test link, and each link name is unique and consistent between plan.yaml and
+    plan.md. I did not execute tests or the build; this is a static review.'
+  conclusion: 'The plan covers the reviewed scope. The nine decisions that depend
+    on current code or contracts are accurate against the pinned sources: guard gating,
+    bare-Shell test compatibility, the fixture changes, the CSRF header on /api/me,
+    the PUT response shapes, timezone validation, the theme class mechanism, the units
+    rule, and the ACC-013 wording. Cases, frozen test names, contract hashes, T02
+    dependency and regression IDs line up with the proposal. The plan declares every
+    change that touches existing behaviour, namely the guard, the Shell edit, and
+    the three session.test.tsx tests plus one aut.test.ts test with onboarded fixtures.
+    It also states its limits: the design gate stays open, contrast and the browser
+    flows are manual at delivery, and the ACC-001/008/009/010/013 backend halves belong
+    to other tasks. I found no blocking defect. Two non-blocking observations for
+    the implementer, not findings: (1) ProfileProvider.load should deduplicate in-flight
+    calls and ignore a response that arrives after clear(), so a logout during a pending
+    load cannot restore the profile or dark theme. (2) A name over 255 characters
+    returns 422 invalid_request, which triggers the Madrid retry once before the name
+    error is shown; this is harmless but is worth a test.'
+  data_changes: []
+phase_reviews:
+  foundation:
+    fingerprint: d22911eaf23323758a427adbbb4ace44afc0bbaf87dfa6e1b9ba873be3d50ab2
+    review: *id002
+  onboarding:
+    fingerprint: f12cc0a33858635610f6b142f8371d612635560148c9c01958a3b72e6825fcde
+    review: *id002
+  settings-shell:
+    fingerprint: cbe7ec54417eab13d6d78096f51b46cc173e111772bb68deb9b0780b40f1d354
+    review: *id002
+  profile:
+    fingerprint: 9753cc5f2f16588d9df138f036f10a03069ae2f8e519aa741f29f2a1dad53768
+    review: *id002
+  preferences:
+    fingerprint: 83d7e84f6bf36e0393bace1eac5efd9281f01ff66d305b67f745ca8581ec5ecd
+    review: *id002
+  security:
+    fingerprint: 81cb5c0c6649e51efe458547bd2bade3d586e224f2178878d844345097751d10
+    review: *id002
+  privacy:
+    fingerprint: fb1b924a0b1d6315eb27f47ec46303bc47b74bcce0c31704efa51f4a034d7f6d
+    review: *id002
+  accessibility:
+    fingerprint: 92dde9602ecc4fb9b67c6a33af32f92d2a7e09d12cfe6be596caa019a8fdfe9e
+    review: *id002
+markdown_sha256: 14ba4be0878a9343f10d31808801bfeeef54c6eb74958829d70b45658a6aedbe
+completed_phases: []
