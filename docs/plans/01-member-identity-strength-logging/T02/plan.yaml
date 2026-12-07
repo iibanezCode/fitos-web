@@ -287,7 +287,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T01:
     repo: fitos-web
@@ -323,4 +323,79 @@ phase_reviews:
     fingerprint: eb5b75a2d3ccb43541baefbd8cf582280716c28c7fed4c65c58c86a352f942f1
     review: *id002
 markdown_sha256: bb48c4e946ff42349063ca769b4f4e0e915ac0d8c3fc38ac803657bf0da48026
-completed_phases: []
+completed_phases:
+- client
+- registration
+- recovery
+- session
+- accessibility
+plan_check:
+  tested: bd640fd2139f96e5b89a9bae562801ff37b64eb3
+  markdown_sha256: bb48c4e946ff42349063ca769b4f4e0e915ac0d8c3fc38ac803657bf0da48026
+  review:
+    examined:
+    - Reviewed plan and all implementation phases at tested commit bd640fd
+    - JUnit suite attempt 22a18fb6f090482c and Docker build/typecheck
+    - Accepted access and recovery concepts and frozen auth contract
+    evidence:
+    - 35 tests pass with exact task links including register, verification, login,
+      forgot and reset contributions
+    - Client handles CSRF and same-origin requests; check-email and verification support
+      resend and cooldown; guard hides content and rejects stale checks
+    - Docker Node 24 build and typecheck passed; actual Mailpit, browser cookies and
+      visual product checks remain delivery checks
+    conclusion: The reviewed implementation covers the task contributions and planned
+      phases. The tests mock the backend and do not establish end-to-end behavior;
+      delivery must verify that separately.
+tested: bd640fd2139f96e5b89a9bae562801ff37b64eb3
+configuration_specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+local_attempts:
+- attempt: 22a18fb6f090482c
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: bd640fd2139f96e5b89a9bae562801ff37b64eb3
+    contracts:
+      contracts:
+        auth-api:
+          path: auth-api.md
+          revision: 2342f8e5936b95457c3761ca0287576aa6324d31
+          sha256: de8abaf5b32e19334a658fd142f4b8cb682edc80565bfa3072e669fe9a69fe63
+      points:
+        AUT-001/task-part: f1bad2673e42e46a0c475dfaa6397a4b50a2198e4550e0ec0c28ab789dafbe92
+        AUT-003/task-part: 49b40cff211b185998a68fb57e23780619211da32f42a9b54506463c1c8260d5
+        AUT-005/task-part: 60940dbbbde2b4a89c26786968ef4be6d7243c99f5db8c1159b848bfe5837687
+        AUT-007/task-part: e02708949f6a075c9fa7cd986b741616c4181b6dc4a41c19db1b9dc822356ec9
+        AUT-013/task-part: ae41ac8e39a4431947e36b3078a6b86e3c6fea3c5b04b0050abf76345f36b2a8
+        AUT-014/task-part: 7afabb54bb6cb1845d93a6af6cc2649879df10b9953166a7a8f7dee16633daa2
+        AUT-015/task-part: 0930a4fbdcf1d41d7fc7f46b040fa771878f0557bb7a9099c6976d041a260bd9
+        TASK/phase-client: 915ee2d9e7a9551030945c5347f863dc285749be3ea1381a71da80635e9afa75
+        TASK/phase-registration: 93a6b15275080bf2f776f1936b52f7f58d41541f24339954ce2fcc45abc1cfa6
+        TASK/phase-recovery: 7dc0469d608a0fe280d98ac11087a0fe255cc71de0d7c83dd37a475469c01301
+        TASK/phase-session: 9e0115895e265bd77c349dfa68caa22643981624b32957c963b6767fd348a5b7
+        TASK/phase-accessibility: 9e62d0f52977526b476fcb4b5cbc600cd5042eb8e402b8d9770c438fdee8ab14
+    environment: {}
+  reports:
+    junit-0.xml: 8125c4ba6394fc7ec2d36ee3a8bb8604e04fbcfa87289e951a58cff0b4e69041
+  log: 815313955b490a27216bc2c97c70aec51ffcf99466818a56ea0ee24facffc11d
+  specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T02-fitos-web/40f0499c95ecab424740cdf9e5b8f987390a93d833f76543f651296c9a3b3f80/22a18fb6f090482c
