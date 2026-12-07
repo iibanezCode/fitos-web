@@ -1,0 +1,17 @@
+'use client';
+import {useCallback,useEffect,useRef,useState} from 'react';
+import {account,AccountError,type Session} from './api';
+import {SettingsFrame,AccountFeedback} from './SettingsFrame';
+export function Security(){
+ const [sessions,setSessions]=useState<Session[]>([]),[loading,setLoading]=useState(true),[listError,setListError]=useState<unknown>(null);
+ const [current,setCurrent]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState<unknown>(null),[fieldError,setFieldError]=useState(''),[pending,setPending]=useState(false),[saved,setSaved]=useState(''),[revoking,setRevoking]=useState<string|null>(null);
+ const busy=useRef(false),revokeBusy=useRef(false),generation=useRef(0);
+ const load=useCallback(async()=>{const id=++generation.current;setLoading(true);setListError(null);try{const list=await account.sessions();if(id===generation.current)setSessions(list);}catch(e){if(id===generation.current)setListError(e);}finally{if(id===generation.current)setLoading(false);}},[]);
+ useEffect(()=>{void load();return()=>{generation.current++;};},[load]);
+ return <SettingsFrame title="Seguridad y sesiones" saved={saved}><form onSubmit={async e=>{e.preventDefault();if(busy.current)return;busy.current=true;setPending(true);setError(null);setFieldError('');setSaved('');try{await account.password(current,password);setCurrent('');setPassword('');setSaved('Contraseña cambiada. Las otras sesiones se han cerrado.');await load();}catch(e){if(e instanceof AccountError&&e.code==='wrong_current_password')setFieldError('La contraseña actual no coincide.');else if(e instanceof AccountError&&e.status===422)setFieldError('La nueva contraseña debe tener al menos 12 caracteres.');else setError(e);}finally{busy.current=false;setPending(false);}}}>
+ <h2>Cambiar contraseña</h2><label>Contraseña actual<input type="password" autoComplete="current-password" value={current} required disabled={pending} onChange={e=>setCurrent(e.target.value)} aria-invalid={!!fieldError} aria-describedby={fieldError?'password-error':undefined}/></label>
+ <label>Nueva contraseña<input type="password" autoComplete="new-password" value={password} required disabled={pending} onChange={e=>setPassword(e.target.value)} aria-describedby={fieldError?'password-error':undefined}/></label>
+ {fieldError&&<p id="password-error" role="alert">{fieldError}</p>}<AccountFeedback error={error}/><button disabled={pending}>{pending?'Cambiando…':'Cambiar contraseña'}</button></form>
+ <section className="account-card"><h2>Sesiones abiertas</h2>{loading&&<p role="status">Cargando sesiones…</p>}<AccountFeedback error={listError}/>{listError!=null&&<button onClick={()=>void load()}>Volver a cargar sesiones</button>}
+ <ul>{sessions.map(session=><li className="account-row" key={session.id}><div>{session.device}<p>{new Date(session.created_at).toLocaleString('es-ES')}</p>{session.current&&<strong>Esta sesión</strong>}</div>{!session.current&&<button disabled={revoking!==null||pending} onClick={async()=>{if(revokeBusy.current)return;revokeBusy.current=true;setRevoking(session.id);setListError(null);try{await account.revoke(session.id);setSaved('Sesión cerrada');await load();}catch(e){if(e instanceof AccountError&&e.status===404){setSaved('La sesión ya había terminado.');await load();}else setListError(e);}finally{revokeBusy.current=false;setRevoking(null);}}}>{revoking===session.id?'Cerrando…':'Cerrar sesión'}</button>}</li>)}</ul></section></SettingsFrame>;
+}

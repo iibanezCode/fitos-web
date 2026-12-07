@@ -1,0 +1,10 @@
+import {useEffect} from 'react';
+import {render,screen,fireEvent} from '@testing-library/react';
+import {test,expect,vi,afterEach} from 'vitest';
+import {Onboarding} from '../app/account/Onboarding';
+import {ProfileForm} from '../app/account/ProfileForm';
+import {ProfileProvider,useProfile} from '../app/account/ProfileProvider';
+import {auth} from '../app/auth/api';
+const router={replace:vi.fn()};vi.mock('next/navigation',()=>({useRouter:()=>router,usePathname:()=>'/app/ajustes/perfil'}));afterEach(()=>vi.restoreAllMocks());
+function Seed(){const {update}=useProfile();useEffect(()=>update({display_name:'Ana',timezone:'Europe/Madrid',units:'kg',locale:'es-ES',theme:'light'}),[update]);return null;}
+test('settings_forms_have_accessible_feedback',async()=>{vi.spyOn(auth,'me').mockResolvedValue({id:'1',email:'a',display_name:null,onboarded:false});const view=render(<Onboarding/>);const name=await screen.findByLabelText('Nombre visible');fireEvent.submit(name.closest('form')!);const id=name.getAttribute('aria-describedby');expect(id).toBeTruthy();expect(document.getElementById(id!)?.getAttribute('role')).toBe('alert');expect(name.getAttribute('aria-invalid')).toBe('true');view.unmount();render(<ProfileProvider><Seed/><ProfileForm/></ProfileProvider>);expect(screen.getByRole('status').getAttribute('aria-live')).toBe('polite');const save=screen.getByRole('button',{name:'Guardar perfil'});save.focus();fireEvent.change(screen.getByLabelText('Zona horaria'),{target:{value:'Europe/Paris'}});fireEvent.submit(save.closest('form')!);const dialog=screen.getByRole('dialog');expect(dialog.getAttribute('aria-modal')).toBe('true');expect(document.getElementById(dialog.getAttribute('aria-describedby')!)?.textContent).toContain('recalcularán');fireEvent.keyDown(dialog,{key:'Tab',shiftKey:true});expect(document.activeElement).toBe(screen.getByText('Cancelar'));fireEvent.keyDown(dialog,{key:'Tab'});expect(document.activeElement).toBe(screen.getByText('Confirmar y guardar'));fireEvent.keyDown(dialog,{key:'Escape'});expect(document.activeElement).toBe(save);});
