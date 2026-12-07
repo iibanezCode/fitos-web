@@ -1,0 +1,226 @@
+regression:
+- SES-004
+- SES-007
+- SES-008
+- SES-009
+- RTN-009
+- NAV-010
+phases:
+- id: editing
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/sessions/logger-state.ts
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/sessions.css
+  - tests/session-logger.test.tsx
+  - tests/ses.test.ts
+  tests:
+  - tests/session-logger.test.tsx
+  - tests/ses.test.ts
+  - tests/session-conflict.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: add_set_copies_the_previous_set
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: exercises_change_during_the_session
+- id: last_time
+  review_depends_on:
+  - editing
+  changes_data: false
+  paths:
+  - app/sessions/api.ts
+  - app/sessions/types.ts
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/sessions.css
+  - tests/session-api.test.ts
+  - tests/session-logger.test.tsx
+  tests:
+  - tests/session-api.test.ts
+  - tests/session-logger.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/session-logger.test.tsx
+    name: last_time_shows_latest_finished_sets_or_an_empty_state
+- id: finish
+  review_depends_on:
+  - editing
+  - last_time
+  changes_data: false
+  paths:
+  - app/sessions/api.ts
+  - app/sessions/types.ts
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/sessions.css
+  - tests/session-api.test.ts
+  - tests/session-conflict.test.tsx
+  - tests/ses.test.ts
+  tests:
+  - tests/session-api.test.ts
+  - tests/session-conflict.test.tsx
+  - tests/ses.test.ts
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: finishing_returns_the_summary
+verification_parts:
+- case: SES-010
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: finishing_returns_the_summary
+- case: SES-017
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: add_set_copies_the_previous_set
+- case: SES-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: exercises_change_during_the_session
+schema: 1
+repo: fitos-web
+task: T06
+proposal: 01-member-identity-strength-logging
+revision: eaa917881fb6ec21701321efd6497b105f36bff4
+base: 25a7870cea90b0140a8fc79ddafee1f53915fbf8
+agreement: 5f9ff8ba3d5ac08e1ced2bd73963ffc5e2264828a068da183e0524f8f7ecae0b
+task_definition:
+  id: T06
+  repo: fitos-web
+  title: Logger UI, finish summary and logging aids
+  cases:
+  - SES-010
+  - SES-017
+  - SES-018
+  depends_on:
+  - T05
+review:
+  reason: Clarify the auth contract and include web password recovery; accredit the
+    existing producer
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: shared contract changed
+    source: derived
+  - task: T02
+    repo: fitos-web
+    reason: shared contract changed; task definition changed
+    source: derived
+  - task: T03
+    repo: fitos-backend
+    reason: depends on affected task T02
+    source: derived
+  - task: T03
+    repo: fitos-web
+    reason: depends on affected task T02
+    source: derived
+  - task: T04
+    repo: fitos-backend
+    reason: depends on affected task T03
+    source: derived
+  - task: T04
+    repo: fitos-web
+    reason: depends on affected task T03
+    source: derived
+  - task: T05
+    repo: fitos-backend
+    reason: depends on affected task T04
+    source: derived
+  - task: T05
+    repo: fitos-web
+    reason: depends on affected task T04
+    source: derived
+  - task: T06
+    repo: fitos-backend
+    reason: depends on affected task T05
+    source: derived
+  - task: T06
+    repo: fitos-web
+    reason: depends on affected task T05
+    source: derived
+  - task: T07
+    repo: fitos-backend
+    reason: depends on affected task T06
+    source: derived
+  - task: T07
+    repo: fitos-web
+    reason: depends on affected task T06
+    source: derived
+  - task: T08
+    repo: fitos-backend
+    reason: depends on affected task T07
+    source: derived
+  - task: T08
+    repo: fitos-web
+    reason: depends on affected task T07
+    source: derived
+  - task: T09
+    repo: fitos-backend
+    reason: depends on affected task T02; shared contract changed; task added in review
+    source: derived
+  decisions:
+  - finding: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+    decision: resolved
+  - finding: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+    decision: resolved
+  - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
+    decision: resolved
+state: planned
+dependencies:
+  T05:
+    repo: fitos-web
+    commit: 013b685f208e60b86b3b91f72cdc8f327b7893e1
+    tested: c7be4fc855b7b72023eea31f6f574d06a3c9da25
+independent_review: &id001
+  examined:
+  - editing, last_time and finish phases in immutable plan.yaml and plan.md
+  - SES-010, SES-017 and SES-018 in pinned delta and proposal review
+  - pinned session API contract and integrated T05 web logger, state, save queue,
+    API and picker
+  evidence:
+  - delta_SES.md at eaa9178 requires finish summary, copy-previous-set with numeric
+    keypad, and exercise reorder/remove/add; plan assigns matching tests and behavior
+    to the three phases.
+  - contracts/session-api.md at b8d757e specifies finish 201/409/422 and last-time
+    200/204; plan names these routes, response shapes, conflict handling and error
+    states.
+  - fitos-web 25a7870 SessionLogger.tsx, logger-state.ts, useDraftSave.ts and api.ts
+    show the existing autosave/conflict gate and missing structural editing, last-time
+    and detailed finish presentation; plan addresses each while preserving the queue.
+  - Inspected proposed phase paths and current API writes; no new web persisted store,
+    migration or undeclared persisted-data transition was identified. Backend persistence
+    belongs to the separately scoped producer task.
+  conclusion: The reviewed phases cover the assigned cases and contract behavior,
+    with regression and UI checks specified. No blocking gap found within this task's
+    pinned scope.
+  data_changes: []
+phase_reviews:
+  editing:
+    fingerprint: 8d9654fc9610c8b03625d9d181a9d72176c0129a7b7fb1990f5b7a5c6a8340c8
+    review: *id001
+  last_time:
+    fingerprint: ee2be3a7158de52e0e33ba75b9b3ac91c2eb4d490f8e386d69faa80d087da420
+    review: *id001
+  finish:
+    fingerprint: 1b8fee25b6e8bf7c6968771a8ce1d63fdf5046fc797e53defd993ac7b43d2997
+    review: *id001
+markdown_sha256: 9e757992a505f96adbb7e2dd982cb9b3b6717a83e9118069244a5a0c35133770
+completed_phases: []
