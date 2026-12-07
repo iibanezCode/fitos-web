@@ -1,0 +1,17 @@
+findings:
+- id: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
+  summary: El contrato auth-api omite requisitos que impone el backend integrado para
+    llamadas de autenticación.
+  evidence: fitos-backend 6d5243c app/security/csrf.py exige origen permitido en POST
+    y X-CSRF-Token para logout con sesión; contracts/auth-api.md no los documenta
+    y declara logout sin fallo. app/mail.py fija rutas de enlaces no declaradas en
+    el contrato. El consumidor necesita un acuerdo explícito sobre la interfaz.
+  repo: fitos-web
+  task: T02
+  source: 1299cc819771904e5904634435f139608ec4aec2
+  affected:
+  - - T02
+    - fitos-web
+  blocks: true
+  actor: Igor Ibañez
+  phase: client
