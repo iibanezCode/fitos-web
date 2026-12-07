@@ -167,7 +167,7 @@ task_definition:
   - NAV-006
   - NAV-010
 review: {}
-state: planned
+state: implementing
 dependencies: {}
 independent_review: &id001
   examined:
@@ -216,4 +216,9 @@ phase_reviews:
     fingerprint: d1fd88737db852ed3df3494d122871ff529c702baf7c84768372be382330af6e
     review: *id001
 markdown_sha256: 285fa78c68dbcf148ff6a327fab26d16d79ef76c7a8220e428dd00d6803db2c6
-completed_phases: []
+completed_phases:
+- tokens
+- shell
+- tab-state
+- focused-flow
+- design-gates
