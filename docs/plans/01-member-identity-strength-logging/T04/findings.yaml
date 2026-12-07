@@ -1,0 +1,18 @@
+findings:
+- id: fitos-web-T04-F9a16178f016a4cf2b188ee939484298b
+  summary: Producer imposes upper bounds absent from the routines contract; web keeps
+    server 422 as validation authority
+  evidence: fitos-backend fd0c266defe6a3828dc99e6fdd50a65b31e76569:app/routines/schemas.py
+    constrains target_sets to 20, target_reps to 100, routine exercises to 40 and
+    name/notes lengths. The pinned routines-api contract does not state these bounds.
+    T04 web follows its reviewed minimum-integer validation and preserves editor state
+    with a form error on server 422; no shared scope change is required.
+  repo: fitos-web
+  task: T04
+  source: c0782200302fcbd014d824bf23376c6f5bd02cb9
+  affected:
+  - - T04
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: client
