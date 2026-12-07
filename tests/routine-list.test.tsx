@@ -1,3 +1,4 @@
+vi.mock('next/navigation',()=>({useRouter:()=>({push:vi.fn()})}));
 import {afterEach,expect,test,vi} from 'vitest';
 import {fireEvent,render,screen,waitFor,cleanup} from '@testing-library/react';
 import {routines,RoutineError} from '../app/routines/api';
