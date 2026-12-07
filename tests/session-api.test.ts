@@ -27,3 +27,8 @@ test('flat envelopes empty responses and all error shapes remain safe', async ()
 test('missing names resolve once and catalog failures keep the draft usable', async()=>{
  const raw={...draft,exercises:[{...draft.exercises[0],name:undefined}]}; const catalog=vi.spyOn(routines,'exercises').mockResolvedValue([{id:'a',slug:'a',name:'Press banca'}]); expect((await resolveDraftNames(raw)).exercises[0].name).toBe('Press banca'); catalog.mockRejectedValue(new Error()); expect((await resolveDraftNames(raw)).exercises[0].name).toBe('Ejercicio desconocido');
 });
+test('last_time_uses_the_encoded_same_origin_route_and_handles_empty_and_failure',async()=>{
+ const fetcher=vi.fn().mockResolvedValueOnce(response({sets:[{weight_kg:0,reps:8}],performed_at:'2026-12-01T10:00:00Z'})).mockResolvedValueOnce(response(null,204)).mockResolvedValueOnce(response({error:{code:'unavailable'}},503)); vi.stubGlobal('fetch',fetcher);
+ expect((await sessions.lastTime('a/b'))?.sets[0]).toEqual({weight_kg:0,reps:8}); expect(await sessions.lastTime('a/b')).toBeNull(); await expect(sessions.lastTime('a/b')).rejects.toMatchObject({status:503,code:'unavailable'});
+ expect(fetcher.mock.calls.every(([url,options])=>url==='/api/exercises/a%2Fb/last-time'&&options.credentials==='same-origin'&&options.cache==='no-store')).toBe(true);
+});

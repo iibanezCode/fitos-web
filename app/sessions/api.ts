@@ -1,7 +1,7 @@
 import {routines} from '../routines/api';
-import type {Draft, DraftExercise, FinishResult} from './types';
+import type {Draft, DraftExercise, FinishResult, LastTime} from './types';
 export class SessionError extends Error {
- constructor(public code: string, public status = 0) {super(code);}
+ constructor(public code: string, public status = 0, public details: {exercise_index?: number; set_index?: number; reason?: string} = {}) {super(code);}
 }
 export class SessionConflictError extends SessionError {
  constructor(code: string, public draft: Draft | null) {super(code, 409);}
@@ -29,7 +29,7 @@ async function call(path: string, method = 'GET', data?: unknown): Promise<unkno
  if (!response.ok) {
   const code = body?.error?.code || body?.code || (typeof body?.error === 'string' ? body.error : 'unexpected_error');
   if (response.status === 409) throw new SessionConflictError(code, unwrap(body?.draft || body?.error?.draft));
-  throw new SessionError(code, response.status);
+  throw new SessionError(code, response.status, {...body?.error, ...body});
  }
  return body;
 }
@@ -47,6 +47,19 @@ export const sessions = {
  }),
  discard: async () => {await call('', 'DELETE');},
  finish: async (baseVersion: number) => await call('/finish', 'POST', {base_version: baseVersion}) as FinishResult,
+ lastTime: async (id: string): Promise<LastTime | null> => {
+  let response: Response;
+  try {response = await fetch('/api/exercises/' + encodeURIComponent(id) + '/last-time', {credentials: 'same-origin', cache: 'no-store'});}
+  catch {throw new SessionError('network_error');}
+  if (response.status === 204) return null;
+  let body: unknown;
+  try {body = await response.json();} catch {throw new SessionError('unexpected_error', response.status);}
+  if (!response.ok) {
+   const error = body as {error?: {code?: string}};
+   throw new SessionError(error?.error?.code || 'unexpected_error', response.status);
+  }
+  return body as LastTime;
+ },
 };
 export async function resolveDraftNames(draft: Draft): Promise<Draft> {
  if (draft.exercises.every(e => e.name)) return draft;
