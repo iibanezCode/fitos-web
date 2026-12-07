@@ -47,6 +47,8 @@ test('add_set_copies_the_previous_set',async()=>{
  const second=groups[1]; const inputs=second.querySelectorAll('input');
  expect((inputs[0] as HTMLInputElement).value).toBe('40'); expect((inputs[0] as HTMLInputElement).inputMode).toBe('decimal'); expect((inputs[1] as HTMLInputElement).value).toBe('8'); expect((inputs[1] as HTMLInputElement).inputMode).toBe('numeric'); expect((inputs[2] as HTMLInputElement).checked).toBe(false);
  expect(inputs[0].getAttribute('step')).toBe('any'); expect(inputs[1].getAttribute('step')).toBe('1');
+ fireEvent.change(inputs[0],{target:{value:'0'}}); fireEvent.click(screen.getByRole('button',{name:'Añadir serie'}));
+ const third=screen.getByRole('group',{name:'Serie 3 de Press'}); expect((third.querySelector('input') as HTMLInputElement).value).toBe('0');
 });
 test('exercises_change_during_the_session',async()=>{
  const two:Draft={...draft,exercises:[...draft.exercises,{exercise_id:'b',name:'Remo',sets:[{weight_kg:0,reps:5,completed:false}]}]};
@@ -68,4 +70,17 @@ test('finishing_returns_the_summary',async()=>{
  const finish=vi.spyOn(sessions,'finish').mockResolvedValue({session:{id:'s'},summary:{duration_s:125,sets:3,volume_kg:1200.5}});
  await logger(); fireEvent.click(screen.getByRole('button',{name:'Terminar sesión'}));
  await screen.findByText('Sesión guardada'); expect(screen.getByLabelText('Resumen de la sesión').textContent).toContain('2 min 5 s'); expect(screen.getByLabelText('Resumen de la sesión').textContent).toContain('3'); expect(screen.getByLabelText('Resumen de la sesión').textContent).toContain('1200,5 kg'); expect(screen.queryByRole('button',{name:'Terminar sesión'})).toBeNull(); expect(finish).toHaveBeenCalledWith(2);
+});
+test('structural_edits_queue_behind_an_in_flight_save',async()=>{
+ const two:Draft={...draft,exercises:[...draft.exercises,{exercise_id:'b',name:'Remo',sets:[{weight_kg:0,reps:5,completed:false}]}]};
+ vi.spyOn(sessions,'draft').mockResolvedValue(two); vi.spyOn(sessions,'lastTime').mockResolvedValue(null);
+ vi.spyOn(routines,'exercises').mockResolvedValue([{id:'c',slug:'sentadilla',name:'Sentadilla'}]);
+ let acknowledge!: (value:Draft)=>void;
+ const save=vi.spyOn(sessions,'save').mockImplementationOnce(()=>new Promise(r=>{acknowledge=r;})).mockImplementation(async(v,exercises)=>({...two,version:v+1,exercises}));
+ render(React.createElement(SessionLogger)); await screen.findByText('Remo');
+ fireEvent.click(screen.getByRole('button',{name:'Subir ejercicio Remo'})); await waitFor(()=>expect(save).toHaveBeenCalledTimes(1));
+ fireEvent.click(screen.getByRole('button',{name:'Quitar ejercicio Press'})); fireEvent.click(screen.getByRole('button',{name:'Añadir ejercicio'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Sentadilla'})); expect(save).toHaveBeenCalledTimes(1);
+ await act(async()=>acknowledge({...two,version:3,exercises:[two.exercises[1],two.exercises[0]]}));
+ await waitFor(()=>expect(save).toHaveBeenCalledTimes(2)); expect(save.mock.calls[1][0]).toBe(3); expect(save.mock.calls[1][1].map(e=>e.exercise_id)).toEqual(['b','c']); expect(save.mock.calls[1][2]).toBe(two.started_at);
 });

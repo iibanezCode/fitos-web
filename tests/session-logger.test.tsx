@@ -4,6 +4,7 @@ import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library
 import {sessions, SessionConflictError, SessionError} from '../app/sessions/api';
 import {SessionLogger} from '../app/sessions/SessionLogger';
 import type {Draft} from '../app/sessions/types';
+import {routines} from '../app/routines/api';
 const draft: Draft={version:2,started_at:'2026-12-01T10:00:00Z',routine_name:'Fuerza',exercises:[{exercise_id:'a',name:'Press',notes:'Controlado',sets:[{weight_kg:40,reps:8,completed:false}]}]};
 const latest: Draft={...draft,version:3,exercises:[{...draft.exercises[0],sets:[{weight_kg:60,reps:10,completed:true}]}]};
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
@@ -45,4 +46,11 @@ test('last_time_failure_can_retry_and_stale_removed_results_are_ignored',async()
  vi.spyOn(sessions,'save').mockImplementation(async(v,exercises)=>({...draft,version:v+1,exercises}));
  await logger(); fireEvent.click(await screen.findByRole('button',{name:'Reintentar última vez'})); await waitFor(()=>expect(last).toHaveBeenCalledTimes(2)); fireEvent.click(screen.getByRole('button',{name:'Quitar ejercicio Press'}));
  await act(async()=>resolve({performed_at:'2026-12-01T10:00:00Z',sets:[{weight_kg:20,reps:8}]})); expect(screen.queryByText(/20 kg × 8/)).toBeNull();
+});
+test('exercise_picker_failure_can_retry_without_changing_the_draft',async()=>{
+ vi.spyOn(sessions,'lastTime').mockResolvedValue(null); const save=vi.spyOn(sessions,'save').mockImplementation(async(v,exercises)=>({...draft,version:v+1,exercises}));
+ const catalog=vi.spyOn(routines,'exercises').mockRejectedValueOnce(new Error()).mockResolvedValueOnce([{id:'b',slug:'remo',name:'Remo'}]);
+ await logger(); fireEvent.click(screen.getByRole('button',{name:'Añadir ejercicio'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Volver a cargar'})); fireEvent.click(await screen.findByRole('button',{name:'Remo'}));
+ await waitFor(()=>expect(screen.getByText('Remo')).toBeTruthy()); expect(catalog).toHaveBeenCalledTimes(2); expect(save).toHaveBeenCalled();
 });
