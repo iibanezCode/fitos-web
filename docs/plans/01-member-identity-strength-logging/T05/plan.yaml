@@ -261,7 +261,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T04:
     repo: fitos-web
@@ -323,4 +323,117 @@ phase_reviews:
     fingerprint: 463366452a2a889a0d04aac269a10cd109ba4e9d3c725cbcafb3c433e840b7c7
     review: *id002
 markdown_sha256: 3d69b9b9a8a78fbff5d4516cfb3286ed7e42b577b0e0fff0cdac7ca79a00bda4
-completed_phases: []
+completed_phases:
+- client
+- start
+- logger
+- conflict
+plan_check:
+  tested: c7be4fc855b7b72023eea31f6f574d06a3c9da25
+  markdown_sha256: 3d69b9b9a8a78fbff5d4516cfb3286ed7e42b577b0e0fff0cdac7ca79a00bda4
+  review:
+    examined:
+    - Immutable reviewed plan.md attached to assessment request; SHA256 3d69b9b9a8a78fbff5d4516cfb3286ed7e42b577b0e0fff0cdac7ca79a00bda4;
+      phases client, start, logger, conflict
+    - 'Pinned c7be4fc855b7b72023eea31f6f574d06a3c9da25 sources: session types/api,
+      StartRoutine, DraftSheet, DraftBanner, logger route, SessionLogger, logger-state,
+      useDraftSave, UnsavedChanges; scoped integration edits and CSS'
+    - Pinned tests/session-api.test.ts, draft-start.test.tsx, session-logger.test.tsx,
+      session-conflict.test.tsx and frozen tests/ses.test.ts; RTN regression changes
+    - 'Local suite attempt be51449b2e894907: definition, candidate, suite.log and
+      persisted junit-0.xml; six SES task parts and four phase links'
+    - SES-001, SES-003, SES-004, SES-007, SES-008 and SES-009 through scoped show.py;
+      pinned session-api contract and lock
+    evidence:
+    - 'Client: same-origin no-store draft GET/POST/PUT/DELETE and finish POST, CSRF
+      mutation headers, unchanged started_at, explicit ordered exercise/set serialization,
+      envelope handling and 409 carried draft match the contract. API tests exercise
+      routes, bodies, flat/wrapped and empty replies, error shapes/statuses, catalog
+      name fallback. Contract hash remains bea6e634fcb1bf71cc475505b32e6e68a198dde447d93764159ac8c574562c7d.'
+    - 'Start: routine list/detail now offer named Empezar buttons; Entreno mounts
+      the optional banner. Tests cover no-draft start and push, existing draft sheet,
+      cancellation and continuation without POST, confirmed DELETE before POST, race
+      409, failed delete/start, duplicate click guard, focus loop/restoration and
+      banner presence only for a draft. RTN test still excludes duplicate/archive/delete
+      edit actions.'
+    - 'Logger: the new route mounts FocusedFlow; real Shell test verifies hidden bottom
+      navigation. Reducer edits map over existing arrays without reordering; queue
+      uses only saved.version and serializes requests, retains later edits, then sends
+      their coalesced values against the accepted next version. Tests assert version
+      2 then 3, final weight/reps and started_at, load/empty/error retry, failed save
+      retaining input, retry using the same base and unload guard only while dirty/pending/failed.'
+    - 'Conflict: 409 stops the queue with local input retained, disabled fieldsets
+      and Terminar, live alert and GET latest action. Tests cover missing conflict
+      draft, latest GET failure/204/200, read-only snapshot preservation, discarding
+      only that list, finish disabled during pending/failed saves, finish using drained/new
+      version, finish 409/422/201. Frozen SES-008 and SES-009 assert the central stale-save
+      behavior.'
+    - Persisted JUnit SHA256 d59bb785633cd865e4660fbabd9bda60bc814a7a56e1bae07ea659bcaf78a714
+      matches the request. Report contains 115 tests, zero failures/errors; all six
+      frozen SES contribution names and four phase links passed. Regression suite
+      covers navigation, accessibility, auth, routines, design gates and tokens.
+    - 'Technical checks: Dockerfile production build and typecheck succeeded with
+      node:24-bookworm-slim on the final product sources; host typecheck also passed
+      after the final test additions. Harness default suite uses installed Node 22.23.5
+      and emits an engine warning, recorded in suite.log, while all tests pass. No
+      localStorage/IndexedDB or persisted web schema added; task checkout is clean.'
+    - 'Limits remain those declared by the reviewed plan: mock client tests do not
+      establish server persistence or cross-device behavior; manual Compose/browser
+      validation belongs to delivery. Unsaved input/list lasts only for this page
+      view. Existing nonblocking finding fitos-web-T05-Fed32dac134aa4e579071a0ffcfede5de
+      records that real finish awaits T06 backend; T05 implements the pinned finish
+      contract and minimal UI as planned.'
+    conclusion: All four reviewed phases and the six assigned web task contributions
+      are implemented and supported by passing local automated evidence for the tested
+      commit. No missing implementation or blocking discrepancy found within T05 scope.
+      Delivery retains the documented manual and producer-dependency limits.
+tested: c7be4fc855b7b72023eea31f6f574d06a3c9da25
+configuration_specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+local_attempts:
+- attempt: be51449b2e894907
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: c7be4fc855b7b72023eea31f6f574d06a3c9da25
+    contracts:
+      contracts:
+        session-api:
+          path: session-api.md
+          revision: b8d757e6a65bae59cfc8de8db0ac151b9b1e4b3a
+          sha256: bea6e634fcb1bf71cc475505b32e6e68a198dde447d93764159ac8c574562c7d
+      points:
+        SES-001/task-part: f6af9f6da281a99f791633164c8a0cda3f643241eb405f197b028631131cf0c8
+        SES-003/task-part: 36dd64aa796a9fa92b8f6eae83ca65411b1e197232ca5f91523016a2ef4296cc
+        SES-004/task-part: 1ecf7d72315b01e33409146d3d80c6b4fee5ac6db677dc56fd846ad6de26667e
+        SES-007/task-part: 648ce790f034256f16f3541ab5cfc742a7699b4d4199999d0072640300721f7d
+        SES-008/task-part: a6803a72e55e876d010277c03d838bae90ecc83b575b49a3df2f9aba559ca1e9
+        SES-009/task-part: db042bc3e74739805d73f0be396a306bd7882291c9eef0d8de3170e2ab76c278
+        TASK/phase-client: 27cdd15371557ac056dc60a8d2d4cb86c1c23a3effebced45c455be3c5252184
+        TASK/phase-start: f05117775995693340594c01a2422435c7a6fe127db423d77778ee0ceac2b260
+        TASK/phase-logger: aa3e153f23afcd77e8f4b7ba07f700de2c258890e41f339bef5295e49dbe9a98
+        TASK/phase-conflict: a4750612e8df17e67f0a77e470c1d3e8a58a8f346f2834d425060c7c96502545
+    environment: {}
+  reports:
+    junit-0.xml: d59bb785633cd865e4660fbabd9bda60bc814a7a56e1bae07ea659bcaf78a714
+  log: a9318125d68c455ffdffbfb861087c5203de629a97e50fde86780b49a5d79cad
+  specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T05-fitos-web/6e5f4b364f1da042103c281d40f4c2abd5646dd24da179676ed8e26902f8da09/be51449b2e894907
