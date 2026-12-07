@@ -48,7 +48,7 @@ These are plan-level technical decisions, inside the frozen scope.
    (NAV-001 to NAV-004, NAV-006, NAV-010 are `Web: Manual`).
 3. **Styling without Tailwind.** Plain CSS with variables, one stylesheet per
    concern. `DESIGN.md` speaks of mapping the variables into Tailwind; T01 does
-   not add it. Deviation to record in `DESIGN.md` (see open question 2).
+   not add it. Confirmed by Igor; the deviation is recorded in `DESIGN.md`.
 4. **Tokens.** `app/design/tokens.css` defines the semantic roles of `DESIGN.md`
    (`--bg-canvas`, `--surface-card`, `--text-primary`, `--action-primary`,
    `--attention-estimate`, `--focus-ring`, and the rest of both tables). Light is
@@ -89,25 +89,20 @@ These are plan-level technical decisions, inside the frozen scope.
     NAV-006 check at 390 px must look for it.
 11. **Concepts (D16).** Production of the nine pending concepts is part of this
     task, as a manifest plus HTML concept files, and an automated check over the
-    manifest. Where the files live is open question 1.
+    manifest. Files live in `fitos-web`, as confirmed by Igor.
 
-## Open questions for review
+## Resolved by Igor
 
-1. **Where do the concept files and the `generatedConcepts` list live?** The
-   frozen NAV-010 points say «Open docs/design/concepts/01» and «listed in
-   DESIGN.md generatedConcepts», both in `fitos-docs`, but this task can only
-   write inside the `fitos-web` worktree and D16 says docs is not a task
-   repository. Plan default: concept sources in `fitos-web`
-   `docs/design/concepts/`, and Igor registers them in `DESIGN.md` and the docs
-   folder by hand in `fitos-docs` after review. Alternative: a proposal review to
-   change the points or add a docs path to T01. Recommendation: the default,
-   because the points only need the folder to exist at delivery time.
-2. **Plain CSS instead of Tailwind.** Confirm, and record the deviation in
-   `DESIGN.md` («any deviation from DESIGN.md recorded»). Recommendation: plain
-   CSS now; Tailwind can map the same variables later.
-3. **Dark mode trigger.** `DESIGN.md` says light is the default and defines no
-   switch. This plan follows the system preference plus a `.dark` override.
-   Recommendation: keep it; Ajustes has no theme setting in 01.
+Answered during plan review; no open questions remain.
+
+1. **Concept files.** Sources live in `fitos-web` `docs/design/concepts/`, inside
+   T01. Igor registers them in `DESIGN.md` `generatedConcepts` and in the docs
+   folder of `fitos-docs` by hand after review; that step is outside this task.
+2. **Plain CSS, no Tailwind.** Confirmed. The deviation from `DESIGN.md` (which
+   maps the variables into Tailwind) is recorded in `DESIGN.md` by the same manual
+   step.
+3. **Dark mode.** Follows `prefers-color-scheme` plus a `.dark` class that wins.
+   No theme setting in Ajustes in 01.
 
 ## Impact and regression
 
@@ -245,6 +240,6 @@ this task (bottom bar at 390, sidebar at 1280, bar hidden in the logger).
 Test `every_concept_meets_the_design_gates` reads the manifest and checks the
 structural gates listed under NAV-010 above, and fails if one of the nine screens
 is missing. Acceptance of each concept by Igor and the update of `DESIGN.md`
-`generatedConcepts` happen outside this task (open question 1). This is the
+`generatedConcepts` happen outside this task. This is the
 largest phase; if it grows, it can be split without touching the others because
 only `tokens` and `shell` precede it.
