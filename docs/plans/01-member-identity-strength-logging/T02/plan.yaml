@@ -1,0 +1,174 @@
+regression:
+- NAV-001
+- NAV-002
+- NAV-003
+- NAV-004
+- NAV-005
+- NAV-006
+- NAV-010
+- SYS-003
+- SYS-004
+phases:
+- id: client
+  goal: Same-origin auth client, error handling and CSRF support
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/auth/api.ts
+  - tests/auth-api.test.ts
+  tests:
+  - tests/auth-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/auth-api.test.ts
+    name: logout_sends_the_csrf_cookie_and_handles_errors
+- id: register-verify
+  goal: Registration, check-email and verification with resend recovery
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/auth/AuthFrame.tsx
+  - app/auth/auth.css
+  - app/auth/RegisterForm.tsx
+  - app/auth/CheckEmail.tsx
+  - app/auth/VerifyEmail.tsx
+  - app/registro/page.tsx
+  - app/verify-email/page.tsx
+  - tests/auth-register.test.tsx
+  - tests/auth-verify.test.tsx
+  - tests/aut.test.ts
+  tests:
+  - tests/auth-register.test.tsx
+  - tests/auth-verify.test.tsx
+  - tests/aut.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/aut.test.ts
+    name: a_new_email_gets_the_check_your_email_response
+  - repo: fitos-web
+    suite: default
+    classname: tests/auth-register.test.tsx
+    name: AUT-003_short_password_shows_server_error
+  - repo: fitos-web
+    suite: default
+    classname: tests/auth-verify.test.tsx
+    name: AUT-005_expired_link_offers_resend
+  - repo: fitos-web
+    suite: default
+    classname: tests/auth-verify.test.tsx
+    name: resend_cooldown_expires_and_allows_retry
+- id: login-guard
+  goal: Sign in and guard authenticated shell routes
+  review_depends_on:
+  - client
+  - register-verify
+  changes_data: false
+  paths:
+  - app/auth/LoginForm.tsx
+  - app/auth/SessionGuard.tsx
+  - app/login/page.tsx
+  - app/app/layout.tsx
+  - tests/auth-login.test.tsx
+  - tests/auth-guard.test.tsx
+  - tests/aut.test.ts
+  tests:
+  - tests/auth-login.test.tsx
+  - tests/auth-guard.test.tsx
+  - tests/aut.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/aut.test.ts
+    name: a_verified_member_signs_in
+  - repo: fitos-web
+    suite: default
+    classname: tests/auth-guard.test.tsx
+    name: unauthenticated_route_redirects_to_login
+- id: design-gates
+  goal: Verify access screens against accepted concepts and T01 design gates
+  review_depends_on:
+  - register-verify
+  - login-guard
+  changes_data: false
+  paths:
+  - tests/auth-design.test.tsx
+  tests:
+  - tests/auth-design.test.tsx
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/auth-design.test.tsx
+    name: access_forms_have_accessible_labels_and_status
+verification_parts:
+- case: AUT-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/aut.test.ts
+    name: a_new_email_gets_the_check_your_email_response
+- case: AUT-003
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/auth-register.test.tsx
+    name: AUT-003_short_password_shows_server_error
+- case: AUT-005
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/auth-verify.test.tsx
+    name: AUT-005_expired_link_offers_resend
+- case: AUT-007
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/aut.test.ts
+    name: a_verified_member_signs_in
+schema: 1
+repo: fitos-web
+task: T02
+proposal: 01-member-identity-strength-logging
+revision: 634e004e0ade06db331a0d4815123d009e790499
+base: 94f63d4bb3763fdf63fe2f474bbf08e718050e69
+agreement: 38905675c81ccdcfbea23b0732cefddc4b0d5e9aa61b97e43d477d9aa42e85b3
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: Identity screens
+  cases:
+  - AUT-001
+  - AUT-003
+  - AUT-005
+  - AUT-007
+  depends_on:
+  - T01
+review:
+  reason: Resolve NAV-004 test coverage finding without changing proposal scope.
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected:
+  - task: T01
+    repo: fitos-web
+    reason: NAV-004 task verification was strengthened and must be rerun and assessed
+      against the updated task commit.
+    source: declared
+  decisions:
+  - finding: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+    decision: resolved
+  - finding: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+    decision: resolved
+state: draft
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 4cfd33c773e84191593cbe96a6342bb5add780ac
+    tested: cd7f743de6163a94874dae5f2f6095f664470cb2
