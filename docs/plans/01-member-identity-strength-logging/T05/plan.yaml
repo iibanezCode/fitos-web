@@ -1,0 +1,268 @@
+regression:
+- NAV-001
+- NAV-002
+- NAV-003
+- NAV-004
+- NAV-005
+- NAV-006
+- NAV-010
+- ACC-001
+- AUT-007
+- RTN-004
+- RTN-009
+- RTN-010
+- SYS-003
+- SYS-004
+phases:
+- id: client
+  goal: Session-api contract copy and a typed same-origin client for the draft routes,
+    with a conflict error that carries the saved draft
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/session-api.md
+  - contracts.lock
+  - app/sessions/types.ts
+  - app/sessions/api.ts
+  - tests/session-api.test.ts
+  - tests/ses.test.ts
+  tests:
+  - tests/session-api.test.ts
+  - tests/ses.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/session-api.test.ts
+    name: session_calls_use_same_origin_api_routes_with_csrf_on_mutations
+  artifacts: &id001
+  - repo: fitos-web
+    path: docs/design/concepts/01/concept-06.html
+    commit: 16fda4d
+  - repo: fitos-docs
+    path: docs/entreno-tab.md
+    commit: 226835a
+  - repo: fitos-docs
+    path: DESIGN.md
+    commit: 226835a
+- id: start
+  goal: Empezar on routines, the continue/discard/cancel sheet when a draft exists
+    and a minimal Continuar sesión entry on Entreno
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/sessions/StartRoutine.tsx
+  - app/sessions/DraftSheet.tsx
+  - app/sessions/DraftBanner.tsx
+  - app/sessions/sessions.css
+  - app/routines/RoutineDetail.tsx
+  - app/routines/RoutineList.tsx
+  - app/app/entreno/page.tsx
+  - tests/draft-start.test.tsx
+  - tests/ses.test.ts
+  - tests/rtn.test.ts
+  tests:
+  - tests/draft-start.test.tsx
+  - tests/ses.test.ts
+  - tests/rtn.test.ts
+  - tests/routine-list.test.tsx
+  - tests/routine-a11y.test.tsx
+  - tests/nav.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/draft-start.test.tsx
+    name: empezar_starts_a_draft_or_asks_and_the_entry_continues_it
+  artifacts: *id001
+- id: logger
+  goal: Focused-flow logger route that loads the saved draft, edits its sets and autosaves
+    them in order against the last accepted version
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/app/entreno/sesiones/nueva/page.tsx
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/logger-state.ts
+  - app/sessions/useDraftSave.ts
+  - app/sessions/sessions.css
+  - tests/session-logger.test.tsx
+  - tests/ses.test.ts
+  tests:
+  - tests/session-logger.test.tsx
+  - tests/ses.test.ts
+  - tests/focused-flow.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/session-logger.test.tsx
+    name: the_logger_resumes_the_saved_draft_and_autosaves_in_order
+  artifacts: *id001
+- id: conflict
+  goal: Stale-save handling that stops autosave, keeps the unsaved input on screen,
+    offers the latest version, gates Terminar and shows the unsaved list read-only
+  review_depends_on:
+  - client
+  - logger
+  changes_data: false
+  paths:
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/logger-state.ts
+  - app/sessions/useDraftSave.ts
+  - app/sessions/UnsavedChanges.tsx
+  - app/sessions/sessions.css
+  - tests/session-conflict.test.tsx
+  - tests/ses.test.ts
+  tests:
+  - tests/session-conflict.test.tsx
+  - tests/ses.test.ts
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/session-conflict.test.tsx
+    name: a_refused_save_stops_autosave_and_loading_the_latest_clears_the_gate
+  artifacts: *id001
+verification_parts:
+- case: SES-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: starting_a_routine_creates_the_draft
+- case: SES-003
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: the_member_chooses_what_to_do_with_the_draft
+- case: SES-004
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: a_draft_saved_on_one_device_resumes_on_another
+- case: SES-007
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: a_stale_save_keeps_the_saved_version
+- case: SES-008
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: the_web_keeps_the_input_and_offers_the_latest
+- case: SES-009
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: terminar_waits_for_the_latest_version
+schema: 1
+repo: fitos-web
+task: T05
+proposal: 01-member-identity-strength-logging
+revision: eaa917881fb6ec21701321efd6497b105f36bff4
+base: 16fda4d0265863edf66fef0b5c73eb26cebcc4d4
+agreement: c9e8e7295ae66d36031a495ce7a984ec257d56fd2dc21f17226d8dec56271719
+task_definition:
+  id: T05
+  repo: fitos-web
+  title: Draft persistence, resume and conflict handling
+  cases:
+  - SES-001
+  - SES-003
+  - SES-004
+  - SES-007
+  - SES-008
+  - SES-009
+  depends_on:
+  - T04
+review:
+  reason: Clarify the auth contract and include web password recovery; accredit the
+    existing producer
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: shared contract changed
+    source: derived
+  - task: T02
+    repo: fitos-web
+    reason: shared contract changed; task definition changed
+    source: derived
+  - task: T03
+    repo: fitos-backend
+    reason: depends on affected task T02
+    source: derived
+  - task: T03
+    repo: fitos-web
+    reason: depends on affected task T02
+    source: derived
+  - task: T04
+    repo: fitos-backend
+    reason: depends on affected task T03
+    source: derived
+  - task: T04
+    repo: fitos-web
+    reason: depends on affected task T03
+    source: derived
+  - task: T05
+    repo: fitos-backend
+    reason: depends on affected task T04
+    source: derived
+  - task: T05
+    repo: fitos-web
+    reason: depends on affected task T04
+    source: derived
+  - task: T06
+    repo: fitos-backend
+    reason: depends on affected task T05
+    source: derived
+  - task: T06
+    repo: fitos-web
+    reason: depends on affected task T05
+    source: derived
+  - task: T07
+    repo: fitos-backend
+    reason: depends on affected task T06
+    source: derived
+  - task: T07
+    repo: fitos-web
+    reason: depends on affected task T06
+    source: derived
+  - task: T08
+    repo: fitos-backend
+    reason: depends on affected task T07
+    source: derived
+  - task: T08
+    repo: fitos-web
+    reason: depends on affected task T07
+    source: derived
+  - task: T09
+    repo: fitos-backend
+    reason: depends on affected task T02; shared contract changed; task added in review
+    source: derived
+  decisions:
+  - finding: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+    decision: resolved
+  - finding: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+    decision: resolved
+  - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
+    decision: resolved
+state: draft
+dependencies:
+  T04:
+    repo: fitos-web
+    commit: 38d158a3c77884552056e855923ce613a54d5d8c
+    tested: 1a311383719cf79e04b72abd4bf91e66360774d8
