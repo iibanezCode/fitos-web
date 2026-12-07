@@ -4,6 +4,7 @@ import {act, cleanup, fireEvent, render, screen, waitFor} from '@testing-library
 import {sessions, SessionConflictError, SessionError} from '../app/sessions/api';
 import {SessionLogger} from '../app/sessions/SessionLogger';
 import type {Draft} from '../app/sessions/types';
+import {routines} from '../app/routines/api';
 const draft: Draft={version:2,started_at:'2026-12-01T10:00:00Z',routine_name:'Fuerza',exercises:[{exercise_id:'a',name:'Press',notes:'Controlado',sets:[{weight_kg:40,reps:8,completed:false}]}]};
 const latest: Draft={...draft,version:3,exercises:[{...draft.exercises[0],sets:[{weight_kg:60,reps:10,completed:true}]}]};
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
@@ -33,4 +34,23 @@ import {Shell} from '../app/shell/Shell';
 vi.mock('next/navigation',()=>({usePathname:()=>'/app/entreno/sesiones/nueva',useRouter:()=>({push:vi.fn()}),useSearchParams:()=>new URLSearchParams()}));
 test('the_real_logger_route_hides_bottom_navigation_inside_the_shell',async()=>{
  vi.spyOn(sessions,'draft').mockResolvedValue(draft); render(<Shell><NewSession/></Shell>); await screen.findByLabelText('Peso, kg'); expect(screen.queryByRole('navigation',{name:'Navegación inferior'})).toBeNull();
+});
+test('last_time_shows_latest_finished_sets_or_an_empty_state',async()=>{
+ const last=vi.spyOn(sessions,'lastTime').mockResolvedValueOnce({performed_at:'2026-12-01T10:00:00Z',sets:[{weight_kg:0,reps:8}]}).mockResolvedValueOnce(null);
+ await logger(); await screen.findByText(/Última vez:.*0 kg × 8/); expect(last).toHaveBeenCalledTimes(1); cleanup();
+ await logger(); await screen.findByText('Aún no hay una sesión anterior.');
+});
+test('last_time_failure_can_retry_and_stale_removed_results_are_ignored',async()=>{
+ let resolve!: (value: {performed_at:string;sets:{weight_kg:number;reps:number}[]})=>void;
+ const last=vi.spyOn(sessions,'lastTime').mockRejectedValueOnce(new Error()).mockImplementationOnce(()=>new Promise(r=>{resolve=r;}));
+ vi.spyOn(sessions,'save').mockImplementation(async(v,exercises)=>({...draft,version:v+1,exercises}));
+ await logger(); fireEvent.click(await screen.findByRole('button',{name:'Reintentar última vez'})); await waitFor(()=>expect(last).toHaveBeenCalledTimes(2)); fireEvent.click(screen.getByRole('button',{name:'Quitar ejercicio Press'}));
+ await act(async()=>resolve({performed_at:'2026-12-01T10:00:00Z',sets:[{weight_kg:20,reps:8}]})); expect(screen.queryByText(/20 kg × 8/)).toBeNull();
+});
+test('exercise_picker_failure_can_retry_without_changing_the_draft',async()=>{
+ vi.spyOn(sessions,'lastTime').mockResolvedValue(null); const save=vi.spyOn(sessions,'save').mockImplementation(async(v,exercises)=>({...draft,version:v+1,exercises}));
+ const catalog=vi.spyOn(routines,'exercises').mockRejectedValueOnce(new Error()).mockResolvedValueOnce([{id:'b',slug:'remo',name:'Remo'}]);
+ await logger(); fireEvent.click(screen.getByRole('button',{name:'Añadir ejercicio'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Volver a cargar'})); fireEvent.click(await screen.findByRole('button',{name:'Remo'}));
+ await waitFor(()=>expect(screen.getByText('Remo')).toBeTruthy()); expect(catalog).toHaveBeenCalledTimes(2); expect(save).toHaveBeenCalled();
 });

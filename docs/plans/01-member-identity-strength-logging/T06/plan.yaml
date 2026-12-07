@@ -1,0 +1,306 @@
+regression:
+- SES-004
+- SES-007
+- SES-008
+- SES-009
+- RTN-009
+- NAV-010
+phases:
+- id: editing
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/sessions/logger-state.ts
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/sessions.css
+  - tests/session-logger.test.tsx
+  - tests/ses.test.ts
+  tests:
+  - tests/session-logger.test.tsx
+  - tests/ses.test.ts
+  - tests/session-conflict.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: add_set_copies_the_previous_set
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: exercises_change_during_the_session
+- id: last_time
+  review_depends_on:
+  - editing
+  changes_data: false
+  paths:
+  - app/sessions/api.ts
+  - app/sessions/types.ts
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/sessions.css
+  - tests/session-api.test.ts
+  - tests/session-logger.test.tsx
+  tests:
+  - tests/session-api.test.ts
+  - tests/session-logger.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/session-logger.test.tsx
+    name: last_time_shows_latest_finished_sets_or_an_empty_state
+- id: finish
+  review_depends_on:
+  - editing
+  - last_time
+  changes_data: false
+  paths:
+  - app/sessions/api.ts
+  - app/sessions/types.ts
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/sessions.css
+  - tests/session-api.test.ts
+  - tests/session-conflict.test.tsx
+  - tests/ses.test.ts
+  tests:
+  - tests/session-api.test.ts
+  - tests/session-conflict.test.tsx
+  - tests/ses.test.ts
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: finishing_returns_the_summary
+verification_parts:
+- case: SES-010
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: finishing_returns_the_summary
+- case: SES-017
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: add_set_copies_the_previous_set
+- case: SES-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: exercises_change_during_the_session
+schema: 1
+repo: fitos-web
+task: T06
+proposal: 01-member-identity-strength-logging
+revision: eaa917881fb6ec21701321efd6497b105f36bff4
+base: 25a7870cea90b0140a8fc79ddafee1f53915fbf8
+agreement: 5f9ff8ba3d5ac08e1ced2bd73963ffc5e2264828a068da183e0524f8f7ecae0b
+task_definition:
+  id: T06
+  repo: fitos-web
+  title: Logger UI, finish summary and logging aids
+  cases:
+  - SES-010
+  - SES-017
+  - SES-018
+  depends_on:
+  - T05
+review:
+  reason: Clarify the auth contract and include web password recovery; accredit the
+    existing producer
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: shared contract changed
+    source: derived
+  - task: T02
+    repo: fitos-web
+    reason: shared contract changed; task definition changed
+    source: derived
+  - task: T03
+    repo: fitos-backend
+    reason: depends on affected task T02
+    source: derived
+  - task: T03
+    repo: fitos-web
+    reason: depends on affected task T02
+    source: derived
+  - task: T04
+    repo: fitos-backend
+    reason: depends on affected task T03
+    source: derived
+  - task: T04
+    repo: fitos-web
+    reason: depends on affected task T03
+    source: derived
+  - task: T05
+    repo: fitos-backend
+    reason: depends on affected task T04
+    source: derived
+  - task: T05
+    repo: fitos-web
+    reason: depends on affected task T04
+    source: derived
+  - task: T06
+    repo: fitos-backend
+    reason: depends on affected task T05
+    source: derived
+  - task: T06
+    repo: fitos-web
+    reason: depends on affected task T05
+    source: derived
+  - task: T07
+    repo: fitos-backend
+    reason: depends on affected task T06
+    source: derived
+  - task: T07
+    repo: fitos-web
+    reason: depends on affected task T06
+    source: derived
+  - task: T08
+    repo: fitos-backend
+    reason: depends on affected task T07
+    source: derived
+  - task: T08
+    repo: fitos-web
+    reason: depends on affected task T07
+    source: derived
+  - task: T09
+    repo: fitos-backend
+    reason: depends on affected task T02; shared contract changed; task added in review
+    source: derived
+  decisions:
+  - finding: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+    decision: resolved
+  - finding: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+    decision: resolved
+  - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
+    decision: resolved
+state: implemented
+dependencies:
+  T05:
+    repo: fitos-web
+    commit: 013b685f208e60b86b3b91f72cdc8f327b7893e1
+    tested: c7be4fc855b7b72023eea31f6f574d06a3c9da25
+independent_review: &id001
+  examined:
+  - editing, last_time and finish phases in immutable plan.yaml and plan.md
+  - SES-010, SES-017 and SES-018 in pinned delta and proposal review
+  - pinned session API contract and integrated T05 web logger, state, save queue,
+    API and picker
+  evidence:
+  - delta_SES.md at eaa9178 requires finish summary, copy-previous-set with numeric
+    keypad, and exercise reorder/remove/add; plan assigns matching tests and behavior
+    to the three phases.
+  - contracts/session-api.md at b8d757e specifies finish 201/409/422 and last-time
+    200/204; plan names these routes, response shapes, conflict handling and error
+    states.
+  - fitos-web 25a7870 SessionLogger.tsx, logger-state.ts, useDraftSave.ts and api.ts
+    show the existing autosave/conflict gate and missing structural editing, last-time
+    and detailed finish presentation; plan addresses each while preserving the queue.
+  - Inspected proposed phase paths and current API writes; no new web persisted store,
+    migration or undeclared persisted-data transition was identified. Backend persistence
+    belongs to the separately scoped producer task.
+  conclusion: The reviewed phases cover the assigned cases and contract behavior,
+    with regression and UI checks specified. No blocking gap found within this task's
+    pinned scope.
+  data_changes: []
+phase_reviews:
+  editing:
+    fingerprint: 8d9654fc9610c8b03625d9d181a9d72176c0129a7b7fb1990f5b7a5c6a8340c8
+    review: *id001
+  last_time:
+    fingerprint: ee2be3a7158de52e0e33ba75b9b3ac91c2eb4d490f8e386d69faa80d087da420
+    review: *id001
+  finish:
+    fingerprint: 1b8fee25b6e8bf7c6968771a8ce1d63fdf5046fc797e53defd993ac7b43d2997
+    review: *id001
+markdown_sha256: 9e757992a505f96adbb7e2dd982cb9b3b6717a83e9118069244a5a0c35133770
+completed_phases:
+- editing
+- last_time
+- finish
+plan_check:
+  tested: 7bc81be805770a08852d7bf088ca308ed399f64f
+  markdown_sha256: 9e757992a505f96adbb7e2dd982cb9b3b6717a83e9118069244a5a0c35133770
+  review:
+    examined:
+    - Reviewed plan.md artifact sha256 9e757992a505f96adbb7e2dd982cb9b3b6717a83e9118069244a5a0c35133770
+      for editing, last_time and finish
+    - Tested commit 7bc81be805770a08852d7bf088ca308ed399f64f and its source and test
+      changes from pinned base
+    - Pinned default suite attempt f20323fc062c40aa and case-linked tests
+    evidence:
+    - 'Editing: logger-state.ts adds immutable add-set, move, remove and add actions;
+      SessionLogger.tsx uses stable row keys, picker and named controls. tests/ses.test.ts
+      covers zero-load copying, exact reordered PUT array and coalescing structural
+      edits behind an in-flight save; session-logger.test.tsx covers picker failure
+      and retry.'
+    - 'Last time: api.ts uses encoded same-origin GET with credentials and no-store;
+      SessionLogger.tsx caches per visible id, retries failures and ignores stale
+      removed results. session-api.test.ts and session-logger.test.tsx cover 200,
+      204, errors and stale responses.'
+    - 'Finish: SessionLogger.tsx gates finish on save state, shows returned duration,
+      sets and volume, retains draft for 422 and uses conflict path for 409; api.ts
+      parses error detail. tests/ses.test.ts and session-conflict.test.tsx cover summary,
+      validation, conflict and save race.'
+    - The pinned default suite completed with a JUnit report against tested commit
+      7bc81be; independent Dockerfile build and typecheck succeeded, and the full
+      web suite passed 124 tests across 34 files. No persisted web store or migration
+      changed.
+    conclusion: The tested implementation and automated coverage match the reviewed
+      three-phase plan. No unresolved finding remains; Compose and browser validation
+      remain assigned to delivery.
+tested: 7bc81be805770a08852d7bf088ca308ed399f64f
+configuration_specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+local_attempts:
+- attempt: f20323fc062c40aa
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 7bc81be805770a08852d7bf088ca308ed399f64f
+    contracts:
+      contracts:
+        session-api:
+          path: session-api.md
+          revision: b8d757e6a65bae59cfc8de8db0ac151b9b1e4b3a
+          sha256: bea6e634fcb1bf71cc475505b32e6e68a198dde447d93764159ac8c574562c7d
+      points:
+        SES-010/task-part: 4ea8c4a79461565364edd0b9679e88b5973af465c965b0606f09a643dbcbdbee
+        SES-017/task-part: 236a40fe890ccdc30716be3f1d1044195cd2959b79dd083997e7bad236395506
+        SES-018/task-part: eba64b9924a7c4a480ffbfcb91fc061cf908562891bcfdcb8d58ab163ce2bba8
+        TASK/phase-editing: 2eb5a7647861c61e01dd5c021b1ba555b715e5941039c1e0bd9eef2ed2978abe
+        TASK/phase-last_time: 0cc8c3f22f53d9ea49521a4a97d492d31ca6fa13c5c20b4c541c4b99fd7e1fed
+        TASK/phase-finish: 50108ea7ff65775683398b016ae80ea47597d718db69f17b67ced1cb98acd087
+    environment: {}
+  reports:
+    junit-0.xml: ceaa364b3d92c6f73a82d0a9a7599a40713815a446078a8dd7dd5afc3eb9d769
+  log: 51a1c791dec88cc8052ef3efeabbcf7df0616bc056bfe645d68ae5ed2396993a
+  specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T06-fitos-web/6acabfd82960bd75d78ef7b5d1357de23d7f118025810f5916d98b0cda97f9b3/f20323fc062c40aa

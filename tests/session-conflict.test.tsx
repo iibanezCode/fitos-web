@@ -28,3 +28,9 @@ test('finish waits for queued and failed saves and uses the drained version',asy
  await act(async()=>accept({...draft,version:3,exercises:[{...draft.exercises[0],sets:[{weight_kg:50,reps:8,completed:false}]}]})); await screen.findByText('No se ha guardado todavía'); expect(screen.getByText('Terminar sesión').hasAttribute('disabled')).toBe(true);
  fireEvent.click(screen.getByText('Volver a guardar')); await screen.findByText('Guardado'); fireEvent.click(screen.getByText('Terminar sesión')); await screen.findByText('Revisa las series completadas'); expect(finish).toHaveBeenCalledWith(4); fireEvent.click(screen.getByText('Terminar sesión')); await screen.findByText('Esta sesión cambió en otro dispositivo');
 });
+test('finish_validation_details_keep_the_draft_editable',async()=>{
+ vi.spyOn(sessions,'lastTime').mockResolvedValue(null);
+ vi.spyOn(sessions,'finish').mockRejectedValueOnce(new SessionError('no_completed_set',422)).mockRejectedValueOnce(new SessionError('invalid_set',422,{exercise_index:0,set_index:0,reason:'reps'}));
+ await logger(); fireEvent.click(screen.getByRole('button',{name:'Terminar sesión'})); await screen.findByText('Completa al menos una serie antes de terminar.');
+ fireEvent.click(screen.getByRole('button',{name:'Terminar sesión'})); await screen.findByText('Revisa repeticiones en Press, serie 1.'); expect(screen.getByLabelText('Peso, kg').closest('fieldset')?.disabled).toBe(false);
+});

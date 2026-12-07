@@ -14,4 +14,7 @@
 .session-conflict { padding: 20px; border-radius: 20px; background: var(--attention-soft); color: var(--attention-text); }
 .session-finish { position: sticky; bottom: 0; background: var(--bg-canvas); padding: 16px 0; }
 .session-finish button { background: var(--action-primary); color: var(--on-action); width: 100%; }
+.session-exercise-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.session-last-time { color: var(--text-secondary); font-size: .9rem; }
+.session-summary { padding: 20px; margin-block: 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); }
 @media (max-width: 600px) { .session-set { grid-template-columns: 1fr 1fr; } }
