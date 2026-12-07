@@ -1,0 +1,41 @@
+import type {Exercise, Routine, RoutineInput, RoutineSummary} from './types';
+export class RoutineError extends Error {constructor(public code:string, public status=0){super(code);}}
+async function call<T>(path:string,method='GET',data?:RoutineInput):Promise<T> {
+ const headers:Record<string,string>={};
+ if(data) headers['Content-Type']='application/json';
+ if(method!=='GET') {
+  const cookie=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('fitos_csrf='));
+  if(cookie) try {headers['X-CSRF-Token']=decodeURIComponent(cookie.slice(11));}catch{/* malformed cookie */}
+ }
+ let response:Response;
+ try {response=await fetch('/api/'+path,{method,headers,credentials:'same-origin',cache:'no-store',...(data?{body:JSON.stringify(data)}:{})});}
+ catch {throw new RoutineError('network_error');}
+ if(!response.ok){let code='unexpected_error';try{code=(await response.json()).error?.code||code;}catch{/* non-JSON */}throw new RoutineError(code,response.status);}
+ if(response.status===204)return undefined as T;
+ const text=await response.text();
+ if(!text.trim())return undefined as T;
+ try{return JSON.parse(text) as T;}catch{throw new RoutineError('unexpected_error',response.status);}
+}
+function unwrap(body:Routine|{routine:Routine}|undefined):Routine {return body && 'routine' in body?body.routine:body as Routine || {name:'',exercises:[]};}
+export const routines={
+ exercises:(q='')=>call<Exercise[]>('exercises?q='+encodeURIComponent(q)),
+ list:()=>call<RoutineSummary[]>('routines'),
+ get:async(id:string)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id))),
+ create:async(data:RoutineInput)=>unwrap(await call<Routine|{routine:Routine}>('routines','POST',data)),
+ update:async(id:string,data:RoutineInput)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id),'PUT',data)),
+};
+export async function resolveNames(routine:Routine):Promise<Routine>{
+ if(routine.exercises.every(item=>item.name))return routine;
+ let catalog:Exercise[]=[];try{catalog=await routines.exercises();}catch{/* editing stays available without catalog */}
+ return {...routine,exercises:routine.exercises.map(item=>({...item,name:item.name||catalog.find(e=>e.id===item.exercise_id)?.name||'Ejercicio desconocido'}))};
+}
+export function routineMessage(error:unknown):string {
+ if(error instanceof RoutineError){
+  if(error.status===401)return 'Tu sesión ha caducado';
+  if(error.status===404)return 'Rutina no encontrada';
+  if(error.code==='csrf_failed')return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';
+  if(error.status===422)return 'Revisa el nombre, los ejercicios y sus objetivos.';
+  if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';
+ }
+ return 'No se ha podido completar la solicitud. Inténtalo de nuevo.';
+}
