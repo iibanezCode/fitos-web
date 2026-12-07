@@ -1,0 +1,295 @@
+regression:
+- NAV-001
+- NAV-002
+- NAV-003
+- NAV-004
+- NAV-005
+- NAV-006
+- NAV-010
+- ACC-001
+- AUT-007
+- SYS-003
+- SYS-004
+phases:
+- id: client
+  goal: Routines-api contract copy and a typed same-origin client for the exercise
+    catalog and routines
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/routines-api.md
+  - contracts.lock
+  - app/routines/api.ts
+  - app/routines/types.ts
+  - tests/rtn.test.ts
+  - tests/routines-api.test.ts
+  tests:
+  - tests/rtn.test.ts
+  - tests/routines-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/routines-api.test.ts
+    name: routine_calls_use_same_origin_api_routes_with_csrf_on_mutations
+  artifacts: &id001
+  - repo: fitos-web
+    path: docs/design/concepts/01/concept-04.html
+    commit: 7fec432
+  - repo: fitos-web
+    path: docs/design/concepts/01/concept-05.html
+    commit: 7fec432
+  - repo: fitos-docs
+    path: docs/entreno-tab.md
+    commit: 226835a
+  - repo: fitos-docs
+    path: DESIGN.md
+    commit: 226835a
+- id: list
+  goal: Rutinas segment with the routine list, empty state, create action and the
+    routine detail with only Editar
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/app/entreno/page.tsx
+  - app/app/entreno/rutinas/page.tsx
+  - app/app/entreno/rutinas/[id]/page.tsx
+  - app/routines/RoutineList.tsx
+  - app/routines/RoutineDetail.tsx
+  - app/routines/routines.css
+  - tests/routine-list.test.tsx
+  - tests/rtn.test.ts
+  tests:
+  - tests/routine-list.test.tsx
+  - tests/rtn.test.ts
+  - tests/nav.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/routine-list.test.tsx
+    name: list_shows_routines_in_server_order_with_empty_and_error_states
+  artifacts: *id001
+- id: editor
+  goal: Routine editor with ordered exercises, targets, reorder, remove, unsaved-changes
+    guard and the searchable full-screen picker
+  review_depends_on:
+  - client
+  - list
+  changes_data: false
+  paths:
+  - app/app/entreno/rutinas/nueva/page.tsx
+  - app/app/entreno/rutinas/[id]/editar/page.tsx
+  - app/routines/RoutineEditor.tsx
+  - app/routines/ExercisePicker.tsx
+  - app/routines/editor-state.ts
+  - app/routines/routines.css
+  - tests/routine-editor.test.tsx
+  - tests/rtn.test.ts
+  tests:
+  - tests/routine-editor.test.tsx
+  - tests/rtn.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/routine-editor.test.tsx
+    name: picker_searches_the_catalog_and_flags_duplicates
+  - repo: fitos-web
+    suite: default
+    classname: tests/routine-editor.test.tsx
+    name: leaving_with_unsaved_changes_asks_before_discarding
+  artifacts: *id001
+- id: accessibility
+  goal: Accessible, responsive routine screens with the existing shell, design and
+    token gates intact
+  review_depends_on:
+  - list
+  - editor
+  changes_data: false
+  paths:
+  - app/routines/routines.css
+  - app/routines/RoutineList.tsx
+  - app/routines/RoutineDetail.tsx
+  - app/routines/RoutineEditor.tsx
+  - app/routines/ExercisePicker.tsx
+  - tests/routine-a11y.test.tsx
+  tests:
+  - tests/routine-a11y.test.tsx
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/routine-a11y.test.tsx
+    name: routine_controls_have_names_and_focus_returns_after_the_picker
+  artifacts: *id001
+verification_parts:
+- case: RTN-004
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.ts
+    name: a_member_creates_a_routine
+- case: RTN-009
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.ts
+    name: the_editor_saves_the_exercises_in_order
+- case: RTN-010
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.ts
+    name: only_editar_is_offered_on_a_routine
+schema: 1
+repo: fitos-web
+task: T04
+proposal: 01-member-identity-strength-logging
+revision: eaa917881fb6ec21701321efd6497b105f36bff4
+base: 7fec432cbeaa95332d8cbe17fbe5d65d22763166
+agreement: 615805a4b4e66570062d1409b917b1186a4b67377603abd4daea7e96f870261c
+task_definition:
+  id: T04
+  repo: fitos-web
+  title: Routine list, editor and exercise picker
+  cases:
+  - RTN-004
+  - RTN-009
+  - RTN-010
+  depends_on:
+  - T03
+review:
+  reason: Clarify the auth contract and include web password recovery; accredit the
+    existing producer
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: shared contract changed
+    source: derived
+  - task: T02
+    repo: fitos-web
+    reason: shared contract changed; task definition changed
+    source: derived
+  - task: T03
+    repo: fitos-backend
+    reason: depends on affected task T02
+    source: derived
+  - task: T03
+    repo: fitos-web
+    reason: depends on affected task T02
+    source: derived
+  - task: T04
+    repo: fitos-backend
+    reason: depends on affected task T03
+    source: derived
+  - task: T04
+    repo: fitos-web
+    reason: depends on affected task T03
+    source: derived
+  - task: T05
+    repo: fitos-backend
+    reason: depends on affected task T04
+    source: derived
+  - task: T05
+    repo: fitos-web
+    reason: depends on affected task T04
+    source: derived
+  - task: T06
+    repo: fitos-backend
+    reason: depends on affected task T05
+    source: derived
+  - task: T06
+    repo: fitos-web
+    reason: depends on affected task T05
+    source: derived
+  - task: T07
+    repo: fitos-backend
+    reason: depends on affected task T06
+    source: derived
+  - task: T07
+    repo: fitos-web
+    reason: depends on affected task T06
+    source: derived
+  - task: T08
+    repo: fitos-backend
+    reason: depends on affected task T07
+    source: derived
+  - task: T08
+    repo: fitos-web
+    reason: depends on affected task T07
+    source: derived
+  - task: T09
+    repo: fitos-backend
+    reason: depends on affected task T02; shared contract changed; task added in review
+    source: derived
+  decisions:
+  - finding: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+    decision: resolved
+  - finding: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+    decision: resolved
+  - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
+    decision: resolved
+state: planned
+dependencies:
+  T03:
+    repo: fitos-web
+    commit: 5657edbad7050fbb81b8800daa4dc674fb34d2f3
+    tested: 9dc5f8375ff9d39a98015ede4d4c06f2e591bfd6
+independent_review: &id002
+  examined:
+  - plan.yaml and plan.md (hashes per request)
+  - request.json inputs, pins and review decisions
+  - delta_RTN.md RTN-004, RTN-009, RTN-010 and propose.yaml T04 task and verification
+    parts
+  - contracts/routines-api.md at eaa9178
+  - 'fitos-web at 7fec432: entreno/page.tsx, segment.ts, SegmentedControl, destinations,
+    TabLink, useTabMemory, tab-memory, Shell, TopBar, FocusedFlow, shell.css, app/layout,
+    account/api, auth/api, contracts.lock, package.json, vitest config, setup, acc/nav/shell
+    tests, design-gates and tokens tests'
+  - fitos-docs entreno-tab.md and DESIGN.md at 226835a; concept-04 and concept-05
+    copy
+  - specs/SYS.md for the regression cases
+  evidence:
+  - propose.yaml frozen web links tests/rtn.test.ts::a_member_creates_a_routine and
+    ::the_editor_saves_the_exercises_in_order match verification_parts; RTN-010 is
+    manual in propose.yaml, the plan adds its own automated link
+  - Phase paths cover every file named in each Markdown phase section (routes, components,
+    css, tests, contracts.lock)
+  - Shell.tsx logout is a plain button 'Cerrar sesión'; TabLink onClick calls navigate
+    via useTabMemory, so the capture-phase guard and click() replay in the plan is
+    coherent; FocusedFlow hides only BottomBar
+  - 'Existing code claims verified: stub entreno/page.tsx, destinations prefix mapping,
+    tab-memory href and scroll, account/api CSRF cookie pattern, contracts.lock holds
+    only auth and profile, acc.test.ts uses React.createElement, backend /api/me uses
+    csrf_dependency, concept-05 has Paso 1 and 3, Guardar rutina, saved and Volver
+    a guardar states, concept-04 error copy mentions entrenos as the plan says, DESIGN.md
+    generatedConcepts does not list the editor'
+  - Regression IDs NAV-001..006/010, ACC-001, AUT-007 exist in propose.yaml and SYS-003/004
+    in specs/SYS.md; no persisted storage added so no data change
+  - 'Minor inaccuracy not reported as a defect: the bottom bar is hidden from 768
+    px only when height is 600 or more (otherwise it stays), which does not affect
+    any plan step'
+  conclusion: The plan covers RTN-004, RTN-009 and RTN-010 within the frozen proposal,
+    is internally consistent (create then PUT, ref guard, dirty guard, recorded limits)
+    and implementable and verifiable against the pinned code.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: b8bf8cd34f54aee0759bb7c14f3e16b6fc07f9ca9229160de77a4cbffb10be3f
+    review: *id002
+  list:
+    fingerprint: 9db4a4ea6e4b9ac563b5bcefc9b37903865a1c81fc78e1c2f72bfee9a473d3c6
+    review: *id002
+  editor:
+    fingerprint: 71db1059c830a814c65c9c54fe366fb10b9023098622c0a22ddc3fe0e1441009
+    review: *id002
+  accessibility:
+    fingerprint: 1c7fa422088cfe9dadd35f9c0568e7381feb2c47de1c5deb57e1f30b8dc49d52
+    review: *id002
+markdown_sha256: e2bc86de7bad8febc4f1708952a29ed17fdc71df3cca6b7445c57f3723b3dc81
+completed_phases: []
