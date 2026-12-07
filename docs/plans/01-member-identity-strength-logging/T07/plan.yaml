@@ -219,4 +219,5 @@ phase_reviews:
     fingerprint: 8b1a6e6d72737511f5596ead241dd885152ae53c98ee50d959cce26635ea7674
     review: *id001
 markdown_sha256: 64e805b0525f17cd7557b621e409dc3f85e4f66dfa3522990cf13950625b82df
-completed_phases: []
+completed_phases:
+- detail_delete
