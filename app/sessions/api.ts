@@ -1,0 +1,66 @@
+import {routines} from '../routines/api';
+import type {Draft, DraftExercise, FinishResult} from './types';
+export class SessionError extends Error {
+ constructor(public code: string, public status = 0) {super(code);}
+}
+export class SessionConflictError extends SessionError {
+ constructor(code: string, public draft: Draft | null) {super(code, 409);}
+}
+function unwrap(body: unknown): Draft | null {
+ if (!body || typeof body !== 'object') return null;
+ const value = 'draft' in body ? body.draft : body;
+ return value && typeof value === 'object' && 'version' in value && 'exercises' in value ? value as Draft : null;
+}
+async function call(path: string, method = 'GET', data?: unknown): Promise<unknown> {
+ const headers: Record<string, string> = {};
+ if (data !== undefined) headers['Content-Type'] = 'application/json';
+ if (method !== 'GET') {
+  const cookie = document.cookie.split(';').map(s => s.trim()).find(s => s.startsWith('fitos_csrf='));
+  if (cookie) try {headers['X-CSRF-Token'] = decodeURIComponent(cookie.slice(11));} catch {/* malformed cookie */}
+ }
+ let response: Response;
+ try {response = await fetch('/api/sessions/draft' + path, {method, headers, credentials: 'same-origin', cache: 'no-store', ...(data !== undefined ? {body: JSON.stringify(data)} : {})});}
+ catch {throw new SessionError('network_error');}
+ let body: any = null;
+ if (response.status !== 204) {
+  const text = await response.text();
+  if (text.trim()) try {body = JSON.parse(text);} catch {throw new SessionError('unexpected_error', response.status);}
+ }
+ if (!response.ok) {
+  const code = body?.error?.code || body?.code || (typeof body?.error === 'string' ? body.error : 'unexpected_error');
+  if (response.status === 409) throw new SessionConflictError(code, unwrap(body?.draft || body?.error?.draft));
+  throw new SessionError(code, response.status);
+ }
+ return body;
+}
+async function draftCall(method: string, data?: unknown): Promise<Draft> {
+ const draft = unwrap(await call('', method, data));
+ if (!draft) throw new SessionError('unexpected_error');
+ return draft;
+}
+export const sessions = {
+ draft: async () => unwrap(await call('')),
+ start: (routineId: string) => draftCall('POST', {routine_id: routineId}),
+ save: (baseVersion: number, exercises: DraftExercise[], startedAt: string) => draftCall('PUT', {
+  base_version: baseVersion, started_at: startedAt,
+  exercises: exercises.map(({exercise_id, notes, sets}) => ({exercise_id, ...(notes !== undefined ? {notes} : {}), sets: sets.map(({weight_kg, reps, completed}) => ({weight_kg: weight_kg ?? null, reps, completed}))}))
+ }),
+ discard: async () => {await call('', 'DELETE');},
+ finish: async (baseVersion: number) => await call('/finish', 'POST', {base_version: baseVersion}) as FinishResult,
+};
+export async function resolveDraftNames(draft: Draft): Promise<Draft> {
+ if (draft.exercises.every(e => e.name)) return draft;
+ let catalog: Awaited<ReturnType<typeof routines.exercises>> = [];
+ try {catalog = await routines.exercises();} catch {/* retain the draft without the catalog */}
+ return {...draft, exercises: draft.exercises.map(e => ({...e, name: e.name || catalog.find(c => c.id === e.exercise_id)?.name || 'Ejercicio desconocido'}))};
+}
+export function sessionMessage(error: unknown): string {
+ if (error instanceof SessionError) {
+  if (error.status === 401) return 'Tu sesión ha caducado';
+  if (error.code === 'csrf_failed') return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';
+  if (error.status === 404) return 'Rutina no encontrada';
+  if (error.status === 422) return 'Revisa las series completadas';
+  if (error.code === 'network_error') return 'Comprueba tu conexión e inténtalo de nuevo.';
+ }
+ return 'No se ha podido completar la solicitud. Inténtalo de nuevo.';
+}
