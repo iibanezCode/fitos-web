@@ -1,0 +1,295 @@
+regression:
+- SYS-003
+- SYS-004
+phases:
+- id: suite
+  goal: Vitest, jsdom and Testing Library run under the declared default suite and
+    write the JUnit report.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - package.json
+  - package-lock.json
+  - vitest.config.ts
+  - tsconfig.json
+  - tests/setup.ts
+  - .gitignore
+  - .dockerignore
+  - .github/workflows/ci.yml
+  - README.md
+  - tests/suite.test.ts
+  tests:
+  - tests/suite.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/suite.test.ts
+    name: the_suite_runs_in_a_dom_environment
+- id: tokens
+  goal: Semantic design tokens for both themes, fonts and base typography, keeping
+    the home page health status unchanged.
+  review_depends_on:
+  - suite
+  changes_data: false
+  paths:
+  - app/design
+  - app/layout.tsx
+  - app/styles.css
+  - tests/tokens.test.ts
+  tests:
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tokens.test.ts
+    name: light_and_dark_define_the_same_semantic_roles
+  - repo: fitos-web
+    suite: default
+    classname: tests/tokens.test.ts
+    name: documented_text_pairs_meet_wcag_aa
+- id: shell
+  goal: Authenticated shell under /app with sidebar, icon rail and bottom bar over
+    three tabs and Ajustes from the profile.
+  review_depends_on:
+  - suite
+  - tokens
+  changes_data: false
+  paths:
+  - app/app
+  - app/shell
+  - tests/shell.test.tsx
+  tests:
+  - tests/shell.test.tsx
+- id: tab-state
+  goal: Per-tab stack and scroll memory, and the segment addressable by URL in Entreno.
+  review_depends_on:
+  - shell
+  changes_data: false
+  paths:
+  - app/shell
+  - app/app/entreno
+  - tests/nav.test.ts
+  - tests/tab-memory.test.ts
+  tests:
+  - tests/nav.test.ts
+  - tests/tab-memory.test.ts
+- id: focused-flow
+  goal: A focused-flow marker that hides the bottom bar for a draft logger while the
+    finished-session detail keeps it.
+  review_depends_on:
+  - shell
+  - tab-state
+  changes_data: false
+  paths:
+  - app/shell
+  - tests/focused-flow.test.tsx
+  tests:
+  - tests/focused-flow.test.tsx
+- id: design-gates
+  goal: Concept manifest, the nine pending concepts and an automated gate check over
+    the manifest.
+  review_depends_on:
+  - tokens
+  - shell
+  changes_data: false
+  paths:
+  - docs/design/concepts/01
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+verification_parts:
+- case: NAV-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: the_sidebar_lists_the_three_tabs_and_the_profile_opens_ajustes
+- case: NAV-002
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: an_icon_rail_shows_the_three_tabs_from_768_to_1023
+- case: NAV-003
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: a_bottom_bar_shows_the_three_tabs_below_768
+- case: NAV-004
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: each_tab_returns_to_its_own_stack_and_scroll
+- case: NAV-005
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_segment_is_addressable_by_url
+- case: NAV-006
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/focused-flow.test.tsx
+    name: the_logger_hides_the_bottom_bar_and_the_detail_keeps_it
+- case: NAV-010
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: every_concept_meets_the_design_gates
+schema: 1
+repo: fitos-web
+task: T01
+proposal: 01-member-identity-strength-logging
+revision: ca426305854e4ad531492697b24cc1001b6ae955
+base: c0b070b42e9b0ae4c655d569d8bf8529e38b5554
+agreement: 763425906dc79bd09f56c181bb649d41128406bcdb384e0abb1e7e6c9fe98d23
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Design foundation, shell and web test suite
+  cases:
+  - NAV-001
+  - NAV-002
+  - NAV-003
+  - NAV-004
+  - NAV-005
+  - NAV-006
+  - NAV-010
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md (6 fases y contexto compartido)
+  - 'fitos-web en 9e67718: app/page.tsx, app/layout.tsx, app/styles.css, package.json,
+    tsconfig.json, Dockerfile, .gitignore, .dockerignore, ci.yml y árbol de ficheros'
+  - 'fitos-docs en ca42630: propose.yaml, decisions.md, delta_NAV.md, DESIGN.md, information-architecture.md,
+    entreno-tab.md, concepts/01, product.yaml, specs/SYS.md'
+  - modelo 4.7.1, 4.7.2 y 4.7.4
+  evidence:
+  - 'Citas de la auditoría comprobadas en 9e67718: page.tsx 1-38, layout.tsx 1-13,
+    styles.css 1-16, package.json 6-11, tsconfig.json 15, Dockerfile 5 y 7, ci.yml
+    solo docker build, sin package-lock.json'
+  - Los siete casos NAV tienen contribución automatizada con enlace explícito; NAV-005
+    coincide con propose.yaml; los nombres del YAML coinciden con el Markdown
+  - Los paths del YAML cubren lo que el Markdown toca; review_depends_on coherente
+  - 'Contraste recalculado: 16 pares resolubles cumplen 4.5:1 y el documentado menos
+    0.1'
+  - Sin localStorage, cookies ni migraciones; changes_data false en todas las fases
+  - D01, D05, D15 y D16 respetados; SYS-003 y SYS-004 existen y app/page.tsx no se
+    edita
+  conclusion: 'El plan coincide con el código y los docs congelados y cubre el alcance
+    de T01 sin contradicciones. A confirmar al implementar: classname y name reales
+    del reporter JUnit de Vitest; next/font/google necesita red en docker build; href
+    en los enlaces de pestaña con onClick; el regex de hex crudo puede dar falsos
+    positivos con entidades HTML; NAV-005 no ejercita la página servidora; searchParams
+    como promesa en el Next instalado. Sin cambios de datos persistentes.'
+  data_changes: []
+phase_reviews:
+  suite:
+    fingerprint: d466f27ea539a8b4f8e7272233dea58d7ff6941acdbb0c599f5aec792081c643
+    review: *id001
+  tokens:
+    fingerprint: cbdaaba870b789315a97e63ade33cf7241507158e52903478d21a8df259010aa
+    review: *id001
+  shell:
+    fingerprint: 4910dd4f47299978cad0b837a9dd3b8afd4c36b9e4459b44d7dbf7eadf7a99e8
+    review: *id001
+  tab-state:
+    fingerprint: 2c5e12c69c8b768d0b0c33219438774d5ce14ea68eb026edc6ad408360033bfe
+    review: *id001
+  focused-flow:
+    fingerprint: 1d6e68aacc1429f38a210297727fff31d7ac295f96d37d429ce2cfc4c1f712df
+    review: *id001
+  design-gates:
+    fingerprint: d1fd88737db852ed3df3494d122871ff529c702baf7c84768372be382330af6e
+    review: *id001
+markdown_sha256: 285fa78c68dbcf148ff6a327fab26d16d79ef76c7a8220e428dd00d6803db2c6
+completed_phases:
+- tokens
+- shell
+- tab-state
+- focused-flow
+- design-gates
+- suite
+plan_check:
+  tested: cd7f743de6163a94874dae5f2f6095f664470cb2
+  markdown_sha256: 285fa78c68dbcf148ff6a327fab26d16d79ef76c7a8220e428dd00d6803db2c6
+  review:
+    examined:
+    - Plan revisado plan.md y sus seis fases, hash 285fa78c68dbcf148ff6a327fab26d16d79ef76c7a8220e428dd00d6803db2c6
+    - Diff de T01 frente a c0b070b42e9b0ae4c655d569d8bf8529e38b5554 y cambios de cd7f743de6163a94874dae5f2f6095f664470cb2
+    - Código y pruebas de suite, tokens, shell, tab-state, focused-flow y design-gates
+    - Intento DSDD 77905e2796444daa y JUnit
+    evidence:
+    - 'La suite aislada instala dependencias y genera JUnit: 10 pruebas, cero fallos
+      o errores, con los enlaces requeridos'
+    - La prueba NAV-004 pulsa los enlaces del shell y comprueba router.push y scrollTo
+      para Entreno y un detalle de Progreso con sus rutas y scrolls; simula la llegada
+      de cada ruta mediante rerender
+    - La suite específica, la suite completa y typecheck han pasado en el worktree
+    - Tokens, contraste, estructura del shell, segmentos, focused-flow y manifiesto
+      de conceptos tienen pruebas enlazadas; app/page.tsx permanece intacto
+    - Node 22 emitió advertencia por requisito >=24; vistas reales, interacciones
+      táctiles y aceptación de conceptos permanecen para validación manual de entrega
+    conclusion: La implementación y sus contribuciones automatizadas cubren las fases
+      del plan evaluado; no se han detectado más hallazgos bloqueantes. La prueba
+      NAV-004 simula el router y no sustituye la validación en navegador durante la
+      entrega.
+    data_changes: []
+tested: cd7f743de6163a94874dae5f2f6095f664470cb2
+configuration_specs_sha: 634e004e0ade06db331a0d4815123d009e790499
+local_attempts:
+- attempt: 77905e2796444daa
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: cd7f743de6163a94874dae5f2f6095f664470cb2
+    contracts:
+      contracts: {}
+      points:
+        NAV-001/task-part: a993d2f73251aa419278ee2fff43e45b4c9c91656f4e3290deba9c4f7a1e54c5
+        NAV-002/task-part: e00cd8145766bab66bf613fca29425170aa363bcea044e0047b00639e2b0a89c
+        NAV-003/task-part: a1384da45884b610d090e39f6cd24b5709762bdd33cbcb86e63fc0521e4e0a61
+        NAV-004/task-part: 9811acd04dc4427c11434d3db6b01d8afa847203eacb57c8be568fda5cbc7750
+        NAV-005/task-part: 11aa3a547aacf67b9ae2869967d5cbcb9829b02e5925a265f6212dbed85a2562
+        NAV-006/task-part: fd23de38843ebc7d79bddf00ec2acc670b98974556049fa6ac7d88794812929b
+        NAV-010/task-part: a2dc1bdba37de28d41699850c3c5793a0ed12985bfe59710d48b5864da64ec58
+        TASK/phase-suite: e072dbd2aed052fce79afccc931f7bd4b78e894e07e37ecb07d15bebcfb0a3c4
+        TASK/phase-tokens: b7e29ea7100b0d2c74a699c47d3efa05f126edd871aabb7d0fb96ce0c5ec1fa1
+    environment: {}
+  reports:
+    junit-0.xml: 7755bd6070af7fa978be303fc49e2ac05355c2c0aa726d8f6498f430fc098aba
+  log: 3043b593b8fcc1e9aa2f2b7bd9f04d7f872f8a40a8ac5411d91bf772ad2f17c2
+  specs_sha: 634e004e0ade06db331a0d4815123d009e790499
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T01-fitos-web/b8f3918ff1b13a773100fe9eb0690f8d8e5de512034dce58dad907b9c5f83338/77905e2796444daa

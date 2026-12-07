@@ -1,0 +1,14 @@
+import { House, Dumbbell, ChartNoAxesColumn } from "lucide-react";
+
+export const destinations = [
+  { id: "hoy", label: "Hoy", title: "Hoy", href: "/app/hoy", icon: House },
+  { id: "entreno", label: "Entreno", title: "Entreno", href: "/app/entreno", icon: Dumbbell },
+  { id: "progreso", label: "Progreso", title: "Progreso", href: "/app/progreso", icon: ChartNoAxesColumn },
+] as const;
+export type Tab = typeof destinations[number]["id"];
+export function tabForPath(path: string) {
+  return destinations.find((tab) => path === tab.href || path.startsWith(tab.href + "/"));
+}
+export function titleForPath(path: string) {
+  return path === "/app/ajustes" || path.startsWith("/app/ajustes/") ? "Ajustes" : tabForPath(path)?.title ?? "FitOS";
+}

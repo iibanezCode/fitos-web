@@ -1,0 +1,9 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-canvas); color: var(--text-primary); font: 400 14px/22px var(--font-body); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; }
+h1 { font-size: 36px; line-height: 42px; }
+h2 { font-size: 24px; line-height: 32px; }
+a { color: var(--action-text); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) { h1 { font-size: 30px; line-height: 36px; } }

@@ -1,0 +1,213 @@
+[
+  {
+    "id": "concept-01",
+    "screen": "auth",
+    "file": "concept-01.html",
+    "viewports": [
+      390,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "states": [
+      "empty",
+      "loading",
+      "error",
+      "saved"
+    ],
+    "copy": "es",
+    "deviations": [
+      "DESIGN.md describe cuatro destinos, Herramientas y notificaciones; este concepto muestra los tres destinos de la propuesta 01 y omite los destinos sin comportamiento.",
+      "DESIGN.md sitúa acceso y onboarding fuera del shell de miembro; este concepto muestra el shell solicitado para la revisión."
+    ]
+  },
+  {
+    "id": "concept-02",
+    "screen": "onboarding",
+    "file": "concept-02.html",
+    "viewports": [
+      390,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "states": [
+      "empty",
+      "loading",
+      "error",
+      "saved"
+    ],
+    "copy": "es",
+    "deviations": [
+      "DESIGN.md describe cuatro destinos, Herramientas y notificaciones; este concepto muestra los tres destinos de la propuesta 01 y omite los destinos sin comportamiento.",
+      "DESIGN.md sitúa acceso y onboarding fuera del shell de miembro; este concepto muestra el shell solicitado para la revisión."
+    ]
+  },
+  {
+    "id": "concept-03",
+    "screen": "hoy",
+    "file": "concept-03.html",
+    "viewports": [
+      390,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "states": [
+      "empty",
+      "loading",
+      "error",
+      "saved"
+    ],
+    "copy": "es",
+    "deviations": [
+      "DESIGN.md describe cuatro destinos, Herramientas y notificaciones; este concepto muestra los tres destinos de la propuesta 01 y omite los destinos sin comportamiento.",
+      "DESIGN.md indica Importar como única acción del estado vacío de Hoy; aquí «Crear tu primera rutina» navega a Entreno por indicación de revisión."
+    ]
+  },
+  {
+    "id": "concept-04",
+    "screen": "entreno",
+    "file": "concept-04.html",
+    "viewports": [
+      390,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "states": [
+      "empty",
+      "loading",
+      "error",
+      "saved"
+    ],
+    "copy": "es",
+    "deviations": [
+      "DESIGN.md describe cuatro destinos, Herramientas y notificaciones; este concepto muestra los tres destinos de la propuesta 01 y omite los destinos sin comportamiento."
+    ]
+  },
+  {
+    "id": "concept-05",
+    "screen": "editor",
+    "file": "concept-05.html",
+    "viewports": [
+      390,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "states": [
+      "empty",
+      "loading",
+      "error",
+      "saved"
+    ],
+    "copy": "es",
+    "deviations": [
+      "DESIGN.md describe cuatro destinos, Herramientas y notificaciones; este concepto muestra los tres destinos de la propuesta 01 y omite los destinos sin comportamiento."
+    ]
+  },
+  {
+    "id": "concept-06",
+    "screen": "logger",
+    "file": "concept-06.html",
+    "viewports": [
+      390,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "states": [
+      "empty",
+      "loading",
+      "error",
+      "saved"
+    ],
+    "copy": "es",
+    "deviations": [
+      "DESIGN.md describe cuatro destinos, Herramientas y notificaciones; este concepto muestra los tres destinos de la propuesta 01 y omite los destinos sin comportamiento.",
+      "DESIGN.md muestra la navegación inferior de miembro; el registro de sesión la oculta mientras el borrador está abierto."
+    ]
+  },
+  {
+    "id": "concept-07",
+    "screen": "detalle",
+    "file": "concept-07.html",
+    "viewports": [
+      390,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "states": [
+      "empty",
+      "loading",
+      "error",
+      "saved"
+    ],
+    "copy": "es",
+    "deviations": [
+      "DESIGN.md describe cuatro destinos, Herramientas y notificaciones; este concepto muestra los tres destinos de la propuesta 01 y omite los destinos sin comportamiento."
+    ]
+  },
+  {
+    "id": "concept-08",
+    "screen": "progreso",
+    "file": "concept-08.html",
+    "viewports": [
+      390,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "states": [
+      "empty",
+      "loading",
+      "error",
+      "saved"
+    ],
+    "copy": "es",
+    "deviations": [
+      "DESIGN.md describe cuatro destinos, Herramientas y notificaciones; este concepto muestra los tres destinos de la propuesta 01 y omite los destinos sin comportamiento."
+    ]
+  },
+  {
+    "id": "concept-09",
+    "screen": "ajustes",
+    "file": "concept-09.html",
+    "viewports": [
+      390,
+      1280
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "states": [
+      "empty",
+      "loading",
+      "error",
+      "saved"
+    ],
+    "copy": "es",
+    "deviations": [
+      "DESIGN.md describe cuatro destinos, Herramientas y notificaciones; este concepto muestra los tres destinos de la propuesta 01 y omite los destinos sin comportamiento."
+    ]
+  }
+]

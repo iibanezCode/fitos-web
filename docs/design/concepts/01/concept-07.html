@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es" class="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Detalle de sesión · FitOS</title>
+<link rel="stylesheet" href="../../../../app/design/tokens.css"><link rel="stylesheet" href="../../../../app/design/scale.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root { --font-newsreader: "Newsreader"; --font-geist: "Geist"; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--text-primary); background: var(--bg-canvas); font: 400 14px/22px var(--font-body); }
+h1,h2,h3,.brand { font-family: var(--font-display); font-weight: 500; line-height: 1.2; }
+h1 { margin: 0 0 var(--space-sm); font-size: 30px; }
+h2 { margin: 0 0 var(--space-sm); font-size: 24px; }
+h3 { margin: 0 0 var(--space-xs); font-size: 20px; }
+p { margin: var(--space-sm) 0; } small,.muted { color: var(--text-secondary); }
+a { color: var(--action-text); }
+button,input,select { font: inherit; }
+button,.button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-lg); background: var(--action-primary); color: var(--on-action); font-weight: 600; text-decoration: none; cursor: pointer; }
+button.secondary,.button.secondary { background: var(--surface-card); border: 1px solid var(--border-strong); color: var(--action-text); }
+button:disabled { background: var(--surface-sunken); color: var(--text-secondary); cursor: not-allowed; }
+label { display: block; margin: var(--space-md) 0; font-weight: 600; }
+input,select { display: block; width: 100%; min-height: 44px; margin-top: var(--space-xs); padding: var(--space-sm); color: var(--text-primary); background: var(--surface-card); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+input[readonly] { background: var(--surface-muted); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.sidebar { display: none; }
+.top { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-md); border-bottom: 1px solid var(--border-subtle); }
+.top a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-full); background: var(--surface-sunken); text-decoration: none; }
+main { max-width: 1240px; margin: auto; padding: var(--space-lg) var(--space-md) 100px; }
+.lead { color: var(--text-secondary); margin-bottom: var(--space-lg); }
+.card { background: var(--surface-card); border: 1px solid var(--border-strong); border-radius: var(--radius-xl); padding: var(--space-lg); margin: var(--space-md) 0; }
+.hero { background: var(--action-soft); }
+.notice { border-color: var(--attention); background: var(--attention-soft); }
+.error { border-color: var(--danger); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: var(--space-md); }
+.grid > .card { margin: 0; }
+.tiles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--space-sm); }
+.tiles .card { padding: var(--space-md); min-width: 0; overflow-wrap: anywhere; }
+.tiles h3 { font: 600 14px/20px var(--font-body); }
+.row { display: flex; gap: var(--space-md); align-items: center; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding: var(--space-md) 0; }
+.row:first-child { border-top: 0; }
+.actions,.segments,.preview-controls { display: flex; gap: var(--space-sm); flex-wrap: wrap; align-items: center; }
+.segments { background: var(--surface-sunken); border-radius: var(--radius-lg); padding: var(--space-xs); margin: var(--space-lg) 0; }
+.segments > * { flex: 1; text-align: center; min-height: 44px; padding: var(--space-sm); }
+.segments [aria-current] { border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-primary); }
+.preview { margin-bottom: var(--space-xl); }
+.preview summary { cursor: pointer; color: var(--text-secondary); }
+.preview-controls { margin-top: var(--space-sm); }
+.preview-controls button { background: var(--surface-muted); color: var(--text-primary); border: 1px solid var(--border-subtle); }
+.preview-controls button[aria-pressed=true] { border-color: var(--focus-ring); }
+.metric { font: 400 36px/42px var(--font-display); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+th,td { padding: var(--space-sm); border-bottom: 1px solid var(--border-subtle); }
+.bottom { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; background: var(--surface-card); border-top: 1px solid var(--border-subtle); }
+.bottom a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; min-width: 64px; color: var(--text-secondary); text-decoration: none; }
+.bottom a[aria-current] { color: var(--action-primary); }
+.logger .bottom { display: none; }
+.logger main { padding-bottom: 110px; }
+.sticky { position: sticky; bottom: 0; padding: var(--space-md); background: var(--bg-canvas); border-top: 1px solid var(--border-subtle); }
+.sticky button { width: 100%; }
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 600px) {
+  .sidebar { display: flex; width: 76px; padding: var(--space-sm); }
+  .sidebar .nav-label,.sidebar .account-label { display: none; }
+  .content { margin-left: 76px; } .bottom { display: none; }
+}
+@media (min-width: 1024px) {
+  .sidebar { display: flex; width: 256px; padding: var(--space-lg); }
+  .content { margin-left: 256px; } .bottom { display: none; }
+  main { padding: var(--space-xl); } h1 { font-size: 36px; }
+  .narrow { max-width: 600px; }
+}
+.sidebar { position: fixed; inset: 0 auto 0 0; flex-direction: column; gap: var(--space-sm); background: var(--bg-canvas-muted); }
+.sidebar .brand { margin: var(--space-md) 0 var(--space-xl); font-size: 24px; }
+.sidebar a { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; padding: var(--space-sm); color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-lg); }
+.sidebar a[aria-current] { background: var(--action-primary); color: var(--on-action); }
+.sidebar .account { margin-top: auto; }
+</style></head>
+<body class="detalle" data-initial-state="saved">
+<aside class="sidebar"><span class="brand">FitOS</span><nav aria-label="Navegación lateral"><a href="/app/hoy"><span aria-hidden="true">⌂</span><span class="nav-label">Hoy</span></a><a href="/app/entreno" aria-current="page"><span aria-hidden="true">◇</span><span class="nav-label">Entreno</span></a><a href="/app/progreso"><span aria-hidden="true">▥</span><span class="nav-label">Progreso</span></a></nav><a class="account" href="/app/ajustes"><span aria-hidden="true">○</span><span class="account-label">Perfil · Ajustes</span></a></aside>
+<div class="content"><header class="top"><span>Detalle de sesión</span><a href="/app/ajustes" aria-label="Perfil y ajustes">○</a></header>
+<main><details class="preview"><summary>Opciones de revisión del concepto</summary><div class="preview-controls"><button type="button" data-select-state="empty">Vacío</button><button type="button" data-select-state="loading">Carga</button><button type="button" data-select-state="error">Error</button><button type="button" data-select-state="saved">Guardado</button><button type="button" data-theme="light">Tema claro</button><button type="button" data-theme="dark">Tema oscuro</button></div></details><h1>Detalle de sesión</h1><div data-state="empty" hidden><section class="card"><h2>Sesión no disponible</h2><p>No encontramos esta sesión. Puede que se haya eliminado o que el enlace ya no sea válido.</p><a class="button" href="/app/entreno?segmento=sesiones">Volver a sesiones</a></section></div><div data-state="loading" hidden><section class="card" role="status"><h2>Abriendo la sesión</h2><p>Estamos recuperando el resumen, los ejercicios y las series completadas.</p></section></div><div data-state="error" hidden><section class="card error" role="alert"><h2>No se ha podido abrir la sesión</h2><p>No podemos consultar este detalle ahora. Tus sesiones guardadas no se han modificado.</p><div class="actions"><button>Reintentar</button><a href="/app/entreno?segmento=sesiones">Volver a sesiones</a></div></section></div><div data-state="saved" hidden><p class="lead">9 de noviembre de 2026 · Manual</p><section class="card"><h2>Torso A</h2><p>Sesión completada</p><div class="grid"><p><span class="metric">5.140</span><br>kg de volumen</p><p><span class="metric">9</span><br>series completadas</p><p><span class="metric">52:14</span><br>duración</p></div></section><section class="card"><h2>Por ejercicio</h2><h3>Press banca con barra</h3><p>Serie 1 · 80 kg × 8 repeticiones</p><p>Serie 2 · 80 kg × 7 repeticiones</p><p>Serie 3 · 77,5 kg × 8 repeticiones</p><div class="row"><span>Sentadilla trasera</span><span>3 series</span></div><div class="row"><span>Remo con barra</span><span>3 series</span></div><p class="muted">Fuente: registro manual</p></section><a href="/app/entreno?segmento=sesiones">Volver a sesiones</a></div></main></div>
+<nav class="bottom" aria-label="Navegación inferior"><a href="/app/hoy"><span aria-hidden="true">⌂</span><span>Hoy</span></a><a href="/app/entreno" aria-current="page"><span aria-hidden="true">◇</span><span>Entreno</span></a><a href="/app/progreso"><span aria-hidden="true">▥</span><span>Progreso</span></a></nav><script>
+const stateButtons = document.querySelectorAll('[data-select-state]');
+const viewButtons = document.querySelectorAll('[data-select-view]');
+let state = document.body.dataset.initialState;
+let view = document.body.dataset.initialView || '';
+function show() {
+  document.querySelectorAll('[data-state]').forEach((panel) => {
+    panel.hidden = panel.dataset.state !== state || (panel.dataset.view && panel.dataset.view !== view);
+  });
+  stateButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.selectState === state)));
+  viewButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.selectView === view)));
+}
+stateButtons.forEach((button) => button.addEventListener('click', () => { state = button.dataset.selectState; show(); }));
+viewButtons.forEach((button) => button.addEventListener('click', () => { view = button.dataset.selectView; state = 'empty'; show(); }));
+document.querySelectorAll('[data-view-to]').forEach((button) => button.addEventListener('click', () => { view = button.dataset.viewTo; state = 'empty'; show(); }));
+document.querySelectorAll('[data-theme]').forEach((button) => button.addEventListener('click', () => { document.documentElement.className = button.dataset.theme; }));
+show();
+</script>
+</body></html>

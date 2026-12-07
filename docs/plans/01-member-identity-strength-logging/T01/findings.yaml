@@ -1,0 +1,44 @@
+findings:
+- id: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+  summary: 'The declared web suite cannot run in the isolated checkout: product.yaml
+    runs ''npx vitest run'' without installing dependencies, so vitest.config.ts and
+    every test fail to resolve vitest, @vitejs/plugin-react and jsdom. The suite command
+    must install dependencies first (for example sh -c "npm ci --no-audit --no-fund
+    && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml" with
+    requires node, npm and npx), which changes the verification agreed in the frozen
+    proposal and needs a proposal review.'
+  evidence: 'Local verification of T01/fitos-web at code commit b92262f stayed incomplete
+    for NAV-001 to NAV-006, NAV-010 and phases suite and tokens. Attempt 5e3deaedd4ec4242
+    (attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T01-fitos-web/a802172f95aef0a6a5529127e6779ca3a05c0cafdbe8e4f0458904ff2c859f1d/5e3deaedd4ec4242/suite.log)
+    ran in an isolated checkout without node_modules and reports: Cannot find module
+    ''vitest/config'' and UNRESOLVED_IMPORT for @vitejs/plugin-react. In the task
+    worktree the same command exits 0 with ten tests and exact classname and name
+    in artifacts/web-tests.xml, plus typecheck and build exit 0 (Node 22.23.5; engines
+    require 24 or later). Suite definition: product.yaml in fitos-docs, commit 2035f4c.
+    Direct edits to product.yaml are denied to agents (model section 4.19); adopting
+    a new definition needs --new-verification after the manifest changes.'
+  repo: fitos-web
+  task: T01
+  source: b92262f49b9fdf6818786d369ec6ca5c94d12898
+  affected:
+  - - T01
+    - fitos-web
+  blocks: true
+  actor: Igor Ibañez
+  phase: suite
+- id: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+  summary: NAV-004 verification does not exercise tab navigation or scroll restoration
+  evidence: At tested commit 774beedd3078a10996ef3750b85fde644f8220b0, tests/tab-memory.test.ts
+    calls remember and target directly but does not exercise TabLink, useTabMemory,
+    router.push or window.scrollTo. The reviewed plan requires switching tabs and
+    verifying restored href and scroll after rendering. JUnit attempt c6468833b0f04bf1
+    passed but does not establish that interaction.
+  repo: fitos-web
+  task: T01
+  source: 774beedd3078a10996ef3750b85fde644f8220b0
+  affected:
+  - - T01
+    - fitos-web
+  blocks: true
+  actor: Igor Ibañez
+  phase: tab-state

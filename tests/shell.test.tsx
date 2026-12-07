@@ -1,0 +1,33 @@
+import { render, screen, within } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
+import { Shell } from "../app/shell/Shell";
+import { DESKTOP_WIDTH, MIN_RAIL_HEIGHT, TABLET_WIDTH, shellMode } from "../app/shell/breakpoints";
+import { readFileSync } from "node:fs";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/app/hoy", useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
+test("the_sidebar_lists_the_three_tabs_and_the_profile_opens_ajustes", () => {
+  expect(shellMode(1280, 800)).toBe("sidebar");
+  render(<Shell>Contenido</Shell>);
+  const nav = within(screen.getByRole("navigation", { name: "Navegación lateral" }));
+  for (const [label, href] of [["Hoy","/app/hoy"],["Entreno","/app/entreno"],["Progreso","/app/progreso"]]) expect(nav.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
+  expect(screen.getByRole("link", { name: "Perfil · Ajustes" }).getAttribute("href")).toBe("/app/ajustes");
+});
+test("an_icon_rail_shows_the_three_tabs_from_768_to_1023", () => {
+  expect(shellMode(768, 1024)).toBe("rail");
+  expect(shellMode(1023, 768)).toBe("rail");
+  expect(shellMode(768, 500)).toBe("bottom-bar");
+  render(<Shell>Contenido</Shell>);
+  const nav = within(screen.getByRole("navigation", { name: "Navegación compacta" }));
+  for (const label of ["Hoy", "Entreno", "Progreso"]) expect(nav.getByRole("link", { name: label })).toBeTruthy();
+});
+test("a_bottom_bar_shows_the_three_tabs_below_768", () => {
+  expect(shellMode(390, 844)).toBe("bottom-bar");
+  render(<Shell>Contenido</Shell>);
+  const nav = within(screen.getByRole("navigation", { name: "Navegación inferior" }));
+  for (const label of ["Hoy", "Entreno", "Progreso"]) expect(nav.getByRole("link", { name: label })).toBeTruthy();
+  const css = readFileSync("app/shell/shell.css", "utf8");
+  expect(css).toContain(`min-width: ${TABLET_WIDTH}px`);
+  expect(css).toContain(`max-width: ${DESKTOP_WIDTH - 1}px`);
+  expect(css).toContain(`min-width: ${DESKTOP_WIDTH}px`);
+  expect(css).toContain(`min-height: ${MIN_RAIL_HEIGHT}px`);
+});
