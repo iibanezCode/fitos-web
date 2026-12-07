@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "FitOS" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${geist.variable} ${newsreader.variable}`}>
+    <html lang="es" className={`light ${geist.variable} ${newsreader.variable}`}>
       <body>{children}</body>
     </html>
   );

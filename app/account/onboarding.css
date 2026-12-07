@@ -1,0 +1,5 @@
+.onboarding h2 { font: 500 24px/1.2 var(--font-display); }
+.onboarding label { display: block; font-weight: 600; }
+.onboarding input { width: 100%; min-height: 44px; margin: var(--space-sm) 0 var(--space-md); padding: var(--space-sm); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-primary); font: inherit; }
+.onboarding [aria-invalid="true"] { border-color: var(--danger); }
+.onboarding [role="alert"] { color: var(--danger); }
