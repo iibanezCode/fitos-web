@@ -1,0 +1,18 @@
+findings:
+- id: fitos-web-T05-Fed32dac134aa4e579071a0ffcfede5de
+  summary: Session finish remains a T06 producer dependency
+  evidence: Current fitos-backend c2ec7a4e642dbbc3fda81e2f853c8294b73da1bf app/workouts/router.py
+    exposes draft GET/POST/PUT/DELETE only. The reviewed T05 web plan calls the pinned
+    contract POST /sessions/draft/finish; the producer endpoint and completion validation
+    belong to T06. T05 tests use the contracted response. End-to-end finish remains
+    unavailable until T06 backend is integrated; draft start/save/resume/conflict
+    routes are present.
+  repo: fitos-web
+  task: T05
+  source: dcaea3806856a46e24a4a175938cbc56fa5a3cc5
+  affected:
+  - - T05
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: conflict
