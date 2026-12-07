@@ -1,0 +1,271 @@
+regression:
+- NAV-005
+- NAV-010
+- HIS-001
+- HIS-004
+- SES-010
+phases:
+- id: progress_client
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/progress-api.md
+  - contracts.lock
+  - app/progress/types.ts
+  - app/progress/api.ts
+  - app/progress/format.ts
+  - tests/progress-api.test.ts
+  tests:
+  - tests/progress-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-api.test.ts
+    name: the_client_calls_the_progress_routes
+- id: progreso
+  review_depends_on:
+  - progress_client
+  changes_data: false
+  paths:
+  - app/progress/WeeklyProgress.tsx
+  - app/progress/progress.css
+  - app/app/progreso/page.tsx
+  - tests/progreso.test.tsx
+  - tests/his.test.ts
+  tests:
+  - tests/progreso.test.tsx
+  - tests/his.test.ts
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: the_weekly_figures_count_the_week_s_sessions
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: progreso_shows_the_weekly_segment
+- id: hoy
+  review_depends_on:
+  - progress_client
+  changes_data: false
+  paths:
+  - app/today/Today.tsx
+  - app/today/today.css
+  - app/app/hoy/page.tsx
+  - tests/hoy.test.tsx
+  - tests/nav.test.ts
+  tests:
+  - tests/hoy.test.tsx
+  - tests/nav.test.ts
+  - tests/design-gates.test.ts
+  - tests/tokens.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_lists_today_s_completed_sessions
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_shows_the_empty_state_before_any_session
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_says_there_are_no_sessions_today
+verification_parts:
+- case: HIS-005
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: the_weekly_figures_count_the_week_s_sessions
+- case: HIS-012
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: progreso_shows_the_weekly_segment
+- case: NAV-007
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_shows_the_empty_state_before_any_session
+- case: NAV-008
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_says_there_are_no_sessions_today
+- case: NAV-009
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_lists_today_s_completed_sessions
+schema: 1
+repo: fitos-web
+task: T08
+proposal: 01-member-identity-strength-logging
+revision: eaa917881fb6ec21701321efd6497b105f36bff4
+base: c5215ae4c57875535665d0e823bbc402b2ef62da
+agreement: 8cccbe2fc702da3a2f8171340af14ce1e8bfa2bc0acca920bc41535fd44b035f
+task_definition:
+  id: T08
+  repo: fitos-web
+  title: Progreso and Hoy
+  cases:
+  - HIS-005
+  - HIS-012
+  - NAV-007
+  - NAV-008
+  - NAV-009
+  depends_on:
+  - T07
+review:
+  reason: Clarify the auth contract and include web password recovery; accredit the
+    existing producer
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: shared contract changed
+    source: derived
+  - task: T02
+    repo: fitos-web
+    reason: shared contract changed; task definition changed
+    source: derived
+  - task: T03
+    repo: fitos-backend
+    reason: depends on affected task T02
+    source: derived
+  - task: T03
+    repo: fitos-web
+    reason: depends on affected task T02
+    source: derived
+  - task: T04
+    repo: fitos-backend
+    reason: depends on affected task T03
+    source: derived
+  - task: T04
+    repo: fitos-web
+    reason: depends on affected task T03
+    source: derived
+  - task: T05
+    repo: fitos-backend
+    reason: depends on affected task T04
+    source: derived
+  - task: T05
+    repo: fitos-web
+    reason: depends on affected task T04
+    source: derived
+  - task: T06
+    repo: fitos-backend
+    reason: depends on affected task T05
+    source: derived
+  - task: T06
+    repo: fitos-web
+    reason: depends on affected task T05
+    source: derived
+  - task: T07
+    repo: fitos-backend
+    reason: depends on affected task T06
+    source: derived
+  - task: T07
+    repo: fitos-web
+    reason: depends on affected task T06
+    source: derived
+  - task: T08
+    repo: fitos-backend
+    reason: depends on affected task T07
+    source: derived
+  - task: T08
+    repo: fitos-web
+    reason: depends on affected task T07
+    source: derived
+  - task: T09
+    repo: fitos-backend
+    reason: depends on affected task T02; shared contract changed; task added in review
+    source: derived
+  decisions:
+  - finding: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+    decision: resolved
+  - finding: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+    decision: resolved
+  - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
+    decision: resolved
+state: planned
+dependencies:
+  T07:
+    repo: fitos-web
+    commit: eb25e6f5f3c3d71a9d72f841e401110f9738b5ae
+    tested: e12af766c84db87929840ba9ea3a51a17fb4c156
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (all three phases and shared context)
+  - request.json inputs, pinned base c5215ae and contract table
+  - propose.yaml T08/fitos-web task, points HIS-005, HIS-012, NAV-007, NAV-008, NAV-009
+    and regression cases
+  - spec-deltas delta_NAV.md and delta_HIS.md, decisions.md D07/D13/D17/D18/D20
+  - contracts/progress-api.md and history-api.md
+  - docs/hoy-dashboard.md and concept-03 / manifest.json
+  - 'pinned fitos-web code: contracts.lock, tests/nav.test.ts, tests/his.test.ts,
+    hoy/progreso pages, history api/format/SessionHistory, SegmentedControl, ProfileProvider,
+    destinations, vitest config, design-gates and tokens tests'
+  evidence:
+  - 'Test links: HIS-005 -> tests/his.test.ts the_weekly_figures_count_the_week_s_sessions
+    and NAV-009 -> tests/nav.test.ts hoy_lists_today_s_completed_sessions match the
+    names fixed in propose.yaml; HIS-012, NAV-007, NAV-008 are manual with no fixed
+    name and each has its own automated link; phase test_links and verification_parts
+    agree.'
+  - 'Every file named in each Markdown phase section is in that phase''s YAML paths
+    (progress_client: contract, lock, types, api, format, test; progreso: WeeklyProgress.tsx,
+    progress.css, page, progreso test, his.test.ts; hoy: Today.tsx, today.css, page,
+    hoy test, nav.test.ts). review_depends_on is justified: hoy and progreso share
+    no file, both build on progress_client.'
+  - 'Base claims verified at c5215ae: hoy and progreso pages are only an h1; contracts.lock
+    lists auth, profile, routines, session, history (no progress); concept-03 and
+    concept-08 exist and the manifest has nine concepts; nav.test.ts has a single
+    test the_segment_is_addressable_by_url that imports only SegmentedControl (which
+    imports next/link) and has no vi.mock; his.test.ts mocks next/navigation (useRouter)
+    and ProfileProvider (useProfile/useUnits fixed kg, Europe/Madrid) at file level;
+    HistoryError, call(), formatVolume/formatDuration/routineName exist as described;
+    SessionHistory waits for ready/error and falls back to Europe/Madrid and kg; entreno
+    segment URL and sesiones/[id] route exist; destinations already link both tabs.'
+  - 'Contract: progress-api.md sha256 a7592747...f823 equals the pinned value at b8d757e,
+    at the proposal revision and in the working tree; revision b8d757e matches propose.yaml
+    and the other web contract entries.'
+  - 'Scope: all phases changes_data false and the web only issues GETs; no ?rango,
+    target, streak or new route; Hoy empty-state uses history.list first page per
+    D18; the shortcut Crear tu primera rutina follows NAV-R03.'
+  - 'Non-blocking observation: hoy-dashboard.md''s propose-01 staging includes a Spanish
+    date and time-based greeting in the Hoy header, while the plan header shows only
+    the session count and records only ''no greeting by name'' as the deviation (the
+    concept shows ''Buenos días''). Implementer is told explicitly what to build,
+    so it does not block, but the design-gate deviation note is narrower than the
+    actual omission.'
+  conclusion: 'The plan covers the reviewed scope for T08/fitos-web: each case has
+    an explicit automated link with correct names, phases and paths are consistent,
+    base-code claims are true, the contract revision and hash are correct, and no
+    persisted-data change is undeclared. Inspection was by reading the pinned code
+    and docs; tests were not executed.'
+phase_reviews:
+  progress_client:
+    fingerprint: f65c682c39233e7ea65ef555ab0e7f18fcb6207fbf10b4b60be713dca94af575
+    review: *id001
+  progreso:
+    fingerprint: 53b26d6f0a3422ca735293229bb81e987be3084c00f91c7b264515a949aa53af
+    review: *id001
+  hoy:
+    fingerprint: c3d40863f64154ed134ef50e6f2959f60aa9a919b0062983634cce1ec40560ac
+    review: *id001
+markdown_sha256: d6842e92c6a11d13295016e9a98b3ea4984795b1ecb3c6ddc641b6ecfcaa6d14
+completed_phases: []
