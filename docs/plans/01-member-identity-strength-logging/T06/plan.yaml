@@ -183,7 +183,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T05:
     repo: fitos-web
@@ -223,4 +223,84 @@ phase_reviews:
     fingerprint: 1b8fee25b6e8bf7c6968771a8ce1d63fdf5046fc797e53defd993ac7b43d2997
     review: *id001
 markdown_sha256: 9e757992a505f96adbb7e2dd982cb9b3b6717a83e9118069244a5a0c35133770
-completed_phases: []
+completed_phases:
+- editing
+- last_time
+- finish
+plan_check:
+  tested: 7bc81be805770a08852d7bf088ca308ed399f64f
+  markdown_sha256: 9e757992a505f96adbb7e2dd982cb9b3b6717a83e9118069244a5a0c35133770
+  review:
+    examined:
+    - Reviewed plan.md artifact sha256 9e757992a505f96adbb7e2dd982cb9b3b6717a83e9118069244a5a0c35133770
+      for editing, last_time and finish
+    - Tested commit 7bc81be805770a08852d7bf088ca308ed399f64f and its source and test
+      changes from pinned base
+    - Pinned default suite attempt f20323fc062c40aa and case-linked tests
+    evidence:
+    - 'Editing: logger-state.ts adds immutable add-set, move, remove and add actions;
+      SessionLogger.tsx uses stable row keys, picker and named controls. tests/ses.test.ts
+      covers zero-load copying, exact reordered PUT array and coalescing structural
+      edits behind an in-flight save; session-logger.test.tsx covers picker failure
+      and retry.'
+    - 'Last time: api.ts uses encoded same-origin GET with credentials and no-store;
+      SessionLogger.tsx caches per visible id, retries failures and ignores stale
+      removed results. session-api.test.ts and session-logger.test.tsx cover 200,
+      204, errors and stale responses.'
+    - 'Finish: SessionLogger.tsx gates finish on save state, shows returned duration,
+      sets and volume, retains draft for 422 and uses conflict path for 409; api.ts
+      parses error detail. tests/ses.test.ts and session-conflict.test.tsx cover summary,
+      validation, conflict and save race.'
+    - The pinned default suite completed with a JUnit report against tested commit
+      7bc81be; independent Dockerfile build and typecheck succeeded, and the full
+      web suite passed 124 tests across 34 files. No persisted web store or migration
+      changed.
+    conclusion: The tested implementation and automated coverage match the reviewed
+      three-phase plan. No unresolved finding remains; Compose and browser validation
+      remain assigned to delivery.
+tested: 7bc81be805770a08852d7bf088ca308ed399f64f
+configuration_specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+local_attempts:
+- attempt: f20323fc062c40aa
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 7bc81be805770a08852d7bf088ca308ed399f64f
+    contracts:
+      contracts:
+        session-api:
+          path: session-api.md
+          revision: b8d757e6a65bae59cfc8de8db0ac151b9b1e4b3a
+          sha256: bea6e634fcb1bf71cc475505b32e6e68a198dde447d93764159ac8c574562c7d
+      points:
+        SES-010/task-part: 4ea8c4a79461565364edd0b9679e88b5973af465c965b0606f09a643dbcbdbee
+        SES-017/task-part: 236a40fe890ccdc30716be3f1d1044195cd2959b79dd083997e7bad236395506
+        SES-018/task-part: eba64b9924a7c4a480ffbfcb91fc061cf908562891bcfdcb8d58ab163ce2bba8
+        TASK/phase-editing: 2eb5a7647861c61e01dd5c021b1ba555b715e5941039c1e0bd9eef2ed2978abe
+        TASK/phase-last_time: 0cc8c3f22f53d9ea49521a4a97d492d31ca6fa13c5c20b4c541c4b99fd7e1fed
+        TASK/phase-finish: 50108ea7ff65775683398b016ae80ea47597d718db69f17b67ced1cb98acd087
+    environment: {}
+  reports:
+    junit-0.xml: ceaa364b3d92c6f73a82d0a9a7599a40713815a446078a8dd7dd5afc3eb9d769
+  log: 51a1c791dec88cc8052ef3efeabbcf7df0616bc056bfe645d68ae5ed2396993a
+  specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T06-fitos-web/6acabfd82960bd75d78ef7b5d1357de23d7f118025810f5916d98b0cda97f9b3/f20323fc062c40aa
