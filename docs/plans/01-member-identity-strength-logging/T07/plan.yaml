@@ -169,7 +169,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T06:
     repo: fitos-web
@@ -222,3 +222,93 @@ markdown_sha256: 64e805b0525f17cd7557b621e409dc3f85e4f66dfa3522990cf13950625b82d
 completed_phases:
 - detail_delete
 - list
+- history_client
+plan_check:
+  tested: e12af766c84db87929840ba9ea3a51a17fb4c156
+  markdown_sha256: 64e805b0525f17cd7557b621e409dc3f85e4f66dfa3522990cf13950625b82df
+  review:
+    examined:
+    - request.json (assess_plan) and attached plan.md
+    - roles.md and dsdd-implement assessment paragraph
+    - git diff 6ee9f4a..e12af766 (18 files) for app/history/*, entreno page and [id]
+      page, contracts, lock, tests
+    - ConfirmDelete diff 9504569..e12af766
+    - contracts/history-api.md in fitos-docs at b8d757e
+    - app/shell/Shell.tsx focused-flow behaviour
+    evidence:
+    - 'Gap 1: session-detail tests assert 401 on DELETE shows link Iniciar sesión
+      to /login, no ''Reintentar eliminación'' button, dialog stays, replace not called;
+      csrf_failed alert contains ''Recarga la página'', dialog stays, no replace;
+      generic failure keeps dialog with alert and retry, retry hits 404 and replaces,
+      remove called twice. ConfirmDelete now omits the confirm button on 401 (previously
+      only disabled, so queryByRole was vacuous-prone); fix is correct, no other behaviour
+      changed.'
+    - 'Gap 2: his.test deleting_a_session_needs_confirmation focuses the trigger,
+      opens, checks Cancelar focused, clicks Cancelar and asserts activeElement===trigger,
+      reopens, fires Escape on the dialog and asserts activeElement===trigger, fetch
+      never called until the single DELETE with CSRF header and replace to the list.'
+    - 'Gap 3: detail_keeps_the_bottom_navigation_visible renders SessionDetail inside
+      the real Shell and asserts the bottom navigation exists and .shell.focused is
+      absent; Shell adds ''focused'' and removes BottomBar only when FocusedFlow context
+      is set, so the check is real.'
+    - 'Gap 4: history_waits_for_profile_before_grouping asserts loading status, list
+      not called and no h3 while profile loading, then one list call after ready and
+      date 7 dic 2026 (Madrid, not UTC); fallback test with profile error asserts
+      Madrid date and ''1 series · 100 kg''; lb test asserts ''220.5 lb''; 401 login
+      link without ''Volver a cargar'' on list and detail.'
+    - HIS-001 test name finished_sessions_are_listed_newest_first and HIS-004 deleting_a_session_needs_confirmation
+      are exact in tests/his.test.ts; history-api link test file exists.
+    - contracts/history-api.md is byte-identical (cmp) to fitos-docs copy, sha256
+      a57781c3...fd0 matches contracts.lock entry with revision b8d757e6a65bae59cfc8de8db0ac151b9b1e4b3a.
+    - history.css uses only var(--token) colors, no hex/rgb/hsl literals in diff.
+      Changed files are all within declared phase paths plus the docs/plans T07 plan
+      records; no AI attribution in diff or commit messages (author Igor Ibañez).
+    - 'Ran the four test files in the worktree: 4 files, 18 tests passed; worktree
+      left clean.'
+    conclusion: The implementation covers history_client, list and detail_delete and
+      the previous four test gaps are genuinely closed. No missing work or deviations.
+tested: e12af766c84db87929840ba9ea3a51a17fb4c156
+configuration_specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+local_attempts:
+- attempt: 0c66c7a2933d47c5
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: e12af766c84db87929840ba9ea3a51a17fb4c156
+    contracts:
+      contracts:
+        history-api:
+          path: history-api.md
+          revision: b8d757e6a65bae59cfc8de8db0ac151b9b1e4b3a
+          sha256: a57781c314c1b1c3365197ea252811f5229d8a03d4cd51bd74df70ea6bf40fd0
+      points:
+        HIS-001/task-part: 77af7d96d2d1be69192956ddb6370829663bcc0bd94725b45879f0222d9280bf
+        HIS-004/task-part: e67d2ac68d5aa4ab56e0c274a316d6c8151c6e9007c3ae58d07c57523347c31e
+        TASK/phase-history_client: f6d3177f60187049da54103cb732e8f8afd0333bd50820e0f22488c0b49225a6
+        TASK/phase-list: 93509e4ff69309da7bae4e05ca26e40b83ee417c1d99cde996fa8edaaca4bf08
+        TASK/phase-detail_delete: 507863cc2931b1a19deb5224597a920b2b2c8fcbd925edc076a04c542c599813
+    environment: {}
+  reports:
+    junit-0.xml: 7e5ca2c7c425d960ccb1adf821a074cbb0b38ffdee5394e096c3a30c1a36c4a2
+  log: f8ebfb3a31e7314b431894172d01372ddc0d6042452e3f4e8c928ed2524c7913
+  specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T07-fitos-web/d5ca8f300da3884e9a62670bfc77525112b696a8f22ff371b2913067bc54a2af/0c66c7a2933d47c5
