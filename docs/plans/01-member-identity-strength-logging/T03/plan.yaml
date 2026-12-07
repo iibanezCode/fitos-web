@@ -363,7 +363,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T02:
     repo: fitos-web
@@ -484,4 +484,129 @@ phase_reviews:
     fingerprint: 92dde9602ecc4fb9b67c6a33af32f92d2a7e09d12cfe6be596caa019a8fdfe9e
     review: *id002
 markdown_sha256: 14ba4be0878a9343f10d31808801bfeeef54c6eb74958829d70b45658a6aedbe
-completed_phases: []
+completed_phases:
+- foundation
+- onboarding
+- settings-shell
+- profile
+- preferences
+- security
+- privacy
+- accessibility
+plan_check:
+  tested: 9dc5f8375ff9d39a98015ede4d4c06f2e591bfd6
+  markdown_sha256: 14ba4be0878a9343f10d31808801bfeeef54c6eb74958829d70b45658a6aedbe
+  review:
+    examined:
+    - 'Reviewed plan.md artifact sha256 14ba4be0878a9343f10d31808801bfeeef54c6eb74958829d70b45658a6aedbe:
+      audit, decisions, verification parts and all eight phases'
+    - 'Tested commit 9dc5f8375ff9d39a98015ede4d4c06f2e591bfd6 and its diff from f06d9b4:
+      account client, provider, units, WeightField, SessionGuard, Shell, layouts,
+      onboarding, Ajustes routes, forms, CSS and all task tests'
+    - 'Suite attempt f70adf1409a9403b: pinned candidate and contract inputs, complete
+      flag, suite.log and junit-0.xml'
+    - ACC-001, ACC-003, ACC-007, ACC-008, ACC-009, ACC-010 and ACC-013 proposal cases
+      and immutable profile-api contract copy/lock
+    evidence:
+    - 'Foundation: typed /api/me client sets same-origin/no-store, reads CSRF on mutations,
+      retains status and codes, supports flat/wrapped profile saves and ignores preferences
+      PUT body before GET. Tests cover each route/method/body, CSRF, 204, empty preferences
+      success, network and 401/403/404/422 errors. Unit tests show 45 lb to 20.412
+      kg and back. Provider tests cover stable guard load, route survival, deduplication,
+      clear invalidating late results and light reset on unmount.'
+    - 'Onboarding: outside-shell /onboarding route reuses AuthFrame, checks session,
+      redirects completed/unauthenticated members and offers retry. SessionGuard strictly
+      checks onboarded false and retains generation/key protection. Tests cover missing
+      flag, stale checks, whitespace, 422/network errors, duplicate submits and saved-state
+      navigation after failed reread. ACC-003 tests cover empty, invalid, offset,
+      alias, throwing and valid browser zones plus one Madrid retry. Existing AUT-007/session
+      fixture edits are limited to onboarded=true for the changed gating expectation.'
+    - 'Settings shell/profile: only four built sections are linked using Next Link;
+      settings error/retry does not remove navigation. Profile exposes name, zone,
+      kg/lb and read-only locale; timezone changes require the recalculation dialog
+      before PUT. Tests cover prefill, cancel/confirm, keyboard trap/Escape, cancellation
+      focus restoration, direct name/unit saves, error retention and units propagation.'
+    - 'Preferences/security/privacy: explicit theme save applies the re-read profile
+      and a fresh dark profile is applied; failed save keeps light. Password tests
+      assert request shape, success clearing, session reload/current-session retention,
+      wrong password versus CSRF/422/401 handling and duplicate prevention. Revoke
+      tests cover 204 and 404; current session has no revoke control. All four privacy
+      entries are explicitly unavailable and have no active control.'
+    - 'Accessibility/regression: semantic labels, associated field errors, live saved
+      feedback, pending disabling and dialog keyboard behavior are exercised. Historical
+      navigation, shell, focused-flow, tab-memory, auth, health, token and design-gate
+      tests remain in the full suite. DOM tests do not certify visual contrast, responsive
+      appearance or real browser session behavior.'
+    - Isolated attempt f70adf1409a9403b contains 76 JUnit cases with zero failures/errors.
+      Every exact classname/name in all eight phase links and all seven task contributions
+      is present and passing. Contract hash remains b112f58e95bf9f4966859e9f5c800baf1b3dc45eacdcf8841e5f8425f66ba8cc.
+      Task checkout is clean and HEAD is the tested commit.
+    - 'Technical check: Dockerfile build ran next build and tsc --noEmit successfully
+      on Node 24, producing image manifest ecebf53bf6b23a5828cf4d43f00b69e784247b74c9dce6e187dc2eafa65ed847.
+      The configured host suite itself ran on Node 22.23.5 and logged the preexisting
+      engine warning; the Docker check covers the repository''s required build environment.
+      No persisted web data, localStorage or migration was added.'
+    conclusion: 'The tested implementation covers all eight reviewed phases and the
+      seven automated web task contributions. All pinned local suite links pass and
+      the required Docker build/typecheck pass. No blocking implementation finding
+      was identified. Limits remain as explicitly planned: backend persistence and
+      revocation enforcement are not established by mocked web tests; Compose product
+      flows, full visual/accessibility checks and acceptance of the onboarding/settings
+      concepts belong to delivery. The known frozen contract omissions and initial
+      light theme flash remain the reviewed plan''s stated boundaries.'
+    data_changes: []
+tested: 9dc5f8375ff9d39a98015ede4d4c06f2e591bfd6
+configuration_specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+local_attempts:
+- attempt: f70adf1409a9403b
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 9dc5f8375ff9d39a98015ede4d4c06f2e591bfd6
+    contracts:
+      contracts:
+        profile-api:
+          path: profile-api.md
+          revision: b8d757e6a65bae59cfc8de8db0ac151b9b1e4b3a
+          sha256: b112f58e95bf9f4966859e9f5c800baf1b3dc45eacdcf8841e5f8425f66ba8cc
+      points:
+        ACC-001/task-part: c35812b9eae2607a333ce577a3d455ebe38bad3617c475fb72172594b95d1e9c
+        ACC-003/task-part: baebd995da05d1436d454a026c6c6245d50910e430bb51f9a27bb9acb5e69500
+        ACC-007/task-part: 4de34b9e51823006f468c9032937bfaa54d0114a8efaeefb3b5b03ccd49f5f6f
+        ACC-008/task-part: 27f091929a99b0ac12ef3e5dc7adbffa9caf1995360610298ab1ea4ba6d96382
+        ACC-009/task-part: ec09b4d22ec98e66a3fd7f3ec5500a3f991ec52b7ff95686ac752a5736a7aa50
+        ACC-010/task-part: 1436c58091f8ed2ee6ebd22d23223025837657e8e402d800875ce6001635533d
+        ACC-013/task-part: 09c80515e0246106dc509cd8678ab4b0a86e27937077059334ad1c615a667ed1
+        TASK/phase-foundation: 30dacc83bab560a29013109c5303e02e32a11a8d61d8fb0b096036d3e92914b6
+        TASK/phase-onboarding: 1009d773b74435d0b94f689718131e4d2c3adeca7f0cbf7e143ee8ca33e9f3bd
+        TASK/phase-settings-shell: c9e05e89479b385c48239e82133bd1f39fbe823bb8e3f6a61fcd3ec9a9686c5c
+        TASK/phase-profile: 32e0b07d57c8df6aade2b0990625b250f0d681e3a3deebeac6ed672d4eb9f482
+        TASK/phase-preferences: a25aef7d4e4bb7383ca8e52ad27cc01630d6b78a69f0a817db7efa94b9bf911b
+        TASK/phase-security: 0df906b3b56148aebedf768f199f14a9403e768a9b7db452b1cc50aceadf822a
+        TASK/phase-privacy: d81986375981f265018189f020b14464d103211212425f34343179b46ed33d37
+        TASK/phase-accessibility: 540ce2da5a5a34458435690b4caa82f28a5adf81883e6a411ef70773cd3b4955
+    environment: {}
+  reports:
+    junit-0.xml: b5b2fa81cef3d97c25160025b189d308005a57f7e8d59ca2f8db007b1fcf1b1e
+  log: 39c839ef65a33bb4e401d2a89298eae6965d4b1b556bc6bda115e2da668bee30
+  specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T03-fitos-web/60d2a5b15c3871e65adef1af71dd9f3bbe244a855e0ccbdc200a2a211455fdfe/f70adf1409a9403b
