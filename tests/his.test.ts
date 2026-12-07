@@ -18,9 +18,9 @@ test('finished_sessions_are_listed_newest_first',async()=>{
 test('deleting_a_session_needs_confirmation',async()=>{
  vi.spyOn(history,'get').mockResolvedValue({id:'s',started_at:'2026-12-07T10:00:00Z',routine_name:'Fuerza',duration_s:60,exercises:[]});
  document.cookie='fitos_csrf=token%20csrf';const fetcher=vi.fn().mockResolvedValue(new Response(null,{status:204}));vi.stubGlobal('fetch',fetcher);
- render(createElement(SessionDetail,{id:'s'}));fireEvent.click(await screen.findByRole('button',{name:'Eliminar sesión'}));expect(fetcher).not.toHaveBeenCalled();expect(screen.getByRole('button',{name:'Cancelar'})).toBe(document.activeElement);
- fireEvent.click(screen.getByRole('button',{name:'Cancelar'}));expect(fetcher).not.toHaveBeenCalled();
- fireEvent.click(screen.getByRole('button',{name:'Eliminar sesión'}));fireEvent.keyDown(screen.getByRole('dialog'),{key:'Escape'});expect(fetcher).not.toHaveBeenCalled();
+ render(createElement(SessionDetail,{id:'s'}));const trigger=await screen.findByRole('button',{name:'Eliminar sesión'});trigger.focus();fireEvent.click(trigger);expect(fetcher).not.toHaveBeenCalled();expect(screen.getByRole('button',{name:'Cancelar'})).toBe(document.activeElement);
+ fireEvent.click(screen.getByRole('button',{name:'Cancelar'}));expect(trigger).toBe(document.activeElement);expect(fetcher).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Eliminar sesión'}));fireEvent.keyDown(screen.getByRole('dialog'),{key:'Escape'});expect(trigger).toBe(document.activeElement);expect(fetcher).not.toHaveBeenCalled();
  fireEvent.click(screen.getByRole('button',{name:'Eliminar sesión'}));fireEvent.click(screen.getByRole('dialog').querySelector('button:last-of-type')!);
  await waitFor(()=>expect(fetcher).toHaveBeenCalledTimes(1));expect(fetcher.mock.calls[0][0]).toBe('/api/sessions/s');expect(fetcher.mock.calls[0][1]).toMatchObject({method:'DELETE',credentials:'same-origin',cache:'no-store',headers:{'X-CSRF-Token':'token csrf'}});expect(replace).toHaveBeenCalledWith('/app/entreno?segmento=sesiones');
 });

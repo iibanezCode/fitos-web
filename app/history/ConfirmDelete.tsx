@@ -8,6 +8,6 @@ export function ConfirmDelete({name,busy,error,onCancel,onConfirm}:{name:string;
  return <dialog ref={dialog} className="history-confirm" aria-modal="true" aria-labelledby={title} onCancel={e=>{e.preventDefault();if(!busy)onCancel();}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();if(!busy)onCancel();}if(e.key==='Tab'){const nodes=dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');if(!nodes?.length){e.preventDefault();return;}const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}}>
   <h2 id={title}>Eliminar sesión</h2><p>¿Eliminar {name}? Esta sesión dejará de aparecer en el historial, en «Última vez» y en las cifras semanales.</p>
   {error!=null&&<p role="alert">{historyMessage(error)} {error instanceof HistoryError&&error.status===401&&<Link href="/login">Iniciar sesión</Link>}</p>}
-  <button ref={first} disabled={busy} onClick={onCancel}>Cancelar</button><button className="history-danger" disabled={busy||error instanceof HistoryError&&error.status===401} onClick={onConfirm}>{busy?'Eliminando…':error?'Reintentar eliminación':'Eliminar sesión'}</button>
+  <button ref={first} disabled={busy} onClick={onCancel}>Cancelar</button>{!(error instanceof HistoryError&&error.status===401)&&<button className="history-danger" disabled={busy} onClick={onConfirm}>{busy?'Eliminando…':error?'Reintentar eliminación':'Eliminar sesión'}</button>}
  </dialog>;
 }
