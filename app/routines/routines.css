@@ -1,0 +1,19 @@
+.routines { max-width: 64rem; margin-inline: auto; color: var(--text-primary); }
+.routines header, .routine-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.routines h1, .routines h2, .routines h3 { overflow-wrap: anywhere; }
+.routines p { color: var(--text-secondary); }
+.routine-list { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.routine-card { padding: 1.25rem; margin-block: 1rem; border: 1px solid var(--border-subtle); border-radius: 1rem; background: var(--surface-card); }
+.routines button, .routines a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: .65rem 1rem; border-radius: .75rem; color: var(--action-text); }
+.routines button { cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface-card); font: inherit; }
+.routines .routine-primary { background: var(--action-primary); color: var(--on-action); text-decoration: none; }
+.routines button:disabled { opacity: .55; cursor: default; }
+.routines :is(button,a,input,textarea):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.routines label { display: grid; gap: .5rem; margin-block: 1rem; }
+.routines input, .routines textarea { min-height: 44px; width: 100%; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: .5rem; padding: .75rem; background: var(--surface-card); color: var(--text-primary); font: inherit; }
+.routines [role=alert] { color: var(--danger); }
+.exercise-picker { position: fixed; inset: 0; margin: 0; max-width: none; width: 100%; height: 100dvh; max-height: none; box-sizing: border-box; overflow: auto; z-index: 100; border: 0; padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom)); background: var(--bg-canvas); }
+.exercise-picker .routine-list button { width: 100%; justify-content: flex-start; }
+.exercise-picker::backdrop, .routine-discard::backdrop { background: var(--surface-sunken); opacity: .8; }
+.routine-discard { position: fixed; inset: 0; margin: auto; z-index: 110; max-width: calc(100vw - 3rem); padding: 1.5rem; background: var(--surface-raised); color: var(--text-primary); border: 2px solid var(--border-strong); border-radius: 1rem; }
+@media (min-width: 768px) { .routine-editor { max-width: 48rem; } .exercise-picker { padding: 2rem max(2rem, calc((100vw - 48rem) / 2)); } }
