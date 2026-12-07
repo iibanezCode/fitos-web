@@ -234,7 +234,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T03:
     repo: fitos-web
@@ -292,4 +292,118 @@ phase_reviews:
     fingerprint: 1c7fa422088cfe9dadd35f9c0568e7381feb2c47de1c5deb57e1f30b8dc49d52
     review: *id002
 markdown_sha256: e2bc86de7bad8febc4f1708952a29ed17fdc71df3cca6b7445c57f3723b3dc81
-completed_phases: []
+completed_phases:
+- client
+- list
+- editor
+- accessibility
+plan_check:
+  tested: 1a311383719cf79e04b72abd4bf91e66360774d8
+  markdown_sha256: e2bc86de7bad8febc4f1708952a29ed17fdc71df3cca6b7445c57f3723b3dc81
+  review:
+    examined:
+    - 'Implementation-check request inputs: tested 1a311383719cf79e04b72abd4bf91e66360774d8,
+      integration base 7fec432cbeaa95332d8cbe17fbe5d65d22763166, all client/list/editor/accessibility
+      phases and task-part links.'
+    - Reviewed plan.md artifact, SHA256 e2bc86de7bad8febc4f1708952a29ed17fdc71df3cca6b7445c57f3723b3dc81,
+      read during implementation and hash checked against the assessment artifact.
+    - 'Pinned Git sources and diff: contracts and lock; routine API/types; Entreno
+      and all new routes; RoutineList, RoutineDetail, editor reducer, RoutineEditor,
+      ExercisePicker and routines.css; all five new test files.'
+    - 'Persisted default-suite attempt 253c1d8a1df244c7: suite.log and junit-0.xml
+      under the task verification 979bf2827b3c575c8b392b3bdd6141fca7b3565827072551af6d2f9e6e40b15c.'
+    - Existing TabLink/useTabMemory/Shell integration and producer fd0c266 routines
+      router/schemas/service; recorded nonblocking finding fitos-web-T04-F9a16178f016a4cf2b188ee939484298b.
+    evidence:
+    - 'Client: immutable contract copy/lock match the requested routines-api revision
+      and hash. API uses same-origin /api routes, encoded ids/query, no-store, mutation
+      CSRF cookie header, wrapped/flat routine unwrapping, empty/204 handling, own
+      status/code errors and catalog-name fallback. routines-api tests cover all five
+      request shapes, 401/403/404/422, network and empty success bodies; RTN-004 asserts
+      ordered create payload and both response envelopes.'
+    - 'List: Entreno preserves the segment resolver and existing Sesiones heading,
+      with the Rutinas list rendered only for its segment. Routine summaries retain
+      server order and expose loading/empty/error/retry/expired-session states. Detail
+      resolves exercise names, displays ordered targets and notes, recovers from missing
+      routines and offers only Editar. The dedicated list suite and RTN-010 test pass;
+      routes compile in the Docker production build.'
+    - 'Editor: reducer retains ordered exercise and target state across steps; UI
+      supports name/notes, add, remove, up/down, duplicate flags, integer-minimum
+      targets and final review. RTN-009 exercises three picker additions, a move,
+      a removal and edited targets/notes, then asserts the exact final create body.
+      Editor tests cover overlapping search responses, server 422/retry with retained
+      form, clean-after-save, POST followed by PUT with returned id, synchronous double
+      submit suppression, no-id success and edit loading/retry/404.'
+    - 'Navigation guard: capture-phase listener intercepts same-origin internal links
+      and logout while dirty, confirms through a modal and replays the original click
+      under a ref bypass; beforeunload is guarded only while dirty. The named navigation
+      test uses actual TabLink and useTabMemory, verifies a single router.push and
+      remembered editor path, cancellation of the editor back link, and a single logout
+      callback after confirmation.'
+    - 'Accessibility: native modal dialogs with cancellation and focus trapping/restoration;
+      labelled inputs and reorder/removal controls; live save/error status; token-based
+      light/dark styling, minimum 44px controls and responsive breakpoint. The named
+      a11y test checks accessible controls and picker focus on open, Tab wrapping,
+      Escape and selection. Existing token and design-gate suites pass. No persisted
+      web state was introduced.'
+    - Persisted JUnit reports 97 tests in 29 suites, failures=0 and errors=0, including
+      every phase link and RTN-004/009/010 task part plus navigation, tab-memory,
+      account, auth, shell, design and token regressions. suite.log records the host
+      Node 22 engine warning; the final Dockerfile build independently passed production
+      compilation and typecheck under its required Node 24 image (fitos-web-t04-check
+      image ac643630d4d4ede0b9086305f09d6ee74af24d624a20f368fe39a466245a89f0).
+    conclusion: 'The tested changes implement all four reviewed phases and the three
+      assigned case contributions within the approved paths. Required automatic links
+      pass in the pinned local attempt; no blocking implementation finding remains.
+      Assessment is limited to examined code and automated evidence: browser back/forward
+      protection and POST retry idempotency retain the explicitly reviewed limitations,
+      and Compose/manual product and visual validation remain delivery work. Producer-only
+      persistence/ownership/order invariants are not claimed by mocked web tests.'
+    data_changes: []
+tested: 1a311383719cf79e04b72abd4bf91e66360774d8
+configuration_specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+local_attempts:
+- attempt: 253c1d8a1df244c7
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 1a311383719cf79e04b72abd4bf91e66360774d8
+    contracts:
+      contracts:
+        routines-api:
+          path: routines-api.md
+          revision: b8d757e6a65bae59cfc8de8db0ac151b9b1e4b3a
+          sha256: 991362a0a495aa2442ff1d2ff284a3cdf041256654646100344ab0aefa5d12e5
+      points:
+        RTN-004/task-part: d42e56812fce2e5af0ce2c94232192c3d0cc924ac2fcf9f629ecf37bea0b7d92
+        RTN-009/task-part: 650def02dbdd013c820cf4c0972a2954e76630241905e7714c69e417af10a79d
+        RTN-010/task-part: ec3182e3bc2aa309bf6ea23b35107a8b6394f5eb40c6286629ac51430e8539fd
+        TASK/phase-client: 2d570dafe5c3b04372d775f042b5d2942a3a20968c7c67fc7ba9ea736ca8b409
+        TASK/phase-list: 3500e69f31ef578d0c511b4a421b5ddcfdb98a0db6fcf98ce8f059cbf4bad47f
+        TASK/phase-editor: 6b286d5c23ee6646d1162c29e5c3a6d97cd63d27bb1896b6d8867523a9ecf1e1
+        TASK/phase-accessibility: c4ab84470f3f8ba28b4578be2edcc6687d25c63a65a9c78ef5c7df4871c436b0
+    environment: {}
+  reports:
+    junit-0.xml: 38861afe0eb29c07236094d0fbacbd37c14b16498600b2f68461507186630a9b
+  log: 4c60511cb9ebcd0f136517226ece02027fb1f325d0c24782ab3d17ecbfd9b3a6
+  specs_sha: 226835a260bb7082991781c64c156ae8dcc5b194
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T04-fitos-web/979bf2827b3c575c8b392b3bdd6141fca7b3565827072551af6d2f9e6e40b15c/253c1d8a1df244c7
