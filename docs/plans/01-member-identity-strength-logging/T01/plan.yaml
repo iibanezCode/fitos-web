@@ -12,6 +12,7 @@ phases:
   - package-lock.json
   - vitest.config.ts
   - tsconfig.json
+  - tests/setup.ts
   - .gitignore
   - .dockerignore
   - .github/workflows/ci.yml
@@ -77,6 +78,7 @@ phases:
     finished-session detail keeps it.
   review_depends_on:
   - shell
+  - tab-state
   changes_data: false
   paths:
   - app/shell
@@ -91,7 +93,7 @@ phases:
   - shell
   changes_data: false
   paths:
-  - docs/design/concepts
+  - docs/design/concepts/01
   - tests/design-gates.test.ts
   tests:
   - tests/design-gates.test.ts
@@ -165,5 +167,53 @@ task_definition:
   - NAV-006
   - NAV-010
 review: {}
-state: draft
+state: planned
 dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md (6 fases y contexto compartido)
+  - 'fitos-web en 9e67718: app/page.tsx, app/layout.tsx, app/styles.css, package.json,
+    tsconfig.json, Dockerfile, .gitignore, .dockerignore, ci.yml y árbol de ficheros'
+  - 'fitos-docs en ca42630: propose.yaml, decisions.md, delta_NAV.md, DESIGN.md, information-architecture.md,
+    entreno-tab.md, concepts/01, product.yaml, specs/SYS.md'
+  - modelo 4.7.1, 4.7.2 y 4.7.4
+  evidence:
+  - 'Citas de la auditoría comprobadas en 9e67718: page.tsx 1-38, layout.tsx 1-13,
+    styles.css 1-16, package.json 6-11, tsconfig.json 15, Dockerfile 5 y 7, ci.yml
+    solo docker build, sin package-lock.json'
+  - Los siete casos NAV tienen contribución automatizada con enlace explícito; NAV-005
+    coincide con propose.yaml; los nombres del YAML coinciden con el Markdown
+  - Los paths del YAML cubren lo que el Markdown toca; review_depends_on coherente
+  - 'Contraste recalculado: 16 pares resolubles cumplen 4.5:1 y el documentado menos
+    0.1'
+  - Sin localStorage, cookies ni migraciones; changes_data false en todas las fases
+  - D01, D05, D15 y D16 respetados; SYS-003 y SYS-004 existen y app/page.tsx no se
+    edita
+  conclusion: 'El plan coincide con el código y los docs congelados y cubre el alcance
+    de T01 sin contradicciones. A confirmar al implementar: classname y name reales
+    del reporter JUnit de Vitest; next/font/google necesita red en docker build; href
+    en los enlaces de pestaña con onClick; el regex de hex crudo puede dar falsos
+    positivos con entidades HTML; NAV-005 no ejercita la página servidora; searchParams
+    como promesa en el Next instalado. Sin cambios de datos persistentes.'
+  data_changes: []
+phase_reviews:
+  suite:
+    fingerprint: d466f27ea539a8b4f8e7272233dea58d7ff6941acdbb0c599f5aec792081c643
+    review: *id001
+  tokens:
+    fingerprint: cbdaaba870b789315a97e63ade33cf7241507158e52903478d21a8df259010aa
+    review: *id001
+  shell:
+    fingerprint: 4910dd4f47299978cad0b837a9dd3b8afd4c36b9e4459b44d7dbf7eadf7a99e8
+    review: *id001
+  tab-state:
+    fingerprint: 2c5e12c69c8b768d0b0c33219438774d5ce14ea68eb026edc6ad408360033bfe
+    review: *id001
+  focused-flow:
+    fingerprint: 1d6e68aacc1429f38a210297727fff31d7ac295f96d37d429ce2cfc4c1f712df
+    review: *id001
+  design-gates:
+    fingerprint: d1fd88737db852ed3df3494d122871ff529c702baf7c84768372be382330af6e
+    review: *id001
+markdown_sha256: 285fa78c68dbcf148ff6a327fab26d16d79ef76c7a8220e428dd00d6803db2c6
+completed_phases: []

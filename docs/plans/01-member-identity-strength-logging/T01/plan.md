@@ -9,7 +9,7 @@ produced by this task: it ships before any API call exists.
 
 `fitos-web` is the bootstrap Next.js app and nothing else:
 
-- `app/page.tsx:1-44` is the home page. It reads `FITOS_API_URL`, calls
+- `app/page.tsx:1-38` is the home page. It reads `FITOS_API_URL`, calls
   `/api/health` and prints «API conectada» or «API no disponible» (SYS-003,
   SYS-004). It must keep working unchanged.
 - `app/layout.tsx:1-13` is the root layout (`lang="es"`, imports
@@ -20,7 +20,7 @@ produced by this task: it ships before any API call exists.
   test dependency, although `product.yaml` already declares the default suite as
   `npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml`
   (commit `2035f4c`). That command fails today: Vitest is not installed.
-- `tsconfig.json:17` includes only `app/**`, so `tests/` would not be
+- `tsconfig.json:15` includes only `app/**`, so `tests/` would not be
   type-checked. `.gitignore` does not ignore `artifacts/`.
 - `Dockerfile:7` runs `npm run build && npm run typecheck`; there is no
   `package-lock.json` (the Dockerfile falls back to `npm install`).
@@ -95,7 +95,7 @@ These are plan-level technical decisions, inside the frozen scope.
 
 Answered during plan review; no open questions remain.
 
-1. **Concept files.** Sources live in `fitos-web` `docs/design/concepts/`, inside
+1. **Concept files.** Sources live in `fitos-web` `docs/design/concepts/01/`, inside
    T01. Igor registers them in `DESIGN.md` `generatedConcepts` and in the docs
    folder of `fitos-docs` by hand after review; that step is outside this task.
 2. **Plain CSS, no Tailwind.** Confirmed. The deviation from `DESIGN.md` (which
@@ -150,13 +150,16 @@ the visual and tactile part belongs to delivery.
 Install `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react` and
 `@testing-library/dom` as dev dependencies, generate `package-lock.json`, add the
 `test` script (`vitest run`) and `vitest.config.ts` (jsdom, React plugin, tests
-under `tests/`, no `passWithNoTests`). Add `tests` and `vitest.config.ts` to the
-`tsconfig.json` include, `artifacts/` to `.gitignore`, and a test step to
-`.github/workflows/ci.yml` next to `docker build .`. Document `npm test` in
+under `tests/`, no `passWithNoTests`). Register `tests/setup.ts` in `setupFiles`; it calls
+`afterEach(cleanup)` from Testing Library, because `globals` stays off and the DOM
+would otherwise accumulate between tests. Add `tests` and `vitest.config.ts` to the
+`tsconfig.json` include (line 15), `artifacts/` to `.gitignore`, `artifacts` to `.dockerignore`, and a test job to `.github/workflows/ci.yml`
+next to `docker build .` that runs `actions/setup-node` with Node 24, `npm ci` and
+`npm test`. Document `npm test` in
 `README.md`.
 
-Test `the_suite_runs_in_a_dom_environment` renders a trivial React element into
-`document` to prove jsdom and JSX work. Done when the declared command from
+Test `the_suite_runs_in_a_dom_environment` renders a trivial React element (built with `createElement`, since the file
+is `.ts`) into `document` to prove jsdom and JSX work. Done when the declared command from
 `product.yaml` exits 0 and `artifacts/web-tests.xml` shows the file path as
 `classname` and the title as `name`.
 
@@ -167,14 +170,47 @@ as CSS variables, and `app/design/base.css` with body, headings (Newsreader) and
 text (Geist) styles from the typography table, focus ring and `tabular-nums`
 helper. Load the two fonts with `next/font/google` in `app/layout.tsx` and attach
 their variables to `<html>`. Replace `app/styles.css` with imports of the design
-files, keeping the centered `main` and `h1` rules the home page uses so `/` looks
-the same.
+files. The global `main` and `h1` rules of the current `app/styles.css:6-16`
+(42rem column, `12vh` margin, large `h1`) are scoped to `body > main`: the `main`
+of `/` is a direct child of `body` (`app/layout.tsx:10`), while the shell wraps
+its own `main` in layout elements. `app/page.tsx` is not edited. `:root`
+no longer sets `color-scheme: light dark`: tokens set `color-scheme: light` on
+`:root`, `dark` under `prefers-color-scheme: dark` and under `.dark`, and `light`
+under `.light`, so the `.dark` class wins. Fonts and background change the look
+of `/`; SYS-003 and SYS-004 check only its text.
+
+Variable names are the role names of `DESIGN.md` in kebab case with a leading
+`--` (`bg.canvas` is `--bg-canvas`, `attention.text` is `--attention-text`,
+`focus` is `--focus-ring`). The list is the union of both tables: `bg-canvas`,
+`bg-canvas-muted`, `surface-card`, `surface-muted`, `surface-raised`,
+`surface-sunken`, `text-primary`, `text-secondary`, `text-tertiary`,
+`border-subtle`, `border-strong`, `action-primary`, `action-hover`, `action-text`,
+`on-action`, `action-soft`, `action-pill`, `attention`, `attention-text`,
+`attention-soft`, `caution`, `caution-soft`, `danger`, `focus-ring`. Where one
+table lacks a role, the other theme's value is reused, not invented: light
+`surface-raised` is `#FFFFFF` (same as `surface-card`) and dark `surface-muted` is
+`#272C35` (same as `surface-raised`). The `--attention-estimate` name of the CSS
+sample in `DESIGN.md` is not defined: the role is `--attention-text`. These two
+derived values are a gap in `DESIGN.md` to record there with the other deviations. Under
+a dark system preference the `prefers-color-scheme` rule excludes `.light`
+(`:root:not(.light)`), so `.light` and `.dark` both win over the system.
+
+Non-color variables live in `app/design/scale.css`, outside the color test:
+`--font-display` and `--font-body` (mapped from the variables `next/font` puts on
+`<html>`, `--font-newsreader` and `--font-geist`), `--radius-xs`, `-sm`, `-md`,
+`-lg`, `-xl`, `-full` and `--space-xs`, `-sm`, `-md`, `-lg`, `-xl`, `-xxl`, with
+the values of the `rounded` and `spacing` blocks of `DESIGN.md`. `shell.css` uses
+them, not raw values. Add `app/design/scale.css` to the imports of
+`app/styles.css`.
 
 Tests: `light_and_dark_define_the_same_semantic_roles` parses `tokens.css` and
-asserts both themes define the same set of variable names;
-`documented_text_pairs_meet_wcag_aa` computes the contrast of the pairs in the
-«Measured contrast» table of `DESIGN.md` from the token values and requires 4.5:1
-for text pairs. Risk: `next/font/google` fetches at build time, so the Docker
+asserts both themes define exactly the 24 color variable names above;
+`documented_text_pairs_meet_wcag_aa` holds the text pairs of the «Measured
+contrast» table of `DESIGN.md` (in `fitos-docs`, not readable from this repo; the
+table lists hex pairs, not token names) as constants in the test, each written as
+foreground and background token names plus the documented ratio, resolves them
+against `tokens.css` and requires 4.5:1 for text pairs and at least the documented
+ratio minus 0.1. Risk: `next/font/google` fetches at build time, so the Docker
 build needs network; if that is unacceptable, switch to the `geist` package and a
 self-hosted Newsreader before implementing.
 
@@ -186,18 +222,41 @@ Add `app/shell/breakpoints.ts` (constants and `shellMode(width, height)`),
 `TopBar.tsx` (mobile: title and avatar link to Ajustes) and `shell.css`. Add
 `app/app/layout.tsx` using the shell, `app/app/page.tsx` redirecting to
 `/app/hoy`, and title-only pages for `hoy`, `entreno`, `progreso` and `ajustes`.
+A tab is active when the pathname equals its route or starts with the route plus
+`/`. The bottom bar marks the active tab with `action-primary` icon and label and
+no fill, as `DESIGN.md` requires for mobile; sidebar and rail use the filled item.
+The mobile top bar shows the page title
+and the avatar as a direct link to `/app/ajustes`; the title is derived from the
+pathname through a `title` field in `destinations.ts` (Hoy, Entreno, Progreso,
+and Ajustes for `/app/ajustes`), so a layout needs no props from pages; the avatar menu with
+Herramientas does not exist in 01. Mode follows `shellMode`: width ≥ 1024 is
+always sidebar, whatever the height; the 600 px height rule applies only below
+1024. `information-architecture.md` words the height rule more broadly, so this is
+recorded as the interpretation.
+
 Sidebar is 256 px, rail 72–80 px, active item filled with `action-primary` and
 radius `lg`, inactive `text-secondary`, as in `DESIGN.md` «Application shell»;
 every icon has an accessible name; the active tab uses `aria-current="page"`. All
-three navigations are in the DOM only as the active mode needs them: CSS shows one
-and hides the other two, and `shellMode` gives the same answer for tests.
+three navigations are always in the DOM; CSS shows one and hides the other two
+(`display: none`, so hidden ones leave the accessibility tree), and `shellMode`
+gives the same answer for tests. Tests therefore assert the destinations of each
+navigation by its landmark name (`aria-label`), and `shellMode` for which one is
+visible; they do not evaluate CSS.
+
+Components use `usePathname`, `useRouter` and `next/link`; tests mock
+`next/navigation` with `vi.mock` (a fixed pathname per test, a spy router) so
+`aria-current` and navigation can be asserted outside Next, and render `next/link`
+as it comes. Whether `next/link` renders under `react-dom/server` is checked when
+writing `tests/nav.test.ts`; if not, that file renders `SegmentedControl` with a
+mocked `next/link`.
 
 Tests in `tests/shell.test.tsx` carry the NAV-001, NAV-002 and NAV-003 names listed
 above. The page `/` and the root layout are not touched in this phase.
 
 ## Phase tab-state
 
-Add `app/shell/tab-memory.ts` (store: `remember(tab, href, scrollY)`,
+The scrolling element is the window, so the store saves and restores
+`window.scrollY`. Add `app/shell/tab-memory.ts` (store: `remember(tab, href, scrollY)`,
 `target(tab)`, `reset()`) and a client hook `useTabMemory` used by the tab links
 in the three navigations: on press it saves the leaving tab, navigates with
 `next/navigation` and restores the arriving tab's scroll after the route renders.
@@ -213,6 +272,10 @@ persisted, so there is no data to migrate.
 
 ## Phase focused-flow
 
+This phase runs after `tab-state`: both edit `Shell.tsx`, `BottomBar.tsx` and the
+navigations in `app/shell`, so `focused-flow` builds on the final form of the tab
+links and is reviewed together with them.
+
 Add `app/shell/FocusedFlow.tsx` and extend the shell context with `focused`.
 `BottomBar` is not rendered while `focused` is true. The top bar and the content
 padding that reserve space for the bar read the same flag, so no blank strip is
@@ -226,7 +289,18 @@ detail, then unmounts the first one. The pages that use it arrive with T05/T06.
 
 ## Phase design-gates
 
-Write `docs/design/concepts/manifest.json` and the concept HTML files for the nine
+Write `docs/design/concepts/01/manifest.json` and the concept HTML files, all
+under `docs/design/concepts/01/` so that Igor's manual copy into `fitos-docs`
+lands where the frozen NAV-010 points say («Open docs/design/concepts/01»). The
+manifest has one entry per concept: `id` (`concept-01` to `concept-09`, the ids of
+the frozen points), `screen`, `file`, `viewports` (390 and 1280), `themes` (light
+and dark), `states` (empty, loading, error, saved), `copy`
+(`es`) and `deviations` (a list, empty when the concept follows `DESIGN.md`; each
+deviation is a sentence naming the `DESIGN.md` rule it departs from). The existing `.dc.html` of `fitos-docs` load `./support.js` from the design
+canvas, so they are references only; concepts here are standalone HTML that load
+`app/design/tokens.css` and `scale.css` by relative path
+(`../../../../app/design/`), never inlined, so the sources hold no raw hex.
+The concepts cover the nine
 screens of the frozen NAV-010 points: auth set (sign in, register, check your
 email), onboarding, Hoy empty state, Entreno home, routine editor, session logger
 with the conflict state, session detail, Progreso Entreno segment and Ajustes
@@ -238,7 +312,10 @@ and a deviation list when it departs from `DESIGN.md`. They must show the shell 
 this task (bottom bar at 390, sidebar at 1280, bar hidden in the logger).
 
 Test `every_concept_meets_the_design_gates` reads the manifest and checks the
-structural gates listed under NAV-010 above, and fails if one of the nine screens
+structural gates listed under NAV-010 above, plus the concept sources
+themselves: each file exists, has `lang="es"`, links `tokens.css`, contains no
+raw hex color, and has an element with `data-state` for each of `empty`,
+`loading`, `error` and `saved`; `deviations` must be present as a list, and fails if one of the nine screens
 is missing. Acceptance of each concept by Igor and the update of `DESIGN.md`
 `generatedConcepts` happen outside this task. This is the
 largest phase; if it grows, it can be split without touching the others because
