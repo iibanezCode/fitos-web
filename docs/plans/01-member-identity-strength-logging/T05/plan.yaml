@@ -61,6 +61,7 @@ phases:
   - tests/draft-start.test.tsx
   - tests/ses.test.ts
   - tests/rtn.test.ts
+  - tests/routine-list.test.tsx
   tests:
   - tests/draft-start.test.tsx
   - tests/ses.test.ts
@@ -260,9 +261,66 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
     decision: resolved
-state: draft
+state: planned
 dependencies:
   T04:
     repo: fitos-web
     commit: 38d158a3c77884552056e855923ce613a54d5d8c
     tested: 1a311383719cf79e04b72abd4bf91e66360774d8
+independent_review: &id002
+  examined:
+  - plan.yaml and plan.md (sha256 pinned in request)
+  - propose.yaml T05/T06 web tasks and SES test links
+  - delta_SES.md SES-001..009
+  - contracts/session-api.md
+  - docs/entreno-tab.md (logger, conflict, delivery staging)
+  - 'fitos-web at base 16fda4d: app/routines/api.ts, RoutineList, RoutineDetail, ExercisePicker
+    and RoutineEditor dialogs, entreno/page.tsx, Shell, FocusedFlow, tab-memory, contracts.lock,
+    vitest config, all tests that reference RoutineList/RoutineDetail/next/navigation'
+  evidence:
+  - Frozen JUnit names and classname tests/ses.test.ts for SES-001, 003, 007, 008,
+    009 match propose.yaml exactly; SES-004 web is manual in the proposal, plan adds
+    its own non-frozen automated name, which is legitimate.
+  - 'Phase ordering: ses.test.ts grows client(SES-001,007) -> start(SES-003) -> logger(SES-004)
+    -> conflict(SES-008,009); each test only needs components from its own or earlier
+    phases (SessionLogger exists before conflict; StartRoutine is not needed by the
+    client phase).'
+  - Phase paths cover every file named in each Markdown phase section (types, api,
+    contract copy, lock, StartRoutine, DraftSheet, DraftBanner, RoutineDetail, RoutineList,
+    entreno page, logger page, state, hook, UnsavedChanges, css, tests).
+  - 'Existing-code claims at base verified: only auth/profile/routines contracts;
+    Entreno page renders RoutineList and bare h2; RoutineDetail has only Editar, RoutineList
+    only Ver rutina; only rtn.test.ts and routine-list.test.tsx render those components
+    without a router; T04 test only_editar_is_offered_on_a_routine asserts one link
+    and zero buttons so it must be edited as planned; native dialog with showModal
+    fallback precedent exists in ExercisePicker/RoutineEditor; FocusedFlow test exists.'
+  - 'Consistency with session-api.md: routes, 204/409/404/422 handling, PUT body,
+    finish body and 409 are consistent; the nine gaps are recorded as deviations,
+    not edits to the frozen contract. T06 web scope (SES-010, 017, 018, finish summary,
+    aids) is respected: T05 only adds minimal Terminar and edits weight, reps and
+    completion.'
+  - 'changes_data false is right: no localStorage/IndexedDB or migration paths; the
+    lost-on-reload limit versus entreno-tab ''local draft storage'' is declared.'
+  - Regression IDs all exist in specs or deltas.
+  conclusion: 'Plan is sound for the reviewed scope. Non-blocking notes only: start
+    and logger both edit sessions.css and tests/ses.test.ts yet declare no mutual
+    review_depends_on (acceptable since they do not share logic); the implementer
+    should add a next/navigation mock in ses.test.ts for the SES-003 StartRoutine
+    test. Not inspected: fitos-backend T05 (not implemented, no code), real browser
+    behavior of dialog focus, and Docker/typecheck results.'
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: 649ea28008a66c050875032ca7ec5ae765853ff1578c7f7cade81de7dcec521e
+    review: *id002
+  start:
+    fingerprint: 6c820e21166e8853cff34f8e40580b9d461ac38e51e22b691092775a2e76663b
+    review: *id002
+  logger:
+    fingerprint: 0a1842cb7c28e7bccbdee7b129041643c675d6bf7783f4239ca45f8b56043980
+    review: *id002
+  conflict:
+    fingerprint: 463366452a2a889a0d04aac269a10cd109ba4e9d3c725cbcafb3c433e840b7c7
+    review: *id002
+markdown_sha256: 3d69b9b9a8a78fbff5d4516cfb3286ed7e42b577b0e0fff0cdac7ca79a00bda4
+completed_phases: []
