@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { auth, message } from "../auth/api";
 import { createContext, useState, type ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { Rail } from "./Rail";
@@ -13,11 +14,15 @@ export const FocusedFlowContext = createContext<(focused: boolean) => void>(() =
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [logoutError, setLogoutError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+  async function logout() { if (loggingOut) return; setLoggingOut(true); setLogoutError(""); try { await auth.logout(); router.replace("/login"); router.refresh(); } catch (error) { setLogoutError(message(error)); setLoggingOut(false); } }
   const navigate = useTabMemory();
   const [focused, setFocused] = useState(false);
   return <FocusedFlowContext.Provider value={setFocused}><div className={focused ? "shell focused" : "shell"}>
     <Sidebar pathname={pathname} navigate={navigate} /><Rail pathname={pathname} navigate={navigate} />
-    <div className="shell-body"><TopBar pathname={pathname} focused={focused} /><main className="shell-content">{children}</main></div>
+    <div className="shell-body"><TopBar pathname={pathname} focused={focused} /><main className="shell-content">{children}<div><button type="button" disabled={loggingOut} onClick={() => void logout()}>{loggingOut ? "Cerrando sesión…" : "Cerrar sesión"}</button><p role="alert">{logoutError}</p></div></main></div>
     {!focused && <BottomBar pathname={pathname} navigate={navigate} />}
   </div></FocusedFlowContext.Provider>;
 }
