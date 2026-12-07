@@ -1,0 +1,73 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
+  JSDOM: new (html: string, options: { runScripts: string }) => { window: Window & typeof globalThis };
+};
+import { expect, test } from "vitest";
+
+test("every_concept_meets_the_design_gates", () => {
+  const root = "docs/design/concepts/01/";
+  const manifest: { id: string; screen: string; file: string; viewports: number[]; themes: string[]; states: string[]; copy: string; deviations: string[] }[] = JSON.parse(readFileSync(root + "manifest.json", "utf8"));
+  expect(manifest.map((item) => item.id)).toEqual(Array.from({ length: 9 }, (_, i) => `concept-${String(i + 1).padStart(2, "0")}`));
+  expect(manifest.map((item) => item.screen)).toEqual(["auth","onboarding","hoy","entreno","editor","logger","detalle","progreso","ajustes"]);
+  const texts = new Map<string, Set<string>>();
+  for (const item of manifest) {
+    expect(item.viewports).toEqual([390, 1280]);
+    expect(item.themes).toEqual(["light", "dark"]);
+    expect(item.states).toEqual(["empty", "loading", "error", "saved"]);
+    expect(item.copy).toBe("es");
+    expect(Array.isArray(item.deviations)).toBe(true);
+    expect(item.deviations.every((entry) => entry.includes("DESIGN.md"))).toBe(true);
+    const html = readFileSync(root + item.file, "utf8");
+    expect(html).toContain('lang="es"');
+    expect(html).toContain("../../../../app/design/tokens.css");
+    expect(html).toContain("../../../../app/design/scale.css");
+    expect(html).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    const dom = new JSDOM(html, { runScripts: "dangerously" });
+    const doc = dom.window.document;
+    expect(doc.querySelector('[aria-label="Navegación lateral"]')).not.toBeNull();
+    expect(doc.querySelector('[aria-label="Navegación inferior"]')).not.toBeNull();
+    for (const state of item.states) {
+      const panels = [...doc.querySelectorAll<HTMLElement>(`[data-state="${state}"]`)];
+      expect(panels.length).toBe(item.screen === "auth" ? 3 : 1);
+      const text = panels.map((panel) => panel.textContent!.replace(/\s+/g, " ").trim()).join(" | ");
+      expect(text.length).toBeGreaterThan(80);
+      const existing = texts.get(state) ?? new Set<string>();
+      expect(existing.has(text)).toBe(false);
+      existing.add(text);
+      texts.set(state, existing);
+    }
+    const visible = () => [...doc.querySelectorAll<HTMLElement>("[data-state]")].filter((panel) => !panel.hidden);
+    expect(visible()).toHaveLength(1);
+    for (const state of item.states) {
+      doc.querySelector<HTMLButtonElement>(`[data-select-state="${state}"]`)!.click();
+      expect(visible()).toHaveLength(1);
+      expect(visible()[0].dataset.state).toBe(state);
+    }
+    doc.querySelector<HTMLButtonElement>('[data-theme="dark"]')!.click();
+    expect(doc.documentElement.className).toBe("dark");
+    if (item.screen === "auth") {
+      for (const view of ["entrar", "registro", "correo"]) {
+        doc.querySelector<HTMLButtonElement>(`[data-select-view="${view}"]`)!.click();
+        expect(visible()).toHaveLength(1);
+        expect(visible()[0].dataset.view).toBe(view);
+        for (const state of item.states) {
+          doc.querySelector<HTMLButtonElement>(`[data-select-state="${state}"]`)!.click();
+          expect(visible()[0].dataset.view).toBe(view);
+          expect(visible()[0].dataset.state).toBe(state);
+        }
+      }
+    }
+    if (item.screen === "logger") {
+      expect(html).toContain(".logger .bottom { display: none; }");
+      const conflict = doc.querySelector<HTMLElement>('[data-state="error"]')!;
+      expect(conflict.textContent).toContain("Tus cambios sin guardar");
+      expect(conflict.querySelectorAll("ul li").length).toBeGreaterThan(0);
+      expect([...conflict.querySelectorAll("button:not(:disabled)")].map((b) => b.textContent!.trim())).toEqual(["Cargar la última versión"]);
+      const finish = [...conflict.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent!.trim() === "Terminar sesión");
+      expect(finish?.disabled).toBe(true);
+    }
+    dom.window.close();
+  }
+});

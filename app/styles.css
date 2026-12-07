@@ -1,16 +1,6 @@
-:root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-}
+@import "./design/tokens.css";
+@import "./design/scale.css";
+@import "./design/base.css";
 
-main {
-  max-width: 42rem;
-  margin: 12vh auto 0;
-  padding: 0 1.5rem;
-}
-
-h1 {
-  font-size: clamp(2.25rem, 8vw, 4rem);
-  letter-spacing: -0.05em;
-  margin-bottom: 0.5rem;
-}
+body > main { max-width: 42rem; margin: 12vh auto 0; padding: 0 1.5rem; }
+body > main h1 { font-size: clamp(2.25rem, 8vw, 4rem); letter-spacing: -0.05em; margin-bottom: 0.5rem; }
