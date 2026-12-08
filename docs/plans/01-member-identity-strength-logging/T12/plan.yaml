@@ -347,9 +347,42 @@ review:
     decision: resolved
   - finding: fitos-web-T12-F034d15c9975b4c059041e4d35f87320d
     decision: resolved
-state: draft
+state: planned
 dependencies:
   T08:
     repo: fitos-web
     commit: 52e7a1e77186d18004502d5e4ca266f4f9bff1be
     tested: c2e95ac53c84ecb67461604f189d4341bf5b420d
+independent_review: &id020
+  examined:
+  - identity-accreditation
+  - settings-accreditation
+  - progress-accreditation
+  - today-accreditation
+  - proposal review and pinned fitos-web code
+  evidence:
+  - Both artifact SHA-256 hashes match request.json. At proposal revision a90b3180,
+    the union of fitos-web T02, T03, and T08 is exactly the 19 cases assigned to T12.
+  - All 19 cases have verification parts, and each exact JUnit link appears in a phase.
+    Every referenced test file and test name exists at fitos-web base af08d8be34e5c2cb933a95153b16914249cf4c4c.
+  - The reviewed phases declare no persisted-data changes and plan only accreditation
+    of existing code and tests. The pinned source inspection found no proposed data
+    transformation.
+  conclusion: The plan covers the corrected T12 case scope and requested phases. Executing
+    the suite and checking its JUnit report remain implementation verification steps.
+  data_changes: []
+phase_reviews:
+  identity-accreditation:
+    fingerprint: a6b7375370231209a96655b9b08a4f33bd639c6b8d8d94370a738e7fb4860674
+    review: *id020
+  settings-accreditation:
+    fingerprint: a57b0c294a9d08f21010ac77838e2bd63c68110bc000b3ec571a7e9de139e160
+    review: *id020
+  progress-accreditation:
+    fingerprint: f6bd90a9dab3f5f8a65411ffcc46bd12f07404c606fa27fa59414866f33f55e6
+    review: *id020
+  today-accreditation:
+    fingerprint: 042203b3a175e05db2d018e018644e194fcac8d77ec5dae192793daddc673853
+    review: *id020
+markdown_sha256: 498ab0cc106eebab81f8da6a8f9e961ba51a1404448225111ad77aaa630428e2
+completed_phases: []
