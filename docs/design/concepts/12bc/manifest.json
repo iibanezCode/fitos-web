@@ -1,0 +1,3 @@
+[
+  {"id":"concept-01","screen":"asistente","file":"concept-01.html","viewports":[390,1280],"themes":["light","dark"],"states":["empty","loading","degraded","off","action_card"],"copy":"es","deviations":["DESIGN.md generatedConcepts debe registrar este concepto desde fitos-docs con la fecha de aceptación.","DESIGN.md y docs/member-global-surfaces.md difieren del botón Asistente en la barra superior establecido por D27."]}
+]
