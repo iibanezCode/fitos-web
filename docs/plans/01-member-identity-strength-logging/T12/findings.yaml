@@ -1,0 +1,17 @@
+findings:
+- id: fitos-web-T12-F034d15c9975b4c059041e4d35f87320d
+  summary: T12 cannot plan because T08 web is not an applicable dependency under the
+    corrected agreement
+  evidence: 'The frozen T08/fitos-web task assigns HIS-005, HIS-012, NAV-007, NAV-008
+    and NAV-009; T12 addresses T08 but assigns only HIS-005 and HIS-012. workflow.py
+    plan blocks with T08/fitos-web: dependency has no applicable implemented commit.
+    agreement_usable requires an addressing task to cover every assigned case when
+    the agreement fingerprint changed.'
+  repo: fitos-web
+  task: T12
+  source: af08d8be34e5c2cb933a95153b16914249cf4c4c
+  affected:
+  - - T12
+    - fitos-web
+  blocks: true
+  actor: Igor Ibañez
