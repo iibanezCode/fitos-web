@@ -274,7 +274,7 @@ task_definition:
   - NUT-020
   - NUT-029
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T01:
     repo: fitos-web
@@ -322,4 +322,93 @@ phase_reviews:
     fingerprint: ce89269698ae03754c12bc0df79eb65dbd3db17d73ea27f25263727e9a852a73
     review: *id001
 markdown_sha256: 1b206246ffdea8ee2c75db63c6b57f33422cda0e6bc28df89d255d1c323fe6ef
-completed_phases: []
+completed_phases:
+- client
+- foods
+- add-entry
+- entry-edit
+- labels
+- design
+plan_check:
+  tested: 7db33da30a53695af40f2da997319405f2c12cb9
+  markdown_sha256: 1b206246ffdea8ee2c75db63c6b57f33422cda0e6bc28df89d255d1c323fe6ef
+  review:
+    examined:
+    - Reviewed plan.md sections for client, foods, add-entry, entry-edit, labels and
+      design
+    - Tested commits 2a23c3bb9e455565b2a5c8106f3f876bd2b08cf1 and 7db33da30a53695af40f2da997319405f2c12cb9,
+      their source and test changes, and clean task worktree
+    - Pinned default-suite attempt b3508166b251405d and its JUnit report
+    evidence:
+    - The tested changes implement the typed mutation methods, strict success parsing,
+      CSRF, contract preview arithmetic, search and manual food forms, add and quick
+      flows, day edit/delete controls, ordered meal-label management and concept deviation
+      entries.
+    - The correction in FoodForm.tsx marks missing required macros without converting
+      blank strings into zero; a_food_without_its_required_macros_is_rejected now
+      asserts this and the server 422 field and form-level paths.
+    - a_ninth_label_is_explained_and_nothing_changes now mocks 422 max_labels when
+      the client has seven labels and also checks the eight-label state.
+    - The pinned JUnit report has 188 tests, zero failures and zero errors, including
+      the exact test links in the reviewed plan; Node 24 typecheck and production
+      build also passed. The task worktree is clean at the tested commit.
+    conclusion: All six planned implementation phases and their named automated tests
+      are present at the tested commit. The prior findings are resolved. Manual product
+      validation of responsive and theme rendering remains part of DSDD delivery.
+tested: 7db33da30a53695af40f2da997319405f2c12cb9
+configuration_specs_sha: a391405faf0f1569acb7faf58ad4323be5661190
+local_attempts:
+- attempt: b3508166b251405d
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 7db33da30a53695af40f2da997319405f2c12cb9
+    contracts:
+      contracts:
+        nutrition-api:
+          path: nutrition-api.md
+          revision: 414cfa5284dec565efcf33403298ac0bc919357d
+          sha256: 97abdc11379d3ecd16dd59efbecca709cd72bcf17e34b76bd440666737be11ff
+      points:
+        NUT-001/task-part: b9f58c939123545c54c126f94a4fa219785d7dff71201c3a769ddee897b18b3c
+        NUT-002/task-part: 2bb73c5767ca08d6d68f2523f07a20165374b5ed30dc3ecd1a48e764fbaf70fa
+        NUT-006/task-part: 40942bcab34044540c55ec6f427efdc469a08ea0f943385c7d5eb9b8f0c1d63d
+        NUT-008/task-part: 254503f93813c81ea142bbb564c94f6901af9c639dac8dce80ff59acecb4c0fc
+        NUT-009/task-part: 620d9c6b2e90780a499cbae4ad93f2408d8dbb1483c73a4e22896ecc5133fa6b
+        NUT-010/task-part: d8e7d70d534797df9cf4eafdb17b9c8ddfc61ae39588b69ad2845296dc60b7aa
+        NUT-016/task-part: 261ff885455186c343ea06aa0a9bac6912b6fca5b6328890b99fe7c31d82014e
+        NUT-017/task-part: 12a11ca9389d29934897dd8d966b6a6669127b7890fbc3e1cf73761a6b448bd8
+        NUT-018/task-part: 035dfcf0bab9c464851b123dbbc334e72a2cdd13b8f67d315b32432578ee7e60
+        NUT-020/task-part: f33e31ff6a2a94e95bf4bd050ec4dcb1c6036eda6862ce75ee77c60707b19bba
+        NUT-029/task-part: a01070afa469429b8079b9ab9b1608db0508bdd4f3a1cecb58a873651a7dd2be
+        TASK/phase-client: 83747f8d0a4cf79ebca16d6238cf12039522f847c2b958d3b51596a2a4a0a173
+        TASK/phase-foods: e3497fe7ef87b20059dcbeeab7275383c2dceeae2b1e03ee771a9aa849d85f68
+        TASK/phase-add-entry: 616245817d37e114a318201359f32a971b22b60c8e7b472c93f94399d8096e85
+        TASK/phase-entry-edit: 10e26efb56ff782f7b5230b7979369dbd0d370c3b17d12796f5b66697c39dd2c
+        TASK/phase-labels: abf913a7e58c7875ac4d6aac1409740207503f7cdf0fba933b15f7cda1b0e25c
+        TASK/phase-design: d3c0d21c748bfbb253361e59ca6073bdf71f9f95ffb98e7fd23ff9122a0ff38e
+    environment: {}
+  reports:
+    junit-0.xml: 3a2c041911c512147d1e90ca79a3da71488b172fa313ca9c5606f50d324da99e
+  log: e1ee13460928388c247a9d9bfdda4ee468d4ebdbbb520ad3a4d3ce285143ffd5
+  specs_sha: a391405faf0f1569acb7faf58ad4323be5661190
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10a-nutrition-minimum-T03-fitos-web/7df9cc02f0840eed09778850ba7975880f71d1cd4dfb1e59971473238c27afcf/b3508166b251405d
