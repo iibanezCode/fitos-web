@@ -1,0 +1,145 @@
+regression:
+- SYS-003
+- SYS-004
+phases:
+- id: node-guard
+  goal: Node 24 is pinned for fitos-web and a guard test fails when the running Node
+    major is below the one required by engines.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - package.json
+  - .nvmrc
+  - tests/node-guard.ts
+  - tests/runtime.test.ts
+  - README.md
+  tests:
+  - tests/runtime.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/runtime.test.ts
+    name: the_web_suite_is_stable_on_the_required_node_version
+  - repo: fitos-web
+    suite: default
+    classname: tests/runtime.test.ts
+    name: the_guard_rejects_a_node_major_below_the_required_one
+- id: draft-focus
+  goal: The draft sheet focus test passes on every run and focus returns to the Empezar
+    button that opened the sheet.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/sessions/StartRoutine.tsx
+  - app/sessions/DraftSheet.tsx
+  - tests/draft-start.test.tsx
+  tests:
+  - tests/draft-start.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/draft-start.test.tsx
+    name: the_sheet_traps_focus_and_cancels_without_mutating_the_draft
+  - repo: fitos-web
+    suite: default
+    classname: tests/draft-start.test.tsx
+    name: the_sheet_returns_focus_to_the_trigger_that_was_disabled_while_starting
+- id: logger-retry
+  goal: The session logger loading, retry and failed autosave test is deterministic
+    under CPU load and carries a snake_case name.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - tests/session-logger.test.tsx
+  - app/sessions/SessionLogger.tsx
+  tests:
+  - tests/session-logger.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/session-logger.test.tsx
+    name: loading_empty_error_retry_and_failed_autosave_retain_input_with_unload_guard
+verification_parts:
+- case: SYS-005
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/runtime.test.ts
+    name: the_web_suite_is_stable_on_the_required_node_version
+  - repo: fitos-web
+    suite: default
+    classname: tests/runtime.test.ts
+    name: the_guard_rejects_a_node_major_below_the_required_one
+  - repo: fitos-web
+    suite: default
+    classname: tests/draft-start.test.tsx
+    name: the_sheet_traps_focus_and_cancels_without_mutating_the_draft
+  - repo: fitos-web
+    suite: default
+    classname: tests/draft-start.test.tsx
+    name: the_sheet_returns_focus_to_the_trigger_that_was_disabled_while_starting
+  - repo: fitos-web
+    suite: default
+    classname: tests/session-logger.test.tsx
+    name: loading_empty_error_retry_and_failed_autosave_retain_input_with_unload_guard
+schema: 1
+repo: fitos-web
+task: T01
+proposal: 10a-nutrition-minimum
+revision: a391405faf0f1569acb7faf58ad4323be5661190
+base: 6bf52e6cae75b2f638b072a290d43d00ed8f07b7
+agreement: 3929bdbab62831f36b44ea27bd13e9634cca8878ef6fc9c2f93dc76b161cf884
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Stabilize the intermittent web tests and pin Node 24
+  cases:
+  - SYS-005
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (shared context and the three phase sections)
+  - propose.yaml SYS-005 web-automated and web-manual verifications
+  - decisions.md D10, D11, D13
+  - spec-deltas/delta_SYS.md SYS-005
+  - 'pinned fitos-web: package.json, vitest.config.ts, tsconfig.json, tests/setup.ts,
+    tests/draft-start.test.tsx, tests/session-logger.test.tsx, app/sessions/StartRoutine.tsx,
+    DraftSheet.tsx, README.md, file tree'
+  - fitos-docs product.yaml web default suite
+  evidence:
+  - verification_parts SYS-005 and the node-guard test_links include the exact frozen
+    link (fitos-web / default / tests/runtime.test.ts / the_web_suite_is_stable_on_the_required_node_version);
+    the other four links match phase test_links and the YAML phases are consistent
+    with plan.md sections (ids, paths, review_depends_on [] for disjoint files)
+  - 'Pinned code matches the audit: engines.node >=24 exists, no .nvmrc or runtime
+    test, tsconfig includes tests/**/*.ts, vitest include tests/**/*.test.{ts,tsx}
+    so tests/node-guard.ts is not collected as a test, the logger test title has spaces
+    and does not mock sessions.lastTime, DraftSheet captures document.activeElement
+    on mount and restores it on unmount, StartRoutine sets busy before await and the
+    trigger is disabled={busy}'
+  - All three phase goals cover the SYS-005 expected clauses (draft focus test stable,
+    logger retry test stable, guard test fails below required major); the manual part
+    is correctly left to delivery
+  - 'changes_data false is correct: no persisted data, schemas or contracts touched;
+    the only rename is a test title, handled consistently with D13 over D10'
+  - product.yaml suite writes JUnit via vitest, so classname tests/<file> matches
+    the link convention
+  conclusion: 'The plan covers SYS-005 and includes the frozen automated link verbatim;
+    no real defects. Limits: I did not run tests or reproduce the flakiness, so the
+    root-cause hypotheses (H1/H2, unmocked lastTime) are unverified; the plan states
+    this and gives fallback paths.'
+phase_reviews:
+  node-guard:
+    fingerprint: 58af0d045adb575fd72f7857b9e3f99f4047daad02aae68dba058fb58ecc3088
+    review: *id001
+  draft-focus:
+    fingerprint: 2293bb731b0a07b4675f151052c1a81543619d374a8a1f8fa3b18dae84227232
+    review: *id001
+  logger-retry:
+    fingerprint: a609fa5cc2d88f83557f11bf85d78fcdb290b10a9d18ef276b699cc92babb4e7
+    review: *id001
+markdown_sha256: 0e480f96ee060147d09294db0ea56116087394812a69fc857020436051f10512
+completed_phases: []
