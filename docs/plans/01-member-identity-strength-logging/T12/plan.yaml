@@ -1,0 +1,491 @@
+phases:
+- id: identity-accreditation
+  goal: Accredit the implemented registration, verification, sign-in and password-recovery
+    screens against their web JUnit links.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/auth/api.ts
+  - app/auth/RegisterForm.tsx
+  - app/auth/VerifyEmail.tsx
+  - app/auth/LoginForm.tsx
+  - app/auth/ForgotPassword.tsx
+  - app/auth/ResetPassword.tsx
+  - tests/aut.test.ts
+  - tests/register.test.tsx
+  - tests/verify.test.tsx
+  - tests/recovery.test.tsx
+  tests:
+  - tests/aut.test.ts
+  - tests/register.test.tsx
+  - tests/verify.test.tsx
+  - tests/recovery.test.tsx
+  test_links:
+  - &id001
+    repo: fitos-web
+    suite: default
+    classname: tests/aut.test.ts
+    name: a_new_email_gets_the_check_your_email_response
+  - &id002
+    repo: fitos-web
+    suite: default
+    classname: tests/register.test.tsx
+    name: short_password_shows_server_error
+  - &id003
+    repo: fitos-web
+    suite: default
+    classname: tests/verify.test.tsx
+    name: expired_verification_offers_resend
+  - &id004
+    repo: fitos-web
+    suite: default
+    classname: tests/aut.test.ts
+    name: a_verified_member_signs_in
+  - &id005
+    repo: fitos-web
+    suite: default
+    classname: tests/recovery.test.tsx
+    name: forgot_password_shows_generic_confirmation
+  - &id006
+    repo: fitos-web
+    suite: default
+    classname: tests/recovery.test.tsx
+    name: reset_password_accepts_valid_token
+  - &id007
+    repo: fitos-web
+    suite: default
+    classname: tests/recovery.test.tsx
+    name: used_reset_link_offers_recovery
+- id: settings-accreditation
+  goal: Accredit the implemented onboarding, profile, preferences, security and privacy
+    screens against their web JUnit links.
+  review_depends_on:
+  - identity-accreditation
+  changes_data: false
+  paths:
+  - app/account/api.ts
+  - app/account/Onboarding.tsx
+  - app/account/WeightField.tsx
+  - app/account/ProfileForm.tsx
+  - app/account/Preferences.tsx
+  - app/account/Security.tsx
+  - app/account/DataPrivacy.tsx
+  - tests/acc.test.ts
+  - tests/profile.test.tsx
+  - tests/preferences.test.tsx
+  - tests/privacy.test.tsx
+  tests:
+  - tests/acc.test.ts
+  - tests/profile.test.tsx
+  - tests/preferences.test.tsx
+  - tests/privacy.test.tsx
+  test_links:
+  - &id008
+    repo: fitos-web
+    suite: default
+    classname: tests/acc.test.ts
+    name: saving_the_display_name_completes_onboarding
+  - &id009
+    repo: fitos-web
+    suite: default
+    classname: tests/acc.test.ts
+    name: a_missing_or_invalid_browser_zone_falls_back_to_madrid
+  - &id010
+    repo: fitos-web
+    suite: default
+    classname: tests/acc.test.ts
+    name: pounds_are_shown_and_kilograms_stored
+  - &id011
+    repo: fitos-web
+    suite: default
+    classname: tests/profile.test.tsx
+    name: timezone_change_asks_confirmation_before_saving
+  - &id012
+    repo: fitos-web
+    suite: default
+    classname: tests/preferences.test.tsx
+    name: dark_theme_choice_is_saved_and_applied
+  - &id013
+    repo: fitos-web
+    suite: default
+    classname: tests/acc.test.ts
+    name: changing_the_password_revokes_the_other_sessions
+  - &id014
+    repo: fitos-web
+    suite: default
+    classname: tests/privacy.test.tsx
+    name: unavailable_entries_say_so
+- id: progress-accreditation
+  goal: Accredit weekly progress figures and the Progreso segment against their web
+    JUnit links.
+  review_depends_on:
+  - settings-accreditation
+  changes_data: false
+  paths:
+  - app/progress/api.ts
+  - app/progress/WeekProgress.tsx
+  - app/app/progreso/page.tsx
+  - tests/his.test.ts
+  - tests/progress-view.test.tsx
+  tests:
+  - tests/his.test.ts
+  - tests/progress-view.test.tsx
+  test_links:
+  - &id015
+    repo: fitos-web
+    suite: default
+    classname: tests/his.test.ts
+    name: the_weekly_figures_count_the_week_s_sessions
+  - &id016
+    repo: fitos-web
+    suite: default
+    classname: tests/progress-view.test.tsx
+    name: progreso_shows_the_weekly_entreno_segment
+- id: today-accreditation
+  goal: Accredit the Hoy empty and completed-session states against their web JUnit
+    links.
+  review_depends_on:
+  - progress-accreditation
+  changes_data: false
+  paths:
+  - app/hoy/Hoy.tsx
+  - app/app/hoy/page.tsx
+  - tests/hoy.test.tsx
+  - tests/nav.test.ts
+  tests:
+  - tests/hoy.test.tsx
+  - tests/nav.test.ts
+  test_links:
+  - &id017
+    repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_shows_the_empty_state_before_any_session
+  - &id018
+    repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_says_there_are_no_sessions_today
+  - &id019
+    repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_lists_today_s_completed_sessions
+verification_parts:
+- case: AUT-001
+  mode: automated
+  description: Accredit the existing fitos-web contribution to AUT-001 using its exact
+    JUnit link.
+  tests:
+  - *id001
+- case: AUT-003
+  mode: automated
+  description: Accredit the existing fitos-web contribution to AUT-003 using its exact
+    JUnit link.
+  tests:
+  - *id002
+- case: AUT-005
+  mode: automated
+  description: Accredit the existing fitos-web contribution to AUT-005 using its exact
+    JUnit link.
+  tests:
+  - *id003
+- case: AUT-007
+  mode: automated
+  description: Accredit the existing fitos-web contribution to AUT-007 using its exact
+    JUnit link.
+  tests:
+  - *id004
+- case: AUT-013
+  mode: automated
+  description: Accredit the existing fitos-web contribution to AUT-013 using its exact
+    JUnit link.
+  tests:
+  - *id005
+- case: AUT-014
+  mode: automated
+  description: Accredit the existing fitos-web contribution to AUT-014 using its exact
+    JUnit link.
+  tests:
+  - *id006
+- case: AUT-015
+  mode: automated
+  description: Accredit the existing fitos-web contribution to AUT-015 using its exact
+    JUnit link.
+  tests:
+  - *id007
+- case: ACC-001
+  mode: automated
+  description: Accredit the existing fitos-web contribution to ACC-001 using its exact
+    JUnit link.
+  tests:
+  - *id008
+- case: ACC-003
+  mode: automated
+  description: Accredit the existing fitos-web contribution to ACC-003 using its exact
+    JUnit link.
+  tests:
+  - *id009
+- case: ACC-007
+  mode: automated
+  description: Accredit the existing fitos-web contribution to ACC-007 using its exact
+    JUnit link.
+  tests:
+  - *id010
+- case: ACC-008
+  mode: automated
+  description: Accredit the existing fitos-web contribution to ACC-008 using its exact
+    JUnit link.
+  tests:
+  - *id011
+- case: ACC-009
+  mode: automated
+  description: Accredit the existing fitos-web contribution to ACC-009 using its exact
+    JUnit link.
+  tests:
+  - *id012
+- case: ACC-010
+  mode: automated
+  description: Accredit the existing fitos-web contribution to ACC-010 using its exact
+    JUnit link.
+  tests:
+  - *id013
+- case: ACC-013
+  mode: automated
+  description: Accredit the existing fitos-web contribution to ACC-013 using its exact
+    JUnit link.
+  tests:
+  - *id014
+- case: HIS-005
+  mode: automated
+  description: Accredit the existing fitos-web contribution to HIS-005 using its exact
+    JUnit link.
+  tests:
+  - *id015
+- case: HIS-012
+  mode: automated
+  description: Accredit the existing fitos-web contribution to HIS-012 using its exact
+    JUnit link.
+  tests:
+  - *id016
+- case: NAV-007
+  mode: automated
+  description: Accredit the existing fitos-web contribution to NAV-007 using its exact
+    JUnit link.
+  tests:
+  - *id017
+- case: NAV-008
+  mode: automated
+  description: Accredit the existing fitos-web contribution to NAV-008 using its exact
+    JUnit link.
+  tests:
+  - *id018
+- case: NAV-009
+  mode: automated
+  description: Accredit the existing fitos-web contribution to NAV-009 using its exact
+    JUnit link.
+  tests:
+  - *id019
+schema: 1
+repo: fitos-web
+task: T12
+proposal: 01-member-identity-strength-logging
+revision: a90b3180d4862fae321f490feac1909e8c165e32
+base: af08d8be34e5c2cb933a95153b16914249cf4c4c
+agreement: 02d567049ce3e65f95425667ec34a6fd524381d39e6d71d83cbac02dc806164c
+task_definition:
+  id: T12
+  repo: fitos-web
+  title: Accredit identity, settings and weekly progress against the corrected producer
+    test links
+  cases:
+  - AUT-001
+  - AUT-003
+  - AUT-005
+  - AUT-007
+  - AUT-013
+  - AUT-014
+  - AUT-015
+  - ACC-001
+  - ACC-003
+  - ACC-007
+  - ACC-008
+  - ACC-009
+  - ACC-010
+  - ACC-013
+  - HIS-005
+  - HIS-012
+  - NAV-007
+  - NAV-008
+  - NAV-009
+  depends_on:
+  - T08
+  addresses:
+  - T02
+  - T03
+  - T08
+review:
+  reason: 'Fix T12/fitos-web cases: include every case of T02, T03 and T08 of fitos-web
+    (NAV-007, NAV-008 and NAV-009 were missing); no behavior or scope change'
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T12
+    repo: fitos-web
+    reason: task definition changed
+    source: derived
+  decisions:
+  - finding: fitos-web-T01-F652a448627354745875eb3c7a14ab618
+    decision: resolved
+  - finding: fitos-web-T01-F750fcf514f6241399dd84ec96f082aed
+    decision: resolved
+  - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
+    decision: resolved
+  - finding: fitos-web-T04-F9a16178f016a4cf2b188ee939484298b
+    decision: resolved
+  - finding: fitos-web-T05-Fed32dac134aa4e579071a0ffcfede5de
+    decision: resolved
+  - finding: fitos-web-T12-F034d15c9975b4c059041e4d35f87320d
+    decision: resolved
+state: implemented
+dependencies:
+  T08:
+    repo: fitos-web
+    commit: 52e7a1e77186d18004502d5e4ca266f4f9bff1be
+    tested: c2e95ac53c84ecb67461604f189d4341bf5b420d
+independent_review: &id020
+  examined:
+  - identity-accreditation
+  - settings-accreditation
+  - progress-accreditation
+  - today-accreditation
+  - proposal review and pinned fitos-web code
+  evidence:
+  - Both immutable artifact hashes match request.json. The YAML is unchanged from
+    the previously verified request; the Markdown changes only four contract points
+    to five contract points.
+  - 'Proposal revision a90b3180 lists exactly five web-participating contract points:
+    AUT-001, AUT-007, ACC-001, ACC-010 and HIS-005.'
+  - The 19 assigned cases, phase links and exact test names remain aligned with pinned
+    fitos-web base af08d8be34e5c2cb933a95153b16914249cf4c4c.
+  conclusion: The correction is accurate, and the plan still covers the reviewed T12
+    scope. Suite execution remains an implementation verification step.
+  data_changes: []
+phase_reviews:
+  identity-accreditation:
+    fingerprint: aa6bfbb0e37361acef3311c44ca10d159f37ea734da0524129f7c3e3a1945018
+    review: *id020
+  settings-accreditation:
+    fingerprint: ab3d5f86814daefcdbae9b292541983c9e2bc8e7ff524d85248a410aee403dbc
+    review: *id020
+  progress-accreditation:
+    fingerprint: 9521198c73f6eeb8f1542d7c1a95b743ca473871c4f8089524afdf345615731b
+    review: *id020
+  today-accreditation:
+    fingerprint: f8d25d5aa61a5bddec5815281480b88ae206b530560898376dd1bb86eadf8515
+    review: *id020
+markdown_sha256: 15ac76eedc836cef72675c805f29f82737250ec9f281293a8274d5a6ee098ed9
+completed_phases:
+- identity-accreditation
+- settings-accreditation
+- progress-accreditation
+- today-accreditation
+plan_check:
+  tested: d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa
+  markdown_sha256: 15ac76eedc836cef72675c805f29f82737250ec9f281293a8274d5a6ee098ed9
+  review:
+    examined:
+    - Reviewed plan.md artifact sha256 15ac76eedc836cef72675c805f29f82737250ec9f281293a8274d5a6ee098ed9
+      and all four closed phases
+    - Git diff af08d8be34e5c2cb933a95153b16914249cf4c4c..d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa
+      and clean T12 worktree
+    - Pinned identity, account, progress and Hoy source and existing test modules
+      named in the plan
+    - Local DSDD suite attempt d78c58ea7cab45e6, its suite.log and junit-0.xml
+    - Dockerfile build stage at the T12 worktree commit
+    evidence:
+    - The tested diff adds only the T12 plan and finding record. No application, contract,
+      test, migration or persisted-data code changed; the task worktree is clean.
+    - Identity, settings, progress and today phases all use their reviewed existing
+      test modules. The 19 task-part links are present in JUnit, covering seven AUT,
+      seven ACC, two HIS and three NAV cases.
+    - Suite attempt d78c58ea7cab45e6 is complete. junit-0.xml contains 156 testcases
+      with zero failures, errors or skips; all 19 exact classname/name pairs match.
+    - The Dockerfile build stage completed npm run build and npm run typecheck successfully
+      under Node 24. The local DSDD runner used Node 22.23.5 and emitted an engine
+      warning, but its suite completed successfully.
+    conclusion: T12 implements the reviewed accreditation plan. All 19 web links passed
+      at tested commit d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa; no behavior or persisted-data
+      change was needed, and no planned phase remains incomplete.
+    data_changes: []
+tested: d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa
+configuration_specs_sha: a90b3180d4862fae321f490feac1909e8c165e32
+local_attempts:
+- attempt: d78c58ea7cab45e6
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa
+    contracts:
+      contracts:
+        auth-api:
+          path: auth-api.md
+          revision: 2342f8e5936b95457c3761ca0287576aa6324d31
+          sha256: de8abaf5b32e19334a658fd142f4b8cb682edc80565bfa3072e669fe9a69fe63
+        profile-api:
+          path: profile-api.md
+          revision: b8d757e6a65bae59cfc8de8db0ac151b9b1e4b3a
+          sha256: b112f58e95bf9f4966859e9f5c800baf1b3dc45eacdcf8841e5f8425f66ba8cc
+        progress-api:
+          path: progress-api.md
+          revision: 9aa8f20988487be2db5f2702b59d811e334f527c
+          sha256: 93e318f9795940f8f0db1ed671911c071034b6b7ba0745585c21df9ec2ca19d4
+      points:
+        AUT-001/task-part: 5fb50ab0d606fb3c46f545d739ef47c58163f24cf06d35c26a82c05cef55db8b
+        AUT-003/task-part: df83d395ecb1b7738b398e0f4f4f52b3621f53b56b45f53d7f53177cbbbdc164
+        AUT-005/task-part: de792b7ff813c54e258d46321b25876d5ee6effa27b53c259829e6e241a4930d
+        AUT-007/task-part: 1d971b9e71bbe5557b4b82d23142d26a72ff1d9722fb741718f080719f36f165
+        AUT-013/task-part: 0c1868253d53063ceada2cfe97875dacc51b7bee153d14ca69de3d55209c65e0
+        AUT-014/task-part: 72119ce64b295f955a7edad4ff56a018ec80ca26d7902ec4c495282b4e24a383
+        AUT-015/task-part: 62509b8f6db74fe922708c57a938da8ee71c6b75ad8232998ebb42f07dd6d13b
+        ACC-001/task-part: 8185d7015b51a46aa87b1debb40147ebc45cec1d25868a10c6f71c4ed1dba058
+        ACC-003/task-part: ed9dc95a2779c93cfc0cbdf7bf8c764755461f0087e8216b95c06a11547da8a7
+        ACC-007/task-part: f93eda4b285bb0c6d735303ab629da96159f67d4b48751f966ae4fa82f6308f0
+        ACC-008/task-part: e25a7aa99d1f12f49629643a9ff38679bd4799556bd171af8c9c9a5ce2f0536e
+        ACC-009/task-part: d0056d9bc99207d2b685f8fe8c3bbe6b65bcc0b4cfec3eadbaad732e1c248360
+        ACC-010/task-part: ac1c14452df840a572efefb702e16596672307d98d881c6f25fb49c100c77d13
+        ACC-013/task-part: f2b4e73987e369b0285027eff1f317fa7caa6581bd4e886b5ebdbf6144b9ff0b
+        HIS-005/task-part: f032e55ca83e1831647207c34db5f65738c7f4fcc042d57d02f2f21bc5d88687
+        HIS-012/task-part: 3c34c270ad086af20dc2d23034fbbefd04f2385ddf9375d98a6d4cd1670b7930
+        NAV-007/task-part: 6cb70a5c74de9bb0dfdf04acbecdb74e78d927e15f2d886a9d0fdc0a35a1370b
+        NAV-008/task-part: 6fc5a3730e5f199b9cec0a804038ce6c7980131327140a5503f5b32db8422d23
+        NAV-009/task-part: 2ed59caf26e4eb18e312e40033072b90017dda9bef263975f9e36d1a6135e184
+        TASK/phase-identity-accreditation: ea29aedd9763c072992356e2016c095822335837be0928c7ba835d159a1dddf0
+        TASK/phase-settings-accreditation: a106827b4b6e33be1dd94391c4326f1a3601e0b8988aae144d2434d118b786bf
+        TASK/phase-progress-accreditation: 85ce063a32cfbc8429cd912f77f210fae40ada0a4c2c46eabe9ad5552999d903
+        TASK/phase-today-accreditation: 228bf40b207d40f7cef20e402436014cf4d1079de6c3a57d0fae0e4d3c4a0836
+    environment: {}
+  reports:
+    junit-0.xml: 4ae45dbc09dea851a0818dc4f64b8f89d8a300baa9a176f8707adea1fc86ed02
+  log: c10a1e4630a2400accedadcb0d7941d87d0c26c60168fdbb2ee905e7358b5eb2
+  specs_sha: a90b3180d4862fae321f490feac1909e8c165e32
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T12-fitos-web/230c8b887d4a3aa33cebd9522da8a1132cde4a49e37bf8be4f514597131ae22c/d78c58ea7cab45e6
