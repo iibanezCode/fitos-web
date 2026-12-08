@@ -1,0 +1,6 @@
+'use client';
+import{useEffect,useState}from'react';import{nutrition,nutritionMessage}from'./api';import type{Food}from'./types';
+export function FoodSearch({onChoose}:{onChoose:(food:Food)=>void}){const[q,setQ]=useState(''),[foods,setFoods]=useState<Food[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0);
+ useEffect(()=>{let active=true;setLoading(true);setError('');const timer=setTimeout(()=>{nutrition.foods(q).then(items=>{if(active){setFoods(items);setLoading(false);}},cause=>{if(active){setError(nutritionMessage(cause));setLoading(false);}});},250);return()=>{active=false;clearTimeout(timer);};},[q,retry]);
+ return <section><label>Buscar alimento<input type="search" value={q} onChange={event=>setQ(event.target.value)} placeholder="Buscar por nombre"/></label>{loading?<p role="status">Buscando alimentos…</p>:error?<div role="alert"><p>{error}</p><button onClick={()=>setRetry(n=>n+1)}>Reintentar búsqueda</button></div>:foods.length===0?<p>No hay resultados todavía</p>:<ul className="nutrition-food-results">{foods.map(food=><li key={food.id}><strong>{food.name}</strong><span>{food.kcal} kcal / 100 {food.basis}</span><button onClick={()=>onChoose(food)}>Elegir alimento</button></li>)}</ul>}</section>;
+}

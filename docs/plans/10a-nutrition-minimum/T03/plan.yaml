@@ -1,0 +1,414 @@
+phases:
+- id: client
+  goal: Typed nutrition mutations client with strict responses, the entry preview
+    and the day-sheet date helpers
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/types.ts
+  - app/nutrition/api.ts
+  - app/nutrition/preview.ts
+  - tests/nutrition-api.test.ts
+  - tests/nut-preview.test.ts
+  tests:
+  - tests/nutrition-api.test.ts
+  - tests/nut-preview.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nutrition-api.test.ts
+    name: mutations_send_the_csrf_token_and_map_error_codes_and_fields
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-preview.test.ts
+    name: the_preview_matches_the_contract_arithmetic
+- id: foods
+  goal: Manual food form with field errors and food search for the add flow
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/nutrition/FoodForm.tsx
+  - app/nutrition/FoodSearch.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-foods.test.tsx
+  tests:
+  - tests/nut-foods.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: a_manual_food_is_created_with_its_macros
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: a_food_without_its_required_macros_is_rejected
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: food_search_lists_results_and_shows_the_empty_and_error_states
+- id: add-entry
+  goal: 'Add-food screen at /app/nutricion/anadir: search, quantity, meal, preview,
+    quick entry'
+  review_depends_on:
+  - client
+  - foods
+  changes_data: false
+  paths:
+  - app/app/nutricion/anadir/page.tsx
+  - app/nutrition/AddFood.tsx
+  - app/nutrition/QuantityStep.tsx
+  - app/nutrition/QuickEntry.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-entries.test.tsx
+  tests:
+  - tests/nut-entries.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_logged_food_stores_values_computed_from_the_quantity
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_quick_entry_is_saved_and_badged
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: an_incoherent_quick_entry_shows_the_warning_after_saving
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_future_date_offers_no_save_and_a_future_date_error_is_explained
+- id: entry-edit
+  goal: Edit quantity or meal and delete an entry from Día
+  review_depends_on:
+  - client
+  - add-entry
+  changes_data: false
+  paths:
+  - app/nutrition/Day.tsx
+  - app/nutrition/EntrySheet.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-entries.test.tsx
+  - tests/nut-day.test.tsx
+  tests:
+  - tests/nut-entries.test.tsx
+  - tests/nut-day.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: editing_an_entry_recalculates_from_its_snapshot
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: deleting_an_entry_updates_the_day
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_quick_entry_can_only_change_its_meal
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: a_future_day_is_marked_and_offers_no_add_action
+- id: labels
+  goal: 'Meal-label manager at /app/nutricion/comidas: list, add, rename, reorder,
+    remove'
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/app/nutricion/comidas/page.tsx
+  - app/nutrition/LabelManager.tsx
+  - app/nutrition/Day.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-labels.test.tsx
+  tests:
+  - tests/nut-labels.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: four_meal_labels_are_listed_in_order
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: labels_are_renamed_and_reordered
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: a_label_with_entries_cannot_be_removed
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: a_ninth_label_is_explained_and_nothing_changes
+- id: design
+  goal: Keep the add-food screen and the label manager faithful to concept-02 and
+    DESIGN.md and record the deviations
+  review_depends_on:
+  - add-entry
+  - entry-edit
+  - labels
+  changes_data: false
+  paths:
+  - docs/design/concepts/10a/manifest.json
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_nutrition_concepts_meet_the_design_gates
+verification_parts:
+- case: NUT-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: a_manual_food_is_created_with_its_macros
+- case: NUT-002
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: a_food_without_its_required_macros_is_rejected
+- case: NUT-006
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: four_meal_labels_are_listed_in_order
+- case: NUT-008
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: labels_are_renamed_and_reordered
+- case: NUT-009
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: a_label_with_entries_cannot_be_removed
+- case: NUT-010
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_logged_food_stores_values_computed_from_the_quantity
+- case: NUT-016
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: editing_an_entry_recalculates_from_its_snapshot
+- case: NUT-017
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: deleting_an_entry_updates_the_day
+- case: NUT-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_quick_entry_is_saved_and_badged
+- case: NUT-020
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: an_incoherent_quick_entry_shows_the_warning_after_saving
+- case: NUT-029
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_nutrition_concepts_meet_the_design_gates
+regression:
+- NUT-021
+- NUT-022
+- NUT-023
+- NUT-024
+- NUT-026
+- NUT-015
+- NUT-028
+schema: 1
+repo: fitos-web
+task: T03
+proposal: 10a-nutrition-minimum
+revision: a391405faf0f1569acb7faf58ad4323be5661190
+base: a6379c3feda2c0840469ee4a08c27abf6e3f085e
+agreement: edafb719f233b81ab856d24c30db66f80a69fc2c1e077741928388900b9fd1d7
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: Add food, manual food, quick entry, entry editing and meal labels
+  depends_on:
+  - T01
+  - T02
+  cases:
+  - NUT-001
+  - NUT-002
+  - NUT-006
+  - NUT-008
+  - NUT-009
+  - NUT-010
+  - NUT-016
+  - NUT-017
+  - NUT-018
+  - NUT-020
+  - NUT-029
+review: {}
+state: implemented
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 30496797c3d510a18e27d12082f5f8da09fe9d50
+    tested: fd44904862a25dd45c99b26db3b4a779a8abeed7
+  T02:
+    repo: fitos-web
+    commit: 8beba78e5010396d79cba438af81c8e742036567
+    tested: b18816f18813ed5121de4eaf540e2f0d5de19855
+independent_review: &id001
+  examined:
+  - plan.yaml (identical to previously verified) and plan.md
+  - '## Phase sections vs yaml phase ids'
+  - decisions 1, 2, 5, 6, 9 against contracts/nutrition-api.md and app/app/nutricion/page.tsx
+    at a6379c3
+  - previous verification results
+  evidence:
+  - 422 without fields shows form-level retryable message with input kept; invalid_food
+    is a mock example only
+  - server pages only validate fecha; client computes default with todayIn(zone) from
+    useProfile
+  - 5 pinned test links identical to propose.yaml; 6 phases = 6 md sections; review_depends_on
+    acyclic; changes_data false everywhere
+  - rest of md unchanged vs verified content
+  conclusion: The corrected plan covers the reviewed scope and is consistent with
+    propose.yaml, the contract and the base code. No findings remain.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: b06cbaf317f7c69c4161cc86a69f7d11aa62056e3dd1ad6032980b9e6b6ddc7f
+    review: *id001
+  foods:
+    fingerprint: cc7dd4e7def7f340e5cbf6e3648a0918a53747dbda0ec484f273282b5c24b016
+    review: *id001
+  add-entry:
+    fingerprint: bfe52e38eefe40ad4be3bd0d33a45e98850f3e22fc31e49562c01d9de0b13871
+    review: *id001
+  entry-edit:
+    fingerprint: 093f685d413e0b245dbad4bceef6faca2790a8679a6eb929d932d3f9da0c1066
+    review: *id001
+  labels:
+    fingerprint: c0f9815e28541e79ea3360f8b6a469dda7df9173b62e345aefa4cf94b0568635
+    review: *id001
+  design:
+    fingerprint: ce89269698ae03754c12bc0df79eb65dbd3db17d73ea27f25263727e9a852a73
+    review: *id001
+markdown_sha256: 1b206246ffdea8ee2c75db63c6b57f33422cda0e6bc28df89d255d1c323fe6ef
+completed_phases:
+- client
+- foods
+- add-entry
+- entry-edit
+- labels
+- design
+plan_check:
+  tested: 7db33da30a53695af40f2da997319405f2c12cb9
+  markdown_sha256: 1b206246ffdea8ee2c75db63c6b57f33422cda0e6bc28df89d255d1c323fe6ef
+  review:
+    examined:
+    - Reviewed plan.md sections for client, foods, add-entry, entry-edit, labels and
+      design
+    - Tested commits 2a23c3bb9e455565b2a5c8106f3f876bd2b08cf1 and 7db33da30a53695af40f2da997319405f2c12cb9,
+      their source and test changes, and clean task worktree
+    - Pinned default-suite attempt b3508166b251405d and its JUnit report
+    evidence:
+    - The tested changes implement the typed mutation methods, strict success parsing,
+      CSRF, contract preview arithmetic, search and manual food forms, add and quick
+      flows, day edit/delete controls, ordered meal-label management and concept deviation
+      entries.
+    - The correction in FoodForm.tsx marks missing required macros without converting
+      blank strings into zero; a_food_without_its_required_macros_is_rejected now
+      asserts this and the server 422 field and form-level paths.
+    - a_ninth_label_is_explained_and_nothing_changes now mocks 422 max_labels when
+      the client has seven labels and also checks the eight-label state.
+    - The pinned JUnit report has 188 tests, zero failures and zero errors, including
+      the exact test links in the reviewed plan; Node 24 typecheck and production
+      build also passed. The task worktree is clean at the tested commit.
+    conclusion: All six planned implementation phases and their named automated tests
+      are present at the tested commit. The prior findings are resolved. Manual product
+      validation of responsive and theme rendering remains part of DSDD delivery.
+tested: 7db33da30a53695af40f2da997319405f2c12cb9
+configuration_specs_sha: a391405faf0f1569acb7faf58ad4323be5661190
+local_attempts:
+- attempt: b3508166b251405d
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 7db33da30a53695af40f2da997319405f2c12cb9
+    contracts:
+      contracts:
+        nutrition-api:
+          path: nutrition-api.md
+          revision: 414cfa5284dec565efcf33403298ac0bc919357d
+          sha256: 97abdc11379d3ecd16dd59efbecca709cd72bcf17e34b76bd440666737be11ff
+      points:
+        NUT-001/task-part: b9f58c939123545c54c126f94a4fa219785d7dff71201c3a769ddee897b18b3c
+        NUT-002/task-part: 2bb73c5767ca08d6d68f2523f07a20165374b5ed30dc3ecd1a48e764fbaf70fa
+        NUT-006/task-part: 40942bcab34044540c55ec6f427efdc469a08ea0f943385c7d5eb9b8f0c1d63d
+        NUT-008/task-part: 254503f93813c81ea142bbb564c94f6901af9c639dac8dce80ff59acecb4c0fc
+        NUT-009/task-part: 620d9c6b2e90780a499cbae4ad93f2408d8dbb1483c73a4e22896ecc5133fa6b
+        NUT-010/task-part: d8e7d70d534797df9cf4eafdb17b9c8ddfc61ae39588b69ad2845296dc60b7aa
+        NUT-016/task-part: 261ff885455186c343ea06aa0a9bac6912b6fca5b6328890b99fe7c31d82014e
+        NUT-017/task-part: 12a11ca9389d29934897dd8d966b6a6669127b7890fbc3e1cf73761a6b448bd8
+        NUT-018/task-part: 035dfcf0bab9c464851b123dbbc334e72a2cdd13b8f67d315b32432578ee7e60
+        NUT-020/task-part: f33e31ff6a2a94e95bf4bd050ec4dcb1c6036eda6862ce75ee77c60707b19bba
+        NUT-029/task-part: a01070afa469429b8079b9ab9b1608db0508bdd4f3a1cecb58a873651a7dd2be
+        TASK/phase-client: 83747f8d0a4cf79ebca16d6238cf12039522f847c2b958d3b51596a2a4a0a173
+        TASK/phase-foods: e3497fe7ef87b20059dcbeeab7275383c2dceeae2b1e03ee771a9aa849d85f68
+        TASK/phase-add-entry: 616245817d37e114a318201359f32a971b22b60c8e7b472c93f94399d8096e85
+        TASK/phase-entry-edit: 10e26efb56ff782f7b5230b7979369dbd0d370c3b17d12796f5b66697c39dd2c
+        TASK/phase-labels: abf913a7e58c7875ac4d6aac1409740207503f7cdf0fba933b15f7cda1b0e25c
+        TASK/phase-design: d3c0d21c748bfbb253361e59ca6073bdf71f9f95ffb98e7fd23ff9122a0ff38e
+    environment: {}
+  reports:
+    junit-0.xml: 3a2c041911c512147d1e90ca79a3da71488b172fa313ca9c5606f50d324da99e
+  log: e1ee13460928388c247a9d9bfdda4ee468d4ebdbbb520ad3a4d3ce285143ffd5
+  specs_sha: a391405faf0f1569acb7faf58ad4323be5661190
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10a-nutrition-minimum-T03-fitos-web/7df9cc02f0840eed09778850ba7975880f71d1cd4dfb1e59971473238c27afcf/b3508166b251405d
