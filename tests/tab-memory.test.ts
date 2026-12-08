@@ -52,3 +52,14 @@ test("each_tab_returns_to_its_own_stack_and_scroll", () => {
   arrive("/app/progreso/detalle?periodo=semana");
   expect(scrollTo).toHaveBeenLastCalledWith(0, 120);
 });
+test("nutrition_tab_remembers_its_selected_date", () => {
+  reset();navigation.pathname="/app/nutricion";
+  window.history.replaceState({},"","/app/nutricion?fecha=2026-12-01");
+  const view=render(createElement(Shell,null,"Contenido"));
+  const nav=()=>within(screen.getByRole("navigation",{name:"Navegación lateral"}));
+  fireEvent.click(nav().getByRole("link",{name:"Hoy"}));
+  navigation.pathname="/app/hoy";window.history.replaceState({},"","/app/hoy");
+  act(()=>view.rerender(createElement(Shell,null,"Contenido")));
+  fireEvent.click(nav().getByRole("link",{name:"Nutrición"}));
+  expect(navigation.push).toHaveBeenLastCalledWith("/app/nutricion?fecha=2026-12-01",{scroll:false});
+});

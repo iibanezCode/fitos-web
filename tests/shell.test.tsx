@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 import { Shell } from "../app/shell/Shell";
 import { DESKTOP_WIDTH, MIN_RAIL_HEIGHT, TABLET_WIDTH, shellMode } from "../app/shell/breakpoints";
 import { readFileSync } from "node:fs";
+import { tabForPath, titleForPath } from "../app/shell/destinations";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/hoy", useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 test("the_sidebar_lists_the_three_tabs_and_the_profile_opens_ajustes", () => {
@@ -30,4 +31,15 @@ test("a_bottom_bar_shows_the_three_tabs_below_768", () => {
   expect(css).toContain(`max-width: ${DESKTOP_WIDTH - 1}px`);
   expect(css).toContain(`min-width: ${DESKTOP_WIDTH}px`);
   expect(css).toContain(`min-height: ${MIN_RAIL_HEIGHT}px`);
+});
+test("nutricion_is_the_fourth_tab_in_the_sidebar_rail_and_bottom_bar", () => {
+  render(<Shell>Contenido</Shell>);
+  for (const name of ["Navegación lateral", "Navegación compacta", "Navegación inferior"]) {
+    const nav = within(screen.getByRole("navigation", { name }));
+    const links = nav.getAllByRole("link");
+    expect(links.map(link => link.textContent?.trim())).toEqual(["Hoy", "Entreno", "Progreso", "Nutrición"]);
+    expect(links[3].getAttribute("href")).toBe("/app/nutricion");
+  }
+  expect(tabForPath("/app/nutricion")?.id).toBe("nutricion");
+  expect(titleForPath("/app/nutricion")).toBe("Nutrición");
 });

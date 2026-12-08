@@ -1,0 +1,338 @@
+phases:
+- id: design-concepts
+  goal: Draw and register the Día and add-food concepts that the screens are built
+    from.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/10a/manifest.json
+  - docs/design/concepts/10a/concept-01.html
+  - docs/design/concepts/10a/concept-02.html
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+- id: shell-tab
+  goal: Add Nutrición as the fourth shell destination in the sidebar, icon rail and
+    bottom bar.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/shell/destinations.ts
+  - app/shell/shell.css
+  - tests/shell.test.tsx
+  - tests/tab-memory.test.ts
+  tests:
+  - tests/shell.test.tsx
+  - tests/tab-memory.test.ts
+- id: nutrition-client
+  goal: Add the typed nutrition day client, the strict response validation and the
+    display formatting and date helpers.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/types.ts
+  - app/nutrition/api.ts
+  - app/nutrition/format.ts
+  - app/nutrition/date.ts
+  - tests/nutrition-api.test.ts
+  tests:
+  - tests/nutrition-api.test.ts
+- id: day-view
+  goal: Build the Día screen with the date strip, pinned summary, meals, empty and
+    future states, addressed by ?fecha=.
+  review_depends_on:
+  - design-concepts
+  - shell-tab
+  - nutrition-client
+  changes_data: false
+  paths:
+  - app/app/nutricion/page.tsx
+  - app/nutrition/Day.tsx
+  - app/nutrition/DateStrip.tsx
+  - app/nutrition/DaySummary.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-day.test.tsx
+  tests:
+  - tests/nut-day.test.tsx
+verification_parts:
+- case: NUT-028
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: nutricion_is_the_fourth_tab_in_the_sidebar_rail_and_bottom_bar
+- case: NUT-021
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: the_day_lists_entries_by_meal_with_computed_totals
+- case: NUT-022
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: display_rounding_is_applied_only_when_showing_values
+- case: NUT-023
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: fiber_is_totaled_only_from_entries_that_have_it
+- case: NUT-024
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: an_empty_day_shows_no_totals
+- case: NUT-026
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: the_selected_date_is_addressable_by_url
+- case: NUT-015
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: a_future_day_is_marked_and_offers_no_add_action
+- case: NUT-029
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_nutrition_concepts_meet_the_design_gates
+schema: 1
+repo: fitos-web
+task: T02
+proposal: 10a-nutrition-minimum
+revision: a391405faf0f1569acb7faf58ad4323be5661190
+base: 6d23f0ebf69412ac499f789f5502b060b36e3086
+agreement: 2e3994be86e91153139011cda59a57b7dbe6377bc5490f5ae7df3118c3bd1578
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: Nutrición tab, Día view and design concepts
+  depends_on:
+  - T01
+  cases:
+  - NUT-028
+  - NUT-021
+  - NUT-022
+  - NUT-023
+  - NUT-024
+  - NUT-026
+  - NUT-015
+  - NUT-029
+review: {}
+state: implemented
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 30496797c3d510a18e27d12082f5f8da09fe9d50
+    tested: fd44904862a25dd45c99b26db3b4a779a8abeed7
+independent_review: &id001
+  examined:
+  - request.json (inputs, SHA fijados, artifacts plan.yaml/plan.md) y reference/roles.md
+  - 'plan.yaml: 4 fases (paths, tests, review_depends_on, changes_data) y 8 verification_parts'
+  - 'plan.md: Audit, Decisions 1-13, Impact, Persisted data y secciones de fase'
+  - 'propose 10a-nutrition-minimum: propose.yaml (tareas, puntos NUT-015/021/022/023/024/026/028/029),
+    decisions.md (D04, D09, D12, D13), spec-deltas/delta_NUT.md'
+  - contracts/nutrition-api.md (GET /nutrition/day, forma de entradas, quick entry)
+  - 'fitos-web @88989c6: app/shell/{destinations,Shell,Sidebar,Rail,BottomBar,TabLink,tab-memory,useTabMemory}.ts(x),
+    shell.css, app/app/entreno/{page,segment}.ts(x), app/app/progreso/page.tsx, app/progress/{api,WeekProgress},
+    tests/{shell,tab-memory,design-gates,nav,progress-view,setup}, vitest.config.ts,
+    package.json, docs/design/concepts/01/manifest.json y concept-04.html'
+  - fitos-docs/docs/information-architecture.md (orden y ruta de tabs, rutas de Nutricion)
+  evidence:
+  - 'NUT-021/022/023/024/026: propose.yaml fija classname tests/nut-day.test.tsx y
+    names the_day_lists_entries_by_meal_with_computed_totals, display_rounding_is_applied_only_when_showing_values,
+    fiber_is_totaled_only_from_entries_that_have_it, an_empty_day_shows_no_totals,
+    the_selected_date_is_addressable_by_url; identicos en plan.yaml y en la seccion
+    day-view. vitest include tests/**/*.test.{ts,tsx} los recoge.'
+  - 'NUT-015/028/029 son Manual en el producto (tests: [] en propose.yaml); el plan
+    anade enlaces automatizados propios (a_future_day_is_marked_and_offers_no_add_action,
+    nutricion_is_the_fourth_tab_in_the_sidebar_rail_and_bottom_bar, the_nutrition_concepts_meet_the_design_gates)
+    en tests/nut-day.test.tsx, tests/shell.test.tsx y tests/design-gates.test.ts,
+    todos listados en paths/tests de su fase. No colisionan con nombres existentes
+    (the_sidebar_lists_the_three_tabs..., every_concept_meets_the_design_gates se
+    conservan).'
+  - 'Precedencia: decision 4 y test NUT-015 (readonly:true con totals:null muestra
+    ''Dia futuro'' y ningun add) frente a NUT-024 (totals:null, readonly false); coherente
+    con el contrato (readonly true para fecha futura; totals null sin entradas).'
+  - 'Contrato: validacion exige readonly boolean, meals{meal_id,name,entries}, entrada
+    con id,name,source,kcal,protein,carbs,fat,fiber number|null, quantity/unit number+string
+    o ambos null (quick entry ''as above'' sin food), totals objeto|null con fiber
+    number|null y fiber_partial boolean; no exige campos no garantizados por el contrato
+    (date/meal_id en entradas). 422 por fecha invalida se evita porque la web omite
+    date si la fecha no es real.'
+  - 'fecha por page.tsx: app/app/entreno/page.tsx @88989c6 usa searchParams: Promise<{segmento?:
+    string|string[]}> y resolveSegment(string|string[]|undefined); el plan replica
+    el patron (await, array = ausente) y el test NUT-026 invoca la pagina async real
+    con Promise.resolve({fecha}) sin pasar por un mock de next/navigation.'
+  - 'Shell: destinations.ts solo tiene 3 entradas consumidas por Sidebar/Rail/BottomBar/TabLink/tab-memory/useTabMemory/titleForPath;
+    anadir una entrada basta. shell.css usa .bottom-bar a {flex:1}; tests existentes
+    asertan solo la presencia de Hoy/Entreno/Progreso y siguen validos con 4 tabs;
+    progress-view.test.tsx renderiza WeekProgress sin shell, asi que la asercion de
+    ''nutricion'' no se rompe.'
+  - 'Design gates: tests/design-gates.test.ts exige manifest con viewports [390,1280],
+    themes, states [empty,loading,error,saved], copy es, deviations con ''DESIGN.md'',
+    tokens.css/scale.css con ruta ../../../../app/design/, sin hex, navegaciones lateral
+    e inferior, un panel por estado con texto distinto, boton [data-theme=dark]; el
+    plan reutiliza esas comprobaciones parametrizadas por raiz y mantiene el test
+    de 01.'
+  - 'Datos persistidos: todas las fases changes_data=false; solo estado = query ?fecha=
+    y la memoria de tabs en memoria (Map en tab-memory.ts); sin localStorage ni migraciones.
+    data_changes vacio.'
+  - 'Alcance congelado: edicion/borrado de entradas, formularios y la ruta /app/nutricion/anadir
+    pertenecen a web T03 (propose.yaml); DESIGN.md generatedConcepts vive en fitos-docs
+    y el plan lo declara como seguimiento (decision 12). El plan no crea la ruta de
+    anadir.'
+  - 'Limites de la inspeccion: node_modules no esta instalado en el worktree, asi
+    que no pude comprobar que lucide-react exporta Utensils (la dependencia ^1.88.0
+    es plausible) ni ejecutar tests; no existe aun el plan/codigo de backend T03,
+    por lo que la forma exacta de name en una entrada quick sin label no esta fijada
+    por el contrato (el plan exige name string).'
+  conclusion: 'El plan cubre los 8 casos asignados a web T02 con enlaces D13 exactos,
+    rutas y tests coherentes, review_depends_on correcto (day-view depende de design-concepts,
+    shell-tab y nutrition-client), sin cambios de datos persistidos y respetando el
+    alcance congelado. Las cinco correcciones previas son correctas y coherentes entre
+    si y con el contrato. Observaciones no bloqueantes: (1) docs/information-architecture.md
+    lista el orden Hoy, Entreno, Nutricion, Progreso mientras NUT-028 congelado y
+    el plan fijan Nutricion cuarta tras Progreso; conviene que las deviations del
+    manifest lo mencionen. (2) El plan indica que el badge ''Entrada rapida'' se verifica
+    con un test en nutrition-api.test.ts, pero ese fichero no renderiza la vista;
+    ningun caso depende de ello. (3) El contrato no fija si name puede ser null en
+    una quick entry sin label.'
+  data_changes: []
+phase_reviews:
+  design-concepts:
+    fingerprint: 3a46da92ded018d4c311f845c4f20ac37afd270bc7d2ba93005743e6d4befa38
+    review: *id001
+  shell-tab:
+    fingerprint: 0d71194477727f8141137a7f3c377d39bd13e363605a6e533ae16f5a168ecaf3
+    review: *id001
+  nutrition-client:
+    fingerprint: b3f750dd61b4f6b7bff6d0a15ee401b11da0f52d1d2b38773144cee484bcb360
+    review: *id001
+  day-view:
+    fingerprint: b88009c47fa03b87d7ad6ea2b31674b38608c6b987dada175fc882cdce4aa6fb
+    review: *id001
+markdown_sha256: 79c2579daba5070cd30f728807acc11bf1d07046ab74e4acd9111e3ae1787a74
+completed_phases:
+- design-concepts
+- shell-tab
+- nutrition-client
+- day-view
+plan_check:
+  tested: b18816f18813ed5121de4eaf540e2f0d5de19855
+  markdown_sha256: 79c2579daba5070cd30f728807acc11bf1d07046ab74e4acd9111e3ae1787a74
+  review:
+    examined:
+    - request.json (base 6d23f0e, tested b18816f, changed_paths, suite_attempts) y
+      plan.md revisado (decisiones 1-13, fases, verification parts)
+    - reference/roles.md seccion assess_plan
+    - 'worktree fitos-web en b18816f: git diff --stat contra base, app/nutrition/{types,api,format,date,Day,DaySummary,DateStrip},
+      app/app/nutricion/page.tsx'
+    - tests/nut-day.test.tsx (completo), tests/shell.test.tsx y tests/tab-memory.test.ts
+      (grep de los tests de Nutricion)
+    - junit-0.xml del intento eaa9d4d4add240d0 (suite default, candidato fitos-web
+      b18816f)
+    evidence:
+    - 'Paths del plan: los de las cuatro fases (manifest y concept-01/02 en docs/design/concepts/10a,
+      destinations.ts, tests de shell/tab-memory/nutrition-api/nut-day/design-gates,
+      app/nutrition/*, page.tsx) figuran en el diff; shell.css no cambia, lo que el
+      plan permite (solo si hay overflow).'
+    - 'JUnit: 172 testcases, 0 failures, 0 errors, ningun hijo skipped/failure; los
+      8 pares classname/name exactos existen (tests/shell.test.tsx nutricion_is_the_fourth_tab...;
+      tests/nut-day.test.tsx the_day_lists_entries_by_meal_with_computed_totals, display_rounding_is_applied_only_when_showing_values,
+      fiber_is_totaled_only_from_entries_that_have_it, an_empty_day_shows_no_totals,
+      the_selected_date_is_addressable_by_url, a_future_day_is_marked_and_offers_no_add_action;
+      tests/design-gates.test.ts the_nutrition_concepts_meet_the_design_gates), mas
+      a_quick_entry_shows_its_badge_without_a_quantity.'
+    - 'Refuerzo (1) tests/nut-day.test.tsx:10: tres filas 33.4 kcal/1.04/2.04/3.04
+      suman 99 kcal y 3,0/6,0/9,0 g redondeados, pero el total de API (100.6/3.26/6.26/9.26)
+      se muestra como 101 kcal, 3,3, 6,3 y 9,3 g; asserts negativos de ''99 kcal''
+      y ''3,0 g'' en el resumen.'
+    - 'Refuerzo (2) tests/nut-day.test.tsx:11: fiber 5 con fiber_partial true comprueba
+      ''5,0 g'' y ''parcial'' con aria-label; con fiber null comprueba queryByText(''Fibra'')
+      nulo y sin ''0,0 g''. Implementacion en DaySummary.tsx:2 (fila solo si fiber!==null).'
+    - 'Refuerzo (3) tests/nut-day.test.tsx:12: entrada manual_quick con quantity/unit
+      null muestra la insignia ''Entrada rápida'' y ''50 kcal'', sin cantidad ni ''null''.
+      api.ts:6 acepta quantity y unit ambos null; Day.tsx:10 omite la cantidad si
+      es null.'
+    - 'Refuerzo (4) tests/nut-day.test.tsx:15: segunda parte con readonly true y totals
+      no nulos (320 kcal) muestra ''Día futuro'' y ningun enlace ''Añadir alimento'';
+      Day.tsx:10 condiciona el empty y los add links a !day.readonly, asi que readonly
+      manda sobre dia vacio (primera parte con totals null: sin ''Aún no hay comidas'').'
+    - 'Totales de la API: DaySummary.tsx renderiza totals tal cual y solo redondea
+      con kcal()/macro(); no hay sumas de entradas en la web.'
+    - 'Fecha: page.tsx es async, hace await searchParams y pasa selectedDate solo
+      si validDate(value) (date.ts valida calendario real; un array no es string).
+      tests/nut-day.test.tsx:14 llama a la pagina real con 2026-12-01 (dos veces),
+      2026-02-30 y [''2026-12-01''], y comprueba ''?date=2026-12-01'' o ausencia de
+      date.'
+    - 'Shell: tests/shell.test.tsx:35-44 orden Hoy, Entreno, Progreso, Nutrición en
+      las tres navs, href /app/nutricion, tabForPath y titleForPath; tests/tab-memory.test.ts:56-64
+      memoria de ?fecha=.'
+    conclusion: El codigo probado cubre todas las fases, decisiones y casos del plan,
+      los 8 enlaces pasan sin fallos ni skips en el junit del tested actual y los
+      cuatro refuerzos pedidos estan implementados en tests con asserts que discriminan.
+      No se encuentran carencias reales.
+tested: b18816f18813ed5121de4eaf540e2f0d5de19855
+configuration_specs_sha: a391405faf0f1569acb7faf58ad4323be5661190
+local_attempts:
+- attempt: eaa9d4d4add240d0
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: b18816f18813ed5121de4eaf540e2f0d5de19855
+    contracts:
+      contracts:
+        nutrition-api:
+          path: nutrition-api.md
+          revision: 414cfa5284dec565efcf33403298ac0bc919357d
+          sha256: 97abdc11379d3ecd16dd59efbecca709cd72bcf17e34b76bd440666737be11ff
+      points:
+        NUT-028/task-part: e80a2c6dd23c7066723471739c16da68d946c4c6a0e0ba3a8e67c9f039f09c11
+        NUT-021/task-part: 43fe5ff47a26539ba476a75ea24152a4d187c3361d0ce5d086a968fde91be0d2
+        NUT-022/task-part: f80619cbd075beba8accae25e04d67e5dd95f0a918cd2f9782717103eb745a74
+        NUT-023/task-part: a4c89a214a0e6c86374e38d6717308b2097bd3930a336bb4f856f07104dc5a66
+        NUT-024/task-part: 846f62894448f21132e5a8970e30b150f7eb87f9f50e30f81ec5cc3af9e0ea0d
+        NUT-026/task-part: ea09b12b05c7fa8d85a6a9329bf63d8a3b6ec149a8a2911b80afcd0c360db043
+        NUT-015/task-part: 71891ce9a6a3c57e8140af36d1d749d72227f8f5d1dfa9b52663f3b98e17f452
+        NUT-029/task-part: 335f311396065dffc334fd7e9f67f9df62e3210067e38fc0a627cf25538c38fe
+    environment: {}
+  reports:
+    junit-0.xml: 3caf28df73e36763f9d92695ae13695e9470f0bda9dc04038c0070da1218e79f
+  log: 682cfc6318447cfe253169a8fbd3284c21f13925fd1b075c574fff9c27c76a49
+  specs_sha: a391405faf0f1569acb7faf58ad4323be5661190
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10a-nutrition-minimum-T02-fitos-web/00c3266a05b77a5bfeb57eb6e0a290343a24b96fcf0f4518048227912e0d2eb1/eaa9d4d4add240d0
