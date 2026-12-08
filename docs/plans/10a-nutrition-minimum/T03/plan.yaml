@@ -1,0 +1,286 @@
+phases:
+- id: client
+  goal: Typed nutrition mutations client with strict responses, the entry preview
+    and the day-sheet date helpers
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/types.ts
+  - app/nutrition/api.ts
+  - app/nutrition/preview.ts
+  - tests/nutrition-api.test.ts
+  - tests/nut-preview.test.ts
+  tests:
+  - tests/nutrition-api.test.ts
+  - tests/nut-preview.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nutrition-api.test.ts
+    name: mutations_send_the_csrf_token_and_map_error_codes_and_fields
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-preview.test.ts
+    name: the_preview_matches_the_contract_arithmetic
+- id: foods
+  goal: Manual food form with field errors and food search for the add flow
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/nutrition/FoodForm.tsx
+  - app/nutrition/FoodSearch.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-foods.test.tsx
+  tests:
+  - tests/nut-foods.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: a_manual_food_is_created_with_its_macros
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: a_food_without_its_required_macros_is_rejected
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: food_search_lists_results_and_shows_the_empty_and_error_states
+- id: add-entry
+  goal: 'Add-food screen at /app/nutricion/anadir: search, quantity, meal, preview,
+    quick entry'
+  review_depends_on:
+  - client
+  - foods
+  changes_data: false
+  paths:
+  - app/app/nutricion/anadir/page.tsx
+  - app/nutrition/AddFood.tsx
+  - app/nutrition/QuantityStep.tsx
+  - app/nutrition/QuickEntry.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-entries.test.tsx
+  tests:
+  - tests/nut-entries.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_logged_food_stores_values_computed_from_the_quantity
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_quick_entry_is_saved_and_badged
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: an_incoherent_quick_entry_shows_the_warning_after_saving
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_future_date_offers_no_save_and_a_future_date_error_is_explained
+- id: entry-edit
+  goal: Edit quantity or meal and delete an entry from Día
+  review_depends_on:
+  - client
+  - add-entry
+  changes_data: false
+  paths:
+  - app/nutrition/Day.tsx
+  - app/nutrition/EntrySheet.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-entries.test.tsx
+  - tests/nut-day.test.tsx
+  tests:
+  - tests/nut-entries.test.tsx
+  - tests/nut-day.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: editing_an_entry_recalculates_from_its_snapshot
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: deleting_an_entry_updates_the_day
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_quick_entry_can_only_change_its_meal
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: a_future_day_is_marked_and_offers_no_add_action
+- id: labels
+  goal: 'Meal-label manager at /app/nutricion/comidas: list, add, rename, reorder,
+    remove'
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/app/nutricion/comidas/page.tsx
+  - app/nutrition/LabelManager.tsx
+  - app/nutrition/Day.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-labels.test.tsx
+  tests:
+  - tests/nut-labels.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: four_meal_labels_are_listed_in_order
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: labels_are_renamed_and_reordered
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: a_label_with_entries_cannot_be_removed
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: a_ninth_label_is_explained_and_nothing_changes
+- id: design
+  goal: Keep the add-food screen and the label manager faithful to concept-02 and
+    DESIGN.md and record the deviations
+  review_depends_on:
+  - add-entry
+  - entry-edit
+  - labels
+  changes_data: false
+  paths:
+  - docs/design/concepts/10a/manifest.json
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_nutrition_concepts_meet_the_design_gates
+verification_parts:
+- case: NUT-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: a_manual_food_is_created_with_its_macros
+- case: NUT-002
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-foods.test.tsx
+    name: a_food_without_its_required_macros_is_rejected
+- case: NUT-006
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: four_meal_labels_are_listed_in_order
+- case: NUT-008
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: labels_are_renamed_and_reordered
+- case: NUT-009
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: a_label_with_entries_cannot_be_removed
+- case: NUT-010
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_logged_food_stores_values_computed_from_the_quantity
+- case: NUT-016
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: editing_an_entry_recalculates_from_its_snapshot
+- case: NUT-017
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: deleting_an_entry_updates_the_day
+- case: NUT-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: a_quick_entry_is_saved_and_badged
+- case: NUT-020
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: an_incoherent_quick_entry_shows_the_warning_after_saving
+- case: NUT-029
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_nutrition_concepts_meet_the_design_gates
+regression:
+- NUT-021
+- NUT-022
+- NUT-023
+- NUT-024
+- NUT-026
+- NUT-015
+- NUT-028
+schema: 1
+repo: fitos-web
+task: T03
+proposal: 10a-nutrition-minimum
+revision: a391405faf0f1569acb7faf58ad4323be5661190
+base: a6379c3feda2c0840469ee4a08c27abf6e3f085e
+agreement: edafb719f233b81ab856d24c30db66f80a69fc2c1e077741928388900b9fd1d7
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: Add food, manual food, quick entry, entry editing and meal labels
+  depends_on:
+  - T01
+  - T02
+  cases:
+  - NUT-001
+  - NUT-002
+  - NUT-006
+  - NUT-008
+  - NUT-009
+  - NUT-010
+  - NUT-016
+  - NUT-017
+  - NUT-018
+  - NUT-020
+  - NUT-029
+review: {}
+state: draft
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 30496797c3d510a18e27d12082f5f8da09fe9d50
+    tested: fd44904862a25dd45c99b26db3b4a779a8abeed7
+  T02:
+    repo: fitos-web
+    commit: 8beba78e5010396d79cba438af81c8e742036567
+    tested: b18816f18813ed5121de4eaf540e2f0d5de19855
