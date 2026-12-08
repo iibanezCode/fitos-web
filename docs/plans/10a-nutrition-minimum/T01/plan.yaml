@@ -97,7 +97,7 @@ task_definition:
   cases:
   - SYS-005
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -142,4 +142,84 @@ phase_reviews:
     fingerprint: a609fa5cc2d88f83557f11bf85d78fcdb290b10a9d18ef276b699cc92babb4e7
     review: *id001
 markdown_sha256: 0e480f96ee060147d09294db0ea56116087394812a69fc857020436051f10512
-completed_phases: []
+completed_phases:
+- node-guard
+- draft-focus
+- logger-retry
+plan_check:
+  tested: fd44904862a25dd45c99b26db3b4a779a8abeed7
+  markdown_sha256: 0e480f96ee060147d09294db0ea56116087394812a69fc857020436051f10512
+  review:
+    examined:
+    - Reviewed plan.md artifact, including node-guard, draft-focus, logger-retry and
+      verification parts
+    - Tested fitos-web commit fd44904862a25dd45c99b26db3b4a779a8abeed7, its changed
+      paths and tests
+    - DSDD local suite attempt d34c409d049b42c5 JUnit report and worktree status
+    - Local loaded-run logs, production build and typecheck results
+    evidence:
+    - 'node-guard: .nvmrc pins 24; tests/node-guard.ts compares running major to package
+      engines >=24; tests/runtime.test.ts has the exact D13 test name, checks the
+      pin and real runtime, and checks fixed Node 22/24/25 values. Both linked tests
+      pass in the JUnit report.'
+    - 'draft-focus: baseline under saturated CPU failed 1/30 at the post-Escape focus
+      assertion; the new disabled-trigger test failed on the base at that behavior.
+      StartRoutine now passes its trigger to DraftSheet, which focuses the first control
+      in a layout effect and restores the trigger on close. The existing focus test
+      waits for initial focus. After the fix the file passed 30/30 loaded runs; both
+      linked tests pass in JUnit.'
+    - 'logger-retry: baseline file passed 30/30 loaded runs, so the original cause
+      was not reproduced. The linked test has the planned snake_case name, mocks lastTime
+      and waits for beforeunload guard state. A post-edit loaded run exposed that
+      Guardado text can precede passive guard cleanup; after waiting for the observable
+      state the file passed 30/30 loaded runs. The linked test passes in JUnit. SessionLogger.tsx
+      was not changed.'
+    - Full suite passed 20/20 loaded runs; the pinned DSDD JUnit report contains 159
+      tests, zero failures and zero errors, including all five SYS-005 links. npm
+      run build and npm run typecheck passed on Node 24.23.0. Tested commit and worktree
+      are clean; product.yaml, tests/setup.ts and Vitest retry settings were untouched.
+    conclusion: All three phases and the automated SYS-005 task contribution are implemented
+      at the tested commit. The original logger intermittence was not reproduced before
+      edits, so its root cause remains unproven; the removed external request and
+      observed beforeunload timing were addressed in the test. The manual SYS-005
+      verification belongs to delivery.
+tested: fd44904862a25dd45c99b26db3b4a779a8abeed7
+configuration_specs_sha: a391405faf0f1569acb7faf58ad4323be5661190
+local_attempts:
+- attempt: d34c409d049b42c5
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: fd44904862a25dd45c99b26db3b4a779a8abeed7
+    contracts:
+      contracts: {}
+      points:
+        SYS-005/task-part: a457538b29cadf96f819df6f7fb588d6b2fe9756355d9ed6b9a7dbcf3a5ca279
+        TASK/phase-node-guard: 373f3bc7c87f4c98cf2a58e58677d62e6108ef9ae6929f634b293cfe4bcc6201
+        TASK/phase-draft-focus: b49f5fdb4ddd64d8d560c8b1c8e0b05a7b343ef062c25ee2abc8c03218fd6de2
+        TASK/phase-logger-retry: b4a04c4d6871ef000e0409e1f1a22c773e9d4a259ee695766fd9e93fad07c10c
+    environment: {}
+  reports:
+    junit-0.xml: 142920f1603ec2c913f915c5239e84a065bf4dfc749543e8881eaff6229cbfe6
+  log: eeefcea2f7364148691aa7067e86147649207cff73ae7068294747f05a8fd7a1
+  specs_sha: a391405faf0f1569acb7faf58ad4323be5661190
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10a-nutrition-minimum-T01-fitos-web/3ef4590f8f12fc3942f70266b49eb1fe2a40486b305097f6132e9d61ff42ffe8/d34c409d049b42c5
