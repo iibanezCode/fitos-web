@@ -2,7 +2,7 @@ import {afterEach,expect,test,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {WeekProgress} from '../app/progress/WeekProgress';
 import {progress,ProgressError} from '../app/progress/api';
-import {history} from '../app/history/api';
+import {history,HistoryError} from '../app/history/api';
 const profile=vi.hoisted(()=>({status:'ready' as 'ready'|'loading'|'error',value:{timezone:'Europe/Madrid',units:'kg' as 'kg'|'lb'} as {timezone:string;units:'kg'|'lb'}|null}));
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:profile.status,profile:profile.value}),useUnits:()=>profile.value?.units??null}));
 const week={week_start:'2026-12-07',week_end:'2026-12-13',sessions:2,volume_kg:100};
@@ -19,4 +19,11 @@ test('progreso_handles_empty_loading_error_and_units',async()=>{
  cleanup();weekCall.mockRejectedValueOnce(new ProgressError('expired',401));render(<WeekProgress/>);expect(await screen.findByRole('link',{name:'Iniciar sesión'})).toBeTruthy();expect(screen.queryByRole('button',{name:'Actualizar progreso'})).toBeNull();
  cleanup();profile.status='error';profile.value=null;weekCall.mockResolvedValue({...week,sessions:1});render(<WeekProgress/>);expect(await screen.findByText('100 kg')).toBeTruthy();
  cleanup();profile.status='ready';profile.value={timezone:'Europe/Madrid',units:'lb'};render(<WeekProgress/>);await waitFor(()=>expect(screen.getByText('220.5 lb')).toBeTruthy());
+});
+test('progreso_retries_failed_history_and_handles_its_401',async()=>{
+ vi.spyOn(progress,'week').mockResolvedValue({...week,sessions:0,volume_kg:0});
+ const list=vi.spyOn(history,'list').mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({items:[],next_cursor:null});
+ render(<WeekProgress/>);await screen.findByRole('alert');expect(screen.queryByText('Aún no hay progreso')).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'Actualizar progreso'}));expect(await screen.findByText('Aún no hay progreso')).toBeTruthy();expect(list).toHaveBeenCalledTimes(2);
+ cleanup();list.mockRejectedValueOnce(new HistoryError('expired',401));render(<WeekProgress/>);expect(await screen.findByRole('link',{name:'Iniciar sesión'})).toBeTruthy();expect(screen.queryByRole('button',{name:'Actualizar progreso'})).toBeNull();
 });
