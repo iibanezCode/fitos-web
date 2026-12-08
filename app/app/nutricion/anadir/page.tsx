@@ -1,0 +1,2 @@
+import{validDate}from'../../../nutrition/date';import{AddFood}from'../../../nutrition/AddFood';
+export default async function Anadir({searchParams}:{searchParams:Promise<{fecha?:string|string[];comida?:string|string[]}>}){const params=await searchParams;return <AddFood selectedDate={validDate(params.fecha)?params.fecha:undefined} initialMeal={typeof params.comida==='string'?params.comida:undefined}/>;}

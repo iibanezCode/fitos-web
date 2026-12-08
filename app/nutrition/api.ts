@@ -1,12 +1,12 @@
-import type{NutritionDay}from './types';
-export class NutritionError extends Error{constructor(public code:string,public status=0){super(code);}}
+import type{NutritionDay,Food,MealLabel,SavedEntry}from './types';
+export class NutritionError extends Error{constructor(public code:string,public status=0,public fields:string[]=[]){super(code);}}
 const record=(value:unknown):value is Record<string,unknown>=>typeof value==='object'&&value!==null&&!Array.isArray(value);
 const number=(value:unknown)=>typeof value==='number'&&Number.isFinite(value);
 const nutrients=(value:unknown):value is Record<string,unknown>=>record(value)&&number(value.kcal)&&number(value.protein)&&number(value.carbs)&&number(value.fat)&&(number(value.fiber)||value.fiber===null);
 const entry=(value:unknown)=>nutrients(value)&&typeof value.id==='string'&&typeof value.name==='string'&&typeof value.source==='string'&&((number(value.quantity)&&typeof value.unit==='string')||(value.quantity===null&&value.unit===null));
 const meal=(value:unknown)=>record(value)&&typeof value.meal_id==='string'&&typeof value.name==='string'&&Array.isArray(value.entries)&&value.entries.every(entry);
 function day(value:unknown):value is NutritionDay{return record(value)&&typeof value.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.date)&&typeof value.readonly==='boolean'&&Array.isArray(value.meals)&&value.meals.every(meal)&&(value.totals===null||(nutrients(value.totals)&&typeof value.totals.fiber_partial==='boolean'));}
-export const nutrition={day:async(date?:string):Promise<NutritionDay>=>{
+const dayApi={day:async(date?:string):Promise<NutritionDay>=>{
  let response:Response;
  try{response=await fetch('/api/nutrition/day'+(date?'?date='+encodeURIComponent(date):''),{credentials:'same-origin',cache:'no-store'});}catch{throw new NutritionError('network_error');}
  let body:unknown;try{body=await response.json();}catch{throw new NutritionError('unexpected_error',response.status);}
@@ -15,3 +15,30 @@ export const nutrition={day:async(date?:string):Promise<NutritionDay>=>{
  return body;
 }};
 export function nutritionMessage(error:unknown){if(error instanceof NutritionError){if(error.status===401)return 'Tu sesión ha caducado';if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';}return 'No se ha podido cargar el día. Inténtalo de nuevo.';}
+const food=(value:unknown):value is Food=>nutrients(value)&&typeof value.id==='string'&&typeof value.name==='string'&&(value.basis==='g'||value.basis==='ml')&&(number(value.serving_size)||value.serving_size===null)&&typeof value.source==='string';
+const label=(value:unknown):value is MealLabel=>record(value)&&typeof value.id==='string'&&typeof value.name==='string'&&number(value.position);
+const saved=(value:unknown):value is SavedEntry=>record(value)&&entry(value)&&typeof value.date==='string'&&typeof value.meal_id==='string'&&(value.coherence_warning===undefined||typeof value.coherence_warning==='boolean');
+const foodList=(value:unknown):value is Food[]=>Array.isArray(value)&&value.every(food);
+const labelList=(value:unknown):value is MealLabel[]=>Array.isArray(value)&&value.every(label);
+const empty=(value:unknown):value is void=>value===undefined;
+async function call<T>(path:string,method:string,validate:(value:unknown)=>value is T,data?:unknown):Promise<T>{
+ const csrf=typeof document==='undefined'?'':decodeURIComponent(document.cookie.split(';').map(part=>part.trim()).find(part=>part.startsWith('fitos_csrf='))?.slice(11)||'');
+ let response:Response;try{response=await fetch('/api/nutrition'+path,{method,credentials:'same-origin',cache:'no-store',...(method==='GET'?{}:{headers:{'Content-Type':'application/json','X-CSRF-Token':csrf}}),...(data===undefined?{}:{body:JSON.stringify(data)})});}catch{throw new NutritionError('network_error');}
+ if(response.ok&&response.status===204){if(!validate(undefined))throw new NutritionError('unexpected_error',204);return undefined as T;}
+ let body:unknown;try{body=await response.json();}catch{throw new NutritionError('unexpected_error',response.status);}
+ if(!response.ok){const outer=record(body)?body:{},inner=record(outer.error)?outer.error:{};const code=typeof inner.code==='string'?inner.code:typeof outer.code==='string'?outer.code:typeof outer.error==='string'?outer.error:'unexpected_error';const raw=Array.isArray(inner.fields)?inner.fields:outer.fields;throw new NutritionError(code,response.status,Array.isArray(raw)?raw.filter((field):field is string=>typeof field==='string'):[]);}
+ if(!validate(body))throw new NutritionError('unexpected_error',response.status);return body;
+}
+const mutations={
+ foods:(q='')=>call('/foods?q='+encodeURIComponent(q),'GET',foodList),
+ createFood:(data:Omit<Food,'id'|'source'|'fiber'|'serving_size'>&{fiber?:number;serving_size?:number})=>call('/foods','POST',food,data),
+ meals:()=>call('/meals','GET',labelList),
+ createMeal:(name:string)=>call('/meals','POST',label,{name}),
+ updateMeal:(id:string,data:{name?:string;position?:number})=>call('/meals/'+encodeURIComponent(id),'PATCH',labelList,data),
+ deleteMeal:(id:string)=>call('/meals/'+encodeURIComponent(id),'DELETE',empty),
+ createEntry:(data:{date:string;meal_id:string;food_id:string;quantity:number;unit:string})=>call('/entries','POST',saved,data),
+ createQuick:(data:{date:string;meal_id:string;label?:string;kcal:number;protein:number;carbs:number;fat:number;fiber?:number})=>call('/entries/quick','POST',saved,data),
+ updateEntry:(id:string,data:{quantity?:number;meal_id?:string})=>call('/entries/'+encodeURIComponent(id),'PATCH',saved,data),
+ deleteEntry:(id:string)=>call('/entries/'+encodeURIComponent(id),'DELETE',empty),
+};
+export const nutrition={...dayApi,...mutations};
