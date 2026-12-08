@@ -25,5 +25,17 @@ test('racing starts failed delete failed post and double clicks keep the sheet s
 });
 
 test('the_sheet_traps_focus_and_cancels_without_mutating_the_draft',async()=>{
- vi.spyOn(sessions,'draft').mockResolvedValue(draft); const post=vi.spyOn(sessions,'start'), discard=vi.spyOn(sessions,'discard'); start(); const trigger=screen.getByRole('button'); trigger.focus(); click(); const modal=await screen.findByRole('dialog'); const first=screen.getByText('Continuar'), last=screen.getByText('Cancelar'); expect(document.activeElement).toBe(first); first.focus(); fireEvent.keyDown(modal,{key:'Tab',shiftKey:true}); expect(document.activeElement).toBe(last); fireEvent.keyDown(modal,{key:'Tab'}); expect(document.activeElement).toBe(first); fireEvent.keyDown(modal,{key:'Escape'}); expect(document.activeElement).toBe(trigger); expect(post).not.toHaveBeenCalled(); expect(discard).not.toHaveBeenCalled();
+ vi.spyOn(sessions,'draft').mockResolvedValue(draft); const post=vi.spyOn(sessions,'start'), discard=vi.spyOn(sessions,'discard'); start(); const trigger=screen.getByRole('button'); trigger.focus(); click(); const modal=await screen.findByRole('dialog'); const first=screen.getByText('Continuar'), last=screen.getByText('Cancelar'); await waitFor(()=>expect(document.activeElement).toBe(first)); first.focus(); fireEvent.keyDown(modal,{key:'Tab',shiftKey:true}); expect(document.activeElement).toBe(last); fireEvent.keyDown(modal,{key:'Tab'}); expect(document.activeElement).toBe(first); fireEvent.keyDown(modal,{key:'Escape'}); expect(document.activeElement).toBe(trigger); expect(post).not.toHaveBeenCalled(); expect(discard).not.toHaveBeenCalled();
+});
+
+test('the_sheet_returns_focus_to_the_trigger_that_was_disabled_while_starting',async()=>{
+ let resolve!: (d: typeof draft)=>void;
+ vi.spyOn(sessions,'draft').mockImplementation(()=>new Promise(r=>{resolve=r;}));
+ start(); const trigger=screen.getByRole('button',{name:'Empezar rutina Fuerza'}); trigger.focus(); click();
+ expect((trigger as HTMLButtonElement).disabled).toBe(true);
+ // Browsers can move focus to body when a focused control becomes disabled.
+ trigger.blur(); expect(document.activeElement).toBe(document.body);
+ await act(async()=>resolve(draft));
+ const modal=await screen.findByRole('dialog'); fireEvent.keyDown(modal,{key:'Escape'});
+ expect(document.activeElement).toBe(trigger);
 });

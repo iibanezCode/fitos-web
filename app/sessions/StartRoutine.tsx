@@ -7,7 +7,7 @@ import type {Draft} from './types';
 import './sessions.css';
 export const loggerRoute = '/app/entreno/sesiones/nueva';
 export function StartRoutine({id, name}: {id: string; name: string}) {
- const router = useRouter(), pending = useRef(false);
+ const router = useRouter(), pending = useRef(false), trigger = useRef<HTMLButtonElement>(null);
  const [busy, setBusy] = useState(false), [sheet, setSheet] = useState(false), [draft, setDraft] = useState<Draft | null>(null), [error, setError] = useState('');
  async function run(discard = false) {
   if (pending.current) return;
@@ -24,8 +24,8 @@ export function StartRoutine({id, name}: {id: string; name: string}) {
    else setError(sessionMessage(e));
   } finally {pending.current = false; setBusy(false);}
  }
- return <><button className="session-start" aria-label={'Empezar rutina ' + name} disabled={busy} onClick={() => void run()}>Empezar</button>
+ return <><button ref={trigger} className="session-start" aria-label={'Empezar rutina ' + name} disabled={busy} onClick={() => void run()}>Empezar</button>
   {!sheet && error && <p role="alert">{error}</p>}
-  {sheet && <DraftSheet draft={draft} busy={busy} error={error} onContinue={() => router.push(loggerRoute)} onDiscard={() => void run(true)} onClose={() => {setSheet(false); setError('');}}/>}
+  {sheet && <DraftSheet draft={draft} restoreFocusTo={trigger.current} busy={busy} error={error} onContinue={() => router.push(loggerRoute)} onDiscard={() => void run(true)} onClose={() => {setSheet(false); setError('');}}/>}
  </>;
 }

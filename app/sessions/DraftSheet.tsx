@@ -1,17 +1,17 @@
 "use client";
-import {useEffect, useId, useRef, useState} from 'react';
+import {useLayoutEffect, useId, useRef, useState} from 'react';
 import type {Draft} from './types';
-export function DraftSheet({draft, busy, error, onContinue, onDiscard, onClose}: {
- draft: Draft | null; busy: boolean; error: string; onContinue: () => void; onDiscard: () => void; onClose: () => void;
+export function DraftSheet({draft, restoreFocusTo, busy, error, onContinue, onDiscard, onClose}: {
+ draft: Draft | null; restoreFocusTo: HTMLButtonElement | null; busy: boolean; error: string; onContinue: () => void; onDiscard: () => void; onClose: () => void;
 }) {
  const dialog = useRef<HTMLDialogElement>(null), first = useRef<HTMLButtonElement>(null), title = useId();
  const [confirm, setConfirm] = useState(false);
- useEffect(() => {
-  const previous = document.activeElement as HTMLElement | null, modal = dialog.current;
+ useLayoutEffect(() => {
+  const modal = dialog.current;
   if (modal?.showModal) modal.showModal(); else modal?.setAttribute('open', '');
   first.current?.focus();
-  return () => {modal?.close?.(); previous?.focus();};
- }, []);
+  return () => {modal?.close?.(); restoreFocusTo?.focus();};
+ }, [restoreFocusTo]);
  return <dialog ref={dialog} className="sessions draft-sheet" aria-modal="true" aria-labelledby={title}
   onCancel={e => {e.preventDefault(); if (!busy) onClose();}} onKeyDown={e => {
    if (e.key === 'Escape') {e.preventDefault(); if (!busy) onClose();}

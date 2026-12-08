@@ -20,13 +20,14 @@ test('the_logger_resumes_the_saved_draft_and_autosaves_in_order',async()=>{
  await waitFor(()=>expect(save).toHaveBeenCalledTimes(2)); expect(save.mock.calls[0][0]).toBe(2); expect(save.mock.calls[1][0]).toBe(3); expect(save.mock.calls[1][1][0].sets[0]).toEqual({weight_kg:55,reps:12,completed:false}); expect(save.mock.calls[1][2]).toBe(draft.started_at);
  await screen.findByText('Guardado'); expect((screen.getByLabelText('Peso, kg') as HTMLInputElement).value).toBe('55');
 });
-test('loading empty error retry and failed autosave retain input with unload guard',async()=>{
+test('loading_empty_error_retry_and_failed_autosave_retain_input_with_unload_guard',async()=>{
+ vi.spyOn(sessions,'lastTime').mockResolvedValue(null);
  const get=vi.spyOn(sessions,'draft').mockResolvedValue(null); render(<SessionLogger/>); expect(screen.getByRole('status').textContent).toContain('Recuperando'); await screen.findByText('No tienes una sesión en curso'); cleanup();
  get.mockRejectedValueOnce(new Error()).mockResolvedValueOnce(draft); render(<SessionLogger/>); fireEvent.click(await screen.findByText('Volver a cargar')); await screen.findByLabelText('Peso, kg');
  const save=vi.spyOn(sessions,'save').mockRejectedValueOnce(new Error()).mockImplementation(async(v,exercises)=>({...draft,version:v+1,exercises}));
  const clean=new Event('beforeunload',{cancelable:true}); window.dispatchEvent(clean); expect(clean.defaultPrevented).toBe(false); edit(); await screen.findByText('No se ha guardado todavía'); expect((screen.getByLabelText('Peso, kg') as HTMLInputElement).value).toBe('50');
- const dirty=new Event('beforeunload',{cancelable:true}); window.dispatchEvent(dirty); expect(dirty.defaultPrevented).toBe(true); fireEvent.click(screen.getByText('Volver a guardar')); await screen.findByText('Guardado'); expect(save.mock.calls.map(c=>c[0])).toEqual([2,2]);
- const saved=new Event('beforeunload',{cancelable:true}); window.dispatchEvent(saved); expect(saved.defaultPrevented).toBe(false);
+ await waitFor(()=>{const dirty=new Event('beforeunload',{cancelable:true}); window.dispatchEvent(dirty); expect(dirty.defaultPrevented).toBe(true);}); fireEvent.click(screen.getByText('Volver a guardar')); await screen.findByText('Guardado'); expect(save.mock.calls.map(c=>c[0])).toEqual([2,2]);
+ await waitFor(()=>{const saved=new Event('beforeunload',{cancelable:true}); window.dispatchEvent(saved); expect(saved.defaultPrevented).toBe(false);});
 });
 
 import NewSession from '../app/app/entreno/sesiones/nueva/page';
