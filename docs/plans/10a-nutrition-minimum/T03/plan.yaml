@@ -274,7 +274,7 @@ task_definition:
   - NUT-020
   - NUT-029
 review: {}
-state: draft
+state: planned
 dependencies:
   T01:
     repo: fitos-web
@@ -284,3 +284,42 @@ dependencies:
     repo: fitos-web
     commit: 8beba78e5010396d79cba438af81c8e742036567
     tested: b18816f18813ed5121de4eaf540e2f0d5de19855
+independent_review: &id001
+  examined:
+  - plan.yaml (identical to previously verified) and plan.md
+  - '## Phase sections vs yaml phase ids'
+  - decisions 1, 2, 5, 6, 9 against contracts/nutrition-api.md and app/app/nutricion/page.tsx
+    at a6379c3
+  - previous verification results
+  evidence:
+  - 422 without fields shows form-level retryable message with input kept; invalid_food
+    is a mock example only
+  - server pages only validate fecha; client computes default with todayIn(zone) from
+    useProfile
+  - 5 pinned test links identical to propose.yaml; 6 phases = 6 md sections; review_depends_on
+    acyclic; changes_data false everywhere
+  - rest of md unchanged vs verified content
+  conclusion: The corrected plan covers the reviewed scope and is consistent with
+    propose.yaml, the contract and the base code. No findings remain.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: b06cbaf317f7c69c4161cc86a69f7d11aa62056e3dd1ad6032980b9e6b6ddc7f
+    review: *id001
+  foods:
+    fingerprint: cc7dd4e7def7f340e5cbf6e3648a0918a53747dbda0ec484f273282b5c24b016
+    review: *id001
+  add-entry:
+    fingerprint: bfe52e38eefe40ad4be3bd0d33a45e98850f3e22fc31e49562c01d9de0b13871
+    review: *id001
+  entry-edit:
+    fingerprint: 093f685d413e0b245dbad4bceef6faca2790a8679a6eb929d932d3f9da0c1066
+    review: *id001
+  labels:
+    fingerprint: c0f9815e28541e79ea3360f8b6a469dda7df9173b62e345aefa4cf94b0568635
+    review: *id001
+  design:
+    fingerprint: ce89269698ae03754c12bc0df79eb65dbd3db17d73ea27f25263727e9a852a73
+    review: *id001
+markdown_sha256: 1b206246ffdea8ee2c75db63c6b57f33422cda0e6bc28df89d255d1c323fe6ef
+completed_phases: []
