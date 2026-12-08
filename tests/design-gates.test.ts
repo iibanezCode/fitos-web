@@ -6,11 +6,10 @@ const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
 };
 import { expect, test } from "vitest";
 
-test("every_concept_meets_the_design_gates", () => {
-  const root = "docs/design/concepts/01/";
+function checkConcepts(root: string, screens: string[]) {
   const manifest: { id: string; screen: string; file: string; viewports: number[]; themes: string[]; states: string[]; copy: string; deviations: string[] }[] = JSON.parse(readFileSync(root + "manifest.json", "utf8"));
-  expect(manifest.map((item) => item.id)).toEqual(Array.from({ length: 9 }, (_, i) => `concept-${String(i + 1).padStart(2, "0")}`));
-  expect(manifest.map((item) => item.screen)).toEqual(["auth","onboarding","hoy","entreno","editor","logger","detalle","progreso","ajustes"]);
+  expect(manifest.map((item) => item.id)).toEqual(Array.from({ length: screens.length }, (_, i) => `concept-${String(i + 1).padStart(2, "0")}`));
+  expect(manifest.map((item) => item.screen)).toEqual(screens);
   const texts = new Map<string, Set<string>>();
   for (const item of manifest) {
     expect(item.viewports).toEqual([390, 1280]);
@@ -70,4 +69,6 @@ test("every_concept_meets_the_design_gates", () => {
     }
     dom.window.close();
   }
-});
+}
+test("every_concept_meets_the_design_gates", () => checkConcepts("docs/design/concepts/01/", ["auth","onboarding","hoy","entreno","editor","logger","detalle","progreso","ajustes"]));
+test("the_nutrition_concepts_meet_the_design_gates", () => checkConcepts("docs/design/concepts/10a/", ["dia","anadir-alimento"]));

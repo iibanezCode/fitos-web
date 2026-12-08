@@ -1,0 +1,4 @@
+[
+  {"id":"concept-01","screen":"dia","file":"concept-01.html","viewports":[390,1280],"themes":["light","dark"],"states":["empty","loading","error","saved"],"copy":"es","deviations":["DESIGN.md generatedConcepts debe registrar estos conceptos desde fitos-docs antes de la entrega.","DESIGN.md y la arquitectura anterior difieren del orden congelado: Nutrición aparece cuarta, tras Progreso."]},
+  {"id":"concept-02","screen":"anadir-alimento","file":"concept-02.html","viewports":[390,1280],"themes":["light","dark"],"states":["empty","loading","error","saved"],"copy":"es","deviations":["DESIGN.md generatedConcepts debe registrar estos conceptos desde fitos-docs antes de la entrega."]}
+]
