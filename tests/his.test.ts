@@ -4,6 +4,8 @@ import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {history} from '../app/history/api';
 import {SessionHistory} from '../app/history/SessionHistory';
 import {SessionDetail} from '../app/history/SessionDetail';
+import {WeekProgress} from '../app/progress/WeekProgress';
+import {progress} from '../app/progress/api';
 const replace=vi.fn();vi.mock('next/navigation',()=>({useRouter:()=>({replace})}));
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{timezone:'Europe/Madrid',units:'kg'}}),useUnits:()=> 'kg'}));
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();replace.mockClear();document.cookie='fitos_csrf=; Max-Age=0';cleanup();});
@@ -23,4 +25,8 @@ test('deleting_a_session_needs_confirmation',async()=>{
  fireEvent.click(screen.getByRole('button',{name:'Eliminar sesión'}));fireEvent.keyDown(screen.getByRole('dialog'),{key:'Escape'});expect(trigger).toBe(document.activeElement);expect(fetcher).not.toHaveBeenCalled();
  fireEvent.click(screen.getByRole('button',{name:'Eliminar sesión'}));fireEvent.click(screen.getByRole('dialog').querySelector('button:last-of-type')!);
  await waitFor(()=>expect(fetcher).toHaveBeenCalledTimes(1));expect(fetcher.mock.calls[0][0]).toBe('/api/sessions/s');expect(fetcher.mock.calls[0][1]).toMatchObject({method:'DELETE',credentials:'same-origin',cache:'no-store',headers:{'X-CSRF-Token':'token csrf'}});expect(replace).toHaveBeenCalledWith('/app/entreno?segmento=sesiones');
+});
+test('the_weekly_figures_count_the_week_s_sessions',async()=>{
+ const call=vi.spyOn(progress,'week').mockResolvedValue({week_start:'2026-12-07',week_end:'2026-12-13',sessions:3,volume_kg:150});render(createElement(WeekProgress));
+ expect(await screen.findByText('150 kg')).toBeTruthy();expect(screen.getByText('3')).toBeTruthy();expect(call).toHaveBeenCalledTimes(1);expect(screen.queryByText(/objetivo|racha/i)).toBeNull();
 });

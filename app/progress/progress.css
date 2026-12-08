@@ -1,0 +1,9 @@
+.week-progress { max-width:64rem; margin-inline:auto; color:var(--text-primary); }
+.week-progress dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); gap:var(--space-md); margin-block:var(--space-lg); }
+.week-progress dl>div,.week-progress-empty { padding:var(--space-lg); border:1px solid var(--border-subtle); border-radius:var(--radius-xl); background:var(--surface-card); }
+.week-progress dt { color:var(--text-secondary); }
+.week-progress dd { margin:var(--space-sm) 0 0; font-size:1.75rem; font-weight:700; }
+.week-progress :is(a,button) { display:inline-flex; min-height:44px; align-items:center; padding:var(--space-sm) var(--space-md); border-radius:var(--radius-md); color:var(--action-text); font:inherit; }
+.week-progress button { border:1px solid var(--border-strong); background:var(--surface-card); cursor:pointer; }
+.week-progress :is(a,button):focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
+.week-progress [role=alert] { color:var(--danger); }
