@@ -4,7 +4,7 @@
 
 Proposal review `a90b3180d4862fae321f490feac1909e8c165e32` fixes T12 to the 19-case union of T02, T03 and T08 in fitos-web and resolves finding `fitos-web-T12-F034d15c9975b4c059041e4d35f87320d`. The pinned integration base is `af08d8be34e5c2cb933a95153b16914249cf4c4c`; T08 is incorporated from task commit `52e7a1e77186d18004502d5e4ca266f4f9bff1be` (tested at `c2e95ac53c84ecb67461604f189d4341bf5b420d`). The 19 cases cover seven AUT, seven ACC, two HIS and three NAV contributions.
 
-The existing web screens and tests are the subject of this adaptation. Auth, profile and progress contracts are pinned in the implementation request; their consumer behavior is already present at the base. The four contract points AUT-001, AUT-007, ACC-001, ACC-010 and HIS-005 retain separate producer and consumer links. T12 accredits only the fitos-web links. No application, contract, stored-data or test behavior change is planned. If a link is missing, extra or failing, record a T12 finding and use proposal review for shared scope changes.
+The existing web screens and tests are the subject of this adaptation. Auth, profile and progress contracts are pinned in the implementation request; their consumer behavior is already present at the base. The five contract points AUT-001, AUT-007, ACC-001, ACC-010 and HIS-005 retain separate producer and consumer links. T12 accredits only the fitos-web links. No application, contract, stored-data or test behavior change is planned. If a link is missing, extra or failing, record a T12 finding and use proposal review for shared scope changes.
 
 ## Decisions
 

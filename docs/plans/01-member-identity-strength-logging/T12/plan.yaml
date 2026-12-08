@@ -361,28 +361,28 @@ independent_review: &id020
   - today-accreditation
   - proposal review and pinned fitos-web code
   evidence:
-  - Both artifact SHA-256 hashes match request.json. At proposal revision a90b3180,
-    the union of fitos-web T02, T03, and T08 is exactly the 19 cases assigned to T12.
-  - All 19 cases have verification parts, and each exact JUnit link appears in a phase.
-    Every referenced test file and test name exists at fitos-web base af08d8be34e5c2cb933a95153b16914249cf4c4c.
-  - The reviewed phases declare no persisted-data changes and plan only accreditation
-    of existing code and tests. The pinned source inspection found no proposed data
-    transformation.
-  conclusion: The plan covers the corrected T12 case scope and requested phases. Executing
-    the suite and checking its JUnit report remain implementation verification steps.
+  - Both immutable artifact hashes match request.json. The YAML is unchanged from
+    the previously verified request; the Markdown changes only four contract points
+    to five contract points.
+  - 'Proposal revision a90b3180 lists exactly five web-participating contract points:
+    AUT-001, AUT-007, ACC-001, ACC-010 and HIS-005.'
+  - The 19 assigned cases, phase links and exact test names remain aligned with pinned
+    fitos-web base af08d8be34e5c2cb933a95153b16914249cf4c4c.
+  conclusion: The correction is accurate, and the plan still covers the reviewed T12
+    scope. Suite execution remains an implementation verification step.
   data_changes: []
 phase_reviews:
   identity-accreditation:
-    fingerprint: a6b7375370231209a96655b9b08a4f33bd639c6b8d8d94370a738e7fb4860674
+    fingerprint: aa6bfbb0e37361acef3311c44ca10d159f37ea734da0524129f7c3e3a1945018
     review: *id020
   settings-accreditation:
-    fingerprint: a57b0c294a9d08f21010ac77838e2bd63c68110bc000b3ec571a7e9de139e160
+    fingerprint: ab3d5f86814daefcdbae9b292541983c9e2bc8e7ff524d85248a410aee403dbc
     review: *id020
   progress-accreditation:
-    fingerprint: f6bd90a9dab3f5f8a65411ffcc46bd12f07404c606fa27fa59414866f33f55e6
+    fingerprint: 9521198c73f6eeb8f1542d7c1a95b743ca473871c4f8089524afdf345615731b
     review: *id020
   today-accreditation:
-    fingerprint: 042203b3a175e05db2d018e018644e194fcac8d77ec5dae192793daddc673853
+    fingerprint: f8d25d5aa61a5bddec5815281480b88ae206b530560898376dd1bb86eadf8515
     review: *id020
-markdown_sha256: 498ab0cc106eebab81f8da6a8f9e961ba51a1404448225111ad77aaa630428e2
+markdown_sha256: 15ac76eedc836cef72675c805f29f82737250ec9f281293a8274d5a6ee098ed9
 completed_phases: []
