@@ -6,7 +6,7 @@ const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
 };
 import { expect, test } from "vitest";
 
-function checkConcepts(root: string, screens: string[]) {
+function checkConcepts(root: string, screens: string[], states = ["empty", "loading", "error", "saved"]) {
   const manifest: { id: string; screen: string; file: string; viewports: number[]; themes: string[]; states: string[]; copy: string; deviations: string[] }[] = JSON.parse(readFileSync(root + "manifest.json", "utf8"));
   expect(manifest.map((item) => item.id)).toEqual(Array.from({ length: screens.length }, (_, i) => `concept-${String(i + 1).padStart(2, "0")}`));
   expect(manifest.map((item) => item.screen)).toEqual(screens);
@@ -14,7 +14,7 @@ function checkConcepts(root: string, screens: string[]) {
   for (const item of manifest) {
     expect(item.viewports).toEqual([390, 1280]);
     expect(item.themes).toEqual(["light", "dark"]);
-    expect(item.states).toEqual(["empty", "loading", "error", "saved"]);
+    expect(item.states).toEqual(states);
     expect(item.copy).toBe("es");
     expect(Array.isArray(item.deviations)).toBe(true);
     expect(item.deviations.every((entry) => entry.includes("DESIGN.md"))).toBe(true);
@@ -27,7 +27,7 @@ function checkConcepts(root: string, screens: string[]) {
     const doc = dom.window.document;
     expect(doc.querySelector('[aria-label="Navegación lateral"]')).not.toBeNull();
     expect(doc.querySelector('[aria-label="Navegación inferior"]')).not.toBeNull();
-    for (const state of item.states) {
+    for (const state of states) {
       const panels = [...doc.querySelectorAll<HTMLElement>(`[data-state="${state}"]`)];
       expect(panels.length).toBe(item.screen === "auth" ? 3 : 1);
       const text = panels.map((panel) => panel.textContent!.replace(/\s+/g, " ").trim()).join(" | ");
@@ -39,7 +39,7 @@ function checkConcepts(root: string, screens: string[]) {
     }
     const visible = () => [...doc.querySelectorAll<HTMLElement>("[data-state]")].filter((panel) => !panel.hidden);
     expect(visible()).toHaveLength(1);
-    for (const state of item.states) {
+    for (const state of states) {
       doc.querySelector<HTMLButtonElement>(`[data-select-state="${state}"]`)!.click();
       expect(visible()).toHaveLength(1);
       expect(visible()[0].dataset.state).toBe(state);
@@ -51,7 +51,7 @@ function checkConcepts(root: string, screens: string[]) {
         doc.querySelector<HTMLButtonElement>(`[data-select-view="${view}"]`)!.click();
         expect(visible()).toHaveLength(1);
         expect(visible()[0].dataset.view).toBe(view);
-        for (const state of item.states) {
+        for (const state of states) {
           doc.querySelector<HTMLButtonElement>(`[data-select-state="${state}"]`)!.click();
           expect(visible()[0].dataset.view).toBe(view);
           expect(visible()[0].dataset.state).toBe(state);
@@ -72,3 +72,18 @@ function checkConcepts(root: string, screens: string[]) {
 }
 test("every_concept_meets_the_design_gates", () => checkConcepts("docs/design/concepts/01/", ["auth","onboarding","hoy","entreno","editor","logger","detalle","progreso","ajustes"]));
 test("the_nutrition_concepts_meet_the_design_gates", () => checkConcepts("docs/design/concepts/10a/", ["dia","anadir-alimento"]));
+
+test("the_assistant_concept_meets_the_design_gates", () => {
+  const root = "docs/design/concepts/12bc/";
+  checkConcepts(root, ["asistente"], ["empty", "loading", "degraded", "off", "action_card"]);
+  const dom = new JSDOM(readFileSync(root + "concept-01.html", "utf8"), { runScripts: "dangerously" });
+  const doc = dom.window.document;
+  expect(doc.querySelector('header [aria-label="Asistente"]')).not.toBeNull();
+  expect(doc.querySelector('[data-state="off"] input:disabled, [data-state="off"] textarea:disabled')).not.toBeNull();
+  for (const action of ["log_meal", "create_routine"]) {
+    const card = doc.querySelector(`[data-state="action_card"] [data-action="${action}"]`);
+    expect(card).not.toBeNull();
+    expect([...card!.querySelectorAll("button")].map((button) => button.textContent!.trim())).toEqual(expect.arrayContaining(["Revisar", "Descartar"]));
+  }
+  dom.window.close();
+});

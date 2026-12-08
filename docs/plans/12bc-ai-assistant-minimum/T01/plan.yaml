@@ -1,0 +1,181 @@
+regression:
+- NUT-029
+- SYS-003
+phases:
+- id: gate-states
+  goal: The design gate helper takes the expected states as an argument, defaulting
+    to the four fixed states, keeping the propose 01 and 10a expectations unchanged
+    through a default.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: every_concept_meets_the_design_gates
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_nutrition_concepts_meet_the_design_gates
+- id: assistant-concept
+  goal: Draw and register the Asistente chat concept with its five states, both action
+    card variants, the conversation list and the delete confirmation.
+  review_depends_on:
+  - gate-states
+  changes_data: false
+  paths:
+  - docs/design/concepts/12bc/manifest.json
+  - docs/design/concepts/12bc/concept-01.html
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_assistant_concept_meets_the_design_gates
+verification_parts:
+- case: AIA-040
+  mode: automated
+  description: Supplementary to the manual point, which stays open for delivery. The
+    concept files exist, use only design tokens, show the shell navigation, expose
+    the five states one at a time and the theme switch.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_assistant_concept_meets_the_design_gates
+schema: 1
+repo: fitos-web
+task: T01
+proposal: 12bc-ai-assistant-minimum
+revision: b21f8547ddda1a79eed57ae6d39a950b765c1761
+base: b81422cc8cf52066ca90e3aec6f02a7044339cfe
+agreement: 2fe8764445eee2267027a153906060eb9236a2fb92fcb41b681da5f3f96c93f8
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Design concept for the chat with an action card
+  cases:
+  - AIA-040
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml phases gate-states and assistant-concept (paths, tests, test_links,
+    review_depends_on, changes_data, verification_parts)
+  - plan.md shared context, decisions and both phase sections
+  - fitos-web tests/design-gates.test.ts at b81422cc
+  - fitos-web docs/design/concepts/10a/manifest.json and concept-01.html head, and
+    the file listing of docs/design/concepts
+  - 'fitos-docs proposal b21f8547: delta_AIA.md AIA-040 and propose.yaml verification
+    part for AIA-040'
+  evidence:
+  - git show b81422cc:tests/design-gates.test.ts shows checkConcepts(root, screens)
+    hard-codes states [empty,loading,error,saved] in expect(item.states).toEqual(...)
+    and iterates item.states, and the two existing tests are named every_concept_meets_the_design_gates
+    and the_nutrition_concepts_meet_the_design_gates, matching the gate-states test_links
+    exactly.
+  - A defaulted third parameter keeps 01 and 10a unchanged. Gate-helper requirements
+    (tokens and scale link paths, lang es, no hex, lateral and bottom nav labels,
+    one panel per state, distinct text over 80 chars, data-select-state and theme
+    dark buttons, deviations containing DESIGN.md) are all addressed in the assistant-concept
+    section. docs/design/concepts/12bc is at the same depth as 10a so the relative
+    CSS paths hold.
+  - 'plan.yaml and plan.md agree: same two phases, paths, tests and the new test name
+    the_assistant_concept_meets_the_design_gates (D16 classname/name convention);
+    regression NUT-029 and SYS-003 are in both; changes_data false in both phases
+    and the Persisted data section; assistant-concept depends on gate-states, which
+    is correct because both edit the test file and the new call needs the states argument.'
+  - 'AIA-040 in the proposal is Web: Manual with tests [] and requires gates at 390/1280
+    in light and dark, shell patterns, five states and a DESIGN.md acceptance date.
+    The plan covers the states and the gate checks, and states that manual review
+    and the fitos-docs DESIGN.md date stay open, so the automated test is supplementary
+    and not a claim of verification.'
+  - The concept directory and manifest are new files and the only existing file edited
+    is the test, so no persisted data (migration, storage, server) is involved.
+  conclusion: 'The plan covers both reviewed phases for AIA-040 within the pinned
+    code, with accurate paths, existing and new test identities, correct review_depends_on,
+    no undeclared persisted-data change, and plan.md consistent with plan.yaml. Limit:
+    the new HTML concept and the new test do not exist yet, so only the helper''s
+    contract was checked, not their contents; the manual acceptance part remains for
+    delivery.'
+  data_changes: []
+phase_reviews:
+  gate-states:
+    fingerprint: 85eb5e1457ca19d0f6dbbaaebbc06bc33e501adde2f6ba0706083852f3b2fa3e
+    review: *id001
+  assistant-concept:
+    fingerprint: 55de5016a1bf83badd97e0b6f5c0adc33f2b1720fb4bf2ed4e502cfe97bd4352
+    review: *id001
+markdown_sha256: cdbf140b862acf6790bdad7af81542495a70962c65c3b397a1194d16ce6fbddd
+completed_phases:
+- gate-states
+- assistant-concept
+plan_check:
+  tested: 7a4f78f19c1a404678744bc0f4ec48c0f7b00367
+  markdown_sha256: cdbf140b862acf6790bdad7af81542495a70962c65c3b397a1194d16ce6fbddd
+  review:
+    examined:
+    - Reviewed plan.md and plan phases gate-states and assistant-concept
+    - Tested commit 7a4f78f19c1a404678744bc0f4ec48c0f7b00367 and its three changed
+      files
+    - Local suite attempt 2f8bfeee89c54599 and its JUnit report
+    evidence:
+    - The helper defaults to the original four states and retains the existing checks;
+      the new test selects the five assistant states and checks the top bar, disabled
+      input and both action cards.
+    - The manifest and concept provide the five panels, navigation, theme and state
+      controls, conversation list, deletion confirmation and two action variants.
+      The local suite completed and DSDD accepted its test evidence.
+    - The Dockerfile build and typecheck completed successfully. Manual product acceptance
+      at both viewports and themes and the DESIGN.md acceptance date remain delivery
+      work.
+    conclusion: The tested changes implement both plan phases within their declared
+      paths. Automated checks supplement, but do not establish, manual acceptance
+      of AIA-040.
+    data_changes: []
+tested: 7a4f78f19c1a404678744bc0f4ec48c0f7b00367
+configuration_specs_sha: b21f8547ddda1a79eed57ae6d39a950b765c1761
+local_attempts:
+- attempt: 2f8bfeee89c54599
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 7a4f78f19c1a404678744bc0f4ec48c0f7b00367
+    contracts:
+      contracts: {}
+      points:
+        AIA-040/task-part: 5ca7334c544f945cca7bcc4ce198a03ff091ba87493fbda5546da3c084302dec
+        TASK/phase-gate-states: a62554c812b9dcaf67db062d4931f1de3ddc6284262f401269b44b674a2cd52f
+        TASK/phase-assistant-concept: dac119567c273af48b6d2f4a91f1c98d3c56dca24d2c352f14979dacfdd0b315
+    environment: {}
+  reports:
+    junit-0.xml: 5fb27b6182304e807e363aeaae880db34dce660d2500b17626ed4b61f1d55afb
+  log: 0d7478ac4baab36479f88949a80760a4a44b91c5b26c9f70743bc30a5c6e8089
+  specs_sha: b21f8547ddda1a79eed57ae6d39a950b765c1761
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-12bc-ai-assistant-minimum-T01-fitos-web/b8cd59c6434f36f35b386321a8ff2c78927ce6fe585a0522b1c421733e96aae5/2f8bfeee89c54599
