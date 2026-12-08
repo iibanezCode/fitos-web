@@ -1,0 +1,142 @@
+phases:
+- id: design-concepts
+  goal: Draw and register the Día and add-food concepts that the screens are built
+    from.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/10a/manifest.json
+  - docs/design/concepts/10a/concept-01.html
+  - docs/design/concepts/10a/concept-02.html
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+- id: shell-tab
+  goal: Add Nutrición as the fourth shell destination in the sidebar, icon rail and
+    bottom bar.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/shell/destinations.ts
+  - app/shell/shell.css
+  - tests/shell.test.tsx
+  - tests/tab-memory.test.ts
+  tests:
+  - tests/shell.test.tsx
+  - tests/tab-memory.test.ts
+- id: nutrition-client
+  goal: Add the typed nutrition day client, the strict response validation and the
+    display formatting and date helpers.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/types.ts
+  - app/nutrition/api.ts
+  - app/nutrition/format.ts
+  - app/nutrition/date.ts
+  - tests/nutrition-api.test.ts
+  tests:
+  - tests/nutrition-api.test.ts
+- id: day-view
+  goal: Build the Día screen with the date strip, pinned summary, meals, empty and
+    future states, addressed by ?fecha=.
+  review_depends_on:
+  - design-concepts
+  - shell-tab
+  - nutrition-client
+  changes_data: false
+  paths:
+  - app/app/nutricion/page.tsx
+  - app/nutrition/Day.tsx
+  - app/nutrition/DateStrip.tsx
+  - app/nutrition/DaySummary.tsx
+  - app/nutrition/nutrition.css
+  - tests/nut-day.test.tsx
+  tests:
+  - tests/nut-day.test.tsx
+verification_parts:
+- case: NUT-028
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: nutricion_is_the_fourth_tab_in_the_sidebar_rail_and_bottom_bar
+- case: NUT-021
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: the_day_lists_entries_by_meal_with_computed_totals
+- case: NUT-022
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: display_rounding_is_applied_only_when_showing_values
+- case: NUT-023
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: fiber_is_totaled_only_from_entries_that_have_it
+- case: NUT-024
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: an_empty_day_shows_no_totals
+- case: NUT-026
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: the_selected_date_is_addressable_by_url
+- case: NUT-015
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: a_future_day_is_marked_and_offers_no_add_action
+- case: NUT-029
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_nutrition_concepts_meet_the_design_gates
+schema: 1
+repo: fitos-web
+task: T02
+proposal: 10a-nutrition-minimum
+revision: a391405faf0f1569acb7faf58ad4323be5661190
+base: 6d23f0ebf69412ac499f789f5502b060b36e3086
+agreement: 2e3994be86e91153139011cda59a57b7dbe6377bc5490f5ae7df3118c3bd1578
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: Nutrición tab, Día view and design concepts
+  depends_on:
+  - T01
+  cases:
+  - NUT-028
+  - NUT-021
+  - NUT-022
+  - NUT-023
+  - NUT-024
+  - NUT-026
+  - NUT-015
+  - NUT-029
+review: {}
+state: draft
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 30496797c3d510a18e27d12082f5f8da09fe9d50
+    tested: fd44904862a25dd45c99b26db3b4a779a8abeed7
