@@ -156,7 +156,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F6e0c960d3b7c4eda8d5882053fa5fc2a
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T07:
     repo: fitos-web
@@ -202,4 +202,82 @@ phase_reviews:
     fingerprint: 74e8a3a03d86ddc7a3bbf46bb88734acfd2a962b306cc829e6fca14385b4e60e
     review: *id001
 markdown_sha256: a0b52a30eb44ee46832eec1ec1885ddc917cab054c7ac5d0e11f1a281fe9dcdb
-completed_phases: []
+completed_phases:
+- progress_client
+- progreso
+- hoy
+plan_check:
+  tested: c2e95ac53c84ecb67461604f189d4341bf5b420d
+  markdown_sha256: a0b52a30eb44ee46832eec1ec1885ddc917cab054c7ac5d0e11f1a281fe9dcdb
+  review:
+    examined:
+    - Reviewed plan.md phases progress_client, progreso and hoy
+    - Tested commit c2e95ac53c84ecb67461604f189d4341bf5b420d and all changed implementation
+      and test paths
+    - Pinned default suite attempt eb9856a73f5941f8 and the five task contribution
+      links
+    evidence:
+    - The progress client calls both pinned same-origin routes, validates their shapes,
+      formats local dates in UTC, and derives history from the existing sessions page;
+      progress-api.test.ts covers the routes and failure classes.
+    - Progreso shows the server week figures in profile units with no target or streak,
+      distinguishes first-time and empty-week states, and handles failure, retry and
+      401; progress-view.test.tsx and his.test.ts cover the named cases and recovery
+      states.
+    - Hoy shows the profile-local date and greeting, week tiles and ordered today
+      rows; it uses the history fallback only when needed and keeps failed today unknown.
+      hoy.test.tsx and nav.test.ts cover the named cases, timezone greeting, fallback
+      and partial failures.
+    - The pinned suite attempt completed successfully and the worktree remains clean
+      at the tested commit. No persisted data is written by these phases.
+    conclusion: The tested commit implements the three reviewed phases and their intended
+      automated tests. The earlier assessment findings are resolved; no remaining
+      plan gap was found.
+tested: c2e95ac53c84ecb67461604f189d4341bf5b420d
+configuration_specs_sha: 191dde75405a47e518ee8aeac4314825382b09b0
+local_attempts:
+- attempt: eb9856a73f5941f8
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: c2e95ac53c84ecb67461604f189d4341bf5b420d
+    contracts:
+      contracts:
+        progress-api:
+          path: progress-api.md
+          revision: 9aa8f20988487be2db5f2702b59d811e334f527c
+          sha256: 93e318f9795940f8f0db1ed671911c071034b6b7ba0745585c21df9ec2ca19d4
+      points:
+        HIS-005/task-part: 2800d38c397c2d950f9616d19f5e56c4f98d9622c4ca939a93a9f368f075fe2f
+        HIS-012/task-part: af02bb9fc02dc1d7599af9770491a2f62dd1faf4fa7635ac26a58c205126c5e8
+        NAV-007/task-part: 4a62c9877a33751ca387dbec189c67f229d69faa1748df9aaa5940a259184733
+        NAV-008/task-part: 2f1e68eec5b2678668a97ee1ad4b85cb216cf237645599804753e96116162a50
+        NAV-009/task-part: dd9a9513cd4136b6f6d142efb8bf575463aa13b8931addaa2327ce65ead5d67d
+        TASK/phase-progress_client: a5e7f1b9f5ddfe4edbe468fb79be29274b30e35fb489f4560fbdc2a44266a451
+        TASK/phase-progreso: 07315dfbccd24159452547b570fd17aa1906c1f58735a94d000d31a90d4ab545
+        TASK/phase-hoy: a4dac7cbc8ff0a1d9dd46feba01e46c8554c1609cda6a2cc91b42b8423750e9c
+    environment: {}
+  reports:
+    junit-0.xml: a84f4d765bad645350fb381120a2dc31c6cd7911b6c59dc9a5c04c351c1d0feb
+  log: ae34c51a667fd0e60e51b9c975ccfcba8316df319cd9279aa1aad3f40eacba29
+  specs_sha: 191dde75405a47e518ee8aeac4314825382b09b0
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T08-fitos-web/03976073eb926a6852a1c4311b847eeaf371ba0a1224fe2afc1174399bb9d7ff/eb9856a73f5941f8
