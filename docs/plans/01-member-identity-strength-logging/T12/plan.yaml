@@ -347,7 +347,7 @@ review:
     decision: resolved
   - finding: fitos-web-T12-F034d15c9975b4c059041e4d35f87320d
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T08:
     repo: fitos-web
@@ -385,4 +385,107 @@ phase_reviews:
     fingerprint: f8d25d5aa61a5bddec5815281480b88ae206b530560898376dd1bb86eadf8515
     review: *id020
 markdown_sha256: 15ac76eedc836cef72675c805f29f82737250ec9f281293a8274d5a6ee098ed9
-completed_phases: []
+completed_phases:
+- identity-accreditation
+- settings-accreditation
+- progress-accreditation
+- today-accreditation
+plan_check:
+  tested: d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa
+  markdown_sha256: 15ac76eedc836cef72675c805f29f82737250ec9f281293a8274d5a6ee098ed9
+  review:
+    examined:
+    - Reviewed plan.md artifact sha256 15ac76eedc836cef72675c805f29f82737250ec9f281293a8274d5a6ee098ed9
+      and all four closed phases
+    - Git diff af08d8be34e5c2cb933a95153b16914249cf4c4c..d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa
+      and clean T12 worktree
+    - Pinned identity, account, progress and Hoy source and existing test modules
+      named in the plan
+    - Local DSDD suite attempt d78c58ea7cab45e6, its suite.log and junit-0.xml
+    - Dockerfile build stage at the T12 worktree commit
+    evidence:
+    - The tested diff adds only the T12 plan and finding record. No application, contract,
+      test, migration or persisted-data code changed; the task worktree is clean.
+    - Identity, settings, progress and today phases all use their reviewed existing
+      test modules. The 19 task-part links are present in JUnit, covering seven AUT,
+      seven ACC, two HIS and three NAV cases.
+    - Suite attempt d78c58ea7cab45e6 is complete. junit-0.xml contains 156 testcases
+      with zero failures, errors or skips; all 19 exact classname/name pairs match.
+    - The Dockerfile build stage completed npm run build and npm run typecheck successfully
+      under Node 24. The local DSDD runner used Node 22.23.5 and emitted an engine
+      warning, but its suite completed successfully.
+    conclusion: T12 implements the reviewed accreditation plan. All 19 web links passed
+      at tested commit d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa; no behavior or persisted-data
+      change was needed, and no planned phase remains incomplete.
+    data_changes: []
+tested: d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa
+configuration_specs_sha: a90b3180d4862fae321f490feac1909e8c165e32
+local_attempts:
+- attempt: d78c58ea7cab45e6
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: d93483aba49bd1ac72fad1702d2fbd0e0dfc85fa
+    contracts:
+      contracts:
+        auth-api:
+          path: auth-api.md
+          revision: 2342f8e5936b95457c3761ca0287576aa6324d31
+          sha256: de8abaf5b32e19334a658fd142f4b8cb682edc80565bfa3072e669fe9a69fe63
+        profile-api:
+          path: profile-api.md
+          revision: b8d757e6a65bae59cfc8de8db0ac151b9b1e4b3a
+          sha256: b112f58e95bf9f4966859e9f5c800baf1b3dc45eacdcf8841e5f8425f66ba8cc
+        progress-api:
+          path: progress-api.md
+          revision: 9aa8f20988487be2db5f2702b59d811e334f527c
+          sha256: 93e318f9795940f8f0db1ed671911c071034b6b7ba0745585c21df9ec2ca19d4
+      points:
+        AUT-001/task-part: 5fb50ab0d606fb3c46f545d739ef47c58163f24cf06d35c26a82c05cef55db8b
+        AUT-003/task-part: df83d395ecb1b7738b398e0f4f4f52b3621f53b56b45f53d7f53177cbbbdc164
+        AUT-005/task-part: de792b7ff813c54e258d46321b25876d5ee6effa27b53c259829e6e241a4930d
+        AUT-007/task-part: 1d971b9e71bbe5557b4b82d23142d26a72ff1d9722fb741718f080719f36f165
+        AUT-013/task-part: 0c1868253d53063ceada2cfe97875dacc51b7bee153d14ca69de3d55209c65e0
+        AUT-014/task-part: 72119ce64b295f955a7edad4ff56a018ec80ca26d7902ec4c495282b4e24a383
+        AUT-015/task-part: 62509b8f6db74fe922708c57a938da8ee71c6b75ad8232998ebb42f07dd6d13b
+        ACC-001/task-part: 8185d7015b51a46aa87b1debb40147ebc45cec1d25868a10c6f71c4ed1dba058
+        ACC-003/task-part: ed9dc95a2779c93cfc0cbdf7bf8c764755461f0087e8216b95c06a11547da8a7
+        ACC-007/task-part: f93eda4b285bb0c6d735303ab629da96159f67d4b48751f966ae4fa82f6308f0
+        ACC-008/task-part: e25a7aa99d1f12f49629643a9ff38679bd4799556bd171af8c9c9a5ce2f0536e
+        ACC-009/task-part: d0056d9bc99207d2b685f8fe8c3bbe6b65bcc0b4cfec3eadbaad732e1c248360
+        ACC-010/task-part: ac1c14452df840a572efefb702e16596672307d98d881c6f25fb49c100c77d13
+        ACC-013/task-part: f2b4e73987e369b0285027eff1f317fa7caa6581bd4e886b5ebdbf6144b9ff0b
+        HIS-005/task-part: f032e55ca83e1831647207c34db5f65738c7f4fcc042d57d02f2f21bc5d88687
+        HIS-012/task-part: 3c34c270ad086af20dc2d23034fbbefd04f2385ddf9375d98a6d4cd1670b7930
+        NAV-007/task-part: 6cb70a5c74de9bb0dfdf04acbecdb74e78d927e15f2d886a9d0fdc0a35a1370b
+        NAV-008/task-part: 6fc5a3730e5f199b9cec0a804038ce6c7980131327140a5503f5b32db8422d23
+        NAV-009/task-part: 2ed59caf26e4eb18e312e40033072b90017dda9bef263975f9e36d1a6135e184
+        TASK/phase-identity-accreditation: ea29aedd9763c072992356e2016c095822335837be0928c7ba835d159a1dddf0
+        TASK/phase-settings-accreditation: a106827b4b6e33be1dd94391c4326f1a3601e0b8988aae144d2434d118b786bf
+        TASK/phase-progress-accreditation: 85ce063a32cfbc8429cd912f77f210fae40ada0a4c2c46eabe9ad5552999d903
+        TASK/phase-today-accreditation: 228bf40b207d40f7cef20e402436014cf4d1079de6c3a57d0fae0e4d3c4a0836
+    environment: {}
+  reports:
+    junit-0.xml: 4ae45dbc09dea851a0818dc4f64b8f89d8a300baa9a176f8707adea1fc86ed02
+  log: c10a1e4630a2400accedadcb0d7941d87d0c26c60168fdbb2ee905e7358b5eb2
+  specs_sha: a90b3180d4862fae321f490feac1909e8c165e32
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-01-member-identity-strength-logging-T12-fitos-web/230c8b887d4a3aa33cebd9522da8a1132cde4a49e37bf8be4f514597131ae22c/d78c58ea7cab45e6
