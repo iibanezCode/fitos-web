@@ -99,7 +99,7 @@ export function Assistant() {
   return <section className="assistant-screen" aria-label="Asistente">
     {state === 'loading' && <p role="status">Cargando Asistente…</p>}
     {state === 'error' && <div role="alert"><p>{notice}</p><button type="button" onClick={() => void reload()}>Reintentar</button></div>}
-    {state === 'off' && <div className="assistant-off"><h2>Asistente desactivado</h2><p>El asistente no está disponible en este momento.</p></div>}
+    {state === 'off' && <div className="assistant-off"><h2>Asistente desactivado</h2><p>El asistente está desactivado en este entorno. Cuando esté activado podrás iniciar una conversación desde aquí.</p></div>}
     {state === 'ready' && <div className="assistant-layout"><Conversations rows={rows} selected={selected} busy={busy} timezone={profile?.timezone || 'Europe/Madrid'} onSelect={id => void open(id)} onNew={startNew} onDelete={(id, trigger) => setDeleting({ id, trigger })} />
       <div className="assistant-chat">{messages.length === 0 && <div className="assistant-empty"><h2>¿En qué puedo ayudarte?</h2><p>Pregunta por tus entrenos o tu nutrición.</p></div>}<Messages messages={messages} /></div></div>}
     {(state === 'ready' || state === 'off') && <div className="assistant-composer">

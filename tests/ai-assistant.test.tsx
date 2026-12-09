@@ -17,6 +17,7 @@ it('with_the_flag_off_every_assistant_route_is_refused', async () => {
   const fetcher = vi.fn().mockResolvedValue(off); vi.stubGlobal('fetch', fetcher);
   render(<Assistant />);
   expect(await screen.findByText('Asistente desactivado')).toBeTruthy();
+  expect(screen.getByText('El asistente está desactivado en este entorno. Cuando esté activado podrás iniciar una conversación desde aquí.')).toBeTruthy();
   expect(screen.getByLabelText('Tu mensaje')).toHaveProperty('disabled', true);
   expect(screen.getByRole('button', { name: 'Enviar' })).toHaveProperty('disabled', true);
   expect(fetcher).toHaveBeenCalledTimes(1);
@@ -58,14 +59,28 @@ it('deleting_a_conversation_asks_for_confirmation', async () => {
   const fetcher = vi.fn().mockResolvedValueOnce(status).mockResolvedValueOnce(response([conversation('c1', 'Primera')])).mockResolvedValueOnce(response({ id: 'c1', messages: [] })).mockResolvedValueOnce({ ok: true, status: 204 }); vi.stubGlobal('fetch', fetcher);
   render(<Assistant />); await screen.findByText('Primera');
   fireEvent.click(screen.getByRole('button', { name: /Primera/ })); await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
-  fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+  const trigger = screen.getByRole('button', { name: 'Eliminar' });
+  fireEvent.click(trigger);
   const dialog = screen.getByRole('dialog'); expect(within(dialog).getByText('¿Eliminar conversación?')).toBeTruthy();
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' })); expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(document.activeElement).toBe(trigger); expect(fetcher).toHaveBeenCalledTimes(3);
+  fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar' }));
+  expect(fetcher).toHaveBeenCalledTimes(3); expect(document.activeElement).toBe(trigger);
   fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
   await waitFor(() => expect(screen.queryByText('Primera')).toBeNull());
   expect(fetcher.mock.calls[3][0]).toBe('/api/ai/conversations/c1');
   expect(fetcher.mock.calls[3][1].method).toBe('DELETE');
+  const second = vi.fn().mockResolvedValueOnce(status).mockResolvedValueOnce(response([conversation('c2', 'Segunda')])).mockResolvedValueOnce(response({ error: { code: 'not_found' } }, 404));
+  vi.stubGlobal('fetch', second);
+  render(<Assistant />); await screen.findByText('Segunda');
+  fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[0]);
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Eliminar' }));
+  await waitFor(() => expect(screen.queryByText('Segunda')).toBeNull());
+  expect(second.mock.calls[2][1].method).toBe('DELETE');
 });
 it('a_medical_question_gets_the_constant_refusal', async () => {
   const fetcher = vi.fn().mockResolvedValueOnce(status).mockResolvedValueOnce(response([])).mockResolvedValueOnce(response({ id: 'c1' }, 201)).mockResolvedValueOnce(response({ message: { ...reply, text: 'No puedo dar consejo médico.', refusal: 'medical', facts: [{ label: 'Oculto', value: 1, unit: null }], sources: [{ kind: 'workout', id: 'w1' }], action: { id: 'a1' } } })).mockResolvedValueOnce(response([])); vi.stubGlobal('fetch', fetcher);
@@ -74,7 +89,7 @@ it('a_medical_question_gets_the_constant_refusal', async () => {
 });
 it('only_one_turn_runs_per_conversation', async () => {
   let release!: (value: Response) => void; const pending = new Promise<Response>(resolve => { release = resolve; });
-  const fetcher = vi.fn().mockResolvedValueOnce(status).mockResolvedValueOnce(response([])).mockResolvedValueOnce(response({ id: 'c1' }, 201)).mockReturnValueOnce(pending).mockResolvedValueOnce(response([])); vi.stubGlobal('fetch', fetcher);
+  const fetcher = vi.fn().mockResolvedValueOnce(status).mockResolvedValueOnce(response([])).mockResolvedValueOnce(response({ id: 'c1' }, 201)).mockReturnValueOnce(pending); vi.stubGlobal('fetch', fetcher);
   render(<Assistant />); await screen.findByText('Conversaciones'); fireEvent.change(screen.getByLabelText('Tu mensaje'), { target: { value: 'Hola' } }); fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
   expect(await screen.findByRole('status')).toHaveProperty('textContent', expect.stringContaining('Estoy preparando'));
   expect(screen.getByRole('button', { name: 'Enviar' })).toHaveProperty('disabled', true);
@@ -82,6 +97,11 @@ it('only_one_turn_runs_per_conversation', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Enviar' })); expect(fetcher.mock.calls.filter(call => String(call[0]).endsWith('/messages'))).toHaveLength(1);
   release(response({ error: { code: 'turn_in_progress' } }, 409));
   expect(await screen.findByRole('alert')).toHaveProperty('textContent', expect.stringContaining('Ya hay una respuesta en curso'));
+  expect(screen.getByLabelText('Tu mensaje')).toHaveProperty('value', 'Hola');
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Enviar' })).toHaveProperty('disabled', false));
+  fetcher.mockResolvedValueOnce(response({ error: { code: 'not_found' } }, 404));
+  fireEvent.click(screen.getByRole('button', { name: 'Enviar' }));
+  expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Esa conversación ya no existe');
   expect(screen.getByLabelText('Tu mensaje')).toHaveProperty('value', 'Hola');
 });
 it('the_top_bar_button_opens_asistente', () => {
