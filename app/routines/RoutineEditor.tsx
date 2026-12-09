@@ -2,16 +2,21 @@
 import Link from 'next/link';
 import {useEffect,useReducer,useRef,useState} from 'react';
 import {routines,resolveNames,routineMessage,RoutineError} from './api';
+import {assistant,actionMessage} from '../assistant/api';
+import type {RoutineAction} from '../assistant/types';
 import {editorReducer,initialState,payload,signature,validTargets} from './editor-state';
 import {ExercisePicker} from './ExercisePicker';
 import './routines.css';
-export function RoutineEditor({id}:{id?:string}){
+export function RoutineEditor({id,actionId}:{id?:string;actionId?:string}){
  const [state,dispatch]=useReducer(editorReducer,initialState),[baseline,setBaseline]=useState(signature(initialState));
- const [loaded,setLoaded]=useState(!id),[loadError,setLoadError]=useState<unknown>(null),[attempt,setAttempt]=useState(0);
+ const [loaded,setLoaded]=useState(!id&&!actionId),[loadError,setLoadError]=useState<unknown>(null),[attempt,setAttempt]=useState(0);
+ const [action,setAction]=useState<RoutineAction|null>(null),[notificationError,setNotificationError]=useState(''),[notifying,setNotifying]=useState(false);
  const [savedId,setSavedId]=useState(id),[saved,setSaved]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState<unknown>(null),[picker,setPicker]=useState(false),[pending,setPending]=useState<HTMLElement|null>(null);
  const savingRef=useRef(false),bypass=useRef(false),addButton=useRef<HTMLButtonElement>(null),discard=useRef<HTMLDialogElement>(null),stay=useRef<HTMLButtonElement>(null),pendingRef=useRef<HTMLElement|null>(null);
  const dirty=signature(state)!==baseline;
  useEffect(()=>{if(!id)return;let active=true;setLoaded(false);setLoadError(null);routines.get(id).then(resolveNames).then(r=>{if(active){dispatch({type:'load',value:r});setBaseline(signature(r));setSavedId(id);setLoaded(true);}},e=>{if(active)setLoadError(e);});return()=>{active=false;};},[id,attempt]);
+ useEffect(()=>{if(!actionId||id)return;let active=true;setLoaded(false);setLoadError(null);assistant.getAction(actionId).then(value=>{if(!active)return;if(value.type!=='create_routine'){setLoadError(new Error('Esta acción no es una propuesta de rutina válida.'));return;}setAction(value);if(value.status==='pending'){const prefill={name:value.payload.name,notes:'',exercises:value.payload.exercises.map(item=>({exercise_id:item.exercise_id,name:item.name,target_sets:item.sets,target_reps:item.reps,notes:''}))};dispatch({type:'load',value:prefill});setBaseline(signature(prefill));}setLoaded(true);},e=>{if(active)setLoadError(e);});return()=>{active=false;};},[actionId,id,attempt]);
+ async function notifyAccepted(resourceId:string){if(!action)return;setNotifying(true);setNotificationError('');try{await assistant.acceptAction(action.id,resourceId);setAction({...action,status:'accepted'});}catch{try{const current=await assistant.getAction(action.id);if(current.type==='create_routine')setAction(current);if(current.status==='pending')setNotificationError('La rutina está guardada. Reintenta solo la notificación.');}catch{setNotificationError('La rutina está guardada. No se pudo comprobar la acción.');}}finally{setNotifying(false);}}
  useEffect(()=>{if(!dirty)return;
   const unload=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};
   const click=(e:MouseEvent)=>{if(bypass.current||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!(e.target instanceof Element))return;
@@ -30,14 +35,17 @@ export function RoutineEditor({id}:{id?:string}){
  async function save(){
   if(state.step!==3||savingRef.current||!state.name.trim()||!state.exercises.length||!validTargets(state))return;
   savingRef.current=true;setSaving(true);setError(null);
-  try{const result=savedId?await routines.update(savedId,payload(state)):await routines.create(payload(state));setSavedId(result.id||savedId);setBaseline(signature(state));setSaved(true);}
+  try{const result=savedId?await routines.update(savedId,payload(state)):await routines.create(payload(state));setSavedId(result.id||savedId);setBaseline(signature(state));setSaved(true);if(action&&result.id)void notifyAccepted(result.id);}
   catch(e){setError(e);}finally{savingRef.current=false;setSaving(false);}
  }
  const home='/app/entreno?segmento=rutinas',detail=savedId?'/app/entreno/rutinas/'+encodeURIComponent(savedId):home;
- if(loadError)return <section className="routines" role="alert"><h1>{routineMessage(loadError)}</h1>{loadError instanceof RoutineError&&loadError.status===404?<Link href={home}>Volver a rutinas</Link>:loadError instanceof RoutineError&&loadError.status===401?<Link href="/login">Iniciar sesión</Link>:<button onClick={()=>setAttempt(n=>n+1)}>Volver a cargar</button>}</section>;
+ if(loadError)return <section className="routines" role="alert"><h1>{actionId ? loadError instanceof Error && loadError.message.startsWith('Esta acción') ? loadError.message : actionMessage(loadError) : routineMessage(loadError)}</h1>{loadError instanceof RoutineError&&loadError.status===404?<Link href={home}>Volver a rutinas</Link>:loadError instanceof RoutineError&&loadError.status===401?<Link href="/login">Iniciar sesión</Link>:<button onClick={()=>setAttempt(n=>n+1)}>Volver a cargar</button>}</section>;
  if(!loaded)return <p role="status">Cargando rutina…</p>;
  return <section className="routines routine-editor"><header><div><h1>{id?'Editar rutina':'Nueva rutina'}</h1><p>Paso {state.step} de 3 · {['Ejercicios','Objetivos','Revisar'][state.step-1]}</p></div><Link href={id?detail:home}>Volver</Link></header>
- {saved?<div className="routine-card" role="status"><h2>Rutina guardada · {state.exercises.length} ejercicios</h2><Link href={detail}>{savedId?'Ver rutina':'Volver a rutinas'}</Link>{savedId&&<button onClick={()=>{setSaved(false);dispatch({type:'step',value:1});}}>Seguir editando</button>}</div>:<form onSubmit={e=>{e.preventDefault();void save();}}>
+ {action?.status!=='pending'&&action&&<p role="status">{action.status==='accepted'?'Esta propuesta ya está guardada.':'Esta propuesta está descartada.'}</p>}
+ {action?.status==='pending'&&action.payload.rejected.length>0&&<p>Sin identificar: {action.payload.rejected.join(', ')}. No se añadirán automáticamente.</p>}
+ {notificationError&&savedId&&<div role="alert"><p>{notificationError}</p><button disabled={notifying} onClick={()=>void notifyAccepted(savedId)}>Reintentar notificación</button></div>}
+ {actionId&&action?.status!=='pending'&&!saved ? null : saved?<div className="routine-card" role="status"><h2>Rutina guardada · {state.exercises.length} ejercicios</h2><Link href={detail}>{savedId?'Ver rutina':'Volver a rutinas'}</Link>{savedId&&<button onClick={()=>{setSaved(false);dispatch({type:'step',value:1});}}>Seguir editando</button>}</div>:<form onSubmit={e=>{e.preventDefault();void save();}}>
  {state.step===1&&<><label>Nombre de la rutina<input required value={state.name} onChange={e=>dispatch({type:'name',value:e.target.value})}/></label><label>Notas de la rutina<textarea value={state.notes||''} onChange={e=>dispatch({type:'notes',value:e.target.value})}/></label>
  <ol className="routine-list">{state.exercises.map((item,i)=><li className="routine-card" key={i}><h2>{item.name}</h2>{state.exercises.filter(other=>other.exercise_id===item.exercise_id).length>1&&<span>Repetido</span>}<div className="routine-actions"><button type="button" aria-label={'Subir ejercicio '+item.name} disabled={i===0} onClick={()=>dispatch({type:'move',index:i,direction:-1})}>Subir</button><button type="button" aria-label={'Bajar ejercicio '+item.name} disabled={i===state.exercises.length-1} onClick={()=>dispatch({type:'move',index:i,direction:1})}>Bajar</button><button type="button" aria-label={'Quitar ejercicio '+item.name} onClick={()=>dispatch({type:'remove',index:i})}>Quitar</button></div></li>)}</ol>
  <button ref={addButton} type="button" onClick={()=>setPicker(true)}>Añadir ejercicio</button><p id="routine-validation">{!state.name.trim()?'Escribe un nombre para la rutina.':!state.exercises.length?'Añade al menos un ejercicio.':''}</p><button type="button" className="routine-primary" aria-describedby="routine-validation" disabled={!state.name.trim()||!state.exercises.length} onClick={()=>dispatch({type:'step',value:2})}>Continuar a objetivos</button></>}

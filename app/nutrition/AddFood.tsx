@@ -1,10 +1,69 @@
 'use client';
-import{useEffect,useState}from'react';import{useRouter}from'next/navigation';import{useProfile}from'../account/ProfileProvider';import{todayIn}from'./date';import{nutrition,nutritionMessage}from'./api';import{FoodSearch}from'./FoodSearch';import{FoodForm}from'./FoodForm';import{QuantityStep}from'./QuantityStep';import{QuickEntry}from'./QuickEntry';import type{Food,MealLabel}from'./types';import'./nutrition.css';
-export function AddFood({selectedDate,initialMeal}:{selectedDate?:string;initialMeal?:string}){
- const profile=useProfile(),zone=profile.profile?.timezone||'Europe/Madrid',date=selectedDate||todayIn(zone),router=useRouter();
- const[meals,setMeals]=useState<MealLabel[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(true),[mode,setMode]=useState<'search'|'manual'|'quick'|'quantity'>('search'),[food,setFood]=useState<Food|null>(null),[future,setFuture]=useState(false),[attempt,setAttempt]=useState(0);
- useEffect(()=>{setFuture(date>todayIn(zone));},[date,zone]);
- useEffect(()=>{let active=true;setLoading(true);nutrition.meals().then(items=>{if(active){setMeals(items);setLoading(false);setError('');}},cause=>{if(active){setError(nutritionMessage(cause));setLoading(false);}});return()=>{active=false;};},[attempt]);
- const saved=()=>router.push(`/app/nutricion?fecha=${date}`);const choose=(item:Food)=>{setFood(item);setMode('quantity');};
- return <section className="nutrition-add"><h1>Añadir alimento</h1><p>{date}{initialMeal&&meals.find(item=>item.id===initialMeal)&&` · ${meals.find(item=>item.id===initialMeal)?.name}`}</p>{future?<p className="nutrition-readonly">Día futuro · Solo lectura</p>:loading?<p role="status">Cargando comidas…</p>:error?<div role="alert"><p>{error}</p><button onClick={()=>setAttempt(n=>n+1)}>Volver a cargar</button></div>:<><nav className="nutrition-modes" aria-label="Modo de registro"><button aria-current={mode==='search'||mode==='quantity'?'page':undefined} onClick={()=>setMode('search')}>Buscar alimento</button><button aria-current={mode==='manual'?'page':undefined} onClick={()=>setMode('manual')}>Crear alimento manual</button><button aria-current={mode==='quick'?'page':undefined} onClick={()=>setMode('quick')}>Entrada rápida</button></nav>{mode==='search'?<FoodSearch onChoose={choose}/>:mode==='manual'?<FoodForm onCreated={choose}/>:mode==='quick'?<QuickEntry date={date} meals={meals} initialMeal={initialMeal} onSaved={saved} onFuture={()=>setFuture(true)}/>:food&&<QuantityStep food={food} meals={meals} initialMeal={initialMeal} date={date} onSaved={saved} onFuture={()=>setFuture(true)} onReload={()=>{setMode('search');setAttempt(n=>n+1);}}/>}</>}</section>;
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useProfile } from '../account/ProfileProvider';
+import { assistant, actionMessage } from '../assistant/api';
+import type { MealAction } from '../assistant/types';
+import { todayIn } from './date';
+import { nutrition, nutritionMessage } from './api';
+import { FoodSearch } from './FoodSearch';
+import { FoodForm } from './FoodForm';
+import { QuantityStep } from './QuantityStep';
+import { QuickEntry } from './QuickEntry';
+import type { Food, MealLabel, SavedEntry } from './types';
+import './nutrition.css';
+
+type Proposed = MealAction['payload']['entries'][number];
+type QueueItem = { proposed: Proposed; food: Food };
+type Match = { index: number; id: string; name: string };
+export function AddFood({ selectedDate, initialMeal, actionId }: { selectedDate?: string; initialMeal?: string; actionId?: string }) {
+  const profile = useProfile(), zone = profile.profile?.timezone || 'Europe/Madrid', router = useRouter();
+  const [meals, setMeals] = useState<MealLabel[]>([]), [error, setError] = useState(''), [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState<'search' | 'manual' | 'quick' | 'quantity'>('search'), [food, setFood] = useState<Food | null>(null);
+  const [future, setFuture] = useState(false), [attempt, setAttempt] = useState(0);
+  const [action, setAction] = useState<MealAction | null>(null), [queue, setQueue] = useState<QueueItem[]>([]), [index, setIndex] = useState(0);
+  const [matches, setMatches] = useState<Match[]>([]), [confirmed, setConfirmed] = useState<number[]>([]), [savedIds, setSavedIds] = useState<string[]>([]);
+  const [unmatched, setUnmatched] = useState<string[]>([]), [notice, setNotice] = useState(''), [acceptPending, setAcceptPending] = useState(false);
+  const date = action?.payload.date || selectedDate || todayIn(zone), meal = action?.payload.meal_id || initialMeal;
+  useEffect(() => { setFuture(date > todayIn(zone)); }, [date, zone]);
+  useEffect(() => { let active = true; setLoading(true); Promise.all([nutrition.meals(), actionId ? assistant.getAction(actionId) : Promise.resolve(null)]).then(async ([labels, result]) => {
+    if (!active) return; setMeals(labels); setError('');
+    if (actionId) {
+      if (!result || result.type !== 'log_meal') { setError('Esta acción no es una propuesta de comida válida.'); setLoading(false); return; }
+      setAction(result);
+      if (result.status === 'pending') {
+        try {
+          const [foods, day] = await Promise.all([nutrition.foods(), nutrition.day(result.payload.date)]);
+          if (!active) return;
+          const valid: QueueItem[] = [], missing: string[] = [...result.payload.unmatched], matchesFound: Match[] = [], used = new Set<string>();
+          for (const proposed of result.payload.entries) {
+            const found = foods.find(item => item.id === proposed.food_id);
+            if (!found || (proposed.unit !== found.basis && (proposed.unit !== 'serving' || found.serving_size === null))) { missing.push(proposed.name); continue; }
+            const position = valid.length; valid.push({ proposed, food: found });
+            const logged = day.meals.find(item => item.meal_id === result.payload.meal_id)?.entries.find(item => !used.has(item.id) && item.name === proposed.name && item.quantity === proposed.quantity && item.unit === proposed.unit);
+            if (logged) { used.add(logged.id); matchesFound.push({ index: position, id: logged.id, name: logged.name }); }
+          }
+          setQueue(valid); setUnmatched(missing); setMatches(matchesFound); setConfirmed([]); setIndex(0); setSavedIds([]); setNotice(''); setAcceptPending(false);
+        } catch { if (active) setError('No se pudo comprobar el día ni los alimentos. Vuelve a cargar antes de guardar.'); }
+      }
+    }
+    setLoading(false);
+  }, cause => { if (active) { setError(actionId ? actionMessage(cause) : nutritionMessage(cause)); setLoading(false); } }); return () => { active = false; }; }, [actionId, attempt]);
+  const saved = () => router.push(`/app/nutricion?fecha=${date}`);
+  const choose = (item: Food) => { setFood(item); setMode('quantity'); };
+  const accept = async (id: string) => { if (!action) return; setAcceptPending(true); setNotice(''); try { await assistant.acceptAction(action.id, id); setAction({ ...action, status: 'accepted' }); setNotice('Propuesta guardada.'); } catch { try { const current = await assistant.getAction(action.id); if (current.type === 'log_meal') setAction(current); if (current.status === 'pending') setNotice('La comida está guardada. Reintenta solo la notificación.'); } catch { setNotice('La comida está guardada. No se pudo comprobar la acción.'); } } finally { setAcceptPending(false); } };
+  const nextUnconfirmed = (from: number, done: number[]) => { let next = from; while (next < queue.length && done.includes(next)) next++; return next; };
+  const onActionSaved = (entry: SavedEntry) => { const ids = [...savedIds, entry.id], next = nextUnconfirmed(index + 1, confirmed); setSavedIds(ids); setIndex(next); if (next >= queue.length) void accept(entry.id); else setNotice('Entrada guardada. Continúa con la siguiente; si sales, revisa el día antes de repetir.'); };
+  const outstanding = matches.filter(item => !confirmed.includes(item.index));
+  const current = queue[index];
+  return <section className="nutrition-add"><h1>Añadir alimento</h1><p>{date}{meal && meals.find(item => item.id === meal) && ` · ${meals.find(item => item.id === meal)?.name}`}</p>
+    {future ? <p className="nutrition-readonly">Día futuro · Solo lectura</p> : loading ? <p role="status">Cargando comidas…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => setAttempt(n => n + 1)}>Volver a cargar</button></div> : actionId ? <>
+      {action?.status !== 'pending' ? <p role="status">{action?.status === 'accepted' ? 'Esta propuesta ya está guardada.' : 'Esta propuesta está descartada.'}</p> : <>
+        <h2>Revisar propuesta de comida</h2>{unmatched.length > 0 && <p>Sin identificar o no disponible: {unmatched.join(', ')}. Añádelos manualmente si lo deseas.</p>}
+        {outstanding.length > 0 ? <div role="alert"><p>Hay entradas que podrían estar guardadas. Confirma cada una antes de continuar para evitar duplicados.</p>{outstanding.map(item => <div key={item.id}><span>{item.name}</span><button type="button" onClick={() => { const done = [...confirmed, item.index]; setConfirmed(done); setSavedIds(old => [...old, item.id]); if (matches.every(match => done.includes(match.index))) setIndex(nextUnconfirmed(0, done)); }}>Ya está guardada</button><button type="button" onClick={async () => { await nutrition.deleteEntry(item.id); setMatches(old => old.filter(match => match.id !== item.id)); }}>Eliminar del día</button></div>)}</div> : current ? <QuantityStep key={`${action.id}-${index}`} food={current.food} meals={meals} initialMeal={meal} date={date} initialQuantity={current.proposed.quantity} initialUnit={current.proposed.unit} onSaved={onActionSaved} onFuture={() => setFuture(true)} onReload={() => setAttempt(n => n + 1)} /> : <p role="status">{savedIds.length > 0 ? 'Entradas guardadas.' : 'No hay alimentos disponibles para guardar.'}</p>}
+        {queue.length > 0 && index >= queue.length && savedIds.length > 0 && <button type="button" disabled={acceptPending} onClick={() => void accept(savedIds[savedIds.length - 1])}>Reintentar notificación</button>}
+        {notice && <p role="status">{notice}</p>}
+      </>}
+    </> : <><nav className="nutrition-modes" aria-label="Modo de registro"><button aria-current={mode === 'search' || mode === 'quantity' ? 'page' : undefined} onClick={() => setMode('search')}>Buscar alimento</button><button aria-current={mode === 'manual' ? 'page' : undefined} onClick={() => setMode('manual')}>Crear alimento manual</button><button aria-current={mode === 'quick' ? 'page' : undefined} onClick={() => setMode('quick')}>Entrada rápida</button></nav>{mode === 'search' ? <FoodSearch onChoose={choose} /> : mode === 'manual' ? <FoodForm onCreated={choose} /> : mode === 'quick' ? <QuickEntry date={date} meals={meals} initialMeal={meal} onSaved={saved} onFuture={() => setFuture(true)} /> : food && <QuantityStep food={food} meals={meals} initialMeal={meal} date={date} onSaved={saved} onFuture={() => setFuture(true)} onReload={() => { setMode('search'); setAttempt(n => n + 1); }} />}</>}
+  </section>;
 }
