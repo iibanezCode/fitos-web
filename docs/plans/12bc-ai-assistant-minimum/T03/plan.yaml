@@ -144,7 +144,7 @@ regression:
 - AIA-026
 agreement: cdb19bc1916cda20f721d10df30dbfe7e94dd320c08d50a9d001c1bbd398d51b
 review: {}
-state: planned
+state: implementing
 independent_review: &id001
   examined:
   - /Users/igoribanez/.local/state/dsdd/requests/9185890828ad485d/b9f2bda00a0c4cadd0f9e358/request.json
