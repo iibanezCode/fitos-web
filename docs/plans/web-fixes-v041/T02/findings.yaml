@@ -1,0 +1,22 @@
+findings:
+- id: fitos-web-T02-F4547b4517e5149fdb5edc267842bcee8
+  summary: NAV-011 system-following behavior conflicts with the accepted saved theme
+    choice in ACC-R03 and ACC-009
+  evidence: The frozen NAV-R05 and NAV-011 require the signed-in shell to switch dark/light
+    with the system. The closed ACC-R03 and ACC-009 require a member-selected light/dark
+    theme to persist and apply on the next visit. At pinned web base d173fe9, app/layout.tsx
+    has a fixed light class and app/account/ProfileProvider.tsx applies the saved
+    profile.theme by toggling dark/light on documentElement, defaulting to light even
+    on clear; tests/preferences.test.tsx confirms the saved choice. Removing only
+    the root light class leaves signed-in members pinned to profile.theme. Removing
+    ProfileProvider theme application breaks ACC-009. The current profile type has
+    only light/dark, with no system or unset value. A scope decision is required before
+    a valid T02 plan can be closed.
+  repo: fitos-web
+  task: T02
+  source: d173fe964e1310aec617f3e14b4882664a984786
+  affected:
+  - - T02
+    - fitos-web
+  blocks: true
+  actor: Igor Ibañez
