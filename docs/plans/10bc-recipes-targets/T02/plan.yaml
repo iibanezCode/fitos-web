@@ -264,7 +264,7 @@ review:
   decisions:
   - finding: fitos-backend-T01-F76946f04b5514a8d952673b384ddc092
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T01:
     repo: fitos-web
@@ -305,4 +305,113 @@ phase_reviews:
     fingerprint: a2faa961ec5e3a4ee8125afd13dc58bb7c9ea9b74de67cb4c80053d7ee10d05b
     review: *id001
 markdown_sha256: eb165597ee6abe013d13431811bb2ebee4b13d150ec2918b553070e9fd40d835
-completed_phases: []
+completed_phases:
+- client
+- list-detail
+- editor
+- log
+- design
+plan_check:
+  tested: 44597d1ecdde20d790cbc1fea1e05cbfe7e798ff
+  markdown_sha256: eb165597ee6abe013d13431811bb2ebee4b13d150ec2918b553070e9fd40d835
+  review:
+    examined:
+    - docs/plans/10bc-recipes-targets/T02/plan.md (artefacto revisado)
+    - inputs.plan (fases, test_links y points congelados)
+    - inputs.changed_paths (22 rutas frente a la base 0ef40ae180da55a20e14c472df013ef808fdf4ee)
+    - git diff 0ef40ae..44597d1 en app/nutrition/{api.ts,types.ts,FoodSearch.tsx,Day.tsx},
+      páginas nuevas y tests
+    - app/nutrition/{RecipeList,RecipeDetail,RecipeEditor,RecipeLogSheet}.tsx y recipePreview.ts
+    - docs/design/concepts/10bc/{concept-02.html,manifest.json} y tests/design-gates.test.ts
+    - JUnit de la suite default (attempt f5726f34cff84492)
+    evidence:
+    - 'JUnit: tests=243, failures=0, errors=0; los 12 nombres congelados existen sin
+      fallo, incluidos a_food_used_by_a_recipe_cannot_be_deleted, per_serving_values_divide_the_batch_from_unrounded_values
+      y the_recipe_screens_have_an_accepted_concept.'
+    - Nuevo test de API verifica rutas GET/POST/PATCH/DELETE, CSRF X-CSRF-Token, 204,
+      422 con fields, 409 food_in_recipe con recipes y validación estricta de listas
+      y detalles; contracts.lock sigue en 337f60cb16b590fdd7a644cfbc320054ed57c01e.
+    - RecipePreview calcula el lote con nutrientes base/100 antes de dividir por raciones;
+      el test REC-009 exige 123 kcal, 4,3 g, 20,0 g y 2,3 g sin recalcular desde el
+      lote redondeado.
+    - El editor limita a alimentos manuales con macros completos, 1..30 ingredientes
+      distintos, unidades g/ml/serving con serving_size y desactiva Guardar ante problemas;
+      el 422 marca campos y conserva el borrador.
+    - El registro usa todayIn con la zona del perfil, POST /entries/recipe, navega
+      a /app/nutricion?fecha=... y Día muestra la entrada con badge Receta y raciones;
+      el test usa la misma fecha calculada.
+    - FoodSearch añade borrado confirmado y muestra los nombres del 409 conservando
+      el alimento; cancelar no envía DELETE.
+    - Las páginas /app/nutricion/recetas, /nueva, /[id] y /[id]/editar existen como
+      rutas App Router y recargan por ID; build lista las cuatro rutas.
+    - Concept-02 respeta lang=es, tokens, navegación lateral/inferior, estados empty/loading/error/saved,
+      copy español, sin hex y desviaciones con DESIGN.md; el manifiesto incluye las
+      pantallas objetivo y recetas en orden.
+    - CSS con breakpoint 767px apila ingredientes y filas, sin anchuras fijas superiores
+      a 390px; typecheck y npm run build pasan en local.
+    - 'Alcance: solo rutas declaradas por las fases; ninguna escritura de almacenamiento,
+      cookie o migración (todas las fases changes_data=false); la persistencia sigue
+      en la API.'
+    conclusion: 'La implementación coincide con el plan congelado y con el contrato
+      nutrition-api: las cinco fases están cubiertas, los valores de REC-001 y REC-009
+      se calculan sin redondeos intermedios, las acciones de ciclo de vida y el registro
+      por raciones funcionan según los tests, el concepto 02 supera las puertas de
+      diseño y no hay cambios de datos ni rutas fuera de alcance. No hay hallazgos
+      bloqueantes.'
+    data_changes: []
+tested: 44597d1ecdde20d790cbc1fea1e05cbfe7e798ff
+configuration_specs_sha: f0783edb528e0bbbe6cda6800bbcccb25a9fb115
+local_attempts:
+- attempt: f5726f34cff84492
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 44597d1ecdde20d790cbc1fea1e05cbfe7e798ff
+    contracts:
+      contracts:
+        nutrition-api:
+          path: nutrition-api.md
+          revision: 337f60cb16b590fdd7a644cfbc320054ed57c01e
+          sha256: c7374adbd2535a92c4f352697fe9d5ca531cf21388d3f9a3c72cf295b8ce6fa2
+      points:
+        REC-001/task-part: d13bd8174428df32c6ce19ac1ca08d98bda385661ec3bdb0eb735dfdf6530940
+        REC-002/task-part: 1bae652cd591a6c8f7ee8d23747fdba84e828ff103f8f1c81e374e9a67dfd1ca
+        REC-009/task-part: afafe6e138bb06c4beb875b71606542d647bcb5e8f41424a981ba2a8b19a39ef
+        REC-012/task-part: 75b3c6b4d7ffa03e22ca54d4d59bc00991fa28e2f28318fbfc191845014fa9e5
+        REC-013/task-part: d273b5cb25806a30daee4fcfc0204fab051488a651a83ac45554b5898879e5f8
+        REC-017/task-part: 4e019afddc2bc61e34b3d2d9ab33838b2ab52f0eb2c68ea0e6f20e9a9c972341
+        REC-018/task-part: d979dfd5c59204de472ff9e7df5fba35545ff3e20311372d203da6ffbeec07b1
+        REC-019/task-part: 81a17b3983fdcb09e58309a0ac980192697fb0ec796f80c6ed0331b1bf549dc1
+        REC-020/task-part: 1c2351d2bc707726a1ee9939682725b39061379c58f9754ba5bf31b629a02db1
+        REC-021/task-part: c7b59687317dd2054db9bc559365d95e1c6d2d3cf4883418b0cb99bd27ec331a
+        REC-022/task-part: 057a4928efac9d14362ec39d3530a0a006fc716ad88e6d17bb6639d19ab5f39d
+        TASK/phase-client: eee081b37d1e0bcaa7597ffd49702fe5294c1954636c58a88114c8c08cc0f91f
+        TASK/phase-list-detail: de82f4dc4e79cd0bfa649d7f12fd678d647c24b18b25b05e3b86ed813dc33e79
+        TASK/phase-editor: 7d0deab3510f1690b250b87430135e3daf1891dfc65daca93c5bebd5a93f6a6a
+        TASK/phase-log: bf948793e452828fb5683a9df61d4fa0528e5f554e8d88a5d564be6d585c4103
+        TASK/phase-design: 42248ef9ae06dd62fab3cdd1a888d2d84aec571180f45624bcacc288ed25b10a
+    environment: {}
+  reports:
+    junit-0.xml: 64d90a05492162d8072253b0ccd39b6951b1a76c75d35113f4ba53b5d56a7b54
+  log: efa981f3a287f2bd241db8a50733c97028c09a394890f9706a4827242d2acd31
+  specs_sha: f0783edb528e0bbbe6cda6800bbcccb25a9fb115
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10bc-recipes-targets-T02-fitos-web/38036bcbb575bfc207ff4e5aa729ee213278800b01bdb47888385e9e410a5d75/f5726f34cff84492
