@@ -35,7 +35,7 @@ export function RoutineEditor({id,actionId}:{id?:string;actionId?:string}){
  async function save(){
   if(state.step!==3||savingRef.current||!state.name.trim()||!state.exercises.length||!validTargets(state))return;
   savingRef.current=true;setSaving(true);setError(null);
-  try{const result=savedId?await routines.update(savedId,payload(state)):await routines.create(payload(state));setSavedId(result.id||savedId);setBaseline(signature(state));setSaved(true);if(action&&result.id)void notifyAccepted(result.id);}
+  try{const result=savedId?await routines.update(savedId,payload(state)):await routines.create(payload(state));if(action&&!result.id){setError(new RoutineError('missing_id'));return;}setSavedId(result.id||savedId);setBaseline(signature(state));setSaved(true);if(action&&result.id)void notifyAccepted(result.id);}
   catch(e){setError(e);}finally{savingRef.current=false;setSaving(false);}
  }
  const home='/app/entreno?segmento=rutinas',detail=savedId?'/app/entreno/rutinas/'+encodeURIComponent(savedId):home;
