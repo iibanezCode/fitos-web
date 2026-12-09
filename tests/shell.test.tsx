@@ -43,3 +43,23 @@ test("nutricion_is_the_fourth_tab_in_the_sidebar_rail_and_bottom_bar", () => {
   expect(tabForPath("/app/nutricion")?.id).toBe("nutricion");
   expect(titleForPath("/app/nutricion")).toBe("Nutrición");
 });
+
+const fourTabs = [["Hoy", "/app/hoy"], ["Entreno", "/app/entreno"], ["Progreso", "/app/progreso"], ["Nutrición", "/app/nutricion"]];
+const readTabs = (name: string) => within(screen.getByRole("navigation", { name })).getAllByRole("link").map(link => [link.textContent?.trim(), link.getAttribute("href")]);
+test("the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes", () => {
+  expect(shellMode(1280, 800)).toBe("sidebar");
+  render(<Shell>Contenido</Shell>);
+  expect(readTabs("Navegación lateral")).toEqual(fourTabs);
+  expect(screen.getByRole("link", { name: "Perfil · Ajustes" }).getAttribute("href")).toBe("/app/ajustes");
+});
+test("an_icon_rail_shows_the_four_tabs_from_768_to_1023", () => {
+  expect(shellMode(768, 1024)).toBe("rail");
+  expect(shellMode(1023, 768)).toBe("rail");
+  render(<Shell>Contenido</Shell>);
+  expect(readTabs("Navegación compacta").map(([label]) => label)).toEqual(fourTabs.map(([label]) => label));
+});
+test("a_bottom_bar_shows_the_four_tabs_below_768", () => {
+  expect(shellMode(390, 844)).toBe("bottom-bar");
+  render(<Shell>Contenido</Shell>);
+  expect(readTabs("Navegación inferior").map(([label]) => label)).toEqual(fourTabs.map(([label]) => label));
+});
