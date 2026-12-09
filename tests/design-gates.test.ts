@@ -72,6 +72,7 @@ function checkConcepts(root: string, screens: string[], states = ["empty", "load
 }
 test("every_concept_meets_the_design_gates", () => checkConcepts("docs/design/concepts/01/", ["auth","onboarding","hoy","entreno","editor","logger","detalle","progreso","ajustes"]));
 test("the_nutrition_concepts_meet_the_design_gates", () => checkConcepts("docs/design/concepts/10a/", ["dia","anadir-alimento"]));
+test("the_target_screens_have_an_accepted_concept", () => checkConcepts("docs/design/concepts/10bc/", ["objetivo"]));
 
 test("the_assistant_concept_meets_the_design_gates", () => {
   const root = "docs/design/concepts/12bc/";
