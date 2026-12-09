@@ -267,7 +267,7 @@ task_definition:
   - AIA-023
   - AIA-026
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T01:
     repo: fitos-web
@@ -311,4 +311,95 @@ phase_reviews:
     fingerprint: 655e54f97af3db888ea684b05a39a253ecd51f1837bbc88444ef1ce5b274974b
     review: *id001
 markdown_sha256: 21e174c31a5511c2194dbab615f73109cb1288e2a794fa606938dfb34c4f36a8
-completed_phases: []
+completed_phases:
+- client
+- format
+- chat
+- entry
+- design
+plan_check:
+  tested: c4c595078823f14f2219878dbed4354d068dcfdb
+  markdown_sha256: 21e174c31a5511c2194dbab615f73109cb1288e2a794fa606938dfb34c4f36a8
+  review:
+    examined:
+    - reviewed plan.md artifact, phases client, format, chat, entry and design
+    - fitos-web tested commit c4c595078823f14f2219878dbed4354d068dcfdb and changed
+      paths
+    - local default suite attempt e924a322b3e047af and its JUnit report
+    - docs/design/concepts/12bc/concept-01.html and manifest.json
+    evidence:
+    - 'Client: contracts/ai-api.md and contracts.lock match the frozen revision and
+      SHA; api.ts validates status, conversation and turn shapes and maps contract
+      failures; the exact three API test identities pass.'
+    - 'Format: format.ts implements grouped es-ES figures, local dates, ranges and
+      timezone timestamps; ai-format and ai-chat formatting tests pass.'
+    - 'Chat: Assistant, Messages, Conversations and DeleteSheet implement off, degraded,
+      turn, list, reply and delete flows. The off copy matches the concept. Named
+      tests cover Escape and focus return, delete 204 and 404, pending turn 409 and
+      send 404 with draft preservation; the full local suite passes.'
+    - 'Entry: TopBar, destinations and shell.css add the Asistente link while retaining
+      four tabs and focused-flow hiding; the named entry and shell regression tests
+      pass.'
+    - 'Design: manifest records the five planned deviations and the assistant design
+      gate passes. The automated CSS inspection checks the 390 to 1280 breakpoint
+      rules; actual rendered viewport and theme checks remain for delivery because
+      jsdom has no layout.'
+    conclusion: The tested changes implement the reviewed phases and their named automated
+      tests. No unresolved implementation finding remains; delivery should report
+      the limit of automated viewport evidence.
+    data_changes: []
+tested: c4c595078823f14f2219878dbed4354d068dcfdb
+configuration_specs_sha: 1952aadceec64b845561878ecd95d88e539d362b
+local_attempts:
+- attempt: e924a322b3e047af
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: c4c595078823f14f2219878dbed4354d068dcfdb
+    contracts:
+      contracts:
+        ai-api:
+          path: ai-api.md
+          revision: 19c3d8847268b7c7b061ee58b07c51a39e4775cf
+          sha256: d0273d4ab3602987db491aceca6b7e28519115541504aa2e97dfc9ee5d69a8f5
+      points:
+        AIA-039/task-part: 3360aaa3485e19342d5060cb0b4816a251356fb578c2f72fb14a4af9bf7d026a
+        AIA-001/task-part: 8c293c1896b1f78eda3ee6c67811f8d6cb756b759270ff625dd530122cde7fd6
+        AIA-008/task-part: d821c4375b4a48360003200624a0f52c0df289b3fbd29857dd7313f84f657fbf
+        AIA-009/task-part: 2a719b80e83e23be8a31ba28975e3db68a8c843fc7f03fafa30f60ef659f9f86
+        AIA-012/task-part: 82733894856bd25d86dc92ebfcbcfa13a3d7f504a40a44b0db17cae4a8c32d9a
+        AIA-013/task-part: 41883292e0f9aec70ac97db141e1a7aa7f9193b6ca1d5d2fbf157575f5452b1b
+        AIA-020/task-part: 7799c8f9f2d338b95433ae18c481d8affd852931a930d77b8d987444fbe0b191
+        AIA-022/task-part: 161ac5804bca41fb38048b3083f75f90f5f5d6ddf3ae4e84a2242fdde3242f04
+        AIA-023/task-part: 8420f5e52c3019a6ac3729ed522c8623e1e1885346981d55b05fef28b5ecd7e7
+        AIA-026/task-part: f0bdb250383df300ed2398409e1344749126a122cc83c59df76d59f00a94c0e5
+        TASK/phase-client: 2dabeaf54fd1c1dee7b5c2480ddcfdb7ef1df1955abe192439b0ecef20819d4f
+        TASK/phase-format: f5e2a74412bfbc3b0f60a1e791331715b9c2abbe44098673d41f11e41a0b64eb
+        TASK/phase-chat: a3adf1256400dd5fbb16e78d2b40243f0afeeb4ceb1e433776a918f5e2b6a1da
+        TASK/phase-entry: 296b555d2cc48fde4a0d1c451df7e247d8abcd5672b61a17472469c6edef3992
+        TASK/phase-design: d11206ec0b13ff9c4f3cfa4424345125afa552774eb99962870c49e46d6ddbc7
+    environment: {}
+  reports:
+    junit-0.xml: 506c63494566564460b39e4163e1a5d71c3c04fdcd829458f9ac703987373073
+  log: c7b581169f2ee87c33513922eb05ddb7ef7377a266dda45b159a25f49fc52d20
+  specs_sha: 1952aadceec64b845561878ecd95d88e539d362b
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-12bc-ai-assistant-minimum-T02-fitos-web/8d627c1905eb61bf0ef8c344399717e4229e0703c45c4e5ec88d8876e2e1c53d/e924a322b3e047af
