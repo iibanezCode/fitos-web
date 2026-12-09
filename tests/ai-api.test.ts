@@ -1,11 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { assistant, AssistantError } from '../app/assistant/api';
 
 const response = (body: unknown, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body }) as Response;
 const goodMessage = { id: 'm1', role: 'assistant', text: 'Hola', range: null, facts: [], sources: [], refusal: null, action: null };
-describe('assistant API', () => {
   it('the_vendored_contract_matches_its_lock_entry', () => {
     const body = readFileSync('contracts/ai-api.md');
     expect(createHash('sha256').update(body).digest('hex')).toBe('d0273d4ab3602987db491aceca6b7e28519115541504aa2e97dfc9ee5d69a8f5');
@@ -33,4 +32,3 @@ describe('assistant API', () => {
     expect(await assistant.status()).toMatchObject({ enabled: false });
     vi.unstubAllGlobals();
   });
-});
