@@ -1,0 +1,69 @@
+regression:
+- NAV-001
+- NAV-002
+- NAV-003
+- NAV-004
+- NUT-028
+phases:
+- id: shell-tabs
+  goal: Add per-breakpoint automated tests that assert the four tabs in the sidebar,
+    the icon rail and the bottom bar.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - tests/shell.test.tsx
+  tests:
+  - tests/shell.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: an_icon_rail_shows_the_four_tabs_from_768_to_1023
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: a_bottom_bar_shows_the_four_tabs_below_768
+verification_parts:
+- case: NAV-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes
+- case: NAV-002
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: an_icon_rail_shows_the_four_tabs_from_768_to_1023
+- case: NAV-003
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: a_bottom_bar_shows_the_four_tabs_below_768
+schema: 1
+repo: fitos-web
+task: T01
+proposal: nav-four-tabs
+revision: 2e9298cf4ded5e338717d95bebcdab1924b30a3b
+base: e9bf109e474889ec6a21e1a3275e04c85cdf6d99
+agreement: f3950b0644552d29c225e7b1a2b042004c73900cb11820335375db535e3e1463
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Reverify the shell tab cases against four tabs
+  cases:
+  - NAV-001
+  - NAV-002
+  - NAV-003
+review: {}
+state: draft
+dependencies: {}
