@@ -1,0 +1,15 @@
+findings:
+- id: fitos-web-T03-F0b8b487e4cfa431a81072b358ab471f7
+  summary: El flujo Compose del asistente no llega a las acciones porque GET /api/ai/conversations
+    responde 404
+  evidence: 'Stack Compose aislado fitos-t03 con frontend del worktree T03 y backend
+    del checkout hermano actual: /api/ai/status 200, /api/ai/conversations 404 en
+    el navegador; smoke.sh pasa. No se modificó fitos-backend.'
+  repo: fitos-web
+  task: T03
+  source: 10cbd9f1f6299076281cacf3932ab1d3ca6368d7
+  affected:
+  - - T03
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
