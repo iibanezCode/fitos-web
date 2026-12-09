@@ -144,7 +144,7 @@ regression:
 - AIA-026
 agreement: cdb19bc1916cda20f721d10df30dbfe7e94dd320c08d50a9d001c1bbd398d51b
 review: {}
-state: implementing
+state: implemented
 independent_review: &id001
   examined:
   - /Users/igoribanez/.local/state/dsdd/requests/9185890828ad485d/b9f2bda00a0c4cadd0f9e358/request.json
@@ -256,4 +256,90 @@ phase_reviews:
     fingerprint: b4a926562bb9633b2fa7e07d084b3cadf6fa0f00fb52306f92e52b37a6e7cd21
     review: *id001
 markdown_sha256: fda8a1039b27e4c8f95617ce6fcff72ccfef41115647c2ffb0088adb10711a0f
-completed_phases: []
+completed_phases:
+- action_client
+- action_card
+- meal_prefill
+- routine_prefill
+- design
+plan_check:
+  tested: 5886f9ce69fc6c82138ce6121fad63d0545e6b81
+  markdown_sha256: fda8a1039b27e4c8f95617ce6fcff72ccfef41115647c2ffb0088adb10711a0f
+  review:
+    examined:
+    - Reviewed plan.md artifact fda8a103 for action_client, action_card, meal_prefill,
+      routine_prefill and design
+    - Git diff 871a149..5886f9c and the changed assistant, nutrition, routine, design
+      and test files
+    - Harness default suite attempt e4abc86f38d94ac5 and JUnit f2ffccc9b6a9
+    evidence:
+    - action_client defines discriminated action payloads, validates data and status,
+      uses encoded ids and CSRF methods, and tests request bodies, 204, 401/403/404/409
+      and malformed data in tests/ai-actions.test.tsx.
+    - action_card renders matched and unmatched items, navigates to owning screens,
+      confirms discard, refreshes authoritative state, and hides terminal controls;
+      frozen action case tests pass.
+    - meal_prefill resolves owned foods and checks unit expressibility, queues entries,
+      reads the day for reconciliation before restart, leaves unmatched text outside
+      writes, and tests missing food and no-duplicate restart.
+    - routine_prefill loads ids and target values into the editor baseline, retains
+      rejected text, notifies accepted after a created id, and preserves the duplicate
+      warning if a create response has no id; the focused response-loss test passes.
+    - design manifest removes the T02 temporary action-card deviation and records
+      the multi-entry queue difference; the design gate is in the passing suite.
+    - The harness JUnit attempt is complete against tested commit 5886f9c. The Dockerfile
+      build and typecheck pass and the full local suite previously passed; Compose
+      smoke and both 404 action-route states were observed, while the sibling backend
+      conversation 404 is recorded as a nonblocking external finding.
+    conclusion: The tested changes cover the five reviewed phases and the three frozen
+      web cases. No unresolved implementation finding remains; full assistant-to-action
+      Compose validation awaits integration of the sibling backend endpoint.
+    data_changes: []
+tested: 5886f9ce69fc6c82138ce6121fad63d0545e6b81
+configuration_specs_sha: 1952aadceec64b845561878ecd95d88e539d362b
+local_attempts:
+- attempt: e4abc86f38d94ac5
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 5886f9ce69fc6c82138ce6121fad63d0545e6b81
+    contracts:
+      contracts:
+        ai-api:
+          path: ai-api.md
+          revision: 19c3d8847268b7c7b061ee58b07c51a39e4775cf
+          sha256: d0273d4ab3602987db491aceca6b7e28519115541504aa2e97dfc9ee5d69a8f5
+      points:
+        AIA-031/task-part: 62c41c367499a52ae1c65a5c6ed887198393c755873432e4c5f1b357eff38ffd
+        AIA-032/task-part: ede97ce9508ccedc5c62803af56033927446a8e4ec2153ad996f6552ef89af17
+        AIA-033/task-part: aafcb1fb6995e3eac6e5f65982fdb6d015c9f019c1fb97cbfdbefe36aac14cf7
+        TASK/phase-action_client: d7c0e559c14c371a45ecdfb0a41dd314566ab17510b2394297ba9014edba1f09
+        TASK/phase-action_card: 9172285869652271919b9649ccad31cbc28b0618646febb0e6f2ca3a679b59f4
+        TASK/phase-meal_prefill: 3bcf707c09bf014317b7b373ad7b5d6b30d65b3bda8a35f03cfba68eb0ab7c9d
+        TASK/phase-routine_prefill: 5c1e66b2645b3a9bb43fc00c6c997fb75bc1c43ad945aa0851531e7eca70589b
+        TASK/phase-design: a34c7ab8c71e42d384e2a8ce3f0cd7e07f4a1e528bd1ac73e2b496de54f9dcb3
+    environment: {}
+  reports:
+    junit-0.xml: f2ffccc9b6a9d586b81a0a2a73dc98263b87abd92bf2d30403c11987976e7413
+  log: 65e6f02449062b4f6668e4339d7c3b4ece42da222ce28ebcf5786aaa7ff1c9cb
+  specs_sha: 1952aadceec64b845561878ecd95d88e539d362b
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-12bc-ai-assistant-minimum-T03-fitos-web/63f08c47229a7cedb89be22400a88d31bed7b4066ec97b057a65eabedf011a6f/e4abc86f38d94ac5
