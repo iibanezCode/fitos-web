@@ -1,0 +1,172 @@
+regression:
+- NAV-001
+- NAV-002
+- NAV-003
+- NAV-004
+- NUT-028
+phases:
+- id: shell-tabs
+  goal: Add per-breakpoint automated tests that assert the four tabs in the sidebar,
+    the icon rail and the bottom bar.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - tests/shell.test.tsx
+  tests:
+  - tests/shell.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: an_icon_rail_shows_the_four_tabs_from_768_to_1023
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: a_bottom_bar_shows_the_four_tabs_below_768
+verification_parts:
+- case: NAV-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes
+- case: NAV-002
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: an_icon_rail_shows_the_four_tabs_from_768_to_1023
+- case: NAV-003
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: a_bottom_bar_shows_the_four_tabs_below_768
+schema: 1
+repo: fitos-web
+task: T01
+proposal: nav-four-tabs
+revision: 2e9298cf4ded5e338717d95bebcdab1924b30a3b
+base: e9bf109e474889ec6a21e1a3275e04c85cdf6d99
+agreement: f3950b0644552d29c225e7b1a2b042004c73900cb11820335375db535e3e1463
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Reverify the shell tab cases against four tabs
+  cases:
+  - NAV-001
+  - NAV-002
+  - NAV-003
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (hashes in request.json)
+  - spec delta delta_NAV.md and propose.yaml at 2e9298c
+  - 'fitos-web at e9bf109: tests/shell.test.tsx, destinations.ts, breakpoints.ts,
+    Sidebar.tsx, Rail.tsx, BottomBar.tsx, TabLink.tsx, Shell.tsx'
+  - fitos-docs references to old test names and NAV-004
+  evidence:
+  - destinations.ts lists Hoy, Entreno, Progreso, Nutrición with /app/hoy|entreno|progreso|nutricion;
+    Sidebar/Rail/BottomBar map it, with aria-labels Navegación lateral/compacta/inferior
+    and the profile link 'Perfil · Ajustes' -> /app/ajustes, matching the planned
+    assertions.
+  - 'shellMode: >=1024 sidebar; >=768 and height>=600 rail; else bottom-bar. Planned
+    (1280,800), (768,1024), (1023,768), (390,844) give sidebar, rail, rail, bottom-bar.
+    Existing tests use the same next/navigation mock and render Shell (all three navs
+    render in jsdom), and the existing nutricion test already asserts the exact four
+    links in each nav, so the new tests are feasible.'
+  - 'Plan YAML: phase shell-tabs, paths and tests = tests/shell.test.tsx, three test_links
+    and verification_parts names equal the three names in plan.md, changes_data false,
+    review_depends_on []. Cases in task_definition match the frozen task. Regression
+    NAV-004 exists (propose 01 delta) and NUT-028 is the existing nutricion test.'
+  - Old three-tab test names exist in fitos-docs release/v0.1.0, v0.2.0, v0.3.0 test-results
+    junit, supporting the claim they must stay untouched; new tests are additive so
+    nothing is renamed.
+  - 'Only a test file is edited: no schema, storage, migration or persisted-data change
+    found; data_changes omitted.'
+  conclusion: 'The plan covers NAV-001, NAV-002 and NAV-003 and is internally consistent;
+    no omissions or undeclared data changes found. Note (non-blocking): the cases
+    stay manual at delivery, the automated tests are extra evidence.'
+phase_reviews:
+  shell-tabs:
+    fingerprint: 86910a08cfaf4460551d190ddb73d3db5c4e5b20ab666a8b91a80669bb7b9440
+    review: *id001
+markdown_sha256: 2379d0202714a9b2e1f721645e92c8729d1f554d028d76b24196d3498a85d7e5
+completed_phases:
+- shell-tabs
+plan_check:
+  tested: 6220f2a66b78fed80aa4fbb47c0bd374cb3ba005
+  markdown_sha256: 2379d0202714a9b2e1f721645e92c8729d1f554d028d76b24196d3498a85d7e5
+  review:
+    examined:
+    - request.json and plan.md
+    - git diff --stat base e9bf109..6220f2a in fitos-web
+    - tests/shell.test.tsx diff
+    - destinations.ts at 6220f2a
+    - suite attempt f2353f88f1a04673 junit-0.xml and suite.log
+    evidence:
+    - 'Diff stat: docs/plans/nav-four-tabs/T01/plan.md, plan.yaml and tests/shell.test.tsx
+      only; no product code, no data change.'
+    - Sidebar test asserts shellMode(1280,800)=sidebar, exact ordered [label,href]
+      pairs Hoy,Entreno,Progreso,Nutricion with /app/hoy|entreno|progreso|nutricion
+      via toEqual on links in the Navegacion lateral nav, and Perfil · Ajustes href
+      /app/ajustes.
+    - Rail test asserts shellMode(768,1024) and (1023,768)=rail and the ordered four
+      labels in Navegacion compacta; bottom-bar test asserts shellMode(390,844)=bottom-bar
+      and the ordered four labels in Navegacion inferior. toEqual on full lists scoped
+      by named navigation, so not vacuous; destinations.ts lists the same four.
+    - junit-0.xml (sha a325ffef... matches request) shows testsuite tests/shell.test.tsx
+      tests=7 failures=0 and the three new testcases present with no failure/skip
+      children; whole suite tests=216 failures=0 errors=0. Old three-tab tests untouched
+      and still passing.
+    conclusion: The change conforms to the plan for NAV-001, NAV-002, NAV-003; no
+      out-of-scope changes and no weak or vacuous assertions found.
+tested: 6220f2a66b78fed80aa4fbb47c0bd374cb3ba005
+configuration_specs_sha: 2e9298cf4ded5e338717d95bebcdab1924b30a3b
+local_attempts:
+- attempt: f2353f88f1a04673
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 6220f2a66b78fed80aa4fbb47c0bd374cb3ba005
+    contracts:
+      contracts: {}
+      points:
+        NAV-001/task-part: 074c5b9ca3b9bdd89ac5c532515be9d2a8dfecafd6e381bd4dedc0b73703c099
+        NAV-002/task-part: 5dddd9e511c03e2c8f0d919d7f50ac5e0a806d2c42e957e935393ec55b2f956c
+        NAV-003/task-part: 5b4dcec7ec6196ced278a6d114a32266e84d66150732f85a27ab3cbb0f72612b
+        TASK/phase-shell-tabs: dc645b97a20c1883b734eef34bf6bd0d52cbf1517be639b68d390fc8539e0dfa
+    environment: {}
+  reports:
+    junit-0.xml: a325ffef455c8f9845496c0ccd42620dc20977b42aa78ae7bf2623dc244b2e9f
+  log: e2d918c9b4e80593799bf7c3538479ab6ba5d0729e2f3fb35c9dc793ff75f076
+  specs_sha: 2e9298cf4ded5e338717d95bebcdab1924b30a3b
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nav-four-tabs-T01-fitos-web/894ba8121bec3b935d7d4c10d9b79ffdde1bf25b408ac46d5c1814c186f02a46/f2353f88f1a04673
