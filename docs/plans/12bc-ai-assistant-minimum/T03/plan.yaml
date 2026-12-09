@@ -1,0 +1,259 @@
+schema: 1
+repo: fitos-web
+task: T03
+proposal: 12bc-ai-assistant-minimum
+revision: b21f8547ddda1a79eed57ae6d39a950b765c1761
+base: 871a149f336ffb226ee323191e9639d799d6ea0c
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: Revisar with prefill in add food and the routine editor
+  depends_on:
+  - T02
+  cases:
+  - AIA-031
+  - AIA-032
+  - AIA-033
+dependencies:
+  T02:
+    repo: fitos-web
+    commit: 6141cf321e649d1c8abe571f44813251a45192b6
+    tested: c4c595078823f14f2219878dbed4354d068dcfdb
+phases:
+- id: action_client
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/assistant/types.ts
+  - app/assistant/api.ts
+  - tests/ai-actions.test.tsx
+  tests:
+  - tests/ai-actions.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: revisar_opens_the_owning_screen_prefilled
+- id: action_card
+  review_depends_on:
+  - action_client
+  changes_data: false
+  paths:
+  - app/assistant/Messages.tsx
+  - app/assistant/Assistant.tsx
+  - app/assistant/assistant.css
+  - tests/ai-actions.test.tsx
+  tests:
+  - tests/ai-actions.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: saving_accepts_and_discarding_writes_nothing
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: a_resolved_action_is_not_resolved_again
+- id: meal_prefill
+  review_depends_on:
+  - action_client
+  - action_card
+  changes_data: false
+  paths:
+  - app/app/nutricion/anadir/page.tsx
+  - app/nutrition/AddFood.tsx
+  - app/nutrition/QuantityStep.tsx
+  - tests/ai-actions.test.tsx
+  tests:
+  - tests/ai-actions.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: revisar_opens_the_owning_screen_prefilled
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: saving_accepts_and_discarding_writes_nothing
+- id: routine_prefill
+  review_depends_on:
+  - action_client
+  - action_card
+  - meal_prefill
+  changes_data: false
+  paths:
+  - app/app/entreno/rutinas/nueva/page.tsx
+  - app/routines/RoutineEditor.tsx
+  - app/routines/editor-state.ts
+  - tests/ai-actions.test.tsx
+  tests:
+  - tests/ai-actions.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: revisar_opens_the_owning_screen_prefilled
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: saving_accepts_and_discarding_writes_nothing
+- id: design
+  review_depends_on:
+  - action_card
+  - meal_prefill
+  - routine_prefill
+  changes_data: false
+  paths:
+  - docs/design/concepts/12bc/manifest.json
+  - app/assistant/assistant.css
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_assistant_concept_meets_the_design_gates
+verification_parts:
+- case: AIA-031
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: revisar_opens_the_owning_screen_prefilled
+- case: AIA-032
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: saving_accepts_and_discarding_writes_nothing
+- case: AIA-033
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-actions.test.tsx
+    name: a_resolved_action_is_not_resolved_again
+regression:
+- AIA-001
+- AIA-012
+- AIA-020
+- AIA-023
+- AIA-026
+agreement: cdb19bc1916cda20f721d10df30dbfe7e94dd320c08d50a9d001c1bbd398d51b
+review: {}
+state: planned
+independent_review: &id001
+  examined:
+  - /Users/igoribanez/.local/state/dsdd/requests/9185890828ad485d/b9f2bda00a0c4cadd0f9e358/request.json
+  - Request artifacts plan.yaml (sha256 ff6bbf72) and plan.md (sha256 fda8a103), byte-identical
+    to the submitted staging copies; the previous draft at assets/plans/T03-fitos-web-draft
+    was diffed against them
+  - 'fitos-web @871a149f336ffb226ee323191e9639d799d6ea0c: app/assistant/types.ts,
+    app/assistant/api.ts, app/assistant/Messages.tsx, app/assistant/Assistant.tsx,
+    app/assistant/assistant.css, app/nutrition/AddFood.tsx, app/nutrition/QuantityStep.tsx,
+    app/nutrition/Day.tsx, app/nutrition/api.ts, app/nutrition/types.ts, app/nutrition/FoodSearch.tsx,
+    app/app/nutricion/anadir/page.tsx, app/routines/RoutineEditor.tsx, app/routines/editor-state.ts,
+    app/routines/api.ts, app/routines/types.ts, app/app/entreno/rutinas/nueva/page.tsx,
+    contracts/ai-api.md, contracts/nutrition-api.md, contracts/routines-api.md, docs/design/concepts/12bc/manifest.json,
+    docs/design/concepts/12bc/concept-01.html, tests/design-gates.test.ts, tests/ai-assistant.test.tsx'
+  - 'fitos-docs @b21f8547ddda1a79eed57ae6d39a950b765c1761: propose/12bc-ai-assistant-minimum/propose.yaml,
+    decisions.md, spec-deltas/delta_AIA.md; contracts/ai-api.md @19c3d8847268b7c7b061ee58b07c51a39e4775cf
+    (sha256 recomputed d0273d4a)'
+  - 'DSDD: reference model 4.7.1/4.7.2/4.7.4, src/dsdd/plan_document.py (fingerprints
+    and review_depends_on), src/dsdd/tasks.py (_paths, _partial_points, _write_plan)'
+  - 'Git: base 871a149 is the T02 merge; 6141cf321e649d1c8abe571f44813251a45192b6
+    (record) and c4c595078823f14f2219878dbed4354d068dcfdb (tested) are both ancestors
+    of the base'
+  evidence:
+  - 'Pinned inputs match: repo fitos-web, task T03, revision b21f8547, base 871a149f,
+    task_definition AIA-031/032/033 with depends_on T02, dependencies.T02 commit 6141cf3
+    tested c4c5950. HEAD is 871a149 and both T02 commits are ancestors, so T02 is
+    integrated at the pinned base.'
+  - 'Contract alignment: the vendored contracts/ai-api.md at 871a149 keeps the frozen
+    sha256 d0273d4a. GET /ai/actions/{id} returns {id,type,status,payload}; discard
+    and accepted answer 204 with 404/409 already_resolved; log_meal carries date,
+    meal_id, entries with food_id, name, quantity, unit and computed macros plus unmatched;
+    create_routine carries name, exercises with exercise_id, name, sets, reps and
+    rejected.'
+  - 'Nutrition contract support: GET /nutrition/foods returns each own Food with basis,
+    serving_size and per-100 values (nutrition.foods already implements it), and GET
+    /nutrition/day?date= returns meals with entries carrying name, quantity and unit
+    but no food_id (nutrition.day already implements it). The revised meal phase uses
+    only these existing routes, so no new client method or path is needed.'
+  - 'Resolved finding (shared test file): YAML routine_prefill now declares review_depends_on
+    [action_client, action_card, meal_prefill], and the routine Markdown says the
+    dependency exists because both edit tests/ai-actions.test.tsx. The dependency
+    follows the phase order, is acyclic, and plan_document.fingerprints therefore
+    folds meal_prefill''s phase input into routine_prefill''s review fingerprint.'
+  - 'Resolved finding (food resolution): the meal phase now resolves each matched
+    food_id via GET /nutrition/foods, hands the member''s Food (basis, serving_size,
+    per-100 values) to the quantity step, forbids rebuilding the Food or its macros
+    from the action, and routes a missing food or an inexpressible proposed unit (serving
+    without a serving size, unit not matching the basis) to the unmatched list outside
+    the queue. This preserves the plan''s rule against copying proposed macros.'
+  - 'Resolved finding (reconciliation): the meal phase now names GET /nutrition/day?date=
+    for the action date, matches already-saved entries by meal, name, quantity and
+    unit (day entries carry no food_id), presents them as already saved and blocks
+    the queue until each match is confirmed or deleted from the day, so a restart
+    cannot duplicate entries. The section promises focused tests for the missing-food
+    fallback, the reconcile-before-restart flow and the no-duplicate restart.'
+  - 'Case coverage: verification_parts has one automated part per assigned case (AIA-031
+    -> revisar_opens_the_owning_screen_prefilled, AIA-032 -> saving_accepts_and_discarding_writes_nothing,
+    AIA-033 -> a_resolved_action_is_not_resolved_again), all repo fitos-web, suite
+    default, classname tests/ai-actions.test.tsx, matching the frozen web points in
+    propose.yaml.'
+  - 'Markdown/YAML binding: plan.md contains exactly the five phase headings action_client,
+    action_card, meal_prefill, routine_prefill and design, matching the YAML ids;
+    each body is non-empty; the shared context holds the audit, the log_meal interpretation,
+    the data rule and the regression narrative. The plan operation accepted the fingerprints
+    and raised this verifier request for all five phases.'
+  - 'Phase points: action_client links revisar_opens..., action_card links saving_accepts...
+    and a_resolved..., meal_prefill and routine_prefill link revisar_opens... and
+    saving_accepts..., design links the existing the_assistant_concept_meets_the_design_gates
+    in tests/design-gates.test.ts. Reusing the frozen case tests as phase evidence
+    is allowed and they pass at the task tip.'
+  - 'Persisted data: no phase changes a schema or migration; changes_data false is
+    correct for all five phases and the verifier data_review candidates are empty.
+    The meal and routine phases write through the existing POST /nutrition/entries
+    and POST /routines routes and forbid copying action macros into food records,
+    so no previous_states/transformation is required.'
+  - 'Design: docs/design/concepts/12bc/manifest.json already carries the action_card
+    state and T02''s temporary deviation that the card is built in T03; the design
+    phase removes it, records remaining differences with DESIGN.md in each string
+    and reruns the gate. tests/design-gates.test.ts passes at the base (3/3) and tests/ai-assistant.test.tsx
+    passes (10/10).'
+  - 'Not executed: no T03 code or tests exist at the base; this review was read-only
+    apart from the two base suite runs above.'
+  conclusion: 'The revised plan is implementable at 871a149 against the frozen ai-api
+    contract and the integrated T02 code, and the three earlier review findings are
+    addressed: the shared tests/ai-actions.test.tsx is now inside one review boundary,
+    the meal prefill defines its Food resolution and fallback without copying proposed
+    macros, and the reload recovery names a concrete reconciliation source and a blocking
+    confirmation step. The five Markdown sections match the YAML ids, the three assigned
+    cases have one plausible automated part each with the frozen JUnit names, the
+    phase points are backed by tests that pass at the task tip, and no persisted-data
+    change is undeclared. The explicit single accepted call with the last saved entry
+    id remains a documented compromise of the frozen contract. No blocking findings
+    remain.'
+  data_changes: []
+phase_reviews:
+  action_client:
+    fingerprint: 7dce41d5f1d4fd43073b0d03f96497dc34bfc66c2ed46d82a3d3341c12ec9a87
+    review: *id001
+  action_card:
+    fingerprint: 7fe283e7e91599687994ee19ab20339740c37bb64d28960c536772c38710867f
+    review: *id001
+  meal_prefill:
+    fingerprint: 99266baaa659469ef6fb885270f426a10f9a5e707f9b54c9bc08211111ce9cd4
+    review: *id001
+  routine_prefill:
+    fingerprint: f9e834e10c1cf62ae44ae6b213cb4c625ab284fb4e5688ff186dd489e92f7e38
+    review: *id001
+  design:
+    fingerprint: b4a926562bb9633b2fa7e07d084b3cadf6fa0f00fb52306f92e52b37a6e7cd21
+    review: *id001
+markdown_sha256: fda8a1039b27e4c8f95617ce6fcff72ccfef41115647c2ffb0088adb10711a0f
+completed_phases: []
