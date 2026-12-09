@@ -1,0 +1,3 @@
+[
+  {"id":"concept-01","screen":"objetivo","file":"concept-01.html","viewports":[390,1280],"themes":["light","dark"],"states":["empty","loading","error","saved"],"copy":"es","deviations":["DESIGN.md generatedConcepts debe registrar este concepto desde fitos-docs antes de la entrega.","DESIGN.md: el historial y la línea plegada del resumen siguen los patrones del shell y no se dibujan por separado en este concepto (D13).","DESIGN.md: el concepto Recetas se añade en T02 como concept-02 y este manifiesto se amplía entonces."]}
+]

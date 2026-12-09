@@ -17,7 +17,7 @@ const routine: RoutineAction = { id: 'r1', type: 'create_routine', status: 'pend
 function nutritionReads(entries: unknown[] = []) {
   vi.spyOn(nutrition, 'meals').mockResolvedValue([{ id: 'breakfast', name: 'Desayuno', position: 0 }]);
   vi.spyOn(nutrition, 'foods').mockResolvedValue([food]);
-  vi.spyOn(nutrition, 'day').mockResolvedValue({ date: meal.payload.date, readonly: false, meals: [{ meal_id: 'breakfast', name: 'Desayuno', entries: entries as never[] }], totals: null });
+  vi.spyOn(nutrition, 'day').mockResolvedValue({ date: meal.payload.date, readonly: false, meals: [{ meal_id: 'breakfast', name: 'Desayuno', entries: entries as never[] }], totals: null, target: null, remaining: null });
 }
 it('revisar_opens_the_owning_screen_prefilled', async () => {
   vi.spyOn(assistant, 'getAction').mockImplementation(async id => id === meal.id ? meal : routine);

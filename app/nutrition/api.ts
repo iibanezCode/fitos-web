@@ -1,11 +1,16 @@
-import type{NutritionDay,Food,MealLabel,SavedEntry}from './types';
+import type{NutritionDay,Food,MealLabel,SavedEntry,Target,TargetInput}from './types';
 export class NutritionError extends Error{constructor(public code:string,public status=0,public fields:string[]=[]){super(code);}}
 const record=(value:unknown):value is Record<string,unknown>=>typeof value==='object'&&value!==null&&!Array.isArray(value);
 const number=(value:unknown)=>typeof value==='number'&&Number.isFinite(value);
 const nutrients=(value:unknown):value is Record<string,unknown>=>record(value)&&number(value.kcal)&&number(value.protein)&&number(value.carbs)&&number(value.fat)&&(number(value.fiber)||value.fiber===null);
 const entry=(value:unknown)=>nutrients(value)&&typeof value.id==='string'&&typeof value.name==='string'&&typeof value.source==='string'&&((number(value.quantity)&&typeof value.unit==='string')||(value.quantity===null&&value.unit===null));
 const meal=(value:unknown)=>record(value)&&typeof value.meal_id==='string'&&typeof value.name==='string'&&Array.isArray(value.entries)&&value.entries.every(entry);
-function day(value:unknown):value is NutritionDay{return record(value)&&typeof value.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.date)&&typeof value.readonly==='boolean'&&Array.isArray(value.meals)&&value.meals.every(meal)&&(value.totals===null||(nutrients(value.totals)&&typeof value.totals.fiber_partial==='boolean'));}
+const target=(value:unknown):value is Target=>nutrients(value)&&typeof value.id==='string'&&typeof value.source==='string'&&typeof value.effective_from==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.effective_from)&&((typeof value.effective_to==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.effective_to))||value.effective_to===null)&&typeof value.coherence_warning==='boolean';
+const remaining=(value:unknown)=>nutrients(value);
+const targetBody=(value:unknown):value is {target:Target|null}=>record(value)&&(value.target===null||target(value.target));
+const savedTarget=(value:unknown):value is {target:Target}=>record(value)&&target(value.target);
+const targetList=(value:unknown):value is Target[]=>Array.isArray(value)&&value.every(target);
+function day(value:unknown):value is NutritionDay{return record(value)&&typeof value.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value.date)&&typeof value.readonly==='boolean'&&Array.isArray(value.meals)&&value.meals.every(meal)&&(value.totals===null||(nutrients(value.totals)&&typeof value.totals.fiber_partial==='boolean'))&&(value.target===null||target(value.target))&&(value.remaining===null||remaining(value.remaining));}
 const dayApi={day:async(date?:string):Promise<NutritionDay>=>{
  let response:Response;
  try{response=await fetch('/api/nutrition/day'+(date?'?date='+encodeURIComponent(date):''),{credentials:'same-origin',cache:'no-store'});}catch{throw new NutritionError('network_error');}
@@ -15,6 +20,7 @@ const dayApi={day:async(date?:string):Promise<NutritionDay>=>{
  return body;
 }};
 export function nutritionMessage(error:unknown){if(error instanceof NutritionError){if(error.status===401)return 'Tu sesión ha caducado';if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';}return 'No se ha podido cargar el día. Inténtalo de nuevo.';}
+export function targetMessage(error:unknown){if(error instanceof NutritionError){if(error.status===401)return 'Tu sesión ha caducado';if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';}return 'No se ha podido guardar el objetivo. Inténtalo de nuevo.';}
 const food=(value:unknown):value is Food=>nutrients(value)&&typeof value.id==='string'&&typeof value.name==='string'&&(value.basis==='g'||value.basis==='ml')&&(number(value.serving_size)||value.serving_size===null)&&typeof value.source==='string';
 const label=(value:unknown):value is MealLabel=>record(value)&&typeof value.id==='string'&&typeof value.name==='string'&&number(value.position);
 const saved=(value:unknown):value is SavedEntry=>record(value)&&entry(value)&&typeof value.date==='string'&&typeof value.meal_id==='string'&&(value.coherence_warning===undefined||typeof value.coherence_warning==='boolean');
@@ -40,5 +46,8 @@ const mutations={
  createQuick:(data:{date:string;meal_id:string;label?:string;kcal:number;protein:number;carbs:number;fat:number;fiber?:number})=>call('/entries/quick','POST',saved,data),
  updateEntry:(id:string,data:{quantity?:number;meal_id?:string})=>call('/entries/'+encodeURIComponent(id),'PATCH',saved,data),
  deleteEntry:(id:string)=>call('/entries/'+encodeURIComponent(id),'DELETE',empty),
+ target:()=>call('/target','GET',targetBody),
+ setTarget:(data:TargetInput)=>call('/target','PUT',savedTarget,data),
+ targets:()=>call('/targets','GET',targetList),
 };
 export const nutrition={...dayApi,...mutations};

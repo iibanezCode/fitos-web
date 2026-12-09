@@ -1,0 +1,436 @@
+phases:
+- id: client
+  goal: Vendor the 10bc nutrition-api revision and add the typed target calls and
+    the strict day target and remaining
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/nutrition-api.md
+  - contracts.lock
+  - app/nutrition/types.ts
+  - app/nutrition/api.ts
+  - tests/nutrition-api.test.ts
+  - tests/nut-day.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/ai-actions.test.tsx
+  tests:
+  - tests/nutrition-api.test.ts
+  - tests/nut-day.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/ai-actions.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nutrition-api.test.ts
+    name: the_target_routes_and_the_day_target_follow_the_contract
+- id: segments
+  goal: Día, Recetas and Objetivo segments under the Nutrición title
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/nutrition/NutritionSegments.tsx
+  - app/nutrition/segment.ts
+  - app/app/nutricion/page.tsx
+  - app/app/nutricion/objetivo/page.tsx
+  - app/nutrition/Objetivo.tsx
+  - app/nutrition/nutrition.css
+  - tests/tgt-target.test.tsx
+  - tests/nut-day.test.tsx
+  tests:
+  - tests/tgt-target.test.tsx
+  - tests/nut-day.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: nutrici_n_shows_d_a_recetas_and_objetivo_as_segments
+- id: objetivo
+  goal: 'Objetivo screen: active target, editor with coherence warning and history'
+  review_depends_on:
+  - client
+  - segments
+  changes_data: false
+  paths:
+  - app/nutrition/Objetivo.tsx
+  - app/nutrition/TargetForm.tsx
+  - app/nutrition/TargetHistory.tsx
+  - app/nutrition/nutrition.css
+  - tests/tgt-target.test.tsx
+  tests:
+  - tests/tgt-target.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: a_target_is_set_from_today
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: a_target_needs_positive_kcal_and_non_negative_macros
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: an_incoherent_target_warns_but_saves
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: objetivo_shows_the_active_target_and_its_history
+- id: day-summary
+  goal: Día summary with consumed against target, neutral remaining, empty-day and
+    no-target states, pinned and collapsing on mobile
+  review_depends_on:
+  - client
+  - segments
+  changes_data: false
+  paths:
+  - app/nutrition/DaySummary.tsx
+  - app/nutrition/Day.tsx
+  - app/nutrition/format.ts
+  - app/nutrition/nutrition.css
+  - tests/tgt-target.test.tsx
+  - tests/nut-day.test.tsx
+  tests:
+  - tests/tgt-target.test.tsx
+  - tests/nut-day.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: the_day_returns_the_remaining_against_its_target
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: an_exceeded_target_is_stated_neutrally
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: an_empty_day_with_a_target_shows_the_full_target
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: without_a_target_d_a_shows_a_quiet_link
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: past_days_keep_the_target_they_had
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: objetivo_and_the_d_a_summary_work_at_three_widths
+- id: design
+  goal: Objetivo and Día summary concept at two widths, both themes and four states,
+    with its deviations
+  review_depends_on:
+  - objetivo
+  - day-summary
+  changes_data: false
+  paths:
+  - docs/design/concepts/10bc/concept-01.html
+  - docs/design/concepts/10bc/manifest.json
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_target_screens_have_an_accepted_concept
+verification_parts:
+- case: TGT-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: a_target_is_set_from_today
+- case: TGT-002
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: a_target_needs_positive_kcal_and_non_negative_macros
+- case: TGT-003
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: an_incoherent_target_warns_but_saves
+- case: TGT-008
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: past_days_keep_the_target_they_had
+- case: TGT-011
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: the_day_returns_the_remaining_against_its_target
+- case: TGT-012
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: an_exceeded_target_is_stated_neutrally
+- case: TGT-013
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: an_empty_day_with_a_target_shows_the_full_target
+- case: TGT-014
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: without_a_target_d_a_shows_a_quiet_link
+- case: TGT-016
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: nutrici_n_shows_d_a_recetas_and_objetivo_as_segments
+- case: TGT-017
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: objetivo_shows_the_active_target_and_its_history
+- case: TGT-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: objetivo_and_the_d_a_summary_work_at_three_widths
+- case: TGT-019
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_target_screens_have_an_accepted_concept
+regression:
+- NUT-015
+- NUT-021
+- NUT-022
+- NUT-023
+- NUT-024
+- NUT-026
+- NUT-028
+- NUT-010
+- NUT-018
+- AIA-031
+- AIA-032
+- AIA-033
+schema: 1
+repo: fitos-web
+task: T01
+proposal: 10bc-recipes-targets
+revision: f29fb064ad024e87199400a39e2f9de16ead5ac6
+base: 98084e54d0924ddb6351e152d930c0d6ee92ff83
+agreement: be905064fd01025f6b1bc086ea0c4eaddd54518bcb5a7942e707ff18e89fbe6c
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Segments, Objetivo and the Día summary with the target
+  cases:
+  - TGT-001
+  - TGT-002
+  - TGT-003
+  - TGT-008
+  - TGT-011
+  - TGT-012
+  - TGT-013
+  - TGT-014
+  - TGT-016
+  - TGT-017
+  - TGT-018
+  - TGT-019
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - client, segments, objetivo, day-summary, and design phases in immutable plan.yaml
+    and plan.md
+  - all twelve assigned TGT cases, proposal points, decisions D08-D15, and delta_TGT.md
+  - pinned fitos-web code at 98084e54d0924ddb6351e152d930c0d6ee92ff83
+  - nutrition-api contract and DSDD model sections 4.7.1, 4.7.2, and 4.7.4
+  evidence:
+  - Each assigned case TGT-001/002/003/008/011/012/013/014/016/017/018/019 has an
+    automated verification part and a matching phase test link; D15 names match the
+    frozen proposal titles.
+  - YAML phase IDs and paths match the five Markdown phase sections; review dependencies
+    follow the client and segments prerequisites, while objetivo and day-summary use
+    separate component scopes and namespaced CSS.
+  - Pinned api.ts/types.ts/day components, nutrition.css, page.tsx, design-gates.test.ts,
+    nut-day.test.tsx, nutrition-api.test.ts, and ai-actions.test.tsx support the cited
+    edits and fixture updates; the regression list covers affected day, entries, AI
+    action, and shell behavior, with the full default suite planned.
+  - All planned edits affect web code, tests, vendored contract metadata, or design
+    assets; inspection found no new persisted client data or migration requiring a
+    changes_data phase.
+  conclusion: The plan is implementable and provides the required verification for
+    the reviewed scope; no blocking finding or undeclared persisted-data change remains.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: ae613135cc7ff768454ccf468e5ccd24b149b6710f3ca3f925298bf81da0db7d
+    review: *id001
+  segments:
+    fingerprint: 5f94213674a74edca55f0dbfb9019deeb13514e9bdeaef119911eff3141efe0c
+    review: *id001
+  objetivo:
+    fingerprint: cdc1768c9af69eb8172246152891034af68034c7aecc3f42f2e5c1c2bb34ee56
+    review: *id001
+  day-summary:
+    fingerprint: ff6abe3412d4709ad172e74f0a8cfc0148f8cee3928102dffd3f979f833cb28a
+    review: *id001
+  design:
+    fingerprint: 219ec3620ff245f154a3acfae52741ff36c8f26a1dc0239cb5c1712e1ce40e7d
+    review: *id001
+markdown_sha256: 9c213e17318b038534bc6151900f3ea57229392688adfa69006f3916dcef90fa
+completed_phases:
+- client
+- segments
+- objetivo
+- day-summary
+- design
+plan_check:
+  tested: 9cb167a277c966e7ff89c98d59c58afa076d0cee
+  markdown_sha256: 9c213e17318b038534bc6151900f3ea57229392688adfa69006f3916dcef90fa
+  review:
+    examined:
+    - tested commit 9cb167a full diff against base 98084e5 in the fitos-web task worktree
+    - reviewed plan.md phases client, segments, objetivo, day-summary and design with
+      their paths, tests and test_links
+    - the twelve assigned TGT cases (TGT-001/002/003/008/011/012/013/014/016/017/018/019)
+      and decisions D08-D15 in the proposal
+    - suite attempt c564f28 definition, candidate 9cb167a and junit report f12e331
+    - tests/tgt-target.test.tsx, tests/nutrition-api.test.ts, tests/nut-day.test.tsx,
+      tests/nut-entries.test.tsx, tests/ai-actions.test.tsx and tests/design-gates.test.ts
+    - app/nutrition/{types,api,format,Day,DaySummary,Objetivo,TargetForm,TargetHistory,NutritionSegments,segment}.ts(x),
+      app/nutrition/nutrition.css, app/app/nutricion/page.tsx, app/app/nutricion/objetivo/page.tsx,
+      contracts/nutrition-api.md, contracts.lock and docs/design/concepts/10bc
+    evidence:
+    - 'client: contracts/nutrition-api.md is byte-identical to the contract revision
+      337f60c (sha256 c7374adb...a6d2) and contracts.lock names that revision and
+      hash; types.ts adds Target/TargetInput and requires target/remaining on NutritionDay;
+      api.ts validates target, remaining and both target bodies, exposes target(),
+      setTarget() and targets(); the four existing day fixtures gained target: null,
+      remaining: null; tests/nutrition-api.test.ts::the_target_routes_and_the_day_target_follow_the_contract
+      asserts the lock revision, the three URLs, PUT with CSRF and JSON body without
+      fiber, 422 fields, network and malformed bodies, and accepts a day with target/remaining
+      while rejecting one without them.'
+    - 'segments: NutritionSegments.tsx and segment.ts add the three links reusing
+      the segmented-control classes with aria-current from the route; the Día page
+      renders the nav between the h1 and Day (so the date strip stays only in Día),
+      and app/app/nutricion/objetivo/page.tsx renders the same nav with segment objetivo
+      before Objetivo; tests/tgt-target.test.tsx::nutrici_n_shows_d_a_recetas_and_objetivo_as_segments
+      asserts document order, the three hrefs and aria-current, the date strip in
+      Día and its absence in Objetivo.'
+    - 'objetivo: Objetivo.tsx loads GET /target and GET /targets, shows the active
+      target with source and Spanish effective date, renders TargetForm (prefilled,
+      client validation for zero kcal, negative macros and blank required fields)
+      and TargetHistory newest first with Activo; a PUT 200 sets the warning only
+      from its coherence_warning, re-reads both routes and keeps the typed values;
+      tests a_target_is_set_from_today, a_target_needs_positive_kcal_and_non_negative_macros,
+      an_incoherent_target_warns_but_saves and objetivo_shows_the_active_target_and_its_history
+      cover each step, including the 422 field and form-level paths and the new history
+      top row.'
+    - 'day-summary: DaySummary/Day/format/nutrition.css show consumed against target
+      and the remaining, derive the neutral wording from the same Intl formatter used
+      for display (no minus sign, por encima only for a non-zero rounded value), render
+      the full target as remaining on an empty day with no consumed or zero values,
+      keep today''s consumed summary plus the discreet Definir objetivo link without
+      a target, use the API target/remaining for each past date, keep position: sticky
+      and collapse the grid with data-collapsed plus a Ver detalle toggle that changes
+      aria-expanded; tests the_day_returns_the_remaining_against_its_target, an_exceeded_target_is_stated_neutrally,
+      an_empty_day_with_a_target_shows_the_full_target, without_a_target_d_a_shows_a_quiet_link,
+      past_days_keep_the_target_they_had and objetivo_and_the_d_a_summary_work_at_three_widths
+      cover these behaviours.'
+    - 'design: docs/design/concepts/10bc/concept-01.html and manifest.json draw the
+      Objetivo screen with the Día summary at 390 and 1280 px in light and dark with
+      empty, loading, error and saved states, Spanish copy, tokens.css/scale.css and
+      no hex values; every deviation names DESIGN.md; tests/design-gates.test.ts::the_target_screens_have_an_accepted_concept
+      passes.'
+    - suite attempt c564f28 ran npm ci and vitest on candidate 9cb167a with complete=true
+      and junit report f12e331; a local full run of the default suite passed 229 tests
+      across 54 files, and npx tsc --noEmit and npx next build completed without errors.
+    - No file outside the plan paths changed except docs/plans/.../plan.yaml and plan.md
+      tracked by the harness; node_modules and .next remain git-ignored and outside
+      the clean check.
+    conclusion: The tested changes implement all five reviewed phases and every declared
+      test link for TGT-001/002/003/008/011/012/013/014/016/017/018/019 exists and
+      passes; no phase or intended test is missing and no finding remains, so the
+      implementation matches the reviewed plan.
+    data_changes: []
+tested: 9cb167a277c966e7ff89c98d59c58afa076d0cee
+configuration_specs_sha: f0783edb528e0bbbe6cda6800bbcccb25a9fb115
+local_attempts:
+- attempt: c564f28db65e4b2a
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 9cb167a277c966e7ff89c98d59c58afa076d0cee
+    contracts:
+      contracts:
+        nutrition-api:
+          path: nutrition-api.md
+          revision: 337f60cb16b590fdd7a644cfbc320054ed57c01e
+          sha256: c7374adbd2535a92c4f352697fe9d5ca531cf21388d3f9a3c72cf295b8ce6fa2
+      points:
+        TGT-001/task-part: 5f9d1c9f7b0de4d22a93a532b485be154bf74cad37c1255360b8491f3447fcd8
+        TGT-002/task-part: 77e270e453236390dd9175799714bfc2d28b75aff94fbd93b901e2ace89e9137
+        TGT-003/task-part: d3c8755699a57c7342969b4c0372170796978e9a389a5bb2dca1d3391e9798ce
+        TGT-008/task-part: a15814444e4a1d91c988e0b471195495ce850bb8f926ee94cbbbd5cc021c91aa
+        TGT-011/task-part: b09b9dc65061c395245d842c9010901d743a48a135bee40c2bee2e8a181bc9f3
+        TGT-012/task-part: be3e5048dec5791fd82f870ff9df57bb8c15e66477dd22375607bab865aff9ab
+        TGT-013/task-part: 6f1f69f764dc2f1e560c77c1dcf0f6e8ddac23348ba1ebd12c4ddb0bb1267077
+        TGT-014/task-part: 0265149e286a7492b272b5da1f0dcb5eb465478a6bd76b4db999e8fb5790dc28
+        TGT-016/task-part: 34af1389e87a08219e45d074b0a0702207e405b30488bf049b8ae37b4fb32870
+        TGT-017/task-part: fbd885c437d9bace4fe23ab86812955774c31684e7e90b1e87ae46395fbc3bb1
+        TGT-018/task-part: 862edbb74dd9bcf1f133ab0aff12bf58d45403dcb9fec3e27a4d4843aba3ae33
+        TGT-019/task-part: 0676886f5e806bf6fe3aaa3dc9a10515e5befb59c4bcf0503d8c6a746fd9bf47
+        TASK/phase-client: d1080e9202ccf12b23b18075fa434ab9a44229ca194cf5193c25e88893c2c50b
+        TASK/phase-segments: 3275d83536763e570407d74ffba586758f170a7273b96e517b484c6e91c4cbfa
+        TASK/phase-objetivo: 8668ad8805672d04662bb54d0d1c8d7b71a0b31dba55dfe165252e40b7bbfd17
+        TASK/phase-day-summary: 6b6402d82a57e6c62426b93a8f7bc0dbf45345a0a77930b562aea2e8568857de
+        TASK/phase-design: ee3e3ebb32a94232923485c23d19572c7e2bffa7f588502df3175d3ed48ed829
+    environment: {}
+  reports:
+    junit-0.xml: f12e331a9fbfbd91817fc57dc5899729cb780dab45ba572e15ce66e30953aee6
+  log: f0a4a0796211aeac7ec75eee4a713d5ca446778335fc33927682f3a05c560a65
+  specs_sha: f0783edb528e0bbbe6cda6800bbcccb25a9fb115
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10bc-recipes-targets-T01-fitos-web/fe2d3030d058689c5360dffeb18c53e297195e5413713cc01e9425d830d0318d/c564f28db65e4b2a
