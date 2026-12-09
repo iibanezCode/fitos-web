@@ -11,6 +11,8 @@
 .rail a:hover .rail-label, .rail a:focus-visible .rail-label { display: block; }
 .top-bar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--space-md); border-bottom: 1px solid var(--border-subtle); }
 .top-bar a { display: grid; place-items: center; width: 44px; height: 44px; }
+.top-bar-actions { display: flex; align-items: center; gap: var(--space-sm); }
+.top-bar .assistant-entry { display: flex; gap: var(--space-xs); width: auto; min-width: 44px; height: 44px; padding: 0 var(--space-sm); color: var(--action-text); text-decoration: none; }
 .shell-content { max-width: 1240px; margin: auto; padding: var(--space-lg) var(--space-md) calc(var(--space-xxl) + 64px); }
 .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: var(--surface-card); border-top: 1px solid var(--border-subtle); }
 .bottom-bar a { flex: 1; min-height: 64px; display: flex; align-items: center; justify-content: center; flex-direction: column; color: var(--text-secondary); text-decoration: none; }
@@ -19,14 +21,16 @@
   .rail { display: flex; }
   .shell-body { margin-left: 76px; }
   .bottom-bar { display: none; }
-  .top-bar { visibility: hidden; }
+  .top-bar { justify-content: flex-end; }
+  .top-bar > span, .top-bar .profile-entry, .focused-top-bar { display: none; }
   .shell-content { padding: var(--space-xl); }
 }
 @media (min-width: 1024px) {
   .sidebar { display: flex; }
   .shell-body { margin-left: 256px; }
   .bottom-bar { display: none; }
-  .top-bar { visibility: hidden; }
+  .top-bar { justify-content: flex-end; }
+  .top-bar > span, .top-bar .profile-entry, .focused-top-bar { display: none; }
   .shell-content { padding: var(--space-xl); }
 }
 

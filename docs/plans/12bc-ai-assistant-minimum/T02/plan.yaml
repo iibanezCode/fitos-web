@@ -1,0 +1,405 @@
+regression:
+- NAV-001
+- NAV-002
+- NAV-003
+- NAV-004
+- NAV-005
+- NAV-006
+- NAV-010
+- SYS-003
+phases:
+- id: client
+  goal: Vendor the ai-api contract and add the typed, strictly validated assistant
+    client.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/ai-api.md
+  - contracts.lock
+  - app/assistant/types.ts
+  - app/assistant/api.ts
+  - tests/ai-api.test.ts
+  tests:
+  - tests/ai-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-api.test.ts
+    name: the_vendored_contract_matches_its_lock_entry
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-api.test.ts
+    name: the_assistant_client_sends_csrf_and_maps_the_contract_failures
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-api.test.ts
+    name: every_route_except_status_maps_403_assistant_disabled
+- id: format
+  goal: Spanish figure, range and date formatting for the assistant.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/assistant/format.ts
+  - tests/ai-format.test.ts
+  tests:
+  - tests/ai-format.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-format.test.ts
+    name: the_format_helpers_use_es_es_rules
+- id: chat
+  goal: Asistente screen at /app/asistente with status, off, degraded, turn, conversations
+    and deletion.
+  review_depends_on:
+  - client
+  - format
+  changes_data: false
+  paths:
+  - app/app/asistente/page.tsx
+  - app/assistant/Assistant.tsx
+  - app/assistant/Messages.tsx
+  - app/assistant/Conversations.tsx
+  - app/assistant/DeleteSheet.tsx
+  - app/assistant/assistant.css
+  - tests/ai-assistant.test.tsx
+  - tests/ai-chat.test.tsx
+  tests:
+  - tests/ai-assistant.test.tsx
+  - tests/ai-chat.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: with_the_flag_off_every_assistant_route_is_refused
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: a_403_assistant_disabled_answer_switches_to_the_off_state
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: the_degraded_state_is_announced_and_the_draft_kept
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: conversations_are_listed_newest_first_with_a_title
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: deleting_a_conversation_asks_for_confirmation
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-chat.test.tsx
+    name: a_workout_question_is_answered_with_figures_and_range
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-chat.test.tsx
+    name: figures_and_sources_are_rebuilt_on_the_server
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: a_medical_question_gets_the_constant_refusal
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: only_one_turn_runs_per_conversation
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-chat.test.tsx
+    name: figures_follow_the_es_es_rules
+- id: entry
+  goal: Asistente button in the top bar, visible at every size, and the page title.
+  review_depends_on:
+  - chat
+  changes_data: false
+  paths:
+  - app/shell/TopBar.tsx
+  - app/shell/destinations.ts
+  - app/shell/shell.css
+  - tests/ai-assistant.test.tsx
+  tests:
+  - tests/ai-assistant.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: the_top_bar_button_opens_asistente
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: the_top_bar_stays_visible_from_390_to_1280_px
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: the_top_bar_button_stays_visible_when_the_assistant_is_off
+- id: design
+  goal: Check the built screen against the accepted concept and register undrawn elements
+    as deviations.
+  review_depends_on:
+  - chat
+  - entry
+  changes_data: false
+  paths:
+  - docs/design/concepts/12bc/manifest.json
+  - app/shell/shell.css
+  - app/assistant/assistant.css
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_assistant_concept_meets_the_design_gates
+verification_parts:
+- case: AIA-039
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: the_top_bar_button_opens_asistente
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: the_top_bar_stays_visible_from_390_to_1280_px
+- case: AIA-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: the_top_bar_button_stays_visible_when_the_assistant_is_off
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: with_the_flag_off_every_assistant_route_is_refused
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: a_403_assistant_disabled_answer_switches_to_the_off_state
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-api.test.ts
+    name: every_route_except_status_maps_403_assistant_disabled
+- case: AIA-008
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: the_degraded_state_is_announced_and_the_draft_kept
+- case: AIA-009
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: conversations_are_listed_newest_first_with_a_title
+- case: AIA-012
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: deleting_a_conversation_asks_for_confirmation
+- case: AIA-013
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-chat.test.tsx
+    name: a_workout_question_is_answered_with_figures_and_range
+- case: AIA-020
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-chat.test.tsx
+    name: figures_and_sources_are_rebuilt_on_the_server
+- case: AIA-022
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-format.test.ts
+    name: the_format_helpers_use_es_es_rules
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-chat.test.tsx
+    name: figures_follow_the_es_es_rules
+- case: AIA-023
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: a_medical_question_gets_the_constant_refusal
+- case: AIA-026
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-assistant.test.tsx
+    name: only_one_turn_runs_per_conversation
+schema: 1
+repo: fitos-web
+task: T02
+proposal: 12bc-ai-assistant-minimum
+revision: b21f8547ddda1a79eed57ae6d39a950b765c1761
+base: 97bd0185d13af4263d1ddcc690bc97e97e563e48
+agreement: 806bb88e426f4bacd4b28fd3fd299a43aa080b408ac133237d29a316ffb13370
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: Asistente chat screen, top bar button, off state and conversation deletion
+  depends_on:
+  - T01
+  cases:
+  - AIA-039
+  - AIA-001
+  - AIA-008
+  - AIA-009
+  - AIA-012
+  - AIA-013
+  - AIA-020
+  - AIA-022
+  - AIA-023
+  - AIA-026
+review: {}
+state: implemented
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 61b84ee33af03d670314b679f124185b7dcbc077
+    tested: 7a4f78f19c1a404678744bc0f4ec48c0f7b00367
+independent_review: &id001
+  examined:
+  - request.json
+  - plan.yaml
+  - plan.md
+  - propose.yaml
+  - spec-deltas/delta_AIA.md
+  - decisions.md
+  - contracts/ai-api.md
+  - DESIGN.md
+  - 'fitos-web@97bd0185: shell, cliente base, patrón de diálogo y pruebas de diseño'
+  evidence:
+  - Los diez casos asignados tienen verification_parts con enlaces a pruebas; los
+    classname y name web congelados se conservan literalmente.
+  - Las rutas, respuestas y errores previstos coinciden con ai-api; las cinco fases
+    declaran rutas, pruebas, dependencias de revisión y ausencia de persistencia cliente
+    coherentes con el Markdown.
+  - La revisión incluye regresiones de navegación y diseño; AIA-039 mantiene su modo
+    automatizado con el límite de jsdom documentado y comprobación visual prevista.
+  conclusion: Plan verificable sin hallazgos que impidan implementación fiel.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: 5e711896134ea67647546e7505529d3a231c071c258feac43062d71d2a6d2296
+    review: *id001
+  format:
+    fingerprint: f52f50f6976079cf0827be6d618e77aacc0071d0f77262e1b91bcb1a01c59365
+    review: *id001
+  chat:
+    fingerprint: eb7007ebd480a143842edf361ad854cb91b590e72d27e26403e6ed739e5ef6fa
+    review: *id001
+  entry:
+    fingerprint: 44e515da2eb035955944e813d33f10cdd78677d89cec590da471a283a1b693da
+    review: *id001
+  design:
+    fingerprint: 655e54f97af3db888ea684b05a39a253ecd51f1837bbc88444ef1ce5b274974b
+    review: *id001
+markdown_sha256: 21e174c31a5511c2194dbab615f73109cb1288e2a794fa606938dfb34c4f36a8
+completed_phases:
+- client
+- format
+- chat
+- entry
+- design
+plan_check:
+  tested: c4c595078823f14f2219878dbed4354d068dcfdb
+  markdown_sha256: 21e174c31a5511c2194dbab615f73109cb1288e2a794fa606938dfb34c4f36a8
+  review:
+    examined:
+    - reviewed plan.md artifact, phases client, format, chat, entry and design
+    - fitos-web tested commit c4c595078823f14f2219878dbed4354d068dcfdb and changed
+      paths
+    - local default suite attempt e924a322b3e047af and its JUnit report
+    - docs/design/concepts/12bc/concept-01.html and manifest.json
+    evidence:
+    - 'Client: contracts/ai-api.md and contracts.lock match the frozen revision and
+      SHA; api.ts validates status, conversation and turn shapes and maps contract
+      failures; the exact three API test identities pass.'
+    - 'Format: format.ts implements grouped es-ES figures, local dates, ranges and
+      timezone timestamps; ai-format and ai-chat formatting tests pass.'
+    - 'Chat: Assistant, Messages, Conversations and DeleteSheet implement off, degraded,
+      turn, list, reply and delete flows. The off copy matches the concept. Named
+      tests cover Escape and focus return, delete 204 and 404, pending turn 409 and
+      send 404 with draft preservation; the full local suite passes.'
+    - 'Entry: TopBar, destinations and shell.css add the Asistente link while retaining
+      four tabs and focused-flow hiding; the named entry and shell regression tests
+      pass.'
+    - 'Design: manifest records the five planned deviations and the assistant design
+      gate passes. The automated CSS inspection checks the 390 to 1280 breakpoint
+      rules; actual rendered viewport and theme checks remain for delivery because
+      jsdom has no layout.'
+    conclusion: The tested changes implement the reviewed phases and their named automated
+      tests. No unresolved implementation finding remains; delivery should report
+      the limit of automated viewport evidence.
+    data_changes: []
+tested: c4c595078823f14f2219878dbed4354d068dcfdb
+configuration_specs_sha: 1952aadceec64b845561878ecd95d88e539d362b
+local_attempts:
+- attempt: e924a322b3e047af
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: c4c595078823f14f2219878dbed4354d068dcfdb
+    contracts:
+      contracts:
+        ai-api:
+          path: ai-api.md
+          revision: 19c3d8847268b7c7b061ee58b07c51a39e4775cf
+          sha256: d0273d4ab3602987db491aceca6b7e28519115541504aa2e97dfc9ee5d69a8f5
+      points:
+        AIA-039/task-part: 3360aaa3485e19342d5060cb0b4816a251356fb578c2f72fb14a4af9bf7d026a
+        AIA-001/task-part: 8c293c1896b1f78eda3ee6c67811f8d6cb756b759270ff625dd530122cde7fd6
+        AIA-008/task-part: d821c4375b4a48360003200624a0f52c0df289b3fbd29857dd7313f84f657fbf
+        AIA-009/task-part: 2a719b80e83e23be8a31ba28975e3db68a8c843fc7f03fafa30f60ef659f9f86
+        AIA-012/task-part: 82733894856bd25d86dc92ebfcbcfa13a3d7f504a40a44b0db17cae4a8c32d9a
+        AIA-013/task-part: 41883292e0f9aec70ac97db141e1a7aa7f9193b6ca1d5d2fbf157575f5452b1b
+        AIA-020/task-part: 7799c8f9f2d338b95433ae18c481d8affd852931a930d77b8d987444fbe0b191
+        AIA-022/task-part: 161ac5804bca41fb38048b3083f75f90f5f5d6ddf3ae4e84a2242fdde3242f04
+        AIA-023/task-part: 8420f5e52c3019a6ac3729ed522c8623e1e1885346981d55b05fef28b5ecd7e7
+        AIA-026/task-part: f0bdb250383df300ed2398409e1344749126a122cc83c59df76d59f00a94c0e5
+        TASK/phase-client: 2dabeaf54fd1c1dee7b5c2480ddcfdb7ef1df1955abe192439b0ecef20819d4f
+        TASK/phase-format: f5e2a74412bfbc3b0f60a1e791331715b9c2abbe44098673d41f11e41a0b64eb
+        TASK/phase-chat: a3adf1256400dd5fbb16e78d2b40243f0afeeb4ceb1e433776a918f5e2b6a1da
+        TASK/phase-entry: 296b555d2cc48fde4a0d1c451df7e247d8abcd5672b61a17472469c6edef3992
+        TASK/phase-design: d11206ec0b13ff9c4f3cfa4424345125afa552774eb99962870c49e46d6ddbc7
+    environment: {}
+  reports:
+    junit-0.xml: 506c63494566564460b39e4163e1a5d71c3c04fdcd829458f9ac703987373073
+  log: c7b581169f2ee87c33513922eb05ddb7ef7377a266dda45b159a25f49fc52d20
+  specs_sha: 1952aadceec64b845561878ecd95d88e539d362b
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-12bc-ai-assistant-minimum-T02-fitos-web/8d627c1905eb61bf0ef8c344399717e4229e0703c45c4e5ec88d8876e2e1c53d/e924a322b3e047af
