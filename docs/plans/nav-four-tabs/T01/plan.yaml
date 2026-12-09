@@ -65,7 +65,7 @@ task_definition:
   - NAV-002
   - NAV-003
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -101,4 +101,72 @@ phase_reviews:
     fingerprint: 86910a08cfaf4460551d190ddb73d3db5c4e5b20ab666a8b91a80669bb7b9440
     review: *id001
 markdown_sha256: 2379d0202714a9b2e1f721645e92c8729d1f554d028d76b24196d3498a85d7e5
-completed_phases: []
+completed_phases:
+- shell-tabs
+plan_check:
+  tested: 6220f2a66b78fed80aa4fbb47c0bd374cb3ba005
+  markdown_sha256: 2379d0202714a9b2e1f721645e92c8729d1f554d028d76b24196d3498a85d7e5
+  review:
+    examined:
+    - request.json and plan.md
+    - git diff --stat base e9bf109..6220f2a in fitos-web
+    - tests/shell.test.tsx diff
+    - destinations.ts at 6220f2a
+    - suite attempt f2353f88f1a04673 junit-0.xml and suite.log
+    evidence:
+    - 'Diff stat: docs/plans/nav-four-tabs/T01/plan.md, plan.yaml and tests/shell.test.tsx
+      only; no product code, no data change.'
+    - Sidebar test asserts shellMode(1280,800)=sidebar, exact ordered [label,href]
+      pairs Hoy,Entreno,Progreso,Nutricion with /app/hoy|entreno|progreso|nutricion
+      via toEqual on links in the Navegacion lateral nav, and Perfil · Ajustes href
+      /app/ajustes.
+    - Rail test asserts shellMode(768,1024) and (1023,768)=rail and the ordered four
+      labels in Navegacion compacta; bottom-bar test asserts shellMode(390,844)=bottom-bar
+      and the ordered four labels in Navegacion inferior. toEqual on full lists scoped
+      by named navigation, so not vacuous; destinations.ts lists the same four.
+    - junit-0.xml (sha a325ffef... matches request) shows testsuite tests/shell.test.tsx
+      tests=7 failures=0 and the three new testcases present with no failure/skip
+      children; whole suite tests=216 failures=0 errors=0. Old three-tab tests untouched
+      and still passing.
+    conclusion: The change conforms to the plan for NAV-001, NAV-002, NAV-003; no
+      out-of-scope changes and no weak or vacuous assertions found.
+tested: 6220f2a66b78fed80aa4fbb47c0bd374cb3ba005
+configuration_specs_sha: 2e9298cf4ded5e338717d95bebcdab1924b30a3b
+local_attempts:
+- attempt: f2353f88f1a04673
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 6220f2a66b78fed80aa4fbb47c0bd374cb3ba005
+    contracts:
+      contracts: {}
+      points:
+        NAV-001/task-part: 074c5b9ca3b9bdd89ac5c532515be9d2a8dfecafd6e381bd4dedc0b73703c099
+        NAV-002/task-part: 5dddd9e511c03e2c8f0d919d7f50ac5e0a806d2c42e957e935393ec55b2f956c
+        NAV-003/task-part: 5b4dcec7ec6196ced278a6d114a32266e84d66150732f85a27ab3cbb0f72612b
+        TASK/phase-shell-tabs: dc645b97a20c1883b734eef34bf6bd0d52cbf1517be639b68d390fc8539e0dfa
+    environment: {}
+  reports:
+    junit-0.xml: a325ffef455c8f9845496c0ccd42620dc20977b42aa78ae7bf2623dc244b2e9f
+  log: e2d918c9b4e80593799bf7c3538479ab6ba5d0729e2f3fb35c9dc793ff75f076
+  specs_sha: 2e9298cf4ded5e338717d95bebcdab1924b30a3b
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nav-four-tabs-T01-fitos-web/894ba8121bec3b935d7d4c10d9b79ffdde1bf25b408ac46d5c1814c186f02a46/f2353f88f1a04673
