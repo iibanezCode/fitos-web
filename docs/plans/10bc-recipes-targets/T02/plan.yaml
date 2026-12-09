@@ -78,6 +78,10 @@ phases:
     suite: default
     classname: tests/rec-recipes.test.tsx
     name: recipe_screens_are_addressable_by_url
+  - repo: fitos-web
+    suite: default
+    classname: tests/rec-recipes.test.tsx
+    name: recipe_lifecycle_actions_edit_duplicate_and_delete
 - id: log
   goal: Register recipe servings from detail and show the saved entry in Día
   review_depends_on:
@@ -260,9 +264,45 @@ review:
   decisions:
   - finding: fitos-backend-T01-F76946f04b5514a8d952673b384ddc092
     decision: resolved
-state: draft
+state: planned
 dependencies:
   T01:
     repo: fitos-web
     commit: 7cb70365ae7fe78a82eb079b4ce021278d737685
     tested: 9cb167a277c966e7ff89c98d59c58afa076d0cee
+independent_review: &id001
+  examined:
+  - client
+  - list-detail
+  - editor
+  - log
+  - design
+  evidence:
+  - Verified the immutable plan artifact hashes and compared both revised artifacts
+    with the prior review.
+  - The editor phase now links recipe_lifecycle_actions_edit_duplicate_and_delete;
+    its description checks full-ingredient PATCH, duplicate response and navigation,
+    delete confirmation and 204, list navigation, and cancellation.
+  - Rechecked the addition against pinned REC-R01, decision D03, nutrition-api revision
+    337f60c, and fitos-web integration commit 0ef40ae.
+  conclusion: The prior lifecycle verification gap is resolved. The reviewed plan
+    covers the requested scope; manual visual verification remains assigned to delivery.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: a61011a2df39b4fb3ec2eb84bb671bfcd3b68777c74088293b9d5a9983910dd4
+    review: *id001
+  list-detail:
+    fingerprint: aa0edf988612f14f1badb8b8c2ee5da71d106f00cc676d5b2d7bc1ba1e7d2a9e
+    review: *id001
+  editor:
+    fingerprint: ffc66ee3588bf326fafe81b7ae77a1225f29e09ce082164998d67d8bcb4b6ab7
+    review: *id001
+  log:
+    fingerprint: a28664890e6cfa7e1df36fc6efe148f19003e53d9079be267a302f10daabafd2
+    review: *id001
+  design:
+    fingerprint: a2faa961ec5e3a4ee8125afd13dc58bb7c9ea9b74de67cb4c80053d7ee10d05b
+    review: *id001
+markdown_sha256: eb165597ee6abe013d13431811bb2ebee4b13d150ec2918b553070e9fd40d835
+completed_phases: []
