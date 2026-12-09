@@ -65,5 +65,40 @@ task_definition:
   - NAV-002
   - NAV-003
 review: {}
-state: draft
+state: planned
 dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (hashes in request.json)
+  - spec delta delta_NAV.md and propose.yaml at 2e9298c
+  - 'fitos-web at e9bf109: tests/shell.test.tsx, destinations.ts, breakpoints.ts,
+    Sidebar.tsx, Rail.tsx, BottomBar.tsx, TabLink.tsx, Shell.tsx'
+  - fitos-docs references to old test names and NAV-004
+  evidence:
+  - destinations.ts lists Hoy, Entreno, Progreso, Nutrición with /app/hoy|entreno|progreso|nutricion;
+    Sidebar/Rail/BottomBar map it, with aria-labels Navegación lateral/compacta/inferior
+    and the profile link 'Perfil · Ajustes' -> /app/ajustes, matching the planned
+    assertions.
+  - 'shellMode: >=1024 sidebar; >=768 and height>=600 rail; else bottom-bar. Planned
+    (1280,800), (768,1024), (1023,768), (390,844) give sidebar, rail, rail, bottom-bar.
+    Existing tests use the same next/navigation mock and render Shell (all three navs
+    render in jsdom), and the existing nutricion test already asserts the exact four
+    links in each nav, so the new tests are feasible.'
+  - 'Plan YAML: phase shell-tabs, paths and tests = tests/shell.test.tsx, three test_links
+    and verification_parts names equal the three names in plan.md, changes_data false,
+    review_depends_on []. Cases in task_definition match the frozen task. Regression
+    NAV-004 exists (propose 01 delta) and NUT-028 is the existing nutricion test.'
+  - Old three-tab test names exist in fitos-docs release/v0.1.0, v0.2.0, v0.3.0 test-results
+    junit, supporting the claim they must stay untouched; new tests are additive so
+    nothing is renamed.
+  - 'Only a test file is edited: no schema, storage, migration or persisted-data change
+    found; data_changes omitted.'
+  conclusion: 'The plan covers NAV-001, NAV-002 and NAV-003 and is internally consistent;
+    no omissions or undeclared data changes found. Note (non-blocking): the cases
+    stay manual at delivery, the automated tests are extra evidence.'
+phase_reviews:
+  shell-tabs:
+    fingerprint: 86910a08cfaf4460551d190ddb73d3db5c4e5b20ab666a8b91a80669bb7b9440
+    review: *id001
+markdown_sha256: 2379d0202714a9b2e1f721645e92c8729d1f554d028d76b24196d3498a85d7e5
+completed_phases: []
