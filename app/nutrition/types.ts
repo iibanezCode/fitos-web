@@ -1,5 +1,5 @@
 export type Nutrients={kcal:number;protein:number;carbs:number;fat:number;fiber:number|null};
-export type Entry=Nutrients&{id:string;name:string;source:string;quantity:number|null;unit:string|null};
+export type Entry=Nutrients&{id:string;name:string;source:string;quantity:number|null;unit:string|null;recipe_id?:string|null};
 export type Meal={meal_id:string;name:string;entries:Entry[]};
 export type Totals=Nutrients&{fiber_partial:boolean};
 export type Target=Nutrients&{id:string;source:string;effective_from:string;effective_to:string|null;coherence_warning:boolean};
@@ -8,3 +8,9 @@ export type NutritionDay={date:string;readonly:boolean;meals:Meal[];totals:Total
 export type Food=Nutrients&{id:string;name:string;basis:'g'|'ml';serving_size:number|null;source:string};
 export type MealLabel={id:string;name:string;position:number};
 export type SavedEntry=Entry&{date:string;meal_id:string;coherence_warning?:boolean};
+export type RecipeUnit='g'|'ml'|'serving';
+export type RecipeNutrients=Nutrients&{fiber_partial:boolean};
+export type RecipeIngredient={food_id:string;name:string;quantity:number;unit:RecipeUnit;nutrients:RecipeNutrients};
+export type RecipeSummary={id:string;name:string;servings:number;ingredient_count:number;per_serving:RecipeNutrients};
+export type RecipeDetail={id:string;name:string;servings:number;ingredients:RecipeIngredient[];batch:RecipeNutrients;per_serving:RecipeNutrients};
+export type RecipeInput={name:string;servings:number;ingredients:{food_id:string;quantity:number;unit:RecipeUnit}[]};

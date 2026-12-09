@@ -72,7 +72,15 @@ function checkConcepts(root: string, screens: string[], states = ["empty", "load
 }
 test("every_concept_meets_the_design_gates", () => checkConcepts("docs/design/concepts/01/", ["auth","onboarding","hoy","entreno","editor","logger","detalle","progreso","ajustes"]));
 test("the_nutrition_concepts_meet_the_design_gates", () => checkConcepts("docs/design/concepts/10a/", ["dia","anadir-alimento"]));
-test("the_target_screens_have_an_accepted_concept", () => checkConcepts("docs/design/concepts/10bc/", ["objetivo"]));
+test("the_target_screens_have_an_accepted_concept", () => checkConcepts("docs/design/concepts/10bc/", ["objetivo", "recetas"]));
+test("the_recipe_screens_have_an_accepted_concept", () => {
+  checkConcepts("docs/design/concepts/10bc/", ["objetivo", "recetas"]);
+  const html = readFileSync("docs/design/concepts/10bc/concept-02.html", "utf8");
+  expect(html).toContain("Aún no hay recetas");
+  expect(html).toContain("Crear receta");
+  expect(html).toContain("Guardar receta");
+  expect(html).toContain("Registrar Gachas");
+});
 
 test("the_assistant_concept_meets_the_design_gates", () => {
   const root = "docs/design/concepts/12bc/";
