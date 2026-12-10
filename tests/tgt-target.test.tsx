@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, expect, test, vi } from 'vitest';
 import { Day } from '../app/nutrition/Day';
 import Nutricion from '../app/app/nutricion/page';
+import { TargetHistory } from '../app/nutrition/TargetHistory';
 import ObjetivoPage from '../app/app/nutricion/objetivo/page';
 
 const profile = vi.hoisted(() => ({ status: 'ready', profile: { timezone: 'Europe/Madrid' } }));
@@ -260,4 +261,24 @@ test('the_day_summary_is_one_line_on_mobile', async () => {
   render(<Day/>);
   const plain = within(await screen.findByRole('region', { name: 'Resumen del día' }));
   expect(plain.getByRole('heading', { name: 'Resumen del día' }).className).toBe('');
+});
+
+test('the_objetivo_route_loads_the_nutrition_styles', () => {
+  expect(readFileSync('app/nutrition/Objetivo.tsx', 'utf8')).toMatch(/import\s*['"]\.\/nutrition\.css['"]/);
+  const css = readFileSync('app/nutrition/nutrition.css', 'utf8');
+  for (const selector of ['.nutrition-target-form input', '.nutrition-target-form button', '.nutrition-target-history li']) expect(css).toContain(selector);
+});
+
+test('the_target_history_separates_values_and_dates', () => {
+  const css = readFileSync('app/nutrition/nutrition.css', 'utf8');
+  const blocks = css.match(/@media\(max-width:767px\)\{(?:[^{}]*\{[^{}]*\})*\}/g)!.filter(block => block.includes('.nutrition-target-history'));
+  expect(blocks).toHaveLength(1);
+  expect(blocks[0]).not.toContain('.nutrition-summary-title');
+  expect(blocks[0]).toMatch(/\.nutrition-target-history li\{[^}]*flex-direction:column[^}]*gap:var\(--space-xs\)/);
+  const { container } = render(<TargetHistory targets={[target() as never]} />);
+  const item = container.querySelector('li')!;
+  expect([...item.children].map(child => child.tagName)).toEqual(['SPAN', 'SPAN', 'SPAN']);
+  expect(item.children[0].textContent).toContain('kcal');
+  expect(item.children[1].textContent).toMatch(/^Desde el /);
+  expect(item.children[2].textContent).toBe('Activo');
 });
