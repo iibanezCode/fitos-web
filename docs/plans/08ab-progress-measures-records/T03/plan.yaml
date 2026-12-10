@@ -1,0 +1,243 @@
+schema: 1
+phases:
+- id: client
+  goal: Vendored session-api at the proposal revision, typed clients for records,
+    exercise progression, weekly volume and the new_records of the finish summary.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/session-api.md
+  - contracts.lock
+  - app/progress/types.ts
+  - app/progress/api.ts
+  - app/sessions/types.ts
+  - tests/progress-api.test.ts
+  - tests/routines-api.test.ts
+  - tests/session-api.test.ts
+  tests:
+  - tests/progress-api.test.ts
+  - tests/routines-api.test.ts
+  - tests/session-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-api.test.ts
+    name: the_training_progress_clients_validate_records_exercises_and_volume
+- id: entreno-segment
+  goal: Entreno segment of Progreso with the week figures and read-only target, records,
+    exercise progression with selector and weekly volume bars, each chart with summary,
+    table and an explanation when it has fewer than two points.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/progress/WeekProgress.tsx
+  - app/progress/Records.tsx
+  - app/progress/ExerciseProgression.tsx
+  - app/progress/WeeklyVolume.tsx
+  - app/progress/BarChart.tsx
+  - app/progress/DataTable.tsx
+  - app/progress/training-format.ts
+  - app/progress/training.css
+  - app/app/progreso/page.tsx
+  - tests/trp.test.tsx
+  - tests/progress-view.test.tsx
+  - tests/his.test.ts
+  - tests/bdy.test.tsx
+  tests:
+  - tests/trp.test.tsx
+  - tests/progress-view.test.tsx
+  - tests/his.test.ts
+  - tests/bdy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: a_chart_without_enough_data_explains_itself
+- id: finish-records
+  goal: The finish summary of the logger lists the records the session beats.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/sessions/SessionLogger.tsx
+  - tests/trp.test.tsx
+  - tests/ses.test.ts
+  - tests/session-conflict.test.tsx
+  tests:
+  - tests/trp.test.tsx
+  - tests/ses.test.ts
+  - tests/session-conflict.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: finishing_reports_the_records_it_beats
+- id: hoy-weight
+  goal: Progreso tile of Hoy with the latest weight, the 14-day change and the waist
+    only when recorded, or Sin mediciones, consuming GET /progress/body.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/hoy/Hoy.tsx
+  - app/hoy/hoy.css
+  - tests/nav.test.ts
+  - tests/hoy.test.tsx
+  tests:
+  - tests/nav.test.ts
+  - tests/hoy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_shows_the_latest_weight_and_its_change
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_without_measurements_says_so
+- id: concept
+  goal: concept-02 of the Entreno segment with the week summary, the target sheet
+    and the Hoy changes drawn inside it, listed in the 08ab manifest and checked by
+    the design gate test.
+  review_depends_on:
+  - entreno-segment
+  - hoy-weight
+  changes_data: false
+  paths:
+  - docs/design/concepts/08ab/concept-02.html
+  - docs/design/concepts/08ab/manifest.json
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_cuerpo_concept_meets_the_design_gates
+verification_parts:
+- case: TRP-014
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: finishing_reports_the_records_it_beats
+- case: TRP-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_entreno_segment_shows_records_progression_and_volume
+- case: TRP-019
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: a_chart_without_enough_data_explains_itself
+- case: TRP-020
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: entreno_in_progreso_works_at_three_widths
+- case: HIS-012
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-view.test.tsx
+    name: progreso_shows_the_weekly_entreno_segment
+- case: NAV-014
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_shows_the_latest_weight_and_its_change
+- case: NAV-015
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_without_measurements_says_so
+- case: NAV-016
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_cuerpo_concept_meets_the_design_gates
+regression:
+- HIS-005
+- HIS-010
+- NAV-012
+- NAV-013
+- TRP-017
+- BDY-012
+- SES-010
+repo: fitos-web
+task: T03
+proposal: 08ab-progress-measures-records
+revision: 9b7af3b10b436e46e187ac6b3f0e28d705520457
+base: 63feb23a51bbe46649bae79fe68d1ad71777b704
+agreement: c7c1e206d7756f64c32c0242ee8d6fe0a71eaffb8f35e89e034f1bc7d7268f1a
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: Entreno segment of Progreso, new records at finish and the weight in Hoy
+  depends_on:
+  - T01
+  cases:
+  - TRP-014
+  - TRP-018
+  - TRP-019
+  - TRP-020
+  - HIS-012
+  - NAV-014
+  - NAV-015
+  - NAV-016
+review: {}
+state: planned
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 4b2adecb8f7aff254cc885d46d674086ab3dbb04
+    tested: 811b600d30999a72dc85f47c08e74ab3c6089a0f
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md inmutables (5 fases)
+  - propose.yaml, decisions.md, contratos progress-api y session-api
+  - 'codigo fijado en 63feb23a: tests/his.test.ts, tests/bdy.test.tsx, WeekProgress.tsx,
+    page.tsx, api.ts, Hoy.tsx, SessionLogger.tsx'
+  evidence:
+  - Seccion 'Alcance de la evidencia automatizada' deja los puntos manuales pendientes
+    para deliver
+  - his.test.ts y bdy.test.tsx incluidos en paths y tests de entreno-segment
+  - Nombres de test coinciden con propose.yaml (D15) para TRP-014, TRP-019, NAV-014
+    y NAV-015; review_depends_on correcto; changes_data false en todas las fases
+  conclusion: 'El plan cubre el alcance asignado de T03, sin bloqueos. Limite: se
+    inspeccionaron plan y codigo fijado, sin ejecutar suites.'
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: 5f5cf32b2298d145eb10da982a1aa2865cad6e3c470dd899d3777c3cea57eb4e
+    review: *id001
+  entreno-segment:
+    fingerprint: c3023b6800f70fb4fd58938c0e653d9779548688a778d8d50bd909d8ec7e8d18
+    review: *id001
+  finish-records:
+    fingerprint: 75cf5d21c9a9ee5ed596de3b2fd70d4a4ec78ce6fa6008d3c23522c5bef2dff7
+    review: *id001
+  hoy-weight:
+    fingerprint: 3604757b42d9cd4f30ff7ce38746418c4d71470cc242421825369731c144e304
+    review: *id001
+  concept:
+    fingerprint: 0c71e0e511c55283be2e4b0bc23bb77d80a7c31cfa798d4c83e99ea437950828
+    review: *id001
+markdown_sha256: 0fe6d0ab8515e93aaf9d0451cde39e784f73c4483a4606f175b22684b4038d67
+completed_phases: []
