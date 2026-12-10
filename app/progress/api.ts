@@ -1,10 +1,16 @@
-import type {TodaySession,WeekProgress} from './types';
+import type {Target,TodaySession,TrainingProgress,WeekProgress} from './types';
 
 export class ProgressError extends Error {constructor(public code:string,public status=0){super(code);}}
 
-async function get(path:string):Promise<unknown>{
+function csrfHeaders():Record<string,string>{
+ const cookie=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('fitos_csrf='));
+ if(cookie)try{return {'X-CSRF-Token':decodeURIComponent(cookie.slice(11))};}catch{/* malformed cookie */}
+ return {};
+}
+async function get(path:string,method='GET',data?:unknown):Promise<unknown>{
  let response:Response;
- try{response=await fetch('/api'+path,{credentials:'same-origin',cache:'no-store'});}catch{throw new ProgressError('network_error');}
+ const init:RequestInit=method==='GET'?{credentials:'same-origin',cache:'no-store'}:{method,headers:{'Content-Type':'application/json',...csrfHeaders()},body:JSON.stringify(data),credentials:'same-origin',cache:'no-store'};
+ try{response=await fetch('/api'+path,init);}catch{throw new ProgressError('network_error');}
  let body:unknown;
  try{body=await response.json();}catch{throw new ProgressError('unexpected_error',response.status);}
  if(!response.ok){
@@ -14,7 +20,18 @@ async function get(path:string):Promise<unknown>{
  return body;
 }
 const record=(value:unknown):value is Record<string,unknown>=>typeof value==='object'&&value!==null&&!Array.isArray(value);
+const isDate=(value:unknown)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value);
+const isCount=(value:unknown)=>typeof value==='number'&&Number.isInteger(value)&&value>=0;
+const isTarget=(value:unknown):value is Target=>record(value)&&typeof value.sessions_per_week==='number'&&Number.isInteger(value.sessions_per_week)&&value.sessions_per_week>=1&&value.sessions_per_week<=14&&(value.next===null||(record(value.next)&&typeof value.next.sessions_per_week==='number'&&Number.isInteger(value.next.sessions_per_week)&&value.next.sessions_per_week>=1&&value.next.sessions_per_week<=14&&isDate(value.next.effective_from)));
+function target(body:unknown):Target{if(!isTarget(body))throw new ProgressError('unexpected_error');return body;}
 export const progress={
+ training:async():Promise<TrainingProgress>=>{
+  const body=await get('/progress/training');
+  if(!record(body)||!isDate(body.week_start)||!isDate(body.week_end)||typeof body.sessions!=='number'||!Number.isFinite(body.sessions)||typeof body.volume_kg!=='number'||!Number.isFinite(body.volume_kg)||!isCount(body.active_days)||!isTarget(body.target)||!record(body.streak)||!isCount(body.streak.current_weeks)||!isCount(body.streak.best_weeks))throw new ProgressError('unexpected_error');
+  return body as TrainingProgress;
+ },
+ target:async():Promise<Target>=>target(await get('/training/target')),
+ setTarget:async(sessionsPerWeek:number):Promise<Target>=>target(await get('/training/target','PUT',{sessions_per_week:sessionsPerWeek})),
  week:async():Promise<WeekProgress>=>{
   const body=await get('/progress/week');
   if(!record(body)||typeof body.week_start!=='string'||typeof body.week_end!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(body.week_start)||!/^\d{4}-\d{2}-\d{2}$/.test(body.week_end)||typeof body.sessions!=='number'||!Number.isFinite(body.sessions)||typeof body.volume_kg!=='number'||!Number.isFinite(body.volume_kg))throw new ProgressError('unexpected_error');
@@ -27,6 +44,6 @@ export const progress={
  }
 };
 export function progressMessage(error:unknown):string{
- if(error instanceof ProgressError){if(error.status===401)return 'Tu sesión ha caducado';if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';}
+ if(error instanceof ProgressError){if(error.status===401)return 'Tu sesión ha caducado';if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';if(error.code==='invalid_target')return 'El objetivo debe ser un número entero de 1 a 14.';if(error.code==='csrf_failed')return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';}
  return 'No se ha podido completar la solicitud. Inténtalo de nuevo.';
 }
