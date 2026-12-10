@@ -1,7 +1,7 @@
 "use client";
 import Link from 'next/link';
 import {useEffect,useReducer,useRef,useState} from 'react';
-import {routines,resolveNames,routineMessage,RoutineError} from './api';
+import {routines,resolveNames,routineMessage,RoutineError,ARCHIVED_MESSAGE} from './api';
 import {assistant,actionMessage} from '../assistant/api';
 import type {RoutineAction} from '../assistant/types';
 import {editorReducer,initialState,payload,signature,validTargets} from './editor-state';
@@ -11,10 +11,10 @@ export function RoutineEditor({id,actionId}:{id?:string;actionId?:string}){
  const [state,dispatch]=useReducer(editorReducer,initialState),[baseline,setBaseline]=useState(signature(initialState));
  const [loaded,setLoaded]=useState(!id&&!actionId),[loadError,setLoadError]=useState<unknown>(null),[attempt,setAttempt]=useState(0);
  const [action,setAction]=useState<RoutineAction|null>(null),[notificationError,setNotificationError]=useState(''),[notifying,setNotifying]=useState(false);
- const [savedId,setSavedId]=useState(id),[saved,setSaved]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState<unknown>(null),[picker,setPicker]=useState(false),[pending,setPending]=useState<HTMLElement|null>(null);
+ const [archivedRoutine,setArchivedRoutine]=useState(false),[savedId,setSavedId]=useState(id),[saved,setSaved]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState<unknown>(null),[picker,setPicker]=useState(false),[pending,setPending]=useState<HTMLElement|null>(null);
  const savingRef=useRef(false),bypass=useRef(false),addButton=useRef<HTMLButtonElement>(null),discard=useRef<HTMLDialogElement>(null),stay=useRef<HTMLButtonElement>(null),pendingRef=useRef<HTMLElement|null>(null);
  const dirty=signature(state)!==baseline;
- useEffect(()=>{if(!id)return;let active=true;setLoaded(false);setLoadError(null);routines.get(id).then(resolveNames).then(r=>{if(active){dispatch({type:'load',value:r});setBaseline(signature(r));setSavedId(id);setLoaded(true);}},e=>{if(active)setLoadError(e);});return()=>{active=false;};},[id,attempt]);
+ useEffect(()=>{if(!id)return;let active=true;setLoaded(false);setLoadError(null);setArchivedRoutine(false);routines.get(id).then(resolveNames).then(r=>{if(active){setArchivedRoutine(!!r.archived);dispatch({type:'load',value:r});setBaseline(signature(r));setSavedId(id);setLoaded(true);}},e=>{if(active)setLoadError(e);});return()=>{active=false;};},[id,attempt]);
  useEffect(()=>{if(!actionId||id)return;let active=true;setLoaded(false);setLoadError(null);assistant.getAction(actionId).then(value=>{if(!active)return;if(value.type!=='create_routine'){setLoadError(new Error('Esta acción no es una propuesta de rutina válida.'));return;}setAction(value);if(value.status==='pending'){const prefill={name:value.payload.name,notes:'',exercises:value.payload.exercises.map(item=>({exercise_id:item.exercise_id,name:item.name,target_sets:item.sets,target_reps:item.reps,notes:''}))};dispatch({type:'load',value:prefill});setBaseline(signature(prefill));}setLoaded(true);},e=>{if(active)setLoadError(e);});return()=>{active=false;};},[actionId,id,attempt]);
  async function notifyAccepted(resourceId:string){if(!action)return;setNotifying(true);setNotificationError('');try{await assistant.acceptAction(action.id,resourceId);setAction({...action,status:'accepted'});}catch{try{const current=await assistant.getAction(action.id);if(current.type==='create_routine')setAction(current);if(current.status==='pending')setNotificationError('La rutina está guardada. Reintenta solo la notificación.');}catch{setNotificationError('La rutina está guardada. No se pudo comprobar la acción.');}}finally{setNotifying(false);}}
  useEffect(()=>{if(!dirty)return;
@@ -41,6 +41,7 @@ export function RoutineEditor({id,actionId}:{id?:string;actionId?:string}){
  const home='/app/entreno?segmento=rutinas',detail=savedId?'/app/entreno/rutinas/'+encodeURIComponent(savedId):home;
  if(loadError)return <section className="routines" role="alert"><h1>{actionId ? loadError instanceof Error && loadError.message.startsWith('Esta acción') ? loadError.message : actionMessage(loadError) : routineMessage(loadError)}</h1>{loadError instanceof RoutineError&&loadError.status===404?<Link href={home}>Volver a rutinas</Link>:loadError instanceof RoutineError&&loadError.status===401?<Link href="/login">Iniciar sesión</Link>:<button onClick={()=>setAttempt(n=>n+1)}>Volver a cargar</button>}</section>;
  if(!loaded)return <p role="status">Cargando rutina…</p>;
+ if(archivedRoutine)return <section className="routines" role="alert"><h1>{ARCHIVED_MESSAGE}</h1><Link href={detail}>Ver rutina</Link></section>;
  return <section className="routines routine-editor"><header><div><h1>{id?'Editar rutina':'Nueva rutina'}</h1><p>Paso {state.step} de 3 · {['Ejercicios','Objetivos','Revisar'][state.step-1]}</p></div><Link href={id?detail:home}>Volver</Link></header>
  {action?.status!=='pending'&&action&&<p role="status">{action.status==='accepted'?'Esta propuesta ya está guardada.':'Esta propuesta está descartada.'}</p>}
  {action?.status==='pending'&&action.payload.rejected.length>0&&<p>Sin identificar: {action.payload.rejected.join(', ')}. No se añadirán automáticamente.</p>}
