@@ -20,6 +20,9 @@ phases:
   - tests/routine-a11y.test.tsx
   - tests/session-logger.test.tsx
   - tests/session-conflict.test.tsx
+  - tests/routine-list.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/ses.test.ts
   test_links:
   - repo: fitos-web
     suite: default
@@ -118,6 +121,9 @@ phases:
   tests:
   - tests/rtn-lifecycle.test.tsx
   - tests/design-gates.test.ts
+  - tests/rtn.test.ts
+  - tests/routine-list.test.tsx
+  - tests/routine-a11y.test.tsx
   test_links:
   - repo: fitos-web
     suite: default
