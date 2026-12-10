@@ -1,5 +1,6 @@
 const nav=vi.hoisted(()=>({push:vi.fn()}));
 vi.mock('next/navigation',()=>({useRouter:()=>({push:nav.push})}));
+import {readFileSync} from 'node:fs';
 import React from 'react';
 import {afterEach,beforeEach,expect,test,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
@@ -8,6 +9,7 @@ import {sessions,SessionConflictError} from '../app/sessions/api';
 import {RoutineDetail} from '../app/routines/RoutineDetail';
 import {RoutineEditor} from '../app/routines/RoutineEditor';
 import {RoutineList} from '../app/routines/RoutineList';
+import {RoutineDeleteDialog} from '../app/routines/RoutineDeleteDialog';
 import {ArchivedRoutines} from '../app/routines/ArchivedRoutines';
 import Detail from '../app/app/entreno/rutinas/[id]/page';
 const exercises=[{exercise_id:'a',name:'Press banca',target_sets:3,target_reps:8}];
@@ -206,4 +208,19 @@ test('the_archived_view_handles_empty_loading_error_and_expired_states',async()=
  fireEvent.click(screen.getByRole('button',{name:'Volver a cargar'}));await screen.findByText('Vieja');expect(screen.queryByRole('alert')).toBeNull();cleanup();
  list.mockRejectedValue(new RoutineError('expired',401));render(<ArchivedRoutines/>);
  expect((await screen.findByRole('alert')).textContent).toContain('Tu sesión ha caducado');expect(screen.getByRole('link',{name:'Iniciar sesión'}).getAttribute('href')).toBe('/login');expect(screen.queryByRole('button',{name:'Volver a cargar'})).toBeNull();
+});
+
+const luminance=(color:string)=>{const [r,g,b]=(color.startsWith('#')?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)):color.match(/\d+/g)!.slice(0,3).map(Number)).map(v=>{const c=v/255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4;});return 0.2126*r+0.7152*g+0.0722*b;};
+const contrast=(a:string,b:string)=>{const [x,y]=[luminance(a),luminance(b)].sort((m,n)=>n-m);return (x+0.05)/(y+0.05);};
+test('the_delete_confirm_button_text_is_legible_in_both_themes',()=>{
+ const style=document.createElement('style');style.textContent=readFileSync('app/design/tokens.css','utf8')+readFileSync('app/routines/routines.css','utf8');document.head.append(style);
+ for(const theme of ['light','dark']){
+  document.documentElement.className=theme;
+  render(<section className="routines"><RoutineDeleteDialog name="Fuerza" restoreFocusTo={null} onConfirm={()=>{}} onCancel={()=>{}}/></section>);
+  const {color,backgroundColor}=getComputedStyle(screen.getByRole('button',{name:'Eliminar rutina'}));
+  expect(color).not.toBe(backgroundColor);
+  expect(contrast(color,backgroundColor)).toBeGreaterThanOrEqual(4.5);
+  cleanup();
+ }
+ style.remove();document.documentElement.className='';
 });
