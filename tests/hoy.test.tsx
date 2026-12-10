@@ -1,4 +1,4 @@
-import {afterEach,expect,test,vi} from 'vitest';
+import {afterEach,beforeEach,expect,test,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {Hoy} from '../app/hoy/Hoy';
 import {progress,ProgressError} from '../app/progress/api';
@@ -6,6 +6,7 @@ import {history} from '../app/history/api';
 const profile=vi.hoisted(()=>({status:'ready' as 'ready'|'loading'|'error',value:{display_name:'Ana',timezone:'Europe/Madrid',units:'kg' as 'kg'|'lb'} as {display_name:string;timezone:string;units:'kg'|'lb'}|null}));
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:profile.status,profile:profile.value}),useUnits:()=>profile.value?.units??null}));
 const week={week_start:'2026-12-07',week_end:'2026-12-13',sessions:0,volume_kg:0};
+beforeEach(()=>{vi.spyOn(progress,'training').mockRejectedValue(new ProgressError('network_error'));});
 afterEach(()=>{vi.restoreAllMocks();vi.useRealTimers();cleanup();profile.status='ready';profile.value={display_name:'Ana',timezone:'Europe/Madrid',units:'kg'};});
 test('hoy_shows_the_empty_state_before_any_session',async()=>{
  vi.spyOn(progress,'week').mockResolvedValue(week);vi.spyOn(progress,'today').mockResolvedValue([]);vi.spyOn(history,'list').mockResolvedValue({items:[],next_cursor:null});render(<Hoy/>);
@@ -34,4 +35,8 @@ test('hoy_recovers_history_when_week_or_today_fails',async()=>{
  const list=vi.spyOn(history,'list').mockResolvedValue({items:[],next_cursor:null});
  render(<Hoy/>);await screen.findByText(/Tu resumen aparecerá aquí/);expect(list).toHaveBeenCalledTimes(1);expect(screen.queryByText('sin sesiones hoy')).toBeNull();expect(screen.queryByText(/0 sesiones hoy/)).toBeNull();
  cleanup();w.mockRejectedValueOnce(new ProgressError('network_error'));t.mockResolvedValue([]);render(<Hoy/>);await screen.findByText('No disponible');await waitFor(()=>expect(list).toHaveBeenCalledTimes(2));
+});
+test('hoy_keeps_the_week_figures_when_the_training_summary_fails',async()=>{
+ vi.spyOn(progress,'week').mockResolvedValue({...week,sessions:2,volume_kg:80});vi.spyOn(progress,'today').mockResolvedValue([]);vi.spyOn(history,'list').mockResolvedValue({items:[],next_cursor:null});render(<Hoy/>);
+ expect(await screen.findByText('2 sesiones esta semana')).toBeTruthy();expect(screen.getByText('80 kg')).toBeTruthy();expect(screen.queryByText(/Objetivo:/)).toBeNull();expect(screen.queryByRole('button',{name:/semana/})).toBeNull();expect(screen.queryByRole('alert')).toBeNull();
 });
