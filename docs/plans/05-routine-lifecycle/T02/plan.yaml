@@ -1,0 +1,145 @@
+phases:
+- id: delete_confirm_contrast
+  goal: Make the Eliminar rutina confirm button legible and protect it with a regression
+    test
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/routines/routines.css
+  - tests/rtn-lifecycle.test.tsx
+  tests:
+  - tests/rtn-lifecycle.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_delete_confirm_button_text_is_legible_in_both_themes
+verification_parts:
+- case: RTN-010
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_detail_offers_the_actions_of_the_routine_state
+- case: RTN-011
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: duplicating_calls_the_api_and_opens_the_copy
+- case: RTN-013
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: an_archived_routine_error_is_shown_without_changes
+- case: RTN-014
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: deleting_calls_the_api_and_returns_to_the_list
+- case: RTN-017
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_detail_offers_the_actions_of_the_routine_state
+- case: RTN-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: archived_routines_have_their_own_view
+- case: RTN-019
+  mode: automated
+  description: Task contribution only; the case stays manual at delivery.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_delete_confirm_button_text_is_legible_in_both_themes
+regression:
+- RTN-010
+- RTN-011
+- RTN-013
+- RTN-014
+- RTN-017
+- RTN-018
+- RTN-019
+schema: 1
+repo: fitos-web
+task: T02
+proposal: 05-routine-lifecycle
+revision: 81a50ab70f1a5b7cadb382674efb832589e1cd43
+base: fe999de2af8b749a45f5ccfd45b83204172c8335
+agreement: 567a1206ddca45a331f095515cfd0c99aeace599d2e0c38a57cdda5d1be2dec0
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: Fix the unreadable delete-confirm button of the routine lifecycle
+  depends_on:
+  - T01
+  addresses:
+  - T01
+  cases:
+  - RTN-010
+  - RTN-011
+  - RTN-013
+  - RTN-014
+  - RTN-017
+  - RTN-018
+  - RTN-019
+review:
+  reason: 'Delivery v0.5.0 manual test of RTN-019 failed: in the delete dialog the
+    Eliminar rutina button has text colour equal to its background in light (#BA1A1A)
+    and dark (#FFB4AB) at 1280, 768 and 390 px; routines.css:23 (.routines .routine-actions
+    > button.routine-danger, specificity 0,3,1) overrides routines.css:24 (0,3,0).
+    No automated test covers it. Add T02 fitos-web addressing T01 to fix the CSS and
+    add a regression test; it covers every T01 web case so T01 stays an applicable
+    dependency.'
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T02
+    repo: fitos-web
+    reason: task added in review
+    source: derived
+  decisions:
+  - finding: fitos-backend-T01-F2ff3e2409e2242b7adf84f56fd717d20
+    decision: adapt
+state: planned
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 8484f275e88b2e6e32706a54d55f9b8728634d43
+    tested: 32820c118306ca72a946c7f0fa121000893cc00c
+independent_review: &id001
+  examined:
+  - new request.json
+  - diff of plan.yaml and plan.md against the previously reviewed versions
+  - the earlier code checks of fitos-web at fe999de
+  evidence:
+  - plan.yaml is byte-identical to the previously reviewed one, so phase, paths, test_links,
+    verification_parts, changes_data false and review_depends_on [] are unchanged.
+  - plan.md now quotes line 23 in full with both selectors (0,2,1) and (0,3,1) and
+    names the winning one for the confirm button, matching routines.css at base.
+  - plan.md now states that the border-color of the renamed line 24 equals line 23's,
+    so the border does not change; this matches the earlier jsdom run.
+  - plan.md differs from the earlier version only in those two sentences; contrast
+    stays 6.46:1 light and 9.69:1 dark.
+  conclusion: 'Both points are resolved and nothing new appeared; the plan covers
+    the reviewed scope. Not re-run: the jsdom script and the repo test suite.'
+  data_changes: []
+phase_reviews:
+  delete_confirm_contrast:
+    fingerprint: ac150f75171233f3feda95397e48454793fb254ce2e0b8c5f63f42a0a7572f23
+    review: *id001
+markdown_sha256: c194324a34178afa4153b238173b2e87780914c4e67e4773d4245d1417fbd367
+completed_phases: []
