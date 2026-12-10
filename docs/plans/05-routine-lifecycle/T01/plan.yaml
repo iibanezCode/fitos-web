@@ -194,3 +194,24 @@ regression:
 - SES-001
 - SES-002
 - SES-003
+repo: fitos-web
+task: T01
+proposal: 05-routine-lifecycle
+revision: 58d57a5fdea20feeed01cc1b65e01b4d7a5cb3b2
+base: b18a195260c9040136619d1d21050c460e2a5c97
+agreement: 3868dde91a2de0afed9fc5e354f216a115134a4909e8890cf1de2ff17c74347a
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Lifecycle actions in the routine detail and the archived view
+  cases:
+  - RTN-010
+  - RTN-011
+  - RTN-013
+  - RTN-014
+  - RTN-017
+  - RTN-018
+  - RTN-019
+review: {}
+state: draft
+dependencies: {}
