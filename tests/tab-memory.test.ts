@@ -2,7 +2,7 @@ import { StrictMode, createElement } from "react";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Shell } from "../app/shell/Shell";
-import { reset } from "../app/shell/tab-memory";
+import { remember, reset } from "../app/shell/tab-memory";
 
 const navigation = vi.hoisted(() => ({ pathname: "/app/entreno", push: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -169,4 +169,118 @@ test("the_scroll_restore_survives_a_rerender_with_the_same_href", () => {
   page.grow();
   page.flush();
   expect(page.scroll).toBe(120);
+});
+
+const DETAIL = "/app/progreso/detalle?periodo=semana";
+function guardedPage() {
+  reset();
+  remember("progreso", DETAIL, 120);
+  navigation.pathname = "/app/entreno";
+  window.history.replaceState({}, "", "/app/entreno?segmento=sesiones");
+  let scroll = 430, max = 0, now = 0, id = 0;
+  const frames = new Map<number, FrameRequestCallback>();
+  vi.spyOn(window, "scrollY", "get").mockImplementation(() => scroll);
+  const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation((_x, y) => { scroll = Math.min(Number(y), max); });
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => { frames.set(++id, callback); return id; });
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation((handle) => { frames.delete(handle); });
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  const mount = (strict = false) => {
+    const shell = createElement(Shell, null, "Contenido");
+    return render(strict ? createElement(StrictMode, null, shell) : shell);
+  };
+  const at = (href: string) => {
+    const url = new URL(href, window.location.origin);
+    navigation.pathname = url.pathname;
+    window.history.replaceState({}, "", url.pathname + url.search);
+  };
+  const tab = (name: string) => within(screen.getByRole("navigation", { name: "Navegación lateral" })).getByRole("link", { name });
+  const flush = (ms = 16) => { now += ms; const run = [...frames.values()]; frames.clear(); run.forEach((callback) => callback(now)); };
+  return { mount, at, tab, flush, frames, scrollTo, advance: (ms: number) => { now += ms; }, grow: () => { max = 10000; }, get scroll() { return scroll; } };
+}
+
+test("the_tab_scroll_is_restored_after_the_shell_remounts", () => {
+  const page = guardedPage();
+  const old = page.mount();
+  fireEvent.click(page.tab("Progreso"));
+  old.unmount();
+  page.at(DETAIL);
+  page.mount();
+  page.flush();
+  expect(page.scroll).toBe(0);
+  page.grow();
+  page.flush();
+  expect(page.scroll).toBe(120);
+  expect(page.frames.size).toBe(0);
+});
+
+test("the_remounted_shell_restores_under_strict_mode", () => {
+  const page = guardedPage();
+  const old = page.mount();
+  fireEvent.click(page.tab("Progreso"));
+  old.unmount();
+  page.at(DETAIL);
+  page.mount(true);
+  page.flush();
+  page.grow();
+  page.flush();
+  expect(page.scroll).toBe(120);
+});
+
+test("an_old_shell_cleanup_cannot_cancel_the_new_restore", () => {
+  const page = guardedPage();
+  const old = page.mount();
+  fireEvent.click(page.tab("Progreso"));
+  page.at(DETAIL);
+  const next = page.mount();
+  page.flush();
+  old.unmount();
+  page.grow();
+  page.flush();
+  expect(page.scroll).toBe(120);
+  next.unmount();
+});
+
+test("a_mount_at_another_href_discards_the_pending_scroll", () => {
+  const page = guardedPage();
+  const old = page.mount();
+  fireEvent.click(page.tab("Progreso"));
+  old.unmount();
+  page.at("/app/hoy");
+  const other = page.mount();
+  page.flush();
+  other.unmount();
+  page.at(DETAIL);
+  page.mount();
+  page.grow();
+  page.flush();
+  expect(page.frames.size).toBe(0);
+  expect(page.scrollTo).not.toHaveBeenCalled();
+});
+
+test("navigate_clears_a_stale_pending_scroll", () => {
+  const page = guardedPage();
+  const old = page.mount();
+  fireEvent.click(page.tab("Progreso"));
+  fireEvent.click(page.tab("Entreno"));
+  old.unmount();
+  page.at(DETAIL);
+  page.mount();
+  page.grow();
+  page.flush();
+  expect(page.scrollTo).not.toHaveBeenCalledWith(0, 120);
+  expect(page.frames.size).toBe(0);
+});
+
+test("an_expired_pending_scroll_is_ignored", () => {
+  const page = guardedPage();
+  const old = page.mount();
+  fireEvent.click(page.tab("Progreso"));
+  old.unmount();
+  page.advance(5001);
+  page.at(DETAIL);
+  page.mount();
+  page.grow();
+  page.flush();
+  expect(page.scrollTo).not.toHaveBeenCalled();
+  expect(page.frames.size).toBe(0);
 });
