@@ -26,7 +26,8 @@ phases:
     classname: tests/routines-api.test.ts
     name: the_routines_contract_is_vendored_at_the_proposal_revision
 - id: detail
-  goal: Lifecycle actions in the routine detail, delete confirmation and the 409 routine_archived handling
+  goal: Lifecycle actions in the routine detail, delete confirmation and the 409 routine_archived
+    handling
   review_depends_on:
   - client
   changes_data: false
@@ -93,7 +94,8 @@ phases:
     classname: tests/rtn-lifecycle.test.tsx
     name: the_archived_view_handles_empty_error_and_missing_states
 - id: concept
-  goal: Register the accepted lifecycle concept in the manifest and gate it with the design checks
+  goal: Register the accepted lifecycle concept in the manifest and gate it with the
+    design checks
   review_depends_on:
   - detail
   - archived-view
@@ -110,7 +112,8 @@ phases:
     classname: tests/design-gates.test.ts
     name: the_routine_lifecycle_screens_have_an_accepted_concept
 - id: layout
-  goal: Adapt the lifecycle screens to the accepted concept and check three widths and both themes
+  goal: Adapt the lifecycle screens to the accepted concept and check three widths
+    and both themes
   review_depends_on:
   - detail
   - archived-view
@@ -198,7 +201,7 @@ repo: fitos-web
 task: T01
 proposal: 05-routine-lifecycle
 revision: 58d57a5fdea20feeed01cc1b65e01b4d7a5cb3b2
-base: b18a195260c9040136619d1d21050c460e2a5c97
+base: 7f4a77ec4f71fbeb997fa8e5ddfbbf76ba38803e
 agreement: 3868dde91a2de0afed9fc5e354f216a115134a4909e8890cf1de2ff17c74347a
 task_definition:
   id: T01
