@@ -21,7 +21,7 @@ export function DaySummary({totals,target,remaining}:{totals:Totals|null;target:
   <Row label="Grasa" consumed={totals&&`${macro(totals.fat)} de ${macro(target.fat)} g`} rest={remaining?neutral(remaining.fat,macro,'g'):null}/>
   {(totals!==null&&totals.fiber!==null)||(remaining!==null&&remaining.fiber!==null)?<Row label="Fibra" consumed={totals!==null&&totals.fiber!==null?<>{macro(totals.fiber)} g{totals.fiber_partial&&<span className="nutrition-partial" aria-label="Fibra parcial: algunas entradas no incluyen fibra"> parcial</span>}</>:null} rest={remaining&&remaining.fiber!==null?neutral(remaining.fiber,macro,'g de fibra'):null}/>:null}
  </dl>;
- return <section className="nutrition-summary" aria-label="Resumen del día"><h2>Resumen del día</h2>
+ return <section className="nutrition-summary" aria-label="Resumen del día"><h2 className="nutrition-summary-title">Resumen del día</h2>
   <div className="nutrition-summary-line"><strong>{remaining?left(remaining.kcal,kcal,'kcal'):'Objetivo definido'}</strong><button type="button" aria-expanded={expanded} aria-controls="nutrition-summary-detail" onClick={()=>setExpanded(value=>!value)}>Ver detalle</button></div>
   {detail}
  </section>;
