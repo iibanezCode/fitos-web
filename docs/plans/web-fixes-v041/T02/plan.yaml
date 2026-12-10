@@ -7,7 +7,9 @@ phases:
   changes_data: false
   paths:
   - app/layout.tsx
+  - app/account/ProfileProvider.tsx
   - tests/design-gates.test.ts
+  - tests/preferences.test.tsx
   tests:
   - tests/design-gates.test.ts
   - tests/preferences.test.tsx
@@ -17,6 +19,10 @@ phases:
     suite: default
     classname: tests/design-gates.test.ts
     name: the_color_scheme_follows_the_system_preference
+  - repo: fitos-web
+    suite: default
+    classname: tests/preferences.test.tsx
+    name: clearing_profile_restores_system_scheme
   - repo: fitos-web
     suite: default
     classname: tests/rec-recipes.test.tsx
@@ -31,6 +37,10 @@ verification_parts:
     suite: default
     classname: tests/design-gates.test.ts
     name: the_color_scheme_follows_the_system_preference
+  - repo: fitos-web
+    suite: default
+    classname: tests/preferences.test.tsx
+    name: clearing_profile_restores_system_scheme
 - case: REC-021
   mode: automated
   description: Existing structural Recetas and editor checks remain passing under
@@ -78,5 +88,32 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F4547b4517e5149fdb5edc267842bcee8
     decision: resolved
-state: draft
+state: planned
 dependencies: {}
+independent_review: &id001
+  examined:
+  - Revised plan.yaml and plan.md, including the scheme phase and test links
+  - Proposal revision 971166d, NAV-011, REC-021, ACC-R03, and ACC-009
+  - Pinned fitos-web layout, theme tokens, ProfileProvider, logout flow, and existing
+    tests
+  evidence:
+  - The proposal requires public screens without an active saved theme to follow the
+    system scheme while preserving a signed-in member's saved choice.
+  - At web base d173fe9, the root layout forces light, and ProfileProvider adds light
+    on clear and unmount. Shell clears the profile before client-side navigation to
+    /login.
+  - The revised phase removes the root light class, clears both explicit theme classes
+    when the profile ceases to be active, and retains saved-theme application.
+  - Linked NAV-011 tests cover the root and token structure plus profile clearing;
+    the existing preference test guards ACC-009. REC-021 has a linked structural test
+    and remains subject to manual viewport and color review.
+  conclusion: The revised plan covers the reviewed T02 scope and resolves the prior
+    logout transition finding. Computed colors and viewport layout remain manual delivery
+    checks as declared.
+  data_changes: []
+phase_reviews:
+  scheme:
+    fingerprint: cdf58a9d2e26e5984fbd11c4f2698b9a67e4428aac1d7c548254d4a9f5e9b94f
+    review: *id001
+markdown_sha256: d49c8ea98683a6669e862ffe2978c0d9a52741a7eca4f83123726bbecba40955
+completed_phases: []
