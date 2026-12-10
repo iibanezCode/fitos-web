@@ -46,6 +46,7 @@ phases:
   - tests/routine-editor.test.tsx
   - tests/draft-start.test.tsx
   - tests/ses.test.ts
+  - tests/ai-actions.test.tsx
   test_links:
   - repo: fitos-web
     suite: default
@@ -91,7 +92,7 @@ phases:
   - repo: fitos-web
     suite: default
     classname: tests/rtn-lifecycle.test.tsx
-    name: the_archived_view_handles_empty_error_and_missing_states
+    name: the_archived_view_handles_empty_loading_error_and_expired_states
 - id: layout
   goal: Adapt the lifecycle screens to the accepted concept and add the concept entry to the static design gates
   review_depends_on:
