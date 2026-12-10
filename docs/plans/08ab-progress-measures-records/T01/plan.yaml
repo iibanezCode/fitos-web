@@ -197,7 +197,7 @@ repo: fitos-web
 task: T01
 proposal: 08ab-progress-measures-records
 revision: 9b7af3b10b436e46e187ac6b3f0e28d705520457
-base: fd31e13cfb3daf73e0c12253b8109a4e156a18b6
+base: 9bbc06de9f005b64f408fcfdab45ace0a36dc7f2
 agreement: 5f5890ccf97890b6c1c0638317fd33f4e21d959a2c9998fca648c2ddf1e31569
 task_definition:
   id: T01
@@ -215,72 +215,71 @@ task_definition:
   - BDY-017
   - NAV-016
 review: {}
-state: implementing
+state: planned
 dependencies: {}
 independent_review: &id001
   examined:
   - plan.yaml y plan.md inmutables de T01 (fases client, segments, cuerpo, sheet,
     design)
-  - casos BDY-001/004/005/012/013/014/015/016/017 y NAV-016 (show.py)
-  - 'propose.yaml: puntos y nombres JUnit; decisions.md (D02, D05, D06, D08, D11,
-    D12, D15)'
-  - contracts/progress-api.md sección Body measurements
-  - 'worktree fitos-web: contracts.lock, app/app/progreso/page.tsx, tests/design-gates.test.ts
-    (checkConcepts), tests/progress-api.test.ts, ProfileProvider/useUnits, app/history'
-  - resultados de verificación previos (verify-result y verify-result2) para confirmar
-    que sus hallazgos están resueltos
+  - casos BDY-001/004/005/012/013/014/015/016/017 y NAV-016 (show.py) y nombres JUnit
+    de propose.yaml
+  - contracts/progress-api.md seccion Body measurements y decisions.md (D02, D05,
+    D06, D08, D11, D12, D15)
+  - 'worktree fitos-web fusionado: contracts.lock, contracts/progress-api.md, app/app/progreso/page.tsx,
+    app/progress/*, tests/progress-api.test.ts, tests/design-gates.test.ts, tests/nav.test.ts,
+    diff 1abae3c..HEAD de T02'
   evidence:
-  - 'Nombres exactos classname tests/bdy.test.tsx: a_measurement_is_saved, a_measurement_can_be_edited,
-    a_measurement_can_be_deleted_after_confirming, weights_follow_the_member_s_unit,
-    progreso_offers_cuerpo_and_entreno, cuerpo_without_measurements_invites_the_first_weight
-    coinciden con propose.yaml; BDY-015/016/017 y NAV-016 son manuales en el propose
-    (tests: []) y el plan añade partes automatizadas propias con nombres snake_case
-    del título; NAV-016 cubre solo concept-cuerpo y el traspaso a T03 ([''cuerpo'',''entreno''])
-    está documentado.'
-  - 'Contrato: rutas GET/POST/PUT/DELETE /measurements y GET /progress/body, 409 {id},
-    422 con códigos required/range/decimals/too_long/future_date, 404, 204, ventana
-    de 90 días, latest por fecha, trend null, trend_window_days, waist_chart, delta_14d_kg
-    tipado, límites 20-500 kg, 30-300 cm, nota 200; todo cubierto en Phase client
-    y decisiones 2-9; la tendencia nunca se calcula en cliente.'
-  - 'review_depends_on: client [], cuerpo [client], segments [cuerpo], sheet [client,cuerpo],
-    design [cuerpo,sheet]; sin ciclos. client ya no lista tests/bdy.test.tsx en paths/tests
-    (hallazgo previo resuelto). Los paths compartidos Body.tsx, BodyHistory.tsx y
-    body.css los modifica sheet tras cuerpo, declarado. tests/bdy.test.tsx es un fichero
-    compartido por cuerpo, segments y sheet, pero cada fase enlaza solo sus nombres
-    y los tests de las demas fases dependen de codigo que esta en su cadena; aceptado
-    como en la ronda anterior.'
-  - 'Viabilidad: page.tsx actual es sincrono sin tests que lo importen; useUnits/useProfile
-    (null hasta cargar, manejado en la hoja), todayIn, ConfirmDelete y patron searchParams
-    de entreno existen; checkConcepts exige ids concept-NN, viewports 390/1280, 4
-    estados y sin hex, descritos en Phase design. contracts.lock de progress-api actual
-    9aa8f20/93e318f pasa a e9a8205/5d5754f; ningun test existente fija el hash antiguo
-    (grep en tests y app), por lo que el cambio no rompe regresion; el test nuevo
-    the_client_calls_the_measurement_routes comprueba revision y sha256.'
-  - 'Datos persistidos: ninguna fase escribe localStorage, cookies ni migraciones;
-    las mediciones solo persisten en backend por las rutas del contrato; changes_data
-    false es correcto. Inspeccion limitada a paths, texto del plan y codigo base,
-    no a la implementacion futura.'
-  conclusion: 'El plan cubre los 10 casos y el contrato Body measurements con nombres
-    de tests exactos, grafo de dependencias sin ciclos ni uso de codigo de fases no
-    declaradas, y sin cambios de datos persistidos sin declarar. Es viable y puede
-    cerrarse. Nota menor no bloqueante: plan.md dice que el test de contrato existente
-    se actualiza, pero el hash vive en el nuevo test the_client_calls_the_measurement_routes.'
+  - contracts.lock ya tiene progress-api.md en revision e9a82058be9ffd982cc8f31cb0157705c31c3c7d
+    y sha256 5d5754f9...1d4af; shasum de contracts/progress-api.md del worktree y
+    de fitos-docs coincide con ese hash. La fase client solo debe volver a copiar
+    el mismo fichero (no-op) y anadir el test the_client_calls_the_measurement_routes
+    que fija revision y hash; ningun test existente fija el hash antiguo.
+  - app/app/progreso/page.tsx sigue siendo la version original (h1 + WeekProgress),
+    no tocada por T02; app/progress/ no contiene aun body-*.ts, segment.ts, ProgressSegments,
+    Body, LineChart, BodyHistory, MeasurementSheet, body.css, por lo que no hay colisiones
+    de rutas. T02 solo anadio TargetReadout, TargetSheet, WeekSummary y modifico api.ts,
+    types.ts, format.ts, progress.css, que el plan no pretende tocar; WeekProgress
+    mantiene su h2 'Entreno' (usado por el test BDY-013). El plan no modifica ficheros
+    de T02; tests/progress-api.test.ts y tests/design-gates.test.ts siguen aceptando
+    tests nuevos anadidos (design-gates tiene checkConcepts con ids concept-NN, viewports
+    390/1280, 4 estados, sin hex; docs/design/concepts/08ab no existe aun, la fase
+    design lo crea).
+  - 'Nombres de test coinciden con propose.yaml para los casos automaticos de bdy.test.tsx
+    (a_measurement_is_saved, a_measurement_can_be_edited, a_measurement_can_be_deleted_after_confirming,
+    weights_follow_the_member_s_unit, progreso_offers_cuerpo_and_entreno, cuerpo_without_measurements_invites_the_first_weight);
+    BDY-015/016/017 y NAV-016 son manuales y el plan anade partes automatizadas propias
+    con nombres en snake_case del titulo. Contrato: rutas, 409 {id}, 422 con codigos
+    required/range/decimals/too_long/future_date, ventana 90 dias, latest por fecha,
+    trend null, trend_window_days, waist_chart, delta_14d_kg, limites 20-500 kg, 30-300
+    cm, nota 200 cubiertos; tendencia nunca calculada en cliente.'
+  - 'Grafo review_depends_on sin ciclos (client [], cuerpo [client], segments [cuerpo],
+    sheet [client,cuerpo], design [cuerpo,sheet]). Datos persistidos: ninguna fase
+    escribe almacenamiento local, cookies ni migraciones; changes_data false correcto
+    (inspeccion limitada a paths, texto del plan y codigo base).'
+  - 'Notas no bloqueantes: plan.md cita la base fd31e13 y dice que T02 hara el vendoring
+    del contrato, ahora ya integrado en 9bbc06d (el yaml tiene base correcta); tambien
+    dice que se actualiza el test de contrato existente, cuando el hash lo comprueba
+    el test nuevo. No afectan a la viabilidad.'
+  conclusion: El plan sigue cubriendo los 10 casos y el contrato Body measurements
+    con nombres de test exactos y rutas viables tras los cambios de T02; contracts.lock
+    y contracts/progress-api.md ya coinciden con e9a82058 / 5d5754f9. Sin cambios
+    de datos persistidos sin declarar. Puede cerrarse.
   data_changes: []
 phase_reviews:
   client:
-    fingerprint: 209e8b22d632593415d810283e009bb2f20d96f0a5345393108520a3bc16efb5
+    fingerprint: c38efe620051f79cd201b1f504aa8911d7831fd2d50ffa46cbace58cdbf12c5e
     review: *id001
   segments:
-    fingerprint: 507c2ea24d893aaf7941d3cf30728f819170c3d793c19b9b8ee4a172fe4fcbd7
+    fingerprint: 13e2cbe3011fa41a939d7a9d50dcc06719f40af799a8e05c735613d48f98a905
     review: *id001
   cuerpo:
-    fingerprint: b4a661fd7902c67d114fc54b5e0d88b4fd1d7811c3eb7fd6e4908612ea30faae
+    fingerprint: f3b25a2cecabda28f3101ab71c85f316bd2d047978d792ea6144a9945aa21356
     review: *id001
   sheet:
-    fingerprint: 3d5a8f10b933f4b2772f7a5414f5a8623cc5778d063f56a07a59ce33d6e90173
+    fingerprint: 69e7718780ca2224cc29c1ec82aa28ca58c420f340301e6cc31e2ef605b43be1
     review: *id001
   design:
-    fingerprint: d1cbcfc6019a96bcbd2201a617c05b5c3022759d54c5a2a7b7c20292ad27d7d7
+    fingerprint: cc8424b88991815e6b22bf58e682c413c537a6ecbb0b8ef2f99b95b66e61d252
     review: *id001
 markdown_sha256: 51d2072928822224d6e92fd52cfa55523cfa5120b9f7fa6c77340be0d21f21d7
 completed_phases: []
