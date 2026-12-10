@@ -3,6 +3,9 @@ import {progress,ProgressError} from '../app/progress/api';
 import {formatRange,formatTime,formatToday} from '../app/progress/format';
 import {hasHistory} from '../app/progress/history';
 import {history} from '../app/history/api';
+import {bodyApi,BodyError} from '../app/progress/body-api';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
 test('the_client_calls_the_progress_routes',async()=>{
  const fetcher=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({week_start:'2026-12-07',week_end:'2026-12-13',sessions:2,volume_kg:125}))).mockResolvedValueOnce(new Response(JSON.stringify([{id:'a',started_at:'2026-12-08T10:00:00Z',routine_name:'Fuerza',duration_s:90}])));vi.stubGlobal('fetch',fetcher);
@@ -42,4 +45,29 @@ test('the_client_rejects_malformed_training_and_target_bodies',async()=>{
  }
  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({sessions_per_week:3})));await expect(progress.target()).rejects.toMatchObject({code:'unexpected_error'});
  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({error:{code:'invalid_target'}}),{status:422}));await expect(progress.setTarget(0)).rejects.toMatchObject({code:'invalid_target',status:422});
+});
+
+test('the_client_calls_the_measurement_routes',async()=>{
+ const item={id:'a',date:'2026-12-09',weight_kg:78.4,waist_cm:84,note:'en ayunas'};
+ const summary={from:'2026-09-12',to:'2026-12-10',count:1,latest:{date:'2026-12-09',weight_kg:78.4,waist_cm:84},change_kg:null,trend:null,trend_window_days:null,waist_chart:false,delta_14d_kg:null};
+ const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify({items:[item]}))).mockResolvedValueOnce(new Response(JSON.stringify(summary))).mockResolvedValueOnce(new Response(JSON.stringify(item),{status:201})).mockResolvedValueOnce(new Response(JSON.stringify(item))).mockResolvedValueOnce(new Response(null,{status:204}));
+ expect(await bodyApi.list()).toEqual([item]);expect((await bodyApi.summary()).count).toBe(1);
+ const input={date:'2026-12-09',weight_kg:78.4,waist_cm:84,note:'en ayunas'};
+ await bodyApi.create(input);await bodyApi.update('a',input);await bodyApi.remove('a');
+ expect(fetcher.mock.calls.map(c=>[c[1].method||'GET',c[0]])).toEqual([['GET','/api/measurements'],['GET','/api/progress/body'],['POST','/api/measurements'],['PUT','/api/measurements/a'],['DELETE','/api/measurements/a']]);
+ expect(fetcher.mock.calls[2][1]).toMatchObject({credentials:'same-origin',body:JSON.stringify(input),headers:{'Content-Type':'application/json','X-CSRF-Token':''}});
+ expect(fetcher.mock.calls[0][1].headers).toBeUndefined();
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify({error:{code:'measurement_exists',id:'b'}}),{status:409}));
+ await expect(bodyApi.create(input)).rejects.toMatchObject({code:'measurement_exists',status:409,existingId:'b'});
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify({error:{code:'invalid_measurement',fields:[{field:'weight_kg',code:'range'},{field:'date',code:'future_date'}]}}),{status:422}));
+ await expect(bodyApi.update('a',input)).rejects.toMatchObject({code:'invalid_measurement',status:422,fields:[{field:'weight_kg',code:'range'},{field:'date',code:'future_date'}]});
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify({error:{code:'not_found'}}),{status:404}));await expect(bodyApi.remove('x')).rejects.toMatchObject({status:404});
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify({items:[{id:'a'}]})));await expect(bodyApi.list()).rejects.toBeInstanceOf(BodyError);
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify({...summary,trend_window_days:10})));await expect(bodyApi.summary()).rejects.toMatchObject({code:'unexpected_error'});
+ fetcher.mockRejectedValueOnce(new Error('offline'));await expect(bodyApi.summary()).rejects.toMatchObject({code:'network_error'});
+ const lock=readFileSync('contracts.lock','utf8');
+ expect(lock).toContain('revision: e9a82058be9ffd982cc8f31cb0157705c31c3c7d');
+ expect(createHash('sha256').update(readFileSync('contracts/progress-api.md')).digest('hex')).toBe('5d5754f942a654d72a2dd17ad2a0794b44c291ddd0c0615063526ef141a1d4af');
+ expect(lock).toContain('sha256: 5d5754f942a654d72a2dd17ad2a0794b44c291ddd0c0615063526ef141a1d4af');
 });

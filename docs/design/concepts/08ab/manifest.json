@@ -1,0 +1,3 @@
+[
+  {"id":"concept-01","screen":"cuerpo","file":"concept-01.html","viewports":[390,1280],"themes":["light","dark"],"states":["empty","loading","error","saved"],"copy":"es","deviations":["DESIGN.md: concepto pendiente de aceptación; su alta en generatedConcepts la hace fitos-docs cuando el usuario lo acepte (propose 08ab).","DESIGN.md: la hoja de alta y edición y la confirmación de borrado se dibujan dentro de este concepto (D08); en móvil la hoja se ancla abajo y en escritorio se centra.","DESIGN.md: el concepto del segmento Entreno se añade en T03 como concept-02 y este manifiesto se amplía entonces."]}
+]

@@ -73,6 +73,11 @@ function checkConcepts(root: string, screens: string[], states = ["empty", "load
 test("every_concept_meets_the_design_gates", () => checkConcepts("docs/design/concepts/01/", ["auth","onboarding","hoy","entreno","editor","logger","detalle","progreso","ajustes"]));
 test("the_nutrition_concepts_meet_the_design_gates", () => checkConcepts("docs/design/concepts/10a/", ["dia","anadir-alimento"]));
 test("the_target_screens_have_an_accepted_concept", () => checkConcepts("docs/design/concepts/10bc/", ["objetivo", "recetas"]));
+test("the_cuerpo_concept_meets_the_design_gates", () => {
+  checkConcepts("docs/design/concepts/08ab/", ["cuerpo"]);
+  const html = readFileSync("docs/design/concepts/08ab/concept-01.html", "utf8");
+  for (const copy of ["Registra tu primer peso", "Añadir peso", "Sin tendencia todavía", "Eliminar registro", 'role="dialog"', 'inputmode="decimal"', "Ver datos"]) expect(html).toContain(copy);
+});
 test("the_routine_lifecycle_screens_have_an_accepted_concept", () => checkConcepts("docs/design/concepts/05/", ["rutinas-ciclo-de-vida"]));
 test("the_recipe_screens_have_an_accepted_concept", () => {
   checkConcepts("docs/design/concepts/10bc/", ["objetivo", "recetas"]);

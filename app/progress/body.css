@@ -1,0 +1,49 @@
+.body{max-width:64rem;margin:var(--space-md) auto 0;color:var(--text-primary)}
+.body-header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-md);flex-wrap:wrap}
+.body-header h2,.body h3{margin:0}
+.body-card{margin:var(--space-md) 0;padding:var(--space-lg);border:1px solid var(--border-subtle);border-radius:var(--radius-xl);background:var(--surface-card)}
+.body-card h3{margin-bottom:var(--space-sm)}
+.body-muted{color:var(--text-secondary)}
+.body-hero-value{margin:0;font-family:var(--font-display);font-size:2.5rem;font-weight:700}
+.body-change{margin:var(--space-sm) 0 0}
+.body-empty{text-align:left}
+.body :is(button,.body-link){min-height:44px;padding:var(--space-sm) var(--space-md);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-card);color:var(--text-primary);font:inherit;cursor:pointer}
+.body button:disabled{opacity:.6;cursor:not-allowed}
+.body .body-primary,.body-dialog .body-primary{background:var(--action-primary);color:var(--on-action);border-color:transparent}
+.body :is(button,a):focus-visible,.body-dialog :is(button,input):focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+.body [role=alert]{color:var(--danger)}
+.body-chart{display:block;width:100%;height:auto;max-height:16rem;margin:var(--space-sm) 0}
+.body-chart-grid{stroke:var(--border-subtle);stroke-width:1}
+.body-chart-label{fill:var(--text-secondary);font-size:11px}
+.body-chart-point{fill:var(--text-tertiary)}
+.body-chart-trend{stroke:var(--action-primary);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.body-data summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--action-text)}
+.body-data table{width:100%;border-collapse:collapse}
+.body-data caption{text-align:left;color:var(--text-secondary);padding-bottom:var(--space-sm)}
+.body-data :is(th,td){padding:var(--space-sm);text-align:left;border-top:1px solid var(--border-subtle)}
+.body-history{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-sm)}
+.body-history li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-sm);padding:var(--space-md);border:1px solid var(--border-subtle);border-radius:var(--radius-lg)}
+.body-history-main{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-md)}
+.body-note{color:var(--text-secondary);overflow-wrap:anywhere}
+.body-history-actions{display:flex;gap:var(--space-sm)}
+.body-dialog{width:min(100% - 2rem,30rem);padding:var(--space-lg);border:1px solid var(--border-subtle);border-radius:var(--radius-xl);background:var(--surface-card);color:var(--text-primary)}
+.body-dialog::backdrop{background:rgba(0,0,0,.55)}
+.body-dialog form{display:grid;gap:var(--space-sm)}
+.body-dialog h2{margin:0 0 var(--space-sm)}
+.body-dialog input{min-height:44px;padding:var(--space-xs) var(--space-sm);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-card);color:var(--text-primary);font:inherit}
+.body-dialog [aria-invalid=true]{border-color:var(--danger)}
+.body-dialog button{min-height:44px;padding:var(--space-sm) var(--space-md);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-card);color:var(--text-primary);font:inherit;cursor:pointer}
+.body-dialog .body-danger{background:var(--danger);color:var(--surface-card);border-color:transparent}
+.body-dialog-actions{display:flex;gap:var(--space-sm);justify-content:flex-end;margin-top:var(--space-sm)}
+.body-field-error{color:var(--danger)}
+@media(max-width:767px){
+ .body-card{padding:var(--space-md)}
+ .body-data thead{display:none}
+ .body-data :is(table,tbody,tr,td){display:block}
+ .body-data tr{padding:var(--space-sm) 0;border-top:1px solid var(--border-subtle)}
+ .body-data td{border:0;padding:var(--space-xs) 0}
+ .body-data td::before{content:attr(data-label) ": ";color:var(--text-secondary)}
+ .body-history li{align-items:flex-start;flex-direction:column}
+ .body-dialog.body-sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;border-radius:var(--radius-xl) var(--radius-xl) 0 0}
+ .body-dialog-actions button{flex:1}
+}
