@@ -30,7 +30,7 @@ Locales de este plan (derivadas, ver suposiciones en el informe):
 5. Un 401 tras una acción (o en la vista de archivadas) reutiliza el manejo existente de sesión caducada: el mensaje «Tu sesión ha caducado» de `routineMessage`/`sessionMessage` en el aviso de error ya existente, sin enlace ni pantalla nuevos y sin cambiar nada. Un 404 durante cualquier acción muestra «Rutina no encontrada» con el enlace «Volver a rutinas» ya existente en el detalle; otros errores muestran el mensaje genérico de `routineMessage` y dejan el estado intacto (el concepto dibuja ese aviso con «Reintentar» y «Cerrar»). Una sola acción a la vez (`busy` + ref anti doble envío, como `StartRoutine`).
 6. El enlace «Rutinas archivadas» se muestra también con la lista vacía (puede haber archivadas) y no en los estados de carga y error.
 
-7. **RTN-010 y RTN-019 son solo manuales**, como en la propose: su cierre es la verificación manual de entrega (1280, 768 y 390 px, claro y oscuro). No tienen `verification_parts` ni test propio. Las acciones del detalle y la ausencia de menú en las tarjetas quedan cubiertas de paso por los tests de RTN-017 y RTN-018, que no se presentan como prueba de RTN-010.
+7. **RTN-010 y RTN-019 son solo manuales**, como en la propose: su cierre es la verificación manual de entrega (1280, 768 y 390 px, claro y oscuro). El helper exige que cada caso asignado tenga una parte de verificación automatizada de la tarea, así que `verification_parts` los incluye como aporte mínimo, enlazando tests ya existentes por otros motivos (`the_detail_offers_the_actions_of_the_routine_state` y `the_routine_lifecycle_screens_have_an_accepted_concept`); no se añade ningún test estructural propio ni se afirma que cierren el caso.
 8. **Copia del diálogo de eliminar y avisos: manda el concepto aceptado.** Diálogo `role="alertdialog"` (sobre el `<dialog>` modal) con título «¿Eliminar «<nombre>»?», descripción «La rutina se eliminará definitivamente y no podrás recuperarla. Las sesiones pasadas hechas con ella se conservan en tu historial.» y botones `Cancelar` y `Eliminar rutina`. El test de RTN-017 comprueba ese texto.
 9. **Aviso de copia:** tras duplicar se navega a `/app/entreno/rutinas/<id>?duplicada=1` y el detalle muestra «Rutina duplicada. Ahora estás viendo «<nombre>».» como aviso en línea, como dibuja el concepto; sin el parámetro no hay aviso.
 10. **Empezar con 409 `routine_archived` y borrador previo:** si el usuario eligió «Descartar y empezar» y `start` responde 409 `routine_archived`, el borrador ya está descartado; la hoja `DraftSheet` se cierra y el mensaje de la decisión 4 se muestra en el `role="alert"` de `StartRoutine`. Sin borrador previo, el mismo mensaje sin abrir la hoja.
@@ -86,7 +86,7 @@ Objetivo: fidelidad visual al concepto aceptado y puerta de diseño (apoya la ve
 
 ## Verificación de casos
 
-- RTN-010 y RTN-019: solo manuales (decisión 7); sin `verification_parts`. Se comprueban en la entrega con un miembro con rutinas activas y archivadas, en 1280, 768 y 390 px, en claro y oscuro.
+- RTN-010 y RTN-019: solo manuales (decisión 7); su parte automatizada es un aporte mínimo que no los cierra. Se comprueban en la entrega con un miembro con rutinas activas y archivadas, en 1280, 768 y 390 px, en claro y oscuro.
 - RTN-011: `duplicating_calls_the_api_and_opens_the_copy` (contrato `routines-api`; el lado backend lo cubre su propia tarea).
 - RTN-013: `an_archived_routine_error_is_shown_without_changes`.
 - RTN-014: `deleting_calls_the_api_and_returns_to_the_list`.

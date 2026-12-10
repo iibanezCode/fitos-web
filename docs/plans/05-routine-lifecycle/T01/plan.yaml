@@ -111,6 +111,14 @@ phases:
     classname: tests/design-gates.test.ts
     name: the_routine_lifecycle_screens_have_an_accepted_concept
 verification_parts:
+- case: RTN-010
+  mode: automated
+  description: Aporte mínimo de la tarea exigido por el helper; no cierra el caso, que es solo manual en la entrega.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_detail_offers_the_actions_of_the_routine_state
 - case: RTN-011
   mode: automated
   tests:
@@ -146,6 +154,14 @@ verification_parts:
     suite: default
     classname: tests/rtn-lifecycle.test.tsx
     name: archived_routines_have_their_own_view
+- case: RTN-019
+  mode: automated
+  description: Aporte mínimo de la tarea exigido por el helper (puertas del concepto aceptado); no cierra el caso, que es solo manual en la entrega.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_routine_lifecycle_screens_have_an_accepted_concept
 regression:
 - RTN-004
 - RTN-005
