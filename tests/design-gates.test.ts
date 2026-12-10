@@ -96,3 +96,15 @@ test("the_assistant_concept_meets_the_design_gates", () => {
   }
   dom.window.close();
 });
+
+test("the_color_scheme_follows_the_system_preference", () => {
+  const layout = readFileSync("app/layout.tsx", "utf8");
+  const root = layout.match(/<html[^>]*className=\{`([^`]*)`\}/)![1];
+  expect(root).toContain("${geist.variable}");
+  expect(root).toContain("${newsreader.variable}");
+  expect(root).not.toMatch(/\b(light|dark)\b/);
+  const tokens = readFileSync("app/design/tokens.css", "utf8");
+  expect(tokens).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\.light\)/);
+  expect(tokens).toMatch(/^\.dark \{/m);
+  expect(tokens).toMatch(/^\.light \{/m);
+});

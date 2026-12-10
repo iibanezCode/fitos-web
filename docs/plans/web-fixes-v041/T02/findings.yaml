@@ -1,0 +1,45 @@
+findings:
+- id: fitos-web-T02-F4547b4517e5149fdb5edc267842bcee8
+  summary: NAV-011 system-following behavior conflicts with the accepted saved theme
+    choice in ACC-R03 and ACC-009
+  evidence: The frozen NAV-R05 and NAV-011 require the signed-in shell to switch dark/light
+    with the system. The closed ACC-R03 and ACC-009 require a member-selected light/dark
+    theme to persist and apply on the next visit. At pinned web base d173fe9, app/layout.tsx
+    has a fixed light class and app/account/ProfileProvider.tsx applies the saved
+    profile.theme by toggling dark/light on documentElement, defaulting to light even
+    on clear; tests/preferences.test.tsx confirms the saved choice. Removing only
+    the root light class leaves signed-in members pinned to profile.theme. Removing
+    ProfileProvider theme application breaks ACC-009. The current profile type has
+    only light/dark, with no system or unset value. A scope decision is required before
+    a valid T02 plan can be closed.
+  repo: fitos-web
+  task: T02
+  source: d173fe964e1310aec617f3e14b4882664a984786
+  affected:
+  - - T02
+    - fitos-web
+  blocks: true
+  actor: Igor Ibañez
+- id: fitos-web-T02-Fa166f2439f1d437da0104647fd198639
+  summary: Existing tests/profile-provider.test.tsx assert the forced light class
+    on clear/unmount, which T02 intentionally removes; the file is outside the plan's
+    paths
+  evidence: 'With the planned edits applied (layout light class removed; ProfileProvider
+    theme() clears both classes without a profile), the full web suite on Node 24
+    gives 243 passed, 2 failed, both in tests/profile-provider.test.tsx: profile_survives_route_changes_and_theme_resets_on_unmount
+    (line 11, expects ''light'' after unmount) and clear_invalidates_pending_load_and_deduplicates_calls
+    (line 12, expects ''light'' after clear). Both encode the old default-to-light
+    behavior that plan decision 2 and NAV-R05 replace. The plan lists only app/layout.tsx,
+    app/account/ProfileProvider.tsx, tests/design-gates.test.ts and tests/preferences.test.tsx
+    as editable paths and states no regression in tests/profile-provider.test.tsx,
+    so updating those assertions (expect neither light nor dark) needs a plan/scope
+    amendment. New NAV-011 tests, preferences tests, rec-recipes and tsc pass.'
+  repo: fitos-web
+  task: T02
+  source: 843f2bda9d22db5c130d2d6b3e3f58b6a5d6e1e5
+  affected:
+  - - T02
+    - fitos-web
+  blocks: true
+  actor: Igor Ibañez
+  phase: scheme
