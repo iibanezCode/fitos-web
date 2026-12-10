@@ -1,4 +1,5 @@
 import type {Exercise, Routine, RoutineInput, RoutineSummary} from './types';
+export const ARCHIVED_MESSAGE='Esta rutina está archivada. Restáurala para editarla o empezarla.';
 export class RoutineError extends Error {constructor(public code:string, public status=0){super(code);}}
 async function call<T>(path:string,method='GET',data?:RoutineInput):Promise<T> {
  const headers:Record<string,string>={};
@@ -19,10 +20,15 @@ async function call<T>(path:string,method='GET',data?:RoutineInput):Promise<T> {
 function unwrap(body:Routine|{routine:Routine}|undefined):Routine {return body && 'routine' in body?body.routine:body as Routine || {name:'',exercises:[]};}
 export const routines={
  exercises:(q='')=>call<Exercise[]>('exercises?q='+encodeURIComponent(q)),
- list:()=>call<RoutineSummary[]>('routines'),
+ list:(archived=false)=>call<RoutineSummary[]>(archived?'routines?archived=true':'routines'),
  get:async(id:string)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id))),
  create:async(data:RoutineInput)=>unwrap(await call<Routine|{routine:Routine}>('routines','POST',data)),
  update:async(id:string,data:RoutineInput)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id),'PUT',data)),
+
+ duplicate:async(id:string)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id)+'/duplicate','POST')),
+ archive:async(id:string)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id)+'/archive','POST')),
+ restore:async(id:string)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id)+'/restore','POST')),
+ remove:(id:string)=>call<void>('routines/'+encodeURIComponent(id),'DELETE'),
 };
 export async function resolveNames(routine:Routine):Promise<Routine>{
  if(routine.exercises.every(item=>item.name))return routine;
@@ -33,6 +39,7 @@ export function routineMessage(error:unknown):string {
  if(error instanceof RoutineError){
   if(error.status===401)return 'Tu sesión ha caducado';
   if(error.status===404)return 'Rutina no encontrada';
+  if(error.code==='routine_archived')return ARCHIVED_MESSAGE;
   if(error.code==='csrf_failed')return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';
   if(error.status===422)return 'Revisa el nombre, los ejercicios y sus objetivos.';
   if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';

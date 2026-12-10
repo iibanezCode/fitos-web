@@ -22,6 +22,6 @@ test('the_editor_saves_the_exercises_in_order',async()=>{
  fireEvent.click(screen.getByRole('button',{name:'Continuar a revisar'}));fireEvent.click(screen.getByRole('button',{name:'Guardar rutina'}));
  await waitFor(()=>expect(create).toHaveBeenCalledWith({name:'Fuerza',notes:'',exercises:[{exercise_id:'a',target_sets:3,target_reps:8,notes:''},{exercise_id:'c',target_sets:4,target_reps:10,notes:'Controlado'}]}));expect(await screen.findByText('Rutina guardada · 2 ejercicios')).toBeTruthy();
 });
-test('only_editar_is_offered_on_a_routine',async()=>{
- vi.spyOn(routines,'get').mockResolvedValue({id:'r',name:'Fuerza',exercises:[{exercise_id:'a',name:'Press banca',target_sets:3,target_reps:8}]});render(React.createElement(RoutineDetail,{id:'r'}));const link=await screen.findByRole('link',{name:'Editar'});expect(link.getAttribute('href')).toBe('/app/entreno/rutinas/r/editar');expect(screen.getAllByRole('link')).toHaveLength(1);expect(screen.getByRole('button',{name:'Empezar rutina Fuerza'})).toBeTruthy();expect(screen.queryByRole('button',{name:/duplicar|archivar|eliminar/i})).toBeNull();
+test('the_detail_offers_editar_empezar_and_the_lifecycle_actions',async()=>{
+ vi.spyOn(routines,'get').mockResolvedValue({id:'r',name:'Fuerza',exercises:[{exercise_id:'a',name:'Press banca',target_sets:3,target_reps:8}]});render(React.createElement(RoutineDetail,{id:'r'}));const link=await screen.findByRole('link',{name:'Editar'});expect(link.getAttribute('href')).toBe('/app/entreno/rutinas/r/editar');expect(screen.getByRole('button',{name:'Empezar rutina Fuerza'})).toBeTruthy();for(const name of ['Duplicar','Archivar','Eliminar'])expect(screen.getByRole('button',{name})).toBeTruthy();
 });

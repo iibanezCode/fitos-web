@@ -1,0 +1,353 @@
+schema: 1
+phases:
+- id: client
+  goal: Vendor the lifecycle contracts and extend the routines client and messages
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/routines-api.md
+  - contracts/session-api.md
+  - contracts.lock
+  - app/routines/types.ts
+  - app/routines/api.ts
+  - app/sessions/api.ts
+  - tests/routines-api.test.ts
+  - tests/session-api.test.ts
+  tests:
+  - tests/routines-api.test.ts
+  - tests/session-api.test.ts
+  - tests/routine-editor.test.tsx
+  - tests/routine-a11y.test.tsx
+  - tests/session-logger.test.tsx
+  - tests/session-conflict.test.tsx
+  - tests/routine-list.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/ses.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/routines-api.test.ts
+    name: routine_lifecycle_calls_use_the_contract_routes_with_csrf
+  - repo: fitos-web
+    suite: default
+    classname: tests/routines-api.test.ts
+    name: the_routines_contract_is_vendored_at_the_proposal_revision
+- id: detail
+  goal: Lifecycle actions in the routine detail, delete confirmation and the 409 routine_archived
+    handling
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/app/entreno/rutinas/[id]/page.tsx
+  - app/routines/RoutineDetail.tsx
+  - app/routines/RoutineDeleteDialog.tsx
+  - app/routines/RoutineEditor.tsx
+  - app/routines/routines.css
+  - app/sessions/StartRoutine.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/rtn.test.ts
+  tests:
+  - tests/rtn-lifecycle.test.tsx
+  - tests/rtn.test.ts
+  - tests/routine-list.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/ses.test.ts
+  - tests/ai-actions.test.tsx
+  - tests/routine-a11y.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_detail_offers_the_actions_of_the_routine_state
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: archiving_and_restoring_switch_the_detail_state
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: duplicating_calls_the_api_and_opens_the_copy
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: deleting_calls_the_api_and_returns_to_the_list
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: an_archived_routine_error_is_shown_without_changes
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_detail_page_reads_the_duplicated_notice_from_the_url
+- id: archived-view
+  goal: Rutinas archivadas link at the end of the list and the separate archived view
+  review_depends_on:
+  - client
+  - detail
+  changes_data: false
+  paths:
+  - app/routines/RoutineList.tsx
+  - app/routines/ArchivedRoutines.tsx
+  - app/routines/routines.css
+  - app/app/entreno/rutinas/archivadas/page.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/routine-list.test.tsx
+  tests:
+  - tests/rtn-lifecycle.test.tsx
+  - tests/routine-list.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: archived_routines_have_their_own_view
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_archived_view_handles_empty_loading_error_and_expired_states
+- id: layout
+  goal: Adapt the lifecycle screens to the accepted concept and add the concept entry
+    to the static design gates
+  review_depends_on:
+  - detail
+  - archived-view
+  changes_data: false
+  paths:
+  - app/routines/routines.css
+  - app/routines/RoutineDetail.tsx
+  - app/routines/RoutineDeleteDialog.tsx
+  - app/routines/ArchivedRoutines.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/design-gates.test.ts
+  tests:
+  - tests/rtn-lifecycle.test.tsx
+  - tests/design-gates.test.ts
+  - tests/rtn.test.ts
+  - tests/routine-list.test.tsx
+  - tests/routine-a11y.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_routine_lifecycle_screens_have_an_accepted_concept
+verification_parts:
+- case: RTN-010
+  mode: automated
+  description: Aporte mínimo de la tarea exigido por el helper; no cierra el caso,
+    que es solo manual en la entrega.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_detail_offers_the_actions_of_the_routine_state
+- case: RTN-011
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: duplicating_calls_the_api_and_opens_the_copy
+- case: RTN-013
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: an_archived_routine_error_is_shown_without_changes
+- case: RTN-014
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: deleting_calls_the_api_and_returns_to_the_list
+- case: RTN-017
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_detail_offers_the_actions_of_the_routine_state
+- case: RTN-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: archived_routines_have_their_own_view
+- case: RTN-019
+  mode: automated
+  description: Aporte mínimo de la tarea exigido por el helper (puertas del concepto
+    aceptado); no cierra el caso, que es solo manual en la entrega.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_routine_lifecycle_screens_have_an_accepted_concept
+regression:
+- RTN-004
+- RTN-005
+- RTN-009
+- SES-001
+- SES-002
+- SES-003
+repo: fitos-web
+task: T01
+proposal: 05-routine-lifecycle
+revision: 58d57a5fdea20feeed01cc1b65e01b4d7a5cb3b2
+base: 7f4a77ec4f71fbeb997fa8e5ddfbbf76ba38803e
+agreement: 3868dde91a2de0afed9fc5e354f216a115134a4909e8890cf1de2ff17c74347a
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Lifecycle actions in the routine detail and the archived view
+  cases:
+  - RTN-010
+  - RTN-011
+  - RTN-013
+  - RTN-014
+  - RTN-017
+  - RTN-018
+  - RTN-019
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md (sha256 de la solicitud)
+  - propose.yaml y delta_RTN.md de 05-routine-lifecycle en fitos-docs 58d57a5
+  - routines-api.md y session-api.md en 9835081 con diff contra b8d757e
+  - 'fitos-web 7f4a77e: app/routines, app/sessions, app/app/entreno, shell, contracts.lock,
+    tests y concepto docs/design/concepts/05'
+  - review_depends_on de las 4 fases
+  - test_links y verification_parts frente a los puntos de la propose
+  evidence:
+  - sha256 de ambos contratos coinciden con la propose y el plan; el diff solo contiene
+    el ciclo de vida
+  - nombres y classname de RTN-011/013/014/017/018 coinciden con la propose; RTN-010
+    y RTN-019 enlazan los dos tests acordados con Igor
+  - afirmaciones sobre el código verificadas (api.ts, StartRoutine, routineMessage/sessionMessage,
+    routines.css, tabForPath, design-gates, contracts.lock)
+  - manifiesto del concepto compatible con checkConcepts y la entrada del plan pasaría
+  - regresión de consumidores cubierta por la lista de tests de client y detail; el
+    rename de only_editar_is_offered_on_a_routine está previsto
+  - review_depends_on acíclico; changes_data false; sin localStorage, cookies ni IndexedDB
+  conclusion: Las decisiones 1-16 no se contradicen entre sí ni con las fases; contratos
+    y errores 409, 404 y 401 cubiertos; nada bloquea implementar o verificar.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: e706c71ae3d76745fa7b4549bb3dcf934e325fdb18e03df209744dff0ca8257e
+    review: *id001
+  detail:
+    fingerprint: a0417f9b02ad5d560acfe24f9f75e24fec0f9423649baa147a19680ee6f50273
+    review: *id001
+  archived-view:
+    fingerprint: f6e837e2e5d3b817eb88e87327d84c048ee8e0b5f5d98c5bba6b392c0cb5a82f
+    review: *id001
+  layout:
+    fingerprint: 5d0cf5122028b8e496ade992e520e0f7f17a31ed8a17a105ddd501a0b8405904
+    review: *id001
+markdown_sha256: af7c2e3f1c5603b842b6a6f535e9679344c894c684d48cf3488d6627157b8ae9
+completed_phases:
+- client
+- detail
+- archived-view
+- layout
+plan_check:
+  tested: 32820c118306ca72a946c7f0fa121000893cc00c
+  markdown_sha256: af7c2e3f1c5603b842b6a6f535e9679344c894c684d48cf3488d6627157b8ae9
+  review:
+    examined:
+    - plan.md revisado (sha256 af7c2e3f…) y sus fases client, detail, archived-view
+      y layout
+    - diff 7f4a77e..32820c1 en fitos-web (api.ts, types.ts, sessions/api.ts, StartRoutine,
+      RoutineDetail, RoutineDeleteDialog, RoutineEditor, RoutineList, ArchivedRoutines,
+      páginas, routines.css, contratos, contracts.lock y tests)
+    - informe junit del intento de suite eca8e6bc13f14df7 (270 tests, 0 fallos, 0
+      errores, 0 omitidos)
+    - contratos vendorizados routines-api y session-api frente a los sha256 de la
+      propose
+    evidence:
+    - los 11 tests enlazados en test_links existen con classname y nombre exactos
+      y pasan en el junit
+    - 'client: contratos y contracts.lock a 9835081 con sha256 comprobados por el
+      test de vendorizado; list(archived), duplicate, archive, restore y remove con
+      CSRF y escape del id; routineMessage y sessionMessage conocen routine_archived;
+      el 409 routine_archived no se confunde con draft_exists'
+    - 'detail: acciones por estado (activa: Empezar, Editar, Duplicar, Archivar, Eliminar;
+      archivada: Restaurar, Duplicar, Eliminar), archivar sin confirmación, diálogo
+      alertdialog de eliminar con el texto del concepto y trampa de foco, avisos de
+      error con Reintentar solo en fallos reintentables, aviso ?duplicada=1 leído
+      en la página servidor, editor bloqueado con rutina archivada y 409 en guardar,
+      StartRoutine cierra la hoja en la decisión 10'
+    - 'archived-view: enlace «Rutinas archivadas» tras la lista y con la lista vacía,
+      no en carga ni error; vista /app/entreno/rutinas/archivadas con carga, vacío,
+      error y sesión caducada, sin Empezar ni menú'
+    - 'layout: estilos solo con tokens, acciones con envoltura y 44 px, insignia,
+      avisos en línea y diálogo contenido; entrada de checkConcepts para docs/design/concepts/05
+      en design-gates'
+    - tests existentes de regresión (rtn, ses, ai-actions, routine-list, routine-editor,
+      routine-a11y, session-logger, session-conflict, draft-start, shell, design-gates)
+      pasan en la suite completa; el renombrado de only_editar_is_offered_on_a_routine
+      está hecho; tsc --noEmit limpio
+    conclusion: 'Las cuatro fases están implementadas y cubiertas por los tests del
+      plan; sin trabajo pendiente en el alcance de la tarea. RTN-010 y RTN-019 solo
+      aportan el mínimo acordado y siguen requiriendo la verificación manual de entrega
+      (1280, 768 y 390 px, claro y oscuro); la fidelidad visual al concepto no está
+      probada automáticamente. Desviación menor: el diálogo de eliminar se cierra
+      al confirmar y el estado ocupado se muestra en los botones del detalle, no dentro
+      del diálogo.'
+    data_changes: []
+tested: 32820c118306ca72a946c7f0fa121000893cc00c
+configuration_specs_sha: 46621ede1cfbbac4c0d3668916a3e662a2a10513
+local_attempts:
+- attempt: eca8e6bc13f14df7
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 32820c118306ca72a946c7f0fa121000893cc00c
+    contracts:
+      contracts:
+        routines-api:
+          path: routines-api.md
+          revision: 9835081ab548561fa87078dcec6f3a7a4dd115ea
+          sha256: a85c1340d6694a7626ae08b19b527c3d950cd5f3534b6f3c33e8f0bbcaddc973
+      points:
+        RTN-010/task-part: 4f4900bcd30577b12488dbf3c115eb4cb6c5d8be36cd14036891bb6a2497fe26
+        RTN-011/task-part: 71601fd1d5f5b32a76ce3c39d39318608ce94c6753226aff235def3b899273b1
+        RTN-013/task-part: 058af1b14c10a562f4fbdad3a32846d6353d6ef1fb9df4147e44fc0545fc9ff8
+        RTN-014/task-part: bf35194568d0445aa3dcdb4b237484c2d33c995a4854a3141db7b280c32aabbc
+        RTN-017/task-part: 89a56363689d2b781c7d9df16d7bb31db7d16791b627f3485de770f4e25ce2db
+        RTN-018/task-part: a554fcb99d0392fa62acdf34100a12adf0d54e55d25d5937b4ba0a920c0d7a62
+        RTN-019/task-part: ee9c7ad7d3ae79221c4bfdea64c8798accd475f55f174dfcfa102d6a677c54f7
+        TASK/phase-client: 3705b310f81534eb998cbcde1ca8135ea81e9795ac777e375abf394a9a1a9ab2
+        TASK/phase-detail: b940e45cac46ee775470178c9cac83e4fa7de6c475269c92f4ba5ab64cf87eb0
+        TASK/phase-archived-view: 24a06bc07ae4398ed204fa536e643b6747698d75f97d44b2895e2b92eed65461
+        TASK/phase-layout: 89f5e54fc719564a3560ceacbc6e561840d09bceb946d81b0f9e58ecc468f9ce
+    environment: {}
+  reports:
+    junit-0.xml: 8cca6e01d09cbfb0e440ca44ba1b76aee2b487937c4698e6ef012ba224fcf945
+  log: 1d1102bfb6fa955482a45d03cee0ab7a09577cc7e7ef4c52a9595c565e3ea556
+  specs_sha: 46621ede1cfbbac4c0d3668916a3e662a2a10513
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-05-routine-lifecycle-T01-fitos-web/4a1f084713e535ac36aa43a478c3da354c0473b5c843779e3b060e05434c3ae8/eca8e6bc13f14df7
