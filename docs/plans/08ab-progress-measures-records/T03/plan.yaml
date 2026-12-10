@@ -202,7 +202,7 @@ task_definition:
   - NAV-015
   - NAV-016
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T01:
     repo: fitos-web
@@ -240,4 +240,98 @@ phase_reviews:
     fingerprint: 0c71e0e511c55283be2e4b0bc23bb77d80a7c31cfa798d4c83e99ea437950828
     review: *id001
 markdown_sha256: 0fe6d0ab8515e93aaf9d0451cde39e784f73c4483a4606f175b22684b4038d67
-completed_phases: []
+completed_phases:
+- client
+- entreno-segment
+- finish-records
+- hoy-weight
+- concept
+plan_check:
+  tested: c10b05dc6cdfab71500c341235637baa5ce1901e
+  markdown_sha256: 0fe6d0ab8515e93aaf9d0451cde39e784f73c4483a4606f175b22684b4038d67
+  review:
+    examined:
+    - plan.md revisado (5 fases)
+    - changed_paths del commit probado c10b05d y su diff
+    - 'suite default: junit-0.xml (58 ficheros, 300 tests pasan en la ejecucion local,
+      mas next build con exit 0)'
+    evidence:
+    - 'client: contracts/session-api.md y contracts.lock en e9a8205 (sha 4e6d...),
+      routines-api.test.ts actualizado, progress.records/exercises/exercise/volume
+      con validadores y test the_training_progress_clients_validate_records_exercises_and_volume;
+      FinishResult.summary.new_records opcional. No se amplio session-api.test.ts
+      (ruta permitida, no requerida): la conservacion de new_records en finish queda
+      cubierta por finishing_reports_the_records_it_beats'
+    - 'entreno-segment: Records, ExerciseProgression, WeeklyVolume, BarChart, DataTable,
+      training-format.ts, training.css, WeekProgress con TargetReadout de solo lectura
+      y page.tsx; tests the_entreno_segment_shows_records_progression_and_volume,
+      a_chart_without_enough_data_explains_itself, the_entreno_blocks_fail_and_retry_on_their_own,
+      entreno_in_progreso_works_at_three_widths (guarda estructural sobre CSS), progreso_shows_the_weekly_entreno_segment
+      ampliado; his.test.ts y bdy.test.tsx ajustados'
+    - 'finish-records: SessionLogger lista Récords batidos desde new_records; test
+      finishing_reports_the_records_it_beats (lista con una entrada, sin ejercicio
+      de primera vez, sin seccion con lista vacia); ses.test.ts con new_records: [].
+      session-conflict.test.tsx no requirio cambios'
+    - 'hoy-weight: Hoy consume bodyApi.summary y pinta ultimo peso, cambio de 14 dias
+      o ''Sin tendencia todavia'', cintura solo si existe, ''Sin mediciones'' y ''No
+      disponible'' si falla; sin sparkline; tests hoy_shows_the_latest_weight_and_its_change
+      y hoy_without_measurements_says_so; hoy.test.tsx mockea bodyApi. hoy.css no
+      necesito cambios'
+    - 'concept: concept-02.html con vacio/carga/error/guardado, hoja de objetivo,
+      tiles de Hoy y resumen de fin; manifest.json con concept-02; design-gates.test.ts
+      comprueba [''cuerpo'',''entreno''] y la copy de ambos'
+    conclusion: 'Las cinco fases estan implementadas y cada test enlazado existe con
+      el nombre exacto del plan. Pendiente para deliver, fuera de esta tarea: validacion
+      manual de TRP-018, TRP-020, HIS-012 y aceptacion del concepto por el usuario.
+      Limite: autoevaluacion del implementador; no se ha visto la pantalla renderizada
+      en navegador.'
+    data_changes: []
+tested: c10b05dc6cdfab71500c341235637baa5ce1901e
+configuration_specs_sha: 8ecbeba49ebb2bdb59789fe3ff55143bd6e33802
+local_attempts:
+- attempt: 33579d5a14ab40ba
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: c10b05dc6cdfab71500c341235637baa5ce1901e
+    contracts:
+      contracts: {}
+      points:
+        TRP-014/task-part: 0b3d13176d6b2d82fcce458b55246050ca6e7b4ccdfe94c017aa31f1b9382a99
+        TRP-018/task-part: d83bdbe4080547ca692bb9846df9a528fd00537929f1bc6f90962285ff6a8d48
+        TRP-019/task-part: 5b68debc8f4d7c9cbc313d6334ed22d0c337e79bf418cf4a1c33d1a88a6bfc94
+        TRP-020/task-part: 8f9b6a60ed0d41326eb2900921cac724d163c428d94165184afa8dc5384051dc
+        HIS-012/task-part: 8b5d6754e15e66f647e886d8f38c830cc6c0114992de41e0900d3ede6d7809de
+        NAV-014/task-part: 24804b8b233f660fc373790cc0e7c7b92a96ad11234513dbcaac031f21862d67
+        NAV-015/task-part: 69c505819ac62a891f9e78ff64b817ac33b23696ea6bce30fc713fac9eaa3895
+        NAV-016/task-part: 5232443eb1cb542f8dce1949a1ec4bfd53c7ee823dbbcf1acddf2c723a8a52b4
+        TASK/phase-client: 8fb0fa23df15057df74b67614c824faaf9667abda55b1a8670aaa4671716fe95
+        TASK/phase-entreno-segment: dce1bc5c5e040d61f11862e7d80ed489ddd533f5f05291acfe252faf4500a66c
+        TASK/phase-finish-records: 1acc8c58b1a8a0958cd5e739500a83f843865e3da22e2986e5508f5d16f02ad5
+        TASK/phase-hoy-weight: 1bf309216e6b3a2e02b3903ee3d176d53c8eff81f18110098c72d6bdc40d909c
+        TASK/phase-concept: 3412a688b4e6d045ae91799082b2c24159d86a108f3517969a4266dbb47fb262
+    environment: {}
+  reports:
+    junit-0.xml: 116e510a6e386b83f6810e67627c599e1289c59067de9f21fcb5610d3da6998b
+  log: c90b79da56648881cd0f07a78a5be77cecc82e67627b52cbb57542378f6ff336
+  specs_sha: 8ecbeba49ebb2bdb59789fe3ff55143bd6e33802
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-08ab-progress-measures-records-T03-fitos-web/18df34cfe587cb34dd497eea37f890f25237c9512f6fb90d98fae01a58730e56/33579d5a14ab40ba
