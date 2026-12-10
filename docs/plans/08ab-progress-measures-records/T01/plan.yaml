@@ -215,7 +215,7 @@ task_definition:
   - BDY-017
   - NAV-016
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -282,4 +282,95 @@ phase_reviews:
     fingerprint: cc8424b88991815e6b22bf58e682c413c537a6ecbb0b8ef2f99b95b66e61d252
     review: *id001
 markdown_sha256: 51d2072928822224d6e92fd52cfa55523cfa5120b9f7fa6c77340be0d21f21d7
-completed_phases: []
+completed_phases:
+- client
+- segments
+- cuerpo
+- sheet
+- design
+plan_check:
+  tested: 811b600d30999a72dc85f47c08e74ab3c6089a0f
+  markdown_sha256: 51d2072928822224d6e92fd52cfa55523cfa5120b9f7fa6c77340be0d21f21d7
+  review:
+    examined:
+    - plan.md reviewed artifact
+    - tested commit 811b600 changed paths
+    - app/progress/{body-api,body-types,body-format,Body,BodyHistory,LineChart,MeasurementSheet,ConfirmMeasurementDelete,ProgressSegments,segment}
+    - app/app/progreso/page.tsx
+    - docs/design/concepts/08ab concept and manifest
+    - tests/bdy.test.tsx, tests/progress-api.test.ts, tests/design-gates.test.ts
+    - JUnit of suite attempt 0fd129f9bcbe4c9c
+    evidence:
+    - 'Phase client: bodyApi covers GET/POST/PUT/DELETE /measurements and GET /progress/body
+      with strict validators, CSRF and 409/422/404 mapping; contract and lock at e9a82058
+      / 5d5754f9; test the_client_calls_the_measurement_routes passes.'
+    - 'Phase segments: page.tsx reads searchParams, ProgressSegments links ?segmento=cuerpo|entreno,
+      Entreno mounts WeekProgress unchanged; progreso_offers_cuerpo_and_entreno passes.'
+    - 'Phase cuerpo: hero, SVG LineChart with text summary and Ver datos table, waist
+      chart gated by waist_chart, history, empty/loading/error states; the three cuerpo
+      tests pass; body.css stacks tables under 768px.'
+    - 'Phase sheet: dialog sheet with inputmode decimal, today default via todayIn(timezone),
+      max=today, kg/lb conversion rounded to one decimal, 409/422 handling, confirmed
+      delete; save, edit, delete, units and sheet tests pass.'
+    - 'Phase design: concept-01 and manifest with four states, 390/1280, light/dark;
+      the_cuerpo_concept_meets_the_design_gates passes.'
+    - 'Full suite: all web tests pass and typecheck is clean.'
+    conclusion: All five phases are implemented with their frozen tests. Manual visual
+      checks at 390/768/1280 px and the user acceptance of the Cuerpo concept remain
+      for delivery; the concept is not registered in DESIGN.md.
+    data_changes: []
+tested: 811b600d30999a72dc85f47c08e74ab3c6089a0f
+configuration_specs_sha: 8ecbeba49ebb2bdb59789fe3ff55143bd6e33802
+local_attempts:
+- attempt: 0fd129f9bcbe4c9c
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 811b600d30999a72dc85f47c08e74ab3c6089a0f
+    contracts:
+      contracts:
+        progress-api:
+          path: progress-api.md
+          revision: e9a82058be9ffd982cc8f31cb0157705c31c3c7d
+          sha256: 5d5754f942a654d72a2dd17ad2a0794b44c291ddd0c0615063526ef141a1d4af
+      points:
+        BDY-001/task-part: c721e3b563a65979ad765b9cf82226889392a4da56ec0e91b747af90e3f7a032
+        BDY-004/task-part: 59e70f8711dc118fae49176ccb03da22eda353a1b0e1584bcb9b950f500b53f5
+        BDY-005/task-part: c61d8151949568224ce8adc6d78650755dcbbbd4b9c4e3c2152f9fbe020114e8
+        BDY-012/task-part: f0c1faf483430410d0eb0dff2d776ace3ff3cfe39d6a452c7cc7b4458eb28666
+        BDY-013/task-part: 7a7fbaa3e4383f8f6eabe21e3db9cef08f4c52d024be04bf8044c883e5073382
+        BDY-014/task-part: c2292ce3b83c03c9ebe74378930427d2b3d50b381fa151dcdb2d4af06a2058d6
+        BDY-015/task-part: e87056ceaa35dab71afe424a7070ef0b84acaaee135f73c4856be0d58f5cd577
+        BDY-016/task-part: 6e3440b731b801b6e505216a38e8171e963a53f39c0f3a8fd996704ab9adf0c4
+        BDY-017/task-part: 16253e41a82a527e44878ef5e1fdd0690ad64e872b7e757013ee32db986e3bf5
+        NAV-016/task-part: 77816c48b2e4e53678661485992b3c8534f0e09d442d0dbee8f15f5f54d82dbf
+        TASK/phase-client: e8f4317c1e9965e18b2445e674f564575d727e3d464987beb97c2ffdad8ea769
+        TASK/phase-segments: e1761da9546911c85370d79a996162d3fe6d8e1138553e6b7db2467fe4ea0971
+        TASK/phase-cuerpo: b3e9b5e580a2259b3c61426a41b184eba74503c92ad2bc42dff709a04b9d8e30
+        TASK/phase-sheet: 85f1182d75bd2b0b12afb79cbe9889db4455ca6f30b695ba9201826c23f999b0
+        TASK/phase-design: 3872ff41979ec035df06422774446e4cced8f71dc27394f3eacdf7a3db28fd89
+    environment: {}
+  reports:
+    junit-0.xml: b98aa186f89811ee08a104e00579c96b6246f17770c8087f05f2b54663bd4c47
+  log: 9f1818a5efcc984b64591d4dd939af95f1ab987ca157825edf4a0189d9166493
+  specs_sha: 8ecbeba49ebb2bdb59789fe3ff55143bd6e33802
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-08ab-progress-measures-records-T01-fitos-web/791e17b0921ce04bfaae723fce4f034ea998deff83d18b5a23d846a285966fd2/0fd129f9bcbe4c9c
