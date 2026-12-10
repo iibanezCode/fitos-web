@@ -31,6 +31,7 @@ phases:
   - client
   changes_data: false
   paths:
+  - app/app/entreno/rutinas/[id]/page.tsx
   - app/routines/RoutineDetail.tsx
   - app/routines/RoutineDeleteDialog.tsx
   - app/routines/RoutineEditor.tsx
@@ -92,7 +93,7 @@ phases:
     classname: tests/rtn-lifecycle.test.tsx
     name: the_archived_view_handles_empty_error_and_missing_states
 - id: layout
-  goal: Adapt the lifecycle screens to the accepted concept and gate it with the design checks
+  goal: Adapt the lifecycle screens to the accepted concept and add the concept entry to the static design gates
   review_depends_on:
   - detail
   - archived-view
@@ -102,8 +103,10 @@ phases:
   - app/routines/RoutineDetail.tsx
   - app/routines/RoutineDeleteDialog.tsx
   - app/routines/ArchivedRoutines.tsx
+  - tests/rtn-lifecycle.test.tsx
   - tests/design-gates.test.ts
   tests:
+  - tests/rtn-lifecycle.test.tsx
   - tests/design-gates.test.ts
   test_links:
   - repo: fitos-web
