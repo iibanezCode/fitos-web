@@ -27,6 +27,6 @@ test('deleting_a_session_needs_confirmation',async()=>{
  await waitFor(()=>expect(fetcher).toHaveBeenCalledTimes(1));expect(fetcher.mock.calls[0][0]).toBe('/api/sessions/s');expect(fetcher.mock.calls[0][1]).toMatchObject({method:'DELETE',credentials:'same-origin',cache:'no-store',headers:{'X-CSRF-Token':'token csrf'}});expect(replace).toHaveBeenCalledWith('/app/entreno?segmento=sesiones');
 });
 test('the_weekly_figures_count_the_week_s_sessions',async()=>{
- const call=vi.spyOn(progress,'week').mockResolvedValue({week_start:'2026-12-07',week_end:'2026-12-13',sessions:3,volume_kg:150});render(createElement(WeekProgress));
+ const call=vi.spyOn(progress,'week').mockResolvedValue({week_start:'2026-12-07',week_end:'2026-12-13',sessions:3,volume_kg:150});vi.spyOn(progress,'target').mockRejectedValue(new Error('offline'));render(createElement(WeekProgress));
  expect(await screen.findByText('150 kg')).toBeTruthy();expect(screen.getByText('3')).toBeTruthy();expect(call).toHaveBeenCalledTimes(1);expect(screen.queryByText(/objetivo|racha/i)).toBeNull();
 });

@@ -10,6 +10,9 @@ import type {BodySummary,Measurement} from '../app/progress/body-types';
 const profile=vi.hoisted(()=>({status:'ready' as 'ready'|'loading'|'error',value:{timezone:'Europe/Madrid',units:'kg' as 'kg'|'lb'} as {timezone:string;units:'kg'|'lb'}|null}));
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:profile.status,profile:profile.value}),useUnits:()=>profile.value?.units??null}));
 vi.mock('../app/progress/WeekProgress',()=>({WeekProgress:()=><h2>Entreno</h2>}));
+vi.mock('../app/progress/Records',()=>({Records:()=><h3>Récords</h3>}));
+vi.mock('../app/progress/ExerciseProgression',()=>({ExerciseProgression:()=><h3>Progresión por ejercicio</h3>}));
+vi.mock('../app/progress/WeeklyVolume',()=>({WeeklyVolume:()=><h3>Volumen semanal</h3>}));
 
 type Call={method:string;path:string;body:unknown};
 let db:Measurement[]=[],summary:(items:Measurement[])=>BodySummary,calls:Call[],post:(body:Record<string,unknown>)=>Response|null,put:(id:string,body:Record<string,unknown>)=>Response|null,missing:Set<string>;
