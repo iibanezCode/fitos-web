@@ -6,3 +6,5 @@ export function formatRange(start:string,end:string){
 export function formatTime(iso:string,timeZone:string){return new Intl.DateTimeFormat('es-ES',{hour:'2-digit',minute:'2-digit',timeZone}).format(new Date(iso));}
 export function formatToday(now:Date,timeZone:string){return new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone}).format(now);}
 export function localHour(now:Date,timeZone:string){return Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone}).format(now));}
+export function formatMonday(date:string){return new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(localDate(date));}
+export const sessionsLabel=(n:number)=>`${n} ${n===1?'sesión':'sesiones'}`;

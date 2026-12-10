@@ -7,3 +7,20 @@
 .week-progress button { border:1px solid var(--border-strong); background:var(--surface-card); cursor:pointer; }
 .week-progress :is(a,button):focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
 .week-progress [role=alert] { color:var(--danger); }
+.week-summary { max-width:64rem; margin-inline:auto; margin-block:var(--space-lg); color:var(--text-primary); }
+.week-summary dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap:var(--space-md); margin-block:var(--space-md); }
+.week-summary dl>div { padding:var(--space-md); border:1px solid var(--border-subtle); border-radius:var(--radius-xl); background:var(--surface-card); }
+.week-summary dt { color:var(--text-secondary); }
+.week-summary dd { margin:var(--space-xs) 0 0; font-size:1.5rem; font-weight:700; }
+.target-readout { color:var(--text-secondary); }
+.week-summary :is(a,button),.target-sheet button { display:inline-flex; min-height:44px; align-items:center; padding:var(--space-sm) var(--space-md); border:1px solid var(--border-strong); border-radius:var(--radius-md); background:var(--surface-card); color:var(--action-text); font:inherit; cursor:pointer; }
+.week-summary :is(a,button):focus-visible,.target-sheet :is(input,button):focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
+.week-summary [role=alert],.target-sheet [role=alert] { color:var(--danger); }
+.target-sheet { width:min(90vw,30rem); padding:var(--space-lg); border:1px solid var(--border-strong); border-radius:var(--radius-xl); background:var(--surface-raised); color:var(--text-primary); }
+.target-sheet::backdrop { background:var(--bg-canvas-muted); opacity:.8; }
+.target-sheet form { display:grid; gap:var(--space-md); }
+.target-sheet label { display:grid; gap:var(--space-xs); }
+.target-sheet input { min-height:44px; padding:var(--space-xs); border:1px solid var(--border-strong); border-radius:var(--radius-md); background:var(--surface-card); color:var(--text-primary); font:inherit; }
+.target-sheet input[aria-invalid=true] { border-color:var(--status-error); }
+.target-actions { display:flex; flex-wrap:wrap; gap:var(--space-sm); }
+@media (max-width:600px) { .week-summary dl { grid-template-columns:repeat(2,1fr); } }
