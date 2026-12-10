@@ -118,7 +118,7 @@ task_definition:
   - NAV-012
   - NAV-013
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -169,4 +169,80 @@ phase_reviews:
     fingerprint: 4d966c6eefd073c1f229c7093a7192eb017e94e0972ba52d3c0b278cd79a2803
     review: *id001
 markdown_sha256: a0bb4ed015eedb11495b99c8fd0ccf888114107b441f3089dd76391d33bd916b
-completed_phases: []
+completed_phases:
+- client
+- week-summary
+- hoy-streak
+plan_check:
+  tested: b0993fca20c9b83a50df6e86a04a73006a5faa20
+  markdown_sha256: a0bb4ed015eedb11495b99c8fd0ccf888114107b441f3089dd76391d33bd916b
+  review:
+    examined:
+    - reviewed plan.md and plan.yaml
+    - tested commit b0993fca diff (changed_paths)
+    - local suite attempt de0bff1478714258 junit report
+    - app/progress/api.ts, WeekSummary.tsx, TargetSheet.tsx, TargetReadout.tsx, app/hoy/Hoy.tsx,
+      StreakSheet.tsx, tests/trp.test.tsx, tests/nav.test.ts, tests/progress-api.test.ts,
+      tests/hoy.test.tsx
+    evidence:
+    - 'client: training/target/setTarget with strict validators and CSRF on PUT; contracts.lock
+      and contracts/progress-api.md at frozen revision e9a8205 / sha 5d5754f9; tests
+      a_new_target_applies_from_the_next_monday and progress-api tests exist'
+    - 'week-summary: WeekSummary mounted in entreno/page.tsx under DraftBanner, TargetSheet
+      dialog says change applies from next Monday; test the_week_summary_lets_the_member_edit_the_target
+      plus hidden, validation/422 and retry tests'
+    - 'hoy-streak: Hoy.tsx tile split into container, Link and badge button hidden
+      at current_weeks 0, TargetReadout, StreakSheet with current, best, ''N de M''
+      and rule; tests hoy_shows_the_streak_badge_and_its_detail, hoy_shows_no_badge_without_a_streak
+      and a training-failure regression; existing Hoy tests mock progress.training'
+    - full vitest run passed locally (57 files, 281 tests) and tsc --noEmit clean
+    conclusion: 'Implementation matches all reviewed phases. Not run here: Docker
+      build and manual TRP-017 (delivery). Read-only target in Progreso is not mounted,
+      as the plan declares (T03).'
+tested: b0993fca20c9b83a50df6e86a04a73006a5faa20
+configuration_specs_sha: 8ecbeba49ebb2bdb59789fe3ff55143bd6e33802
+local_attempts:
+- attempt: de0bff1478714258
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: b0993fca20c9b83a50df6e86a04a73006a5faa20
+    contracts:
+      contracts:
+        progress-api:
+          path: progress-api.md
+          revision: e9a82058be9ffd982cc8f31cb0157705c31c3c7d
+          sha256: 5d5754f942a654d72a2dd17ad2a0794b44c291ddd0c0615063526ef141a1d4af
+      points:
+        TRP-002/task-part: c50f764817988693c2a9b64141e07bf877c96b148a0eae10883e889811c5d5ff
+        TRP-017/task-part: c1b776f31163017445c26ee57c62e61237c2e567e160fa085a91d4e866714c05
+        NAV-012/task-part: 977e29068c3f753d4c893ac7bc7eb0fbf68b093bcc0aa8d16c1ba074fd09a0e8
+        NAV-013/task-part: 9049179a7c7cd92ff994ecbff1e07f06b705a84db5b8b8f07d3dbf530fee40bc
+        TASK/phase-client: c9d1ede063d7b74c6d0622fc96c8167ee269f37318fce30b4c3035612dc4a5e0
+        TASK/phase-week-summary: b2880590a169010b64148af3e42b4fb7f96d40aaf707aebcfe9c2cba542389a3
+        TASK/phase-hoy-streak: dba83ec73c54b8fd211f76bdbd539cf8e137454f5f6a2210f95c3e2f5d3cc3b4
+    environment: {}
+  reports:
+    junit-0.xml: 64a6b1f64c3ecceefc2d5fd74d5d3cecf333f14b8456756407b45fc5cf276ccf
+  log: 50967ed1663d15a6ae2f5dc9a755fea86de055b459e17c1d79fbd03926225b56
+  specs_sha: 8ecbeba49ebb2bdb59789fe3ff55143bd6e33802
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-08ab-progress-measures-records-T02-fitos-web/969b20b57f4778238eb8fad8bbf162b10b0b17ef0d93296ffdbc26a3f04832c9/de0bff1478714258
