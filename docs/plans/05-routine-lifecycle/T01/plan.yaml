@@ -73,6 +73,10 @@ phases:
     suite: default
     classname: tests/rtn-lifecycle.test.tsx
     name: an_archived_routine_error_is_shown_without_changes
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_detail_page_reads_the_duplicated_notice_from_the_url
 - id: archived-view
   goal: Rutinas archivadas link at the end of the list and the separate archived view
   review_depends_on:
