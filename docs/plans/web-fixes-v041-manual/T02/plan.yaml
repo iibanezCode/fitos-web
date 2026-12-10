@@ -1,0 +1,177 @@
+schema: 1
+phases:
+- id: objetivo-styles
+  goal: Load the nutrition styles on the Objetivo route and keep its editor and history
+    layout readable at 390 px
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/Objetivo.tsx
+  - app/nutrition/nutrition.css
+  - docs/design/concepts/10bc/manifest.json
+  - tests/tgt-target.test.tsx
+  - tests/design-gates.test.ts
+  tests:
+  - tests/tgt-target.test.tsx
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: objetivo_and_the_d_a_summary_work_at_three_widths
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: the_day_summary_is_one_line_on_mobile
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: the_objetivo_route_loads_the_nutrition_styles
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: the_target_history_separates_values_and_dates
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_target_screens_have_an_accepted_concept
+verification_parts:
+- case: TGT-018
+  mode: automated
+  description: Automated evidence only that Objetivo imports the stylesheet that styles
+    its editor and history and that the CSS source carries the mobile stacking rule;
+    the Día tests are regression guards for the summary half and add no Objetivo evidence.
+    The rendered editor and history at 390 px (and 1280/768, light and dark) are checked
+    manually at delivery, not by these tests.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: the_objetivo_route_loads_the_nutrition_styles
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: the_target_history_separates_values_and_dates
+  - repo: fitos-web
+    suite: default
+    classname: tests/tgt-target.test.tsx
+    name: objetivo_and_the_d_a_summary_work_at_three_widths
+regression:
+- TGT-018
+repo: fitos-web
+task: T02
+proposal: web-fixes-v041-manual
+revision: 8647935698e94e538c763f36acf4612fa36b9e88
+base: 6cdfdccd744162f28d632c8549adca94cdee9e5b
+agreement: da78f31059dcd3e69a60da0e826b93d71fe8b53d93d2336e510a69d7b45d2422
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: Style the Objetivo editor and history like the shell
+  cases:
+  - TGT-018
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - revised plan.yaml and plan.md from request 8a165432ddb54ed8
+  - 'fitos-web @6cdfdccd: app/nutrition/Objetivo.tsx, TargetForm.tsx, TargetHistory.tsx,
+    nutrition.css, docs/design/concepts/10bc/manifest.json, tests/design-gates.test.ts,
+    tests/tgt-target.test.tsx'
+  - fitos-docs DESIGN.md lines 43-44
+  evidence:
+  - 'Prior finding 1 (unlinked test): resolved. objetivo_and_the_d_a_summary_work_at_three_widths
+    is now in phase test_links and in verification_parts (plus the_day_summary_is_one_line_on_mobile
+    linked as regression); both exist in tests/tgt-target.test.tsx at base, and the
+    plan states they add no Objetivo evidence.'
+  - 'Prior finding 2 (automated vs manual): resolved. verification_parts description
+    and Impact state the automated evidence is only the import and the CSS source
+    rule, and that the rendered editor/history at 390/768/1280 px light and dark is
+    the manual delivery check.'
+  - 'Prior finding 3 (justify column rule, keep regex): resolved. Decision 2 justifies
+    the rule against the base li (flex, wrap, gap, space-between) and requires a separate
+    @media(max-width:767px) block, which keeps the_day_summary_is_one_line_on_mobile
+    passing because it picks the block containing .nutrition-summary-title.'
+  - 'Root cause re-confirmed: git grep at the pinned commit shows nutrition.css is
+    not imported by Objetivo, TargetForm or TargetHistory. Manifest wording change
+    is valid since DESIGN.md already registers both 10bc concepts, and checkConcepts
+    still requires ''DESIGN.md'' in every deviation. changes_data false is correct
+    (TSX import, CSS, docs manifest; no persisted data).'
+  - 'Non-blocking note: Decision 2 says the column rule may be dropped after the manual
+    check, which would also change the committed test the_target_history_separates_values_and_dates;
+    that would be handled as a follow-up at delivery.'
+  conclusion: The plan covers the Objetivo editor/history styling and its mobile layout
+    within scoped paths, with honest automated/manual boundaries; no findings.
+  data_changes: []
+phase_reviews:
+  objetivo-styles:
+    fingerprint: 1f6024d6b1a37f45607a40eb2317829675ca0f96103d7c387f6a74d2bc51b8c4
+    review: *id001
+markdown_sha256: faf6b6c30798807a053005ccf2e87e7faf8b6578de3bdfd62daac308d0b762b4
+completed_phases:
+- objetivo-styles
+plan_check:
+  tested: 14d02a8c8812a902123afe42490febc6bfffd968
+  markdown_sha256: faf6b6c30798807a053005ccf2e87e7faf8b6578de3bdfd62daac308d0b762b4
+  review:
+    examined:
+    - git diff 6cdfdccd..14d02a8 for Objetivo.tsx, nutrition.css, 10bc manifest.json,
+      tests/tgt-target.test.tsx
+    - reviewed plan.md (faf6b6c3) phase objetivo-styles
+    - suite attempt f9028e1ed7504570 (default suite, complete)
+    evidence:
+    - Objetivo.tsx imports ./nutrition.css, the root cause of the unstyled editor
+      and history; asserted by the_objetivo_route_loads_the_nutrition_styles.
+    - A separate @media(max-width:767px) block stacks .nutrition-target-history li
+      in a column with var(--space-xs) gap and does not touch the block containing
+      .nutrition-summary-title; the_day_summary_is_one_line_on_mobile and the three-widths
+      test still pass; asserted by the_target_history_separates_values_and_dates,
+      which also checks values, date and badge are three separate spans.
+    - The 10bc manifest first deviation of both entries now states DESIGN.md registers
+      the concept (fitos-docs b753cc4); design-gates tests still pass; tsc --noEmit
+      clean.
+    - 'Limit: all checks are CSS-source/import text plus jsdom; rendered editor and
+      history at 390 px light/dark remain the manual TGT-018 check. Dockerfile build
+      not run in this task.'
+    conclusion: All planned changes of phase objetivo-styles are present and match
+      the reviewed plan; no missing work found.
+    data_changes: []
+tested: 14d02a8c8812a902123afe42490febc6bfffd968
+configuration_specs_sha: 8647935698e94e538c763f36acf4612fa36b9e88
+local_attempts:
+- attempt: f9028e1ed7504570
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 14d02a8c8812a902123afe42490febc6bfffd968
+    contracts:
+      contracts: {}
+      points:
+        TGT-018/task-part: beaff9af9bfdd87c912b787d7b20099ffd152746703a35dadf39047ff5465217
+        TASK/phase-objetivo-styles: e154db9aa07757fd3cd776cf025e514a82bcd87a3559ff0a57a108fb5f092c37
+    environment: {}
+  reports:
+    junit-0.xml: 801273288d1c85531df4dfe25642e80436f31f66c2323563583e381ec68efa36
+  log: 43c09ea952e605cb7b703a6c612bf2e646dfbe4424fa9e1105dc7dae085daef0
+  specs_sha: 8647935698e94e538c763f36acf4612fa36b9e88
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-web-fixes-v041-manual-T02-fitos-web/34bfddc6746a2aefc8441d6ce1c38394a96e3502897897a682f686f1fe1d6fec/f9028e1ed7504570

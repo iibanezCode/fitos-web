@@ -6,6 +6,7 @@ import {date,kcal,macro} from './format';
 import {TargetForm} from './TargetForm';
 import {TargetHistory} from './TargetHistory';
 import type {Target,TargetInput} from './types';
+import './nutrition.css';
 
 type Load={status:'loading'}|{status:'error';error:unknown}|{status:'ready';target:Target|null;history:Target[]};
 
