@@ -1,0 +1,172 @@
+schema: 1
+phases:
+- id: client
+  goal: Vendored progress-api contract, typed training and target client with strict
+    validation and CSRF on PUT.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/progress-api.md
+  - contracts.lock
+  - app/progress/types.ts
+  - app/progress/api.ts
+  - tests/progress-api.test.ts
+  - tests/trp.test.tsx
+  tests:
+  - tests/progress-api.test.ts
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: a_new_target_applies_from_the_next_monday
+- id: week-summary
+  goal: Week summary in Entreno with the Editar objetivo sheet and a reusable read-only
+    target readout.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/progress/WeekSummary.tsx
+  - app/progress/TargetSheet.tsx
+  - app/progress/TargetReadout.tsx
+  - app/progress/format.ts
+  - app/progress/progress.css
+  - app/app/entreno/page.tsx
+  - tests/trp.test.tsx
+  tests:
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_week_summary_lets_the_member_edit_the_target
+- id: hoy-streak
+  goal: Streak badge and detail sheet on the Hoy Entreno tile, plus the read-only
+    target, with small localized changes in Hoy.tsx.
+  review_depends_on:
+  - client
+  - week-summary
+  changes_data: false
+  paths:
+  - app/hoy/Hoy.tsx
+  - app/hoy/StreakSheet.tsx
+  - app/hoy/hoy.css
+  - tests/nav.test.ts
+  - tests/hoy.test.tsx
+  tests:
+  - tests/nav.test.ts
+  - tests/hoy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_shows_the_streak_badge_and_its_detail
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_shows_no_badge_without_a_streak
+verification_parts:
+- case: TRP-002
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: a_new_target_applies_from_the_next_monday
+- case: TRP-017
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_week_summary_lets_the_member_edit_the_target
+- case: NAV-012
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_shows_the_streak_badge_and_its_detail
+- case: NAV-013
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_shows_no_badge_without_a_streak
+regression:
+- NAV-007
+- NAV-008
+- NAV-009
+- NAV-010
+- HIS-005
+- HIS-010
+repo: fitos-web
+task: T02
+proposal: 08ab-progress-measures-records
+revision: 9b7af3b10b436e46e187ac6b3f0e28d705520457
+base: fd31e13cfb3daf73e0c12253b8109a4e156a18b6
+agreement: b3d56229ef2c9f509b5f6b2d722b8382b15f6bd431ebfcfad88e6b97e62ca87f
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: Entreno week summary, target sheet and the streak in Hoy
+  cases:
+  - TRP-002
+  - TRP-017
+  - NAV-012
+  - NAV-013
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md inmutables (3 fases, review_depends_on, test_links, verification_parts,
+    regression)
+  - propose.yaml points de TRP-002, TRP-017 (automatico y manual), NAV-012, NAV-013
+  - spec-deltas TRP y NAV (TRP-R01, TRP-R05, NAV-R03)
+  - contracts/progress-api.md seccion Weekly session target and streak
+  - decisions.md D01-D15
+  - 'fitos-web@fd31e13: app/progress/api.ts, types.ts, format.ts, history.ts, WeekProgress.tsx,
+    app/hoy/Hoy.tsx, app/app/entreno/page.tsx, app/routines/api.ts (CSRF), contracts.lock,
+    tests/nav.test.ts, progress-api.test.ts, routines-api.test.ts'
+  evidence:
+  - 'Nombres de test del plan coinciden exactamente con propose.yaml: tests/trp.test.tsx
+    a_new_target_applies_from_the_next_monday y the_week_summary_lets_the_member_edit_the_target;
+    tests/nav.test.ts hoy_shows_the_streak_badge_and_its_detail y hoy_shows_no_badge_without_a_streak
+    (D15). Los test_links de fase y verification_parts son consistentes y cada test
+    esta en los tests de su fase; TRP-017 manual queda para deliver.'
+  - Rutas y formas del plan (GET/PUT /training/target, 422 invalid_target, GET /progress/training
+    con active_days, target{next}, streak{current_weeks,best_weeks}) coinciden con
+    el contrato; progress.week no cambia (D14). La nota de que la duracion no existe
+    en el contrato es correcta.
+  - 'review_depends_on correcto: week-summary->client; hoy-streak->client,week-summary
+    (usa TargetReadout). YAML y Markdown tienen las mismas tres fases y paths coherentes
+    con el Impacto.'
+  - 'Base: api.ts solo GET sin PUT; el patron CSRF existe en routines/api.ts (cookie
+    fitos_csrf a X-CSRF-Token); Hoy.tsx envuelve el tile en un unico Link (el plan
+    lo separa por HTML valido); nav.test.ts usa createElement y vi.spyOn sobre progress,
+    asi que los tests de Hoy pueden mockear progress.training. Ningun otro test renderiza
+    Hoy o la pagina Entreno, y ningun test fija el sha antiguo de progress-api en
+    contracts.lock, de modo que el cambio de lock no rompe tests existentes.'
+  - 'Datos persistidos: el plan no escribe localStorage, cookies ni migraciones; el
+    objetivo y la racha son del backend. changes_data false en las tres fases es correcto.'
+  conclusion: 'El plan cubre TRP-002 (consumidor), TRP-017, NAV-012 y NAV-013 con
+    tests nombrados correctamente y dependencias coherentes; no hay bloqueos para
+    implementar. Notas no bloqueantes: tests/trp.test.tsx y contracts.lock tambien
+    los toca web T01/T03 (el plan ya lo gestiona manteniendo el cambio de lock identico);
+    TargetReadout en Progreso queda para T03, declarado en el plan.'
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: a8483273aaab10fca99c0226a65501d913914ca6e71a6795dd56d504498e23c7
+    review: *id001
+  week-summary:
+    fingerprint: 4e97b930adb620813bb8af24a4b6c6619422574a2b90c8c40079ee1a89ec1397
+    review: *id001
+  hoy-streak:
+    fingerprint: 4d966c6eefd073c1f229c7093a7192eb017e94e0972ba52d3c0b278cd79a2803
+    review: *id001
+markdown_sha256: a0bb4ed015eedb11495b99c8fd0ccf888114107b441f3089dd76391d33bd916b
+completed_phases: []
