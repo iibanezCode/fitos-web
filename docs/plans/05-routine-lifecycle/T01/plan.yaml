@@ -26,8 +26,7 @@ phases:
     classname: tests/routines-api.test.ts
     name: the_routines_contract_is_vendored_at_the_proposal_revision
 - id: detail
-  goal: Lifecycle actions in the routine detail, delete confirmation and the 409 routine_archived
-    handling
+  goal: Lifecycle actions in the routine detail, delete confirmation and the 409 routine_archived handling
   review_depends_on:
   - client
   changes_data: false
@@ -93,32 +92,43 @@ phases:
     suite: default
     classname: tests/rtn-lifecycle.test.tsx
     name: the_archived_view_handles_empty_error_and_missing_states
-- id: layout
-  goal: Adopt the accepted lifecycle concept and check the three widths in both themes
+- id: concept
+  goal: Register the accepted lifecycle concept in the manifest and gate it with the design checks
   review_depends_on:
   - detail
   - archived-view
+  changes_data: false
+  paths:
+  - docs/design/concepts/05/concept-01.html
+  - docs/design/concepts/05/manifest.json
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_routine_lifecycle_screens_have_an_accepted_concept
+- id: layout
+  goal: Adapt the lifecycle screens to the accepted concept and check three widths and both themes
+  review_depends_on:
+  - detail
+  - archived-view
+  - concept
   changes_data: false
   paths:
   - app/routines/routines.css
   - app/routines/RoutineDetail.tsx
   - app/routines/RoutineDeleteDialog.tsx
   - app/routines/ArchivedRoutines.tsx
-  - docs/design/concepts/05/manifest.json
-  - tests/design-gates.test.ts
   - tests/rtn-lifecycle.test.tsx
   tests:
-  - tests/design-gates.test.ts
   - tests/rtn-lifecycle.test.tsx
   test_links:
   - repo: fitos-web
     suite: default
     classname: tests/rtn-lifecycle.test.tsx
     name: lifecycle_screens_work_at_three_widths
-  - repo: fitos-web
-    suite: default
-    classname: tests/design-gates.test.ts
-    name: the_routine_lifecycle_screens_have_an_accepted_concept
 verification_parts:
 - case: RTN-010
   mode: automated
@@ -184,24 +194,3 @@ regression:
 - SES-001
 - SES-002
 - SES-003
-repo: fitos-web
-task: T01
-proposal: 05-routine-lifecycle
-revision: 58d57a5fdea20feeed01cc1b65e01b4d7a5cb3b2
-base: b18a195260c9040136619d1d21050c460e2a5c97
-agreement: 3868dde91a2de0afed9fc5e354f216a115134a4909e8890cf1de2ff17c74347a
-task_definition:
-  id: T01
-  repo: fitos-web
-  title: Lifecycle actions in the routine detail and the archived view
-  cases:
-  - RTN-010
-  - RTN-011
-  - RTN-013
-  - RTN-014
-  - RTN-017
-  - RTN-018
-  - RTN-019
-review: {}
-state: draft
-dependencies: {}

@@ -26,14 +26,16 @@ Locales de este plan (derivadas, ver suposiciones en el informe):
 2. El estado archivado viene de `archived` en `GET /routines/{id}`; si falta se trata como activa. Tras archivar o restaurar el detalle sigue en la misma ruta y cambia sus acciones con la respuesta de la API; un `role="status"` anuncia «Rutina archivada» o «Rutina restaurada». Tras eliminar (204) se navega con `router.push('/app/entreno?segmento=rutinas')`. Tras duplicar (201) se navega a `/app/entreno/rutinas/<id de la copia>`; si la respuesta no trae `id` se muestra el error genérico.
 3. Restaurar se ofrece en el detalle (no en las tarjetas de la vista de archivadas, que solo llevan `Ver rutina`, para respetar «sin menú en las tarjetas»). La rutina restaurada desaparece de la vista de archivadas al volver a ella y aparece en la lista.
 4. Un `409 routine_archived` (Empezar desde un detalle o tarjeta desfasados, o Guardar en el editor) muestra «Esta rutina está archivada. Restáurala para editarla o empezarla.» en un `role="alert"` y no cambia ni navega ni abre la hoja de sesión en curso. El editor, si carga una rutina con `archived: true`, muestra ese mismo mensaje con enlace al detalle en vez del formulario.
-5. Un 404 durante cualquier acción muestra «Rutina no encontrada» con el enlace «Volver a rutinas»; otros errores muestran el mensaje genérico de `routineMessage` y dejan el estado intacto. Una sola acción a la vez (`busy` + ref anti doble envío, como `StartRoutine`).
+5. Un 401 durante una acción (o en la vista de archivadas) muestra «Tu sesión ha caducado» con el enlace «Iniciar sesión» a `/login`, como en los estados de carga, y no cambia nada. Un 404 durante cualquier acción muestra «Rutina no encontrada» con el enlace «Volver a rutinas»; otros errores muestran el mensaje genérico de `routineMessage` y dejan el estado intacto. Una sola acción a la vez (`busy` + ref anti doble envío, como `StartRoutine`).
 6. El enlace «Rutinas archivadas» se muestra también con la lista vacía (puede haber archivadas) y no en los estados de carga y error.
+
+7. **Modo de verificación de RTN-010 y RTN-019.** La propose los fija como manuales (verificación en entorno, en la entrega) y eso no cambia: la comprobación manual sigue siendo suya. El helper exige que la contribución de esta tarea a cada caso tenga prueba automática propia, de modo que `verification_parts` los declara `automated` solo como aporte automático de la tarea, no como sustitución del punto manual. Las pruebas de RTN-010 y RTN-019 son estructurales y no acreditan por sí solas el aspecto visual ni los tres anchos en ambos temas.
 
 ## Dependencia de diseño
 
 Se acordó un concepto de diseño (detalle con acciones + vista Archivadas, más el diálogo de eliminar) que debe registrarse en `fitos-docs/DESIGN.md` `generatedConcepts` como se hizo con 10bc. **Aún no existe y este plan no lo genera.** La ubicación esperada, siguiendo 10bc, es `docs/design/concepts/05/concept-01.html` y `manifest.json` en fitos-web. Es dependencia de RTN-019 y de la fidelidad visual.
 
-Secuencia propuesta: las fases `client`, `detail` y `archived-view` (lógica, marcado semántico, estilos con los tokens ya existentes) no dependen del concepto y pueden implementarse antes. La fase `layout` queda bloqueada hasta que el concepto exista y esté aceptado; en ella se ajusta CSS y marcado a lo dibujado, se añade la entrada al manifiesto y el test de puertas. Si el concepto llega antes de empezar, conviene hacerlo antes de `detail` para evitar rehacer estilos. El concepto no se incluye entre las rutas de la fase porque no lo escribe esta tarea; si en implementación no está presente, `layout` se detiene y se informa en vez de inventarlo. La entrada de `generatedConcepts` es de fitos-docs y queda fuera.
+Secuencia propuesta: las fases `client`, `detail` y `archived-view` (lógica, marcado semántico, estilos con los tokens ya existentes) no dependen del concepto y pueden implementarse antes. Las fases `concept` y `layout` quedan bloqueadas hasta que el concepto exista y esté aceptado; `concept` lo registra en el manifiesto con su test de puertas y `layout` ajusta CSS y marcado a lo dibujado. Si el concepto llega antes de empezar, conviene hacerlo antes de `detail` para evitar rehacer estilos. El HTML del concepto figura en las rutas de `concept` solo como entrada entregada por el paso de diseño; si no está presente, `concept` y `layout` se detienen y se informa en vez de inventarlo. La entrada de `generatedConcepts` es de fitos-docs y queda fuera.
 
 ## Impacto y regresión
 
@@ -71,13 +73,25 @@ Objetivo: enlace y vista aparte (RTN-018).
 - `ArchivedRoutines.tsx` y `app/app/entreno/rutinas/archivadas/page.tsx`: carga `routines.list(true)`; tarjetas con nombre, recuento y última sesión y `Ver rutina`, sin `Empezar`; estados de carga, vacío («No tienes rutinas archivadas»), error con «Volver a cargar» y sesión caducada.
 - Tests: `archived_routines_have_their_own_view` (lista solo activas con el enlace al final; el enlace apunta a la vista; la vista pide `archived=true` y solo muestra archivadas; tras restaurar desde el detalle la vista ya no la lista y la lista sí); `routine_cards_have_no_overflow_menu_and_actions_live_in_the_detail` (RTN-010: las tarjetas no tienen botones Duplicar, Archivar, Eliminar ni de menú, `aria-haspopup`); `the_archived_view_handles_empty_error_and_missing_states`.
 
+## Phase concept
+
+Objetivo: dejar el concepto aceptado bajo las puertas de diseño. **Bloqueada hasta que el concepto exista**; no lo escribe el implementador de esta tarea.
+
+- Entrada: el concepto acordado (detalle con acciones + vista Archivadas) producido por el paso de diseño y entregado como `docs/design/concepts/05/concept-01.html` en fitos-web. Está en las rutas de la fase solo para que el fichero entregado quede dentro del alcance al integrarlo; si no está presente y aceptado, la fase se detiene y se informa. La anotación en `generatedConcepts` de `fitos-docs/DESIGN.md` es de fitos-docs y queda fuera.
+- Contenido exigido al concepto, para que el manifiesto y las puertas se puedan fijar ya: un único documento (patrón D13 de 10bc) con `id` `concept-01`, `screen` `rutinas-ciclo`, viewports `[390, 1280]`, temas `["light","dark"]`, copy `es` y los estados por defecto de `checkConcepts` (`empty`, `loading`, `error`, `saved`), cada uno con un panel `data-state` y un botón `data-select-state`:
+  - `empty`: vista de archivadas sin rutinas.
+  - `loading`: detalle cargando.
+  - `error`: 409 `routine_archived`, 404 y fallo de red mostrados sin cambiar nada.
+  - `saved`: detalle activo con sus cinco acciones, detalle archivado con Restaurar, Duplicar y Eliminar, diálogo de eliminar con el texto de sesiones conservadas, y la lista con el enlace «Rutinas archivadas» al final y la vista de archivadas con rutinas.
+  Debe cumplir las puertas existentes (`lang="es"`, enlaces a `tokens.css` y `scale.css`, sin hexadecimales, navegación lateral e inferior). El ancho de 768 px no es un viewport de `checkConcepts` (exige `[390, 1280]`); lo cubren el test de la fase `layout` y la comprobación manual.
+- Se añade la entrada al `manifest.json` (con las desviaciones que citan DESIGN.md) y el test `the_routine_lifecycle_screens_have_an_accepted_concept` en `design-gates.test.ts` con `checkConcepts("docs/design/concepts/05/", ["rutinas-ciclo"])`.
+
 ## Phase layout
 
-Objetivo: fidelidad visual y tres anchos (RTN-019). Bloqueada por el concepto de diseño (ver arriba).
+Objetivo: fidelidad visual y tres anchos (RTN-019). Empieza cuando la fase `concept` está cerrada.
 
-- Ajustar `routines.css`, el detalle, el diálogo y la vista al concepto aceptado: acciones alcanzables en móvil (envoltura con objetivos táctiles de 44 px), nada recortado, colores solo con tokens (claro y oscuro), diálogo contenido en el viewport.
-- Añadir la entrada al `manifest.json` de `docs/design/concepts/05/` y el test `the_routine_lifecycle_screens_have_an_accepted_concept` en `design-gates.test.ts` (`checkConcepts` con la pantalla del concepto).
-- `lifecycle_screens_work_at_three_widths` en `rtn-lifecycle.test.tsx` (aporte automático a RTN-019, como `recetas_and_its_editor_work_at_three_widths` en 10bc): inspecciona el CSS (reglas de `max-width`/`min-width`, sin anchos fijos mayores de 390 px, sin colores hexadecimales fuera de tokens, `flex-wrap` en acciones) y renderiza lista, detalle activo y archivado, diálogo y vista de archivadas comprobando que las acciones son alcanzables por rol. La verificación visual real a 1280, 768 y 390 px en claro y oscuro es manual y pertenece a la entrega.
+- Ajustar `routines.css`, el detalle, el diálogo y la vista al concepto aceptado: acciones alcanzables en móvil (envoltura con objetivos táctiles de 44 px), nada recortado, diálogo contenido en el viewport.
+- `lifecycle_screens_work_at_three_widths` en `rtn-lifecycle.test.tsx` (como `recetas_and_its_editor_work_at_three_widths` de 10bc): reglas CSS de `max-width`/`min-width`, sin anchos fijos superiores a 390 px, `flex-wrap` en las acciones; y para ambos temas, que cada `var(--token)` usado en `routines.css` esté definido en el bloque claro y en el oscuro de `app/design/tokens.css` y que no haya colores hexadecimales en `routines.css`. Además renderiza lista, detalle activo y archivado, diálogo y vista de archivadas y comprueba que cada acción es alcanzable por rol. jsdom no calcula el layout real: la inspección visual a 1280, 768 y 390 px en claro y oscuro es manual y pertenece a la entrega.
 
 ## Verificación de casos
 
@@ -87,4 +101,4 @@ Objetivo: fidelidad visual y tres anchos (RTN-019). Bloqueada por el concepto de
 - RTN-014: `deleting_calls_the_api_and_returns_to_the_list`.
 - RTN-017: `the_detail_offers_the_actions_of_the_routine_state`.
 - RTN-018: `archived_routines_have_their_own_view`.
-- RTN-019: `lifecycle_screens_work_at_three_widths` y `the_routine_lifecycle_screens_have_an_accepted_concept`; la verificación visual en claro y oscuro es manual.
+- RTN-019: `lifecycle_screens_work_at_three_widths` (estructural: CSS, tokens en ambos temas, alcance por rol) y `the_routine_lifecycle_screens_have_an_accepted_concept` (puertas del concepto); no acreditan el aspecto real a 1280/768/390 px en claro y oscuro, que es manual de entrega según la propose.
