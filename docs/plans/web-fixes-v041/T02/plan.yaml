@@ -10,9 +10,11 @@ phases:
   - app/account/ProfileProvider.tsx
   - tests/design-gates.test.ts
   - tests/preferences.test.tsx
+  - tests/profile-provider.test.tsx
   tests:
   - tests/design-gates.test.ts
   - tests/preferences.test.tsx
+  - tests/profile-provider.test.tsx
   - tests/rec-recipes.test.tsx
   test_links:
   - repo: fitos-web
@@ -23,6 +25,14 @@ phases:
     suite: default
     classname: tests/preferences.test.tsx
     name: clearing_profile_restores_system_scheme
+  - repo: fitos-web
+    suite: default
+    classname: tests/profile-provider.test.tsx
+    name: profile_survives_route_changes_and_theme_resets_on_unmount
+  - repo: fitos-web
+    suite: default
+    classname: tests/profile-provider.test.tsx
+    name: clear_invalidates_pending_load_and_deduplicates_calls
   - repo: fitos-web
     suite: default
     classname: tests/rec-recipes.test.tsx
@@ -41,6 +51,14 @@ verification_parts:
     suite: default
     classname: tests/preferences.test.tsx
     name: clearing_profile_restores_system_scheme
+  - repo: fitos-web
+    suite: default
+    classname: tests/profile-provider.test.tsx
+    name: profile_survives_route_changes_and_theme_resets_on_unmount
+  - repo: fitos-web
+    suite: default
+    classname: tests/profile-provider.test.tsx
+    name: clear_invalidates_pending_load_and_deduplicates_calls
 - case: REC-021
   mode: automated
   description: Existing structural Recetas and editor checks remain passing under
@@ -56,7 +74,7 @@ regression:
 repo: fitos-web
 task: T02
 proposal: web-fixes-v041
-revision: 971166d2b6bad2cac3f1fa489063d965d2c55f66
+revision: 84fe374b7ea101cb38251c23ce92eea8cb938d5c
 base: d173fe964e1310aec617f3e14b4882664a984786
 agreement: bf78d8a4fd135b0a36fe10a4a5580d4ef317d75e24a9d2871ffd696af77f9e3a
 task_definition:
@@ -67,20 +85,11 @@ task_definition:
   - NAV-011
   - REC-021
 review:
-  reason: Preserve saved member theme while public pages follow the system scheme
+  reason: Resolve local plan finding on obsolete profile-provider test expectations;
+    no scope change
   actor: Igor Ibañez
-  proposal_changed: true
-  affected:
-  - task: T02
-    repo: fitos-web
-    reason: NAV-R05/NAV-011 and their web points now apply system color only without
-      an active saved theme; the T02 plan must use this scope.
-    source: declared
-  - task: T03
-    repo: fitos-web
-    reason: T03 depends on T02 and its light/dark review must distinguish the saved
-      member theme from public system behavior.
-    source: declared
+  proposal_changed: false
+  affected: []
   decisions:
   - finding: fitos-web-T01-F14cd62c228e14dceadced05d920590e7
     decision: resolved
@@ -88,32 +97,68 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F4547b4517e5149fdb5edc267842bcee8
     decision: resolved
-state: implementing
+  - finding: fitos-web-T02-Fa166f2439f1d437da0104647fd198639
+    decision: resolved
+state: planned
 dependencies: {}
 independent_review: &id001
   examined:
-  - Revised plan.yaml and plan.md, including the scheme phase and test links
-  - Proposal revision 971166d, NAV-011, REC-021, ACC-R03, and ACC-009
-  - Pinned fitos-web layout, theme tokens, ProfileProvider, logout flow, and existing
-    tests
+  - plan.yaml and plan.md for phase scheme
+  - request.json proposal review decisions (F4547..., Fa166...)
+  - model 4.7.1/4.7.2 and plan-verifier role description
+  - 'fitos-web d173fe9: app/layout.tsx, app/account/ProfileProvider.tsx, app/design/tokens.css,
+    tests/profile-provider.test.tsx, tests/preferences.test.tsx, tests/design-gates.test.ts'
+  - grep of app/ and tests/ at d173fe9 for documentElement, classList, light class,
+    layout
   evidence:
-  - The proposal requires public screens without an active saved theme to follow the
-    system scheme while preserving a signed-in member's saved choice.
-  - At web base d173fe9, the root layout forces light, and ProfileProvider adds light
-    on clear and unmount. Shell clears the profile before client-side navigation to
-    /login.
-  - The revised phase removes the root light class, clears both explicit theme classes
-    when the profile ceases to be active, and retains saved-theme application.
-  - Linked NAV-011 tests cover the root and token structure plus profile clearing;
-    the existing preference test guards ACC-009. REC-021 has a linked structural test
-    and remains subject to manual viewport and color review.
-  conclusion: The revised plan covers the reviewed T02 scope and resolves the prior
-    logout transition finding. Computed colors and viewport layout remain manual delivery
-    checks as declared.
+  - 'app/layout.tsx at base has className `light ${geist.variable} ${newsreader.variable}`;
+    it is the only fixed root class. tokens.css has `@media (prefers-color-scheme:
+    dark){:root:not(.light){...}}` plus explicit .light/.dark branches, so removing
+    the layout class and clearing both classes in ProfileProvider lets the system
+    branch apply while an explicit .light/.dark still wins.'
+  - 'ProfileProvider.tsx: theme(value=''light'') toggles dark/light and is called
+    with no argument in clear(), the 401 branch of reload() and the unmount cleanup;
+    update() and the successful reload pass profile.theme. Planned change (active
+    profile applies exactly one class, missing profile removes both) covers all those
+    sites in this one file, and keeps the saved member choice path (ACC-009).'
+  - tests/profile-provider.test.tsx lines 11 and 12 (profile_survives_route_changes_and_theme_resets_on_unmount,
+    clear_invalidates_pending_load_and_deduplicates_calls) assert classList.contains('light')
+    is true after unmount/clear; the file is now in phase paths, tests and test_links,
+    and decision 3 changes only those two assertions to expect neither class. The
+    dark-while-active assertion is untouched.
+  - 'Grep for other tests relying on the forced light or on the layout class: tests/preferences.test.tsx
+    failed_save_keeps_previous_theme expects ''light'' but the Seed calls update()
+    with theme light, so it still passes under the new behavior (explicit light applied
+    by update). tests/design-gates.test.ts:48 reads concept HTML, not the live layout.
+    tokens.test.ts reads CSS only. No other test or app file depends on the default-to-light,
+    so no further path is missing.'
+  - 'Scope: Profile type remains theme:''light''|''dark'' (app/account/api.ts); plan
+    adds no ''system'' value, no api/backend change, no Preferences.tsx change; no
+    active profile means neither class so the system scheme applies; a signed-in saved
+    choice prevails. Matches the approved decision.'
+  - 'Test links: the_color_scheme_follows_the_system_preference (tests/design-gates.test.ts;
+    file exists at base) and clearing_profile_restores_system_scheme (tests/preferences.test.tsx;
+    file exists) are new and planned with exact names and files; the two provider
+    tests and tests/rec-recipes.test.tsx::recetas_and_its_editor_work_at_three_widths
+    are existing links (provider names confirmed at base). Each case (NAV-011, REC-021)
+    has an automated part with explicit links.'
+  - 'Persisted data: phase declares changes_data:false; planned edits only toggle
+    documentElement classes and test assertions; no storage, migration, profile field
+    or API payload is modified. I confirmed ProfileProvider writes no localStorage/cookie
+    and the saved theme remains the server profile value. Limit: inspected only the
+    files listed above plus the grep, not the whole app.'
+  - 'Minor note, not a finding: plan.md cites ''frozen proposal revision 971166d''
+    in the Audit while plan.yaml/request pin revision 84fe374 (the review revision
+    with proposal_changed:false); the text itself explains both, so the binding is
+    consistent.'
+  conclusion: 'The plan covers the reviewed scope: all files that must change (layout,
+    ProfileProvider, the two profile-provider assertions, design-gates and preferences
+    tests) are in the phase paths, the approved product scope is preserved, test links
+    are exact and present or planned, and no persisted-data change is hidden. No findings.'
   data_changes: []
 phase_reviews:
   scheme:
-    fingerprint: cdf58a9d2e26e5984fbd11c4f2698b9a67e4428aac1d7c548254d4a9f5e9b94f
+    fingerprint: 70b0fd778586514c4069229363dbf31b2175172db2739fd6fd3caf0401eaf56c
     review: *id001
-markdown_sha256: d49c8ea98683a6669e862ffe2978c0d9a52741a7eca4f83123726bbecba40955
+markdown_sha256: 801b502165b5308f947bec519838efb0e539548c09ce4f0ef2420c8a84410a88
 completed_phases: []
