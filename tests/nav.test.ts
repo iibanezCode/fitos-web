@@ -8,8 +8,11 @@ import {Hoy} from '../app/hoy/Hoy';
 import {fireEvent,waitFor} from '@testing-library/react';
 import {progress} from '../app/progress/api';
 import {history} from '../app/history/api';
+import {bodyApi} from '../app/progress/body-api';
+import type {BodySummary} from '../app/progress/body-types';
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{display_name:'Ana',timezone:'Europe/Madrid',units:'kg'}}),useUnits:()=> 'kg'}));
-beforeEach(()=>{vi.spyOn(progress,'training').mockRejectedValue(new Error('offline'));});
+const body=(over:Partial<BodySummary>={}):BodySummary=>({from:'2026-09-12',to:'2026-12-10',count:0,latest:null,change_kg:null,trend:null,trend_window_days:null,waist_chart:false,delta_14d_kg:null,...over});
+beforeEach(()=>{vi.spyOn(progress,'training').mockRejectedValue(new Error('offline'));vi.spyOn(bodyApi,'summary').mockResolvedValue(body());});
 afterEach(()=>{vi.restoreAllMocks();cleanup();});
 import { resolveSegment } from "../app/app/entreno/segment";
 
@@ -45,4 +48,24 @@ test('hoy_shows_no_badge_without_a_streak',async()=>{
  vi.spyOn(progress,'training').mockResolvedValue(training({current_weeks:0,best_weeks:3}));
  mount(createElement(Hoy));expect(await screen.findByText('Objetivo: 3 sesiones por semana')).toBeTruthy();
  expect(screen.getByText('2 sesiones esta semana')).toBeTruthy();expect(screen.getByText('80 kg')).toBeTruthy();expect(screen.queryByRole('button',{name:/semana/})).toBeNull();
+});
+
+const hoyWith=async(summary:BodySummary)=>{
+ vi.spyOn(progress,'week').mockResolvedValue({week_start:'2026-12-07',week_end:'2026-12-13',sessions:2,volume_kg:80});vi.spyOn(progress,'today').mockResolvedValue([]);vi.spyOn(history,'list').mockResolvedValue({items:[],next_cursor:null});
+ vi.spyOn(bodyApi,'summary').mockResolvedValue(summary);mount(createElement(Hoy));
+ const tile=(await screen.findByRole('heading',{name:'Progreso'})).closest('a')!;await waitFor(()=>expect(tile.textContent).not.toContain('Cargando'));return tile;
+};
+test('hoy_shows_the_latest_weight_and_its_change',async()=>{
+ const tile=await hoyWith(body({count:6,latest:{date:'2026-12-10',weight_kg:78.4,waist_cm:84},delta_14d_kg:-0.6}));
+ expect(tile.getAttribute('href')).toBe('/app/progreso');expect(tile.textContent).toContain('78,4 kg');expect(tile.textContent).toContain('Cambio en 14 días: −0,6 kg');expect(tile.textContent).toContain('Cintura 84,0 cm');expect(tile.textContent).not.toContain('Sin tendencia todavía');expect(tile.querySelector('svg')).toBeNull();
+ cleanup();
+ const single=await hoyWith(body({count:1,latest:{date:'2026-12-10',weight_kg:78.4,waist_cm:null},delta_14d_kg:null}));
+ expect(single.textContent).toContain('78,4 kg');expect(single.textContent).toContain('Sin tendencia todavía');expect(single.textContent).not.toContain('Cintura');expect(single.textContent).not.toContain('Cambio en 14 días');
+});
+test('hoy_without_measurements_says_so',async()=>{
+ const tile=await hoyWith(body());
+ expect(tile.textContent).toContain('Sin mediciones');expect(tile.textContent).not.toMatch(/kg|Cintura|tendencia/);
+ cleanup();
+ vi.spyOn(bodyApi,'summary').mockRejectedValue(new Error('offline'));mount(createElement(Hoy));
+ expect(await screen.findByText('No disponible')).toBeTruthy();expect(screen.getByText('2 sesiones esta semana')).toBeTruthy();
 });

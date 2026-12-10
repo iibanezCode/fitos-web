@@ -1,4 +1,4 @@
-import type {Target,TodaySession,TrainingProgress,WeekProgress} from './types';
+import type {ExerciseProgress,ExerciseRef,Records,Target,TodaySession,TrainingProgress,VolumeWeek,WeekProgress} from './types';
 
 export class ProgressError extends Error {constructor(public code:string,public status=0){super(code);}}
 
@@ -23,6 +23,12 @@ const record=(value:unknown):value is Record<string,unknown>=>typeof value==='ob
 const isDate=(value:unknown)=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value);
 const isCount=(value:unknown)=>typeof value==='number'&&Number.isInteger(value)&&value>=0;
 const isTarget=(value:unknown):value is Target=>record(value)&&typeof value.sessions_per_week==='number'&&Number.isInteger(value.sessions_per_week)&&value.sessions_per_week>=1&&value.sessions_per_week<=14&&(value.next===null||(record(value.next)&&typeof value.next.sessions_per_week==='number'&&Number.isInteger(value.next.sessions_per_week)&&value.next.sessions_per_week>=1&&value.next.sessions_per_week<=14&&isDate(value.next.effective_from)));
+const isNumber=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value)&&value>=0;
+const isText=(value:unknown):value is string=>typeof value==='string'&&value.length>0;
+const isRecord=(item:unknown)=>record(item)&&isText(item.exercise_id)&&isText(item.name)&&isNumber(item.weight_kg)&&isCount(item.reps)&&isDate(item.date);
+const isBest=(item:unknown)=>record(item)&&isText(item.session_id)&&(item.routine_name===null||typeof item.routine_name==='string')&&isNumber(item.volume_kg)&&isDate(item.date);
+const isPoint=(item:unknown)=>record(item)&&isText(item.session_id)&&isDate(item.date)&&isNumber(item.top_weight_kg)&&isCount(item.top_reps)&&isNumber(item.volume_kg);
+const isWeek=(item:unknown)=>record(item)&&isDate(item.week_start)&&isCount(item.sessions)&&isNumber(item.volume_kg);
 function target(body:unknown):Target{if(!isTarget(body))throw new ProgressError('unexpected_error');return body;}
 export const progress={
  training:async():Promise<TrainingProgress>=>{
@@ -32,6 +38,26 @@ export const progress={
  },
  target:async():Promise<Target>=>target(await get('/training/target')),
  setTarget:async(sessionsPerWeek:number):Promise<Target>=>target(await get('/training/target','PUT',{sessions_per_week:sessionsPerWeek})),
+ records:async():Promise<Records>=>{
+  const body=await get('/progress/records');
+  if(!record(body)||!Array.isArray(body.exercises)||!body.exercises.every(isRecord)||!(body.best_session===null||isBest(body.best_session))||!isCount(body.longest_streak_weeks))throw new ProgressError('unexpected_error');
+  return body as Records;
+ },
+ exercises:async():Promise<ExerciseRef[]>=>{
+  const body=await get('/progress/exercises');
+  if(!Array.isArray(body)||!body.every(item=>record(item)&&isText(item.exercise_id)&&isText(item.name)))throw new ProgressError('unexpected_error');
+  return body as ExerciseRef[];
+ },
+ exercise:async(id:string):Promise<ExerciseProgress>=>{
+  const body=await get('/progress/exercises/'+encodeURIComponent(id));
+  if(!record(body)||!isText(body.exercise_id)||!isText(body.name)||!Array.isArray(body.points)||!body.points.every(isPoint))throw new ProgressError('unexpected_error');
+  return body as ExerciseProgress;
+ },
+ volume:async():Promise<VolumeWeek[]>=>{
+  const body=await get('/progress/volume');
+  if(!record(body)||!Array.isArray(body.weeks)||!body.weeks.every(isWeek))throw new ProgressError('unexpected_error');
+  return body.weeks as VolumeWeek[];
+ },
  week:async():Promise<WeekProgress>=>{
   const body=await get('/progress/week');
   if(!record(body)||typeof body.week_start!=='string'||typeof body.week_end!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(body.week_start)||!/^\d{4}-\d{2}-\d{2}$/.test(body.week_end)||typeof body.sessions!=='number'||!Number.isFinite(body.sessions)||typeof body.volume_kg!=='number'||!Number.isFinite(body.volume_kg))throw new ProgressError('unexpected_error');

@@ -74,9 +74,11 @@ test("every_concept_meets_the_design_gates", () => checkConcepts("docs/design/co
 test("the_nutrition_concepts_meet_the_design_gates", () => checkConcepts("docs/design/concepts/10a/", ["dia","anadir-alimento"]));
 test("the_target_screens_have_an_accepted_concept", () => checkConcepts("docs/design/concepts/10bc/", ["objetivo", "recetas"]));
 test("the_cuerpo_concept_meets_the_design_gates", () => {
-  checkConcepts("docs/design/concepts/08ab/", ["cuerpo"]);
+  checkConcepts("docs/design/concepts/08ab/", ["cuerpo", "entreno"]);
   const html = readFileSync("docs/design/concepts/08ab/concept-01.html", "utf8");
   for (const copy of ["Registra tu primer peso", "Añadir peso", "Sin tendencia todavía", "Eliminar registro", 'role="dialog"', 'inputmode="decimal"', "Ver datos"]) expect(html).toContain(copy);
+  const entreno = readFileSync("docs/design/concepts/08ab/concept-02.html", "utf8");
+  for (const copy of ["Aún no hay progreso", "Récords", "Progresión por ejercicio", "Volumen semanal", "Racha más larga", "Editar objetivo", "El cambio se aplica desde el próximo lunes", "Cambio en 14 días", "Sin tendencia todavía", "Sin mediciones", "Récords batidos", "Aún no hay datos suficientes para dibujar la gráfica", "Ver datos", 'role="dialog"', 'role="img"']) expect(entreno).toContain(copy);
 });
 test("the_routine_lifecycle_screens_have_an_accepted_concept", () => checkConcepts("docs/design/concepts/05/", ["rutinas-ciclo-de-vida"]));
 test("the_recipe_screens_have_an_accepted_concept", () => {

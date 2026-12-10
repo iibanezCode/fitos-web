@@ -71,3 +71,27 @@ test('the_client_calls_the_measurement_routes',async()=>{
  expect(createHash('sha256').update(readFileSync('contracts/progress-api.md')).digest('hex')).toBe('5d5754f942a654d72a2dd17ad2a0794b44c291ddd0c0615063526ef141a1d4af');
  expect(lock).toContain('sha256: 5d5754f942a654d72a2dd17ad2a0794b44c291ddd0c0615063526ef141a1d4af');
 });
+test('the_training_progress_clients_validate_records_exercises_and_volume',async()=>{
+ const records={exercises:[{exercise_id:'e1',name:'Sentadilla',weight_kg:100,reps:8,date:'2026-12-01'}],best_session:{session_id:'s1',routine_name:null,volume_kg:10500,date:'2026-12-02'},longest_streak_weeks:4};
+ const points={exercise_id:'e/1',name:'Sentadilla',points:[{session_id:'s1',date:'2026-11-20',top_weight_kg:90,top_reps:10,volume_kg:2700},{session_id:'s2',date:'2026-12-01',top_weight_kg:100,top_reps:8,volume_kg:3200}]};
+ const weeks={weeks:[{week_start:'2026-12-07',sessions:0,volume_kg:0},{week_start:'2026-12-14',sessions:2,volume_kg:5200.5}]};
+ const fetcher=vi.fn()
+  .mockResolvedValueOnce(new Response(JSON.stringify(records))).mockResolvedValueOnce(new Response(JSON.stringify([{exercise_id:'e1',name:'Sentadilla'}])))
+  .mockResolvedValueOnce(new Response(JSON.stringify(points))).mockResolvedValueOnce(new Response(JSON.stringify(weeks)));
+ vi.stubGlobal('fetch',fetcher);
+ expect(await progress.records()).toEqual(records);expect(await progress.exercises()).toEqual([{exercise_id:'e1',name:'Sentadilla'}]);
+ expect(await progress.exercise('e/1')).toEqual(points);expect(await progress.volume()).toEqual(weeks.weeks);
+ expect(fetcher.mock.calls.map(call=>call[0])).toEqual(['/api/progress/records','/api/progress/exercises','/api/progress/exercises/e%2F1','/api/progress/volume']);
+ expect(fetcher.mock.calls[0][1]).toMatchObject({credentials:'same-origin',cache:'no-store'});
+ const bad=(body:unknown,status=200)=>fetcher.mockResolvedValueOnce(new Response(JSON.stringify(body),{status}));
+ bad({...records,exercises:[{...records.exercises[0],weight_kg:'100'}]});await expect(progress.records()).rejects.toMatchObject({code:'unexpected_error'});
+ bad({...records,best_session:{session_id:'s1'}});await expect(progress.records()).rejects.toMatchObject({code:'unexpected_error'});
+ bad({exercises:[],best_session:null,longest_streak_weeks:-1});await expect(progress.records()).rejects.toMatchObject({code:'unexpected_error'});
+ bad({exercises:[],best_session:null,longest_streak_weeks:0});expect((await progress.records()).best_session).toBeNull();
+ bad({items:[]});await expect(progress.exercises()).rejects.toMatchObject({code:'unexpected_error'});
+ bad({error:{code:'not_found'}},404);await expect(progress.exercise('x')).rejects.toMatchObject({status:404,code:'not_found'});
+ bad({...points,points:[{session_id:'s1',date:'20261120',top_weight_kg:90,top_reps:10,volume_kg:1}]});await expect(progress.exercise('e1')).rejects.toMatchObject({code:'unexpected_error'});
+ bad({weeks:[{week_start:'2026-12-07',sessions:1.5,volume_kg:1}]});await expect(progress.volume()).rejects.toMatchObject({code:'unexpected_error'});
+ bad([]);await expect(progress.volume()).rejects.toMatchObject({code:'unexpected_error'});
+ fetcher.mockRejectedValueOnce(new Error('offline'));await expect(progress.volume()).rejects.toMatchObject({code:'network_error'});
+});

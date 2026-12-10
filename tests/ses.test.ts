@@ -67,7 +67,7 @@ test('exercises_change_during_the_session',async()=>{
 });
 test('finishing_returns_the_summary',async()=>{
  vi.spyOn(sessions,'lastTime').mockResolvedValue(null);
- const finish=vi.spyOn(sessions,'finish').mockResolvedValue({session:{id:'s'},summary:{duration_s:125,sets:3,volume_kg:1200.5}});
+ const finish=vi.spyOn(sessions,'finish').mockResolvedValue({session:{id:'s'},summary:{duration_s:125,sets:3,volume_kg:1200.5,new_records:[]}});
  await logger(); fireEvent.click(screen.getByRole('button',{name:'Terminar sesión'}));
  await screen.findByText('Sesión guardada'); expect(screen.getByLabelText('Resumen de la sesión').textContent).toContain('2 min 5 s'); expect(screen.getByLabelText('Resumen de la sesión').textContent).toContain('3'); expect(screen.getByLabelText('Resumen de la sesión').textContent).toContain('1200,5 kg'); expect(screen.queryByRole('button',{name:'Terminar sesión'})).toBeNull(); expect(finish).toHaveBeenCalledWith(2);
 });
