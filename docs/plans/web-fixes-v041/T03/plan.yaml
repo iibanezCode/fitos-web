@@ -72,7 +72,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-Fa166f2439f1d437da0104647fd198639
     decision: resolved
-state: implementing
+state: implemented
 dependencies:
   T02:
     repo: fitos-web
@@ -135,4 +135,80 @@ phase_reviews:
     fingerprint: 1b419ebd3007246ab3e40e6c613ecf0db6cf9a045d9a2d4848c50ec1aa4524af
     review: *id001
 markdown_sha256: dae786bdb932cd5244a55c53f47305ff4edee4a6d1ab7df49be84c7a61fd5727
-completed_phases: []
+completed_phases:
+- summary-line
+plan_check:
+  tested: 1e1eddd676f8a95f880a8530a3caa5b861a0dcb6
+  markdown_sha256: dae786bdb932cd5244a55c53f47305ff4edee4a6d1ab7df49be84c7a61fd5727
+  review:
+    examined:
+    - git diff 2fdc8b48..1e1eddd6 for app/nutrition/DaySummary.tsx, app/nutrition/nutrition.css,
+      tests/tgt-target.test.tsx
+    - reviewed plan.md (hash dae786bd) and phase summary-line
+    - suite attempt 013878e133944f3b (default suite, complete, JUnit report present)
+    evidence:
+    - 'Decision 1: under max-width:767px the h2 with class nutrition-summary-title
+      is visually hidden (screen-reader-only, stays in the accessibility tree), .nutrition-summary-line
+      is nowrap, strong has min-width:0 plus ellipsis/nowrap, button flex:none keeps
+      44px min-height, padding reduced.'
+    - 'Reviewer note honoured: the class is only on the with-target h2; the no-target
+      section keeps a plain h2 (asserted className '''' in the new test) and the shared
+      .nutrition-summary h2 rule is untouched.'
+    - 'Decision 2: .nutrition-summary gets max-height:60vh and overflow-y:auto below
+      768px.'
+    - 'Decision 3/4: the declaration .nutrition-summary{position:sticky;top:0 is textually
+      unchanged (existing regex test passes), the min-width:768px button-hiding rule
+      is unchanged, DOM contract (region, dl data-collapsed, aria-expanded/aria-controls)
+      unchanged.'
+    - 'T02 theme: no change to ProfileProvider, layout.tsx or tokens; no colors added,
+      so the saved member light/dark choice still prevails (ACC-009 regression guard
+      unaffected).'
+    - 'Tests: new the_day_summary_is_one_line_on_mobile plus objetivo_and_the_d_a_summary_work_at_three_widths
+      and nut-day the_day_lists_entries_by_meal_with_computed_totals pass; full suite
+      locally 55 files/246 tests passed and tsc --noEmit clean.'
+    - 'Limit: the new test inspects CSS source and jsdom, so it does not prove rendered
+      line count, sticky behaviour while meals scroll, or light/dark rendering; those
+      stay manual at delivery per the plan. Dockerfile build was not run locally;
+      only vitest and tsc.'
+    conclusion: All planned changes of phase summary-line are present and match the
+      plan and the independent reviewer notes; no missing or incomplete work found.
+      Rendered one-line result remains for manual delivery verification.
+    data_changes: []
+tested: 1e1eddd676f8a95f880a8530a3caa5b861a0dcb6
+configuration_specs_sha: 84fe374b7ea101cb38251c23ce92eea8cb938d5c
+local_attempts:
+- attempt: 013878e133944f3b
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 1e1eddd676f8a95f880a8530a3caa5b861a0dcb6
+    contracts:
+      contracts: {}
+      points:
+        TGT-018/task-part: db5401bd6dfe69de291378a051dc792e826a0615d87fb21a05bd40e3038b5209
+        TASK/phase-summary-line: a8aae3972414b9543fc00f65a7b27f49a29f57a681f94089fdc4f7e1ffe1217c
+    environment: {}
+  reports:
+    junit-0.xml: 187c69f8c9917b1872f213e6928a96f88ac203781e60d50646de9482d12d2f1c
+  log: 156ad2af699539972d1830aaf316d706334e3552c73c1e6c6b53467f8892692d
+  specs_sha: 84fe374b7ea101cb38251c23ce92eea8cb938d5c
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-web-fixes-v041-T03-fitos-web/b352a82c4ef85e8940821799373cb941fcfb642873bbd2435844cc87828f075c/013878e133944f3b
