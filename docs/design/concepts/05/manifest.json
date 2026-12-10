@@ -1,0 +1,3 @@
+[
+  {"id":"concept-01","screen":"rutinas-ciclo-de-vida","file":"concept-01.html","viewports":[390,1280],"themes":["light","dark"],"states":["empty","loading","error","saved"],"copy":"es","deviations":["DESIGN.md generatedConcepts registra este concepto (propose 05, aceptado por Igor el 2026-12-10).","DESIGN.md: el concepto dibuja dos pantallas, el detalle de rutina y Rutinas archivadas, más el diálogo de confirmación de Eliminar; la lista de Rutinas solo se dibuja en su tramo final (el enlace «Rutinas archivadas») y sigue los patrones del shell.","DESIGN.md: el aviso de archivado sin confirmación y el aviso de copia creada usan el patrón de notificación en línea; el diálogo de Eliminar se dibuja estático dentro del estado guardado."]}
+]

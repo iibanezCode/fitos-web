@@ -1,0 +1,61 @@
+<!doctype html><html lang="es" class="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Entreno · Ciclo de vida de rutinas · FitOS</title>
+<link rel="stylesheet" href="../../../../app/design/tokens.css"><link rel="stylesheet" href="../../../../app/design/scale.css"><style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg-canvas);color:var(--text-primary);font:14px/1.5 var(--font-body)}h1,h2,h3{font-family:var(--font-display);font-weight:500;line-height:1.2}h1{margin:var(--space-md) 0 var(--space-sm);font-size:30px}h2{margin:0 0 var(--space-sm);font-size:24px}h3{margin:0 0 var(--space-xs);font-size:20px}p{margin:var(--space-sm) 0}a{color:var(--action-text)}button,input{font:inherit}button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:var(--space-sm) var(--space-md);border:0;border-radius:var(--radius-lg);background:var(--action-primary);color:var(--on-action);font-weight:600;text-decoration:none;cursor:pointer}button.secondary,.button.secondary{background:var(--surface-card);border:1px solid var(--border-strong);color:var(--action-text)}button.danger{background:var(--danger);color:var(--on-action)}button.secondary.danger{background:var(--surface-card);border:1px solid var(--danger);color:var(--danger)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+.sidebar{display:none;position:fixed;inset:0 auto 0 0;width:256px;padding:var(--space-lg);background:var(--bg-canvas-muted)}.sidebar nav{display:grid;gap:var(--space-sm)}.sidebar a{display:block;padding:var(--space-sm);text-decoration:none}.sidebar a[aria-current],.bottom a[aria-current]{font-weight:600;color:var(--text-primary)}.top{padding:var(--space-md);border-bottom:1px solid var(--border-subtle)}main{max-width:1100px;margin:auto;padding:var(--space-lg) var(--space-md) 110px}
+.controls{display:flex;gap:var(--space-sm);flex-wrap:wrap}.controls button{background:var(--surface-sunken);color:var(--text-primary)}.crumb{display:inline-block;margin-top:var(--space-md)}.muted{color:var(--text-secondary)}.card{padding:var(--space-lg);margin:var(--space-md) 0;border:1px solid var(--border-strong);border-radius:var(--radius-xl);background:var(--surface-card)}.screen-label{margin:var(--space-xl) 0 0;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-md)}.actions>*{flex:1 1 140px}@media(min-width:768px){.actions>*{flex:0 0 auto}}
+.meta{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-md);color:var(--text-secondary)}.badge{display:inline-block;padding:0 var(--space-sm);border-radius:var(--radius-sm);background:var(--action-pill);color:var(--action-text);font-weight:600}.badge.archived{background:var(--surface-sunken);color:var(--text-secondary)}
+.exercises{list-style:none;margin:0;padding:0}.exercises li{display:flex;justify-content:space-between;gap:var(--space-sm);padding:var(--space-sm) 0;border-top:1px solid var(--border-subtle)}.list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-sm)}.list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-sm);padding:var(--space-md);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);background:var(--surface-card)}
+.notice{padding:var(--space-md);border-radius:var(--radius-lg);background:var(--action-soft);color:var(--text-primary)}.warn{padding:var(--space-md);border-radius:var(--radius-lg);background:var(--attention-soft);color:var(--attention-text)}.alert{padding:var(--space-lg);border:1px solid var(--danger);border-radius:var(--radius-xl);background:var(--surface-card)}.alert h2{color:var(--danger)}
+.skeleton{display:block;height:20px;margin:var(--space-sm) 0;border-radius:var(--radius-sm);background:var(--surface-sunken)}.skeleton.w1{width:60%}.skeleton.w2{width:85%}.skeleton.w3{width:40%}
+.scrim{padding:var(--space-lg) var(--space-md);border-radius:var(--radius-xl);background:var(--surface-sunken)}.dialog{max-width:440px;margin:auto;padding:var(--space-lg);border:1px solid var(--border-strong);border-radius:var(--radius-xl);background:var(--surface-raised)}
+.bottom{position:fixed;inset:auto 0 0;display:flex;background:var(--surface-card);border-top:1px solid var(--border-subtle)}.bottom a{flex:1;min-width:0;text-align:center;padding:var(--space-md) 0;text-decoration:none}
+@media(min-width:768px){.sidebar{display:block}.content{margin-left:256px}.bottom{display:none}main{padding:var(--space-xl)}}
+</style></head><body data-initial-state="saved"><aside class="sidebar"><strong>FitOS</strong><nav aria-label="Navegación lateral"><a href="/app/hoy">Hoy</a><a href="/app/entreno" aria-current="page">Entreno</a><a href="/app/progreso">Progreso</a><a href="/app/nutricion">Nutrición</a></nav></aside><div class="content"><header class="top">Entreno</header><main><details><summary>Opciones de revisión del concepto</summary><div class="controls"><button data-select-state="empty">Vacío</button><button data-select-state="loading">Carga</button><button data-select-state="error">Error</button><button data-select-state="saved">Guardado</button><button data-theme="light">Tema claro</button><button data-theme="dark">Tema oscuro</button></div></details>
+
+<div data-state="empty" hidden>
+<p class="screen-label">Final de la lista de Rutinas</p>
+<section class="card"><h2>Aún no tienes rutinas</h2><p class="muted">Crea tu primera rutina para empezarla cuando quieras. Las rutinas que archives dejarán de aparecer aquí y las encontrarás en el enlace de abajo.</p><div class="actions"><a class="button" href="/app/entreno/rutinas/nueva">Crear rutina</a></div><p><a href="/app/entreno/rutinas/archivadas">Rutinas archivadas</a></p></section>
+<p class="screen-label">Pantalla · Rutinas archivadas</p>
+<a class="crumb" href="/app/entreno">← Rutinas</a><h1>Rutinas archivadas</h1>
+<section class="card"><h2>No tienes rutinas archivadas</h2><p class="muted">Cuando archives una rutina aparecerá aquí, en solo lectura. Podrás restaurarla, duplicarla o eliminarla.</p></section>
+</div>
+
+<div data-state="loading" hidden>
+<p class="screen-label">Pantalla · Detalle de rutina</p>
+<section class="card" aria-busy="true"><h2>Cargando la rutina</h2><p class="muted">Estamos recuperando los ejercicios y las acciones disponibles. Las acciones aparecerán cuando termine la carga.</p><span class="skeleton w1"></span><span class="skeleton w2"></span><span class="skeleton w3"></span></section>
+<p class="screen-label">Pantalla · Rutinas archivadas</p>
+<section class="card" aria-busy="true"><h2>Cargando tus rutinas archivadas</h2><p class="muted">Estamos buscando las rutinas que archivaste. Tardará solo un momento.</p><span class="skeleton w2"></span><span class="skeleton w1"></span></section>
+</div>
+
+<div data-state="error" hidden>
+<p class="screen-label">Pantalla · Detalle de rutina</p>
+<section class="alert" role="alert"><h2>No se ha podido archivar la rutina</h2><p>Comprueba tu conexión e inténtalo de nuevo. La rutina sigue activa y no se ha perdido nada, ni sus sesiones pasadas.</p><div class="actions"><button>Reintentar</button><button class="secondary">Cerrar</button></div></section>
+<p class="screen-label">Pantalla · Rutinas archivadas</p>
+<section class="alert" role="alert"><h2>No se han podido cargar las rutinas archivadas</h2><p>Vuelve a intentarlo en unos segundos. Tus rutinas archivadas siguen guardadas y se mostrarán en cuanto vuelva la conexión.</p><div class="actions"><button>Volver a cargar</button></div></section>
+</div>
+
+<div data-state="saved" hidden>
+<p class="screen-label">Pantalla · Detalle de rutina activa</p>
+<a class="crumb" href="/app/entreno">← Rutinas</a><h1>Empuje A</h1>
+<p class="notice" role="status">Rutina duplicada. Ahora estás viendo «Empuje A (copia)».</p>
+<section class="card"><div class="meta"><span>5 ejercicios</span><span>55–70 min</span><span>Última vez: 8 de diciembre de 2026</span><span>Creada por ti</span></div>
+<div class="actions" aria-label="Acciones de la rutina"><button>Empezar</button><a class="button secondary" href="/app/entreno/rutinas/empuje-a/editar">Editar</a><button class="secondary">Duplicar</button><button class="secondary">Archivar</button><button class="secondary danger">Eliminar</button></div>
+<p class="muted">Archivar no pide confirmación: la rutina se mueve a «Rutinas archivadas» y puedes restaurarla cuando quieras.</p>
+<ol class="exercises"><li><span>Press banca con barra</span><span>4 × 6–8</span></li><li><span>Press militar con mancuernas</span><span>3 × 8–10</span></li><li><span>Fondos en paralelas</span><span>3 × 10</span></li><li><span>Elevaciones laterales</span><span>3 × 12–15</span></li><li><span>Extensión de tríceps en polea</span><span>3 × 12</span></li></ol></section>
+
+<p class="screen-label">Pantalla · Final de la lista de Rutinas</p>
+<section class="card"><ul class="list"><li><span><strong>Empuje A</strong><br><span class="muted">5 ejercicios · 8 de diciembre de 2026</span></span><a href="/app/entreno/rutinas/empuje-a">Ver rutina</a></li><li><span><strong>Tirón A</strong><br><span class="muted">6 ejercicios · 6 de diciembre de 2026</span></span><a href="/app/entreno/rutinas/tiron-a">Ver rutina</a></li></ul><p><a href="/app/entreno/rutinas/archivadas">Rutinas archivadas</a></p></section>
+
+<p class="screen-label">Pantalla · Rutinas archivadas</p>
+<a class="crumb" href="/app/entreno">← Rutinas</a><h1>Rutinas archivadas</h1><p class="muted">Solo lectura. Restaura una rutina para volver a editarla o empezarla.</p>
+<section class="card"><ul class="list"><li><span><strong>Piernas B</strong> <span class="badge archived">Archivada</span><br><span class="muted">6 ejercicios · archivada el 2 de diciembre de 2026</span></span><a href="/app/entreno/rutinas/piernas-b">Ver rutina</a></li><li><span><strong>Full body (verano)</strong> <span class="badge archived">Archivada</span><br><span class="muted">7 ejercicios · archivada el 14 de septiembre de 2026</span></span><a href="/app/entreno/rutinas/full-body">Ver rutina</a></li></ul></section>
+<section class="card"><h2>Piernas B</h2><div class="meta"><span class="badge archived">Archivada</span><span>6 ejercicios</span><span>Última vez: 28 de noviembre de 2026</span></div>
+<div class="actions" aria-label="Acciones de la rutina archivada"><button>Restaurar</button><button class="secondary">Duplicar</button><button class="secondary danger">Eliminar</button></div>
+<p class="muted">Esta rutina está archivada y es de solo lectura. Para editarla o empezarla, restáurala primero.</p>
+<ol class="exercises"><li><span>Sentadilla trasera</span><span>4 × 5</span></li><li><span>Peso muerto rumano</span><span>3 × 8</span></li><li><span>Prensa de piernas</span><span>3 × 10–12</span></li></ol></section>
+
+<p class="screen-label">Diálogo · Confirmar Eliminar</p>
+<div class="scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-desc"><h2 id="del-title">¿Eliminar «Piernas B»?</h2><p id="del-desc">La rutina se eliminará definitivamente y no podrás recuperarla. Las sesiones pasadas hechas con ella se conservan en tu historial.</p><div class="actions"><button class="secondary">Cancelar</button><button class="danger">Eliminar rutina</button></div></div></div>
+</div>
+</main></div><nav class="bottom" aria-label="Navegación inferior"><a href="/app/hoy">Hoy</a><a href="/app/entreno" aria-current="page">Entreno</a><a href="/app/progreso">Progreso</a><a href="/app/nutricion">Nutrición</a></nav><script>let state=document.body.dataset.initialState;function show(){document.querySelectorAll('[data-state]').forEach(p=>p.hidden=p.dataset.state!==state)}document.querySelectorAll('[data-select-state]').forEach(b=>b.addEventListener('click',()=>{state=b.dataset.selectState;show()}));document.querySelectorAll('[data-theme]').forEach(b=>b.addEventListener('click',()=>document.documentElement.className=b.dataset.theme));show()</script></body></html>
