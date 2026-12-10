@@ -1,0 +1,286 @@
+schema: 1
+phases:
+- id: client
+  goal: Vendor progress-api and add the typed measurement client, validators and unit
+    helpers
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/progress-api.md
+  - contracts.lock
+  - app/progress/body-types.ts
+  - app/progress/body-api.ts
+  - app/progress/body-format.ts
+  - tests/progress-api.test.ts
+  tests:
+  - tests/progress-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-api.test.ts
+    name: the_client_calls_the_measurement_routes
+- id: segments
+  goal: Progreso offers Cuerpo (default) and Entreno addressable by ?segmento=
+  review_depends_on:
+  - cuerpo
+  changes_data: false
+  paths:
+  - app/app/progreso/page.tsx
+  - app/progress/ProgressSegments.tsx
+  - app/progress/segment.ts
+  - tests/bdy.test.tsx
+  tests:
+  - tests/bdy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: progreso_offers_cuerpo_and_entreno
+- id: cuerpo
+  goal: Cuerpo screen with hero, weight and waist charts with text summary and table,
+    history and empty, loading and error states
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/progress/Body.tsx
+  - app/progress/LineChart.tsx
+  - app/progress/BodyHistory.tsx
+  - app/progress/body.css
+  - tests/bdy.test.tsx
+  tests:
+  - tests/bdy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_without_measurements_invites_the_first_weight
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_shows_the_figures_the_charts_and_the_history
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_works_at_three_widths
+- id: sheet
+  goal: Add and edit sheet with numeric keypad, today by default without future dates,
+    kg/lb presentation and confirmed delete
+  review_depends_on:
+  - client
+  - cuerpo
+  changes_data: false
+  paths:
+  - app/progress/MeasurementSheet.tsx
+  - app/progress/ConfirmMeasurementDelete.tsx
+  - app/progress/Body.tsx
+  - app/progress/BodyHistory.tsx
+  - app/progress/body.css
+  - tests/bdy.test.tsx
+  tests:
+  - tests/bdy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: a_measurement_is_saved
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: a_measurement_can_be_edited
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: a_measurement_can_be_deleted_after_confirming
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: weights_follow_the_member_s_unit
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: the_add_sheet_is_quick_to_fill
+- id: design
+  goal: Cuerpo concept at 390 and 1280 px, light and dark, with the four states and
+    automated gate checks
+  review_depends_on:
+  - cuerpo
+  - sheet
+  changes_data: false
+  paths:
+  - docs/design/concepts/08ab/concept-01.html
+  - docs/design/concepts/08ab/manifest.json
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_cuerpo_concept_meets_the_design_gates
+verification_parts:
+- case: BDY-001
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: a_measurement_is_saved
+- case: BDY-004
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: a_measurement_can_be_edited
+- case: BDY-005
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: a_measurement_can_be_deleted_after_confirming
+- case: BDY-012
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: weights_follow_the_member_s_unit
+- case: BDY-013
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: progreso_offers_cuerpo_and_entreno
+- case: BDY-014
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_without_measurements_invites_the_first_weight
+- case: BDY-015
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_shows_the_figures_the_charts_and_the_history
+- case: BDY-016
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: the_add_sheet_is_quick_to_fill
+- case: BDY-017
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_works_at_three_widths
+- case: NAV-016
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_cuerpo_concept_meets_the_design_gates
+regression:
+- NAV-R01
+- NAV-R04
+- HIS-R02
+repo: fitos-web
+task: T01
+proposal: 08ab-progress-measures-records
+revision: 9b7af3b10b436e46e187ac6b3f0e28d705520457
+base: fd31e13cfb3daf73e0c12253b8109a4e156a18b6
+agreement: 5f5890ccf97890b6c1c0638317fd33f4e21d959a2c9998fca648c2ddf1e31569
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Progreso segments and Cuerpo with the measurement sheet
+  cases:
+  - BDY-001
+  - BDY-004
+  - BDY-005
+  - BDY-012
+  - BDY-013
+  - BDY-014
+  - BDY-015
+  - BDY-016
+  - BDY-017
+  - NAV-016
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md inmutables de T01 (fases client, segments, cuerpo, sheet,
+    design)
+  - casos BDY-001/004/005/012/013/014/015/016/017 y NAV-016 (show.py)
+  - 'propose.yaml: puntos y nombres JUnit; decisions.md (D02, D05, D06, D08, D11,
+    D12, D15)'
+  - contracts/progress-api.md sección Body measurements
+  - 'worktree fitos-web: contracts.lock, app/app/progreso/page.tsx, tests/design-gates.test.ts
+    (checkConcepts), tests/progress-api.test.ts, ProfileProvider/useUnits, app/history'
+  - resultados de verificación previos (verify-result y verify-result2) para confirmar
+    que sus hallazgos están resueltos
+  evidence:
+  - 'Nombres exactos classname tests/bdy.test.tsx: a_measurement_is_saved, a_measurement_can_be_edited,
+    a_measurement_can_be_deleted_after_confirming, weights_follow_the_member_s_unit,
+    progreso_offers_cuerpo_and_entreno, cuerpo_without_measurements_invites_the_first_weight
+    coinciden con propose.yaml; BDY-015/016/017 y NAV-016 son manuales en el propose
+    (tests: []) y el plan añade partes automatizadas propias con nombres snake_case
+    del título; NAV-016 cubre solo concept-cuerpo y el traspaso a T03 ([''cuerpo'',''entreno''])
+    está documentado.'
+  - 'Contrato: rutas GET/POST/PUT/DELETE /measurements y GET /progress/body, 409 {id},
+    422 con códigos required/range/decimals/too_long/future_date, 404, 204, ventana
+    de 90 días, latest por fecha, trend null, trend_window_days, waist_chart, delta_14d_kg
+    tipado, límites 20-500 kg, 30-300 cm, nota 200; todo cubierto en Phase client
+    y decisiones 2-9; la tendencia nunca se calcula en cliente.'
+  - 'review_depends_on: client [], cuerpo [client], segments [cuerpo], sheet [client,cuerpo],
+    design [cuerpo,sheet]; sin ciclos. client ya no lista tests/bdy.test.tsx en paths/tests
+    (hallazgo previo resuelto). Los paths compartidos Body.tsx, BodyHistory.tsx y
+    body.css los modifica sheet tras cuerpo, declarado. tests/bdy.test.tsx es un fichero
+    compartido por cuerpo, segments y sheet, pero cada fase enlaza solo sus nombres
+    y los tests de las demas fases dependen de codigo que esta en su cadena; aceptado
+    como en la ronda anterior.'
+  - 'Viabilidad: page.tsx actual es sincrono sin tests que lo importen; useUnits/useProfile
+    (null hasta cargar, manejado en la hoja), todayIn, ConfirmDelete y patron searchParams
+    de entreno existen; checkConcepts exige ids concept-NN, viewports 390/1280, 4
+    estados y sin hex, descritos en Phase design. contracts.lock de progress-api actual
+    9aa8f20/93e318f pasa a e9a8205/5d5754f; ningun test existente fija el hash antiguo
+    (grep en tests y app), por lo que el cambio no rompe regresion; el test nuevo
+    the_client_calls_the_measurement_routes comprueba revision y sha256.'
+  - 'Datos persistidos: ninguna fase escribe localStorage, cookies ni migraciones;
+    las mediciones solo persisten en backend por las rutas del contrato; changes_data
+    false es correcto. Inspeccion limitada a paths, texto del plan y codigo base,
+    no a la implementacion futura.'
+  conclusion: 'El plan cubre los 10 casos y el contrato Body measurements con nombres
+    de tests exactos, grafo de dependencias sin ciclos ni uso de codigo de fases no
+    declaradas, y sin cambios de datos persistidos sin declarar. Es viable y puede
+    cerrarse. Nota menor no bloqueante: plan.md dice que el test de contrato existente
+    se actualiza, pero el hash vive en el nuevo test the_client_calls_the_measurement_routes.'
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: 209e8b22d632593415d810283e009bb2f20d96f0a5345393108520a3bc16efb5
+    review: *id001
+  segments:
+    fingerprint: 507c2ea24d893aaf7941d3cf30728f819170c3d793c19b9b8ee4a172fe4fcbd7
+    review: *id001
+  cuerpo:
+    fingerprint: b4a661fd7902c67d114fc54b5e0d88b4fd1d7811c3eb7fd6e4908612ea30faae
+    review: *id001
+  sheet:
+    fingerprint: 3d5a8f10b933f4b2772f7a5414f5a8623cc5778d063f56a07a59ce33d6e90173
+    review: *id001
+  design:
+    fingerprint: d1cbcfc6019a96bcbd2201a617c05b5c3022759d54c5a2a7b7c20292ad27d7d7
+    review: *id001
+markdown_sha256: 51d2072928822224d6e92fd52cfa55523cfa5120b9f7fa6c77340be0d21f21d7
+completed_phases: []
