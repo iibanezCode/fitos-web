@@ -1,5 +1,5 @@
-import { createElement } from "react";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { StrictMode, createElement } from "react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { Shell } from "../app/shell/Shell";
 import { reset } from "../app/shell/tab-memory";
@@ -62,4 +62,111 @@ test("nutrition_tab_remembers_its_selected_date", () => {
   act(()=>view.rerender(createElement(Shell,null,"Contenido")));
   fireEvent.click(nav().getByRole("link",{name:"Nutrición"}));
   expect(navigation.push).toHaveBeenLastCalledWith("/app/nutricion?fecha=2026-12-01",{scroll:false});
+});
+
+function loadingPage(strict = false) {
+  reset();
+  navigation.pathname = "/app/entreno";
+  window.history.replaceState({}, "", "/app/entreno?segmento=sesiones");
+  let scroll = 430, max = 10000, now = 0, id = 0;
+  const frames = new Map<number, FrameRequestCallback>();
+  vi.spyOn(window, "scrollY", "get").mockImplementation(() => scroll);
+  const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation((_x, y) => { scroll = Math.min(Number(y), max); });
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => { frames.set(++id, callback); return id; });
+  vi.spyOn(window, "cancelAnimationFrame").mockImplementation((handle) => { frames.delete(handle); });
+  vi.spyOn(performance, "now").mockImplementation(() => now);
+  const tree = () => { const shell = createElement(Shell, null, "Contenido"); return strict ? createElement(StrictMode, null, shell) : shell; };
+  const view = render(tree());
+  const tab = (name: string) => within(screen.getByRole("navigation", { name: "Navegación lateral" })).getByRole("link", { name });
+  const flush = (ms = 16) => { now += ms; const run = [...frames.values()]; frames.clear(); run.forEach((callback) => callback(now)); };
+  const arrive = (href: string) => {
+    const url = new URL(href, window.location.origin);
+    navigation.pathname = url.pathname;
+    window.history.replaceState({}, "", url.pathname + url.search);
+    act(() => view.rerender(tree()));
+  };
+  // Progreso remembers 120 px inside a detail; the member leaves for Entreno and the content is still short when coming back.
+  fireEvent.click(tab("Progreso"));
+  arrive("/app/progreso");
+  flush();
+  arrive("/app/progreso/detalle?periodo=semana");
+  scroll = 120;
+  fireEvent.click(tab("Entreno"));
+  arrive("/app/entreno?segmento=sesiones");
+  flush();
+  max = 0;
+  scroll = 0;
+  fireEvent.click(tab("Progreso"));
+  return { view, tab, flush, frames, scrollTo, arrive, get scroll() { return scroll; }, grow: () => { max = 10000; } };
+}
+
+test("a_tab_restores_its_scroll_once_its_content_is_tall_enough", () => {
+  const page = loadingPage();
+  page.arrive("/app/progreso/detalle?periodo=semana");
+  page.flush();
+  expect(page.scroll).toBe(0);
+  expect(page.frames.size).toBe(1);
+  page.grow();
+  page.flush();
+  expect(page.scroll).toBe(120);
+  expect(page.frames.size).toBe(0);
+  const calls = page.scrollTo.mock.calls.length;
+  page.flush();
+  expect(page.scrollTo.mock.calls.length).toBe(calls);
+});
+
+test("the_scroll_restore_gives_up_after_two_seconds", () => {
+  const page = loadingPage();
+  page.arrive("/app/progreso/detalle?periodo=semana");
+  page.flush();
+  page.flush(2100);
+  expect(page.frames.size).toBe(0);
+  page.grow();
+  page.flush();
+  expect(page.scroll).toBe(0);
+});
+
+test("the_scroll_restore_stops_on_wheel_touch_keydown_unmount_and_a_newer_navigation", () => {
+  for (const name of ["wheel", "touchstart", "keydown"]) {
+    const page = loadingPage();
+    page.arrive("/app/progreso/detalle?periodo=semana");
+    page.flush();
+    window.dispatchEvent(new Event(name));
+    expect(page.frames.size).toBe(0);
+    page.grow();
+    page.flush();
+    expect(page.scroll).toBe(0);
+    cleanup();
+    vi.restoreAllMocks();
+  }
+  let page = loadingPage();
+  page.arrive("/app/progreso/detalle?periodo=semana");
+  page.flush();
+  page.view.unmount();
+  expect(page.frames.size).toBe(0);
+  page.grow();
+  page.flush();
+  expect(page.scroll).toBe(0);
+  cleanup();
+  vi.restoreAllMocks();
+  page = loadingPage();
+  page.arrive("/app/progreso/detalle?periodo=semana");
+  page.flush();
+  fireEvent.click(page.tab("Hoy"));
+  expect(page.frames.size).toBe(0);
+  page.grow();
+  page.flush();
+  expect(page.scroll).toBe(0);
+});
+
+test("the_scroll_restore_survives_a_rerender_with_the_same_href", () => {
+  const page = loadingPage(true);
+  page.arrive("/app/progreso/detalle?periodo=semana");
+  page.flush();
+  page.arrive("/app/progreso/detalle?periodo=semana");
+  page.flush();
+  expect(page.scroll).toBe(0);
+  page.grow();
+  page.flush();
+  expect(page.scroll).toBe(120);
 });
