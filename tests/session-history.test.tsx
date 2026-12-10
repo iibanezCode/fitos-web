@@ -25,7 +25,7 @@ test('history_falls_back_to_madrid_and_kg_after_profile_error',async()=>{
 });
 test('history_formats_volume_in_profile_units',async()=>{
  profileState.profile={timezone:'Europe/Madrid',units:'lb'};vi.spyOn(history,'list').mockResolvedValue({items:[{id:'one',started_at:'2026-12-07T10:00:00Z',routine_name:'Fuerza',duration_s:60,sets:1,volume_kg:100}],next_cursor:null});
- render(<SessionHistory/>);await screen.findByText('Fuerza');expect(screen.getByText('1 series · 220.5 lb')).toBeTruthy();
+ render(<SessionHistory/>);await screen.findByText('Fuerza');expect(screen.getByText('1 series · 220,5 lb')).toBeTruthy();
 });
 test('history_401_has_login_link_without_retry',async()=>{
  vi.spyOn(history,'list').mockRejectedValue(new HistoryError('expired',401));render(<SessionHistory/>);expect(await screen.findByRole('link',{name:'Iniciar sesión'})).toBeTruthy();expect(screen.queryByRole('button',{name:'Volver a cargar'})).toBeNull();

@@ -1,11 +1,11 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {Unit} from '../account/api';
-import {formatWeight} from '../account/units';
+import {formatNumber,formatWeight} from '../account/units';
 import {formatDay,formatShort} from './body-format';
 import type {ExercisePoint,VolumeWeek} from './types';
 
 export const formatSet=(kg:number,reps:number,unit:Unit)=>`${formatWeight(kg,unit)} × ${reps} ${reps===1?'repetición':'repeticiones'}`;
-export const formatCount=(value:number)=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}).format(value);
+export const formatCount=formatNumber;
 export const weeksLabel=(n:number)=>`${n} ${n===1?'semana':'semanas'}`;
 export const sessionsText=(n:number)=>`${n} ${n===1?'sesión':'sesiones'}`;
 /** Heaviest set of a progression; a tie goes to more reps, then to the earlier date. */

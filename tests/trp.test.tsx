@@ -78,7 +78,7 @@ test('the_entreno_segment_shows_records_progression_and_volume',async()=>{
  expect(await within(week).findByText('5200 kg')).toBeTruthy();expect(within(week).getByText(/Objetivo: 3 sesiones por semana/)).toBeTruthy();expect(within(week).queryByRole('button')).toBeNull();
  const records=await screen.findByRole('region',{name:'Récords'});
  expect(within(records).getByText('Sentadilla')).toBeTruthy();expect(records.textContent).toContain('100 kg × 8 repeticiones');expect(records.textContent).toContain('80 kg × 5 repeticiones');
- expect(records.textContent).toContain('Mejor sesión');expect(records.textContent).toContain('10500 kg');expect(records.textContent).toContain('Pierna');expect(records.textContent).toContain('Racha más larga4 semanas');
+ expect(records.textContent).toContain('Mejor sesión');expect(records.textContent).toContain('10.500 kg');expect(records.textContent).toContain('Pierna');expect(records.textContent).toContain('Racha más larga4 semanas');
  const progression=await screen.findByRole('region',{name:'Progresión por ejercicio'});
  const select=await within(progression).findByLabelText('Ejercicio') as HTMLSelectElement;
  expect(select.value).toBe('pr');expect([...select.options].map(o=>o.textContent)).toEqual(['Press banca','Sentadilla']);
@@ -91,6 +91,22 @@ test('the_entreno_segment_shows_records_progression_and_volume',async()=>{
  const bars=await within(volume).findByRole('img',{name:/volumen semanal/i});expect(bars.querySelectorAll('rect')).toHaveLength(12);
  expect(document.getElementById(bars.getAttribute('aria-describedby')!)!.textContent).toMatch(/9 de 12 semanas con sesiones/);
  expect(volume.querySelectorAll('tbody tr')).toHaveLength(12);expect(within(volume).getByText('Datos del volumen semanal')).toBeTruthy();
+});
+test('the_progression_is_drawn_as_a_line',async()=>{
+ stubEntreno({detail:()=>pointsOf('Sentadilla',[['2026-12-01',100,8,3200],['2026-11-10',90,10,2700],['2026-11-24',95,8,3000]])});
+ render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));
+ const progression=await screen.findByRole('region',{name:'Progresión por ejercicio'});
+ const chart=await within(progression).findByRole('img',{name:/Sentadilla/});
+ const lines=chart.querySelectorAll('polyline');expect(lines).toHaveLength(1);
+ const coords=lines[0].getAttribute('points')!.split(' ').map(pair=>pair.split(',').map(Number));
+ expect(coords).toHaveLength(3);expect(coords[0][0]).toBeLessThan(coords[1][0]);expect(coords[1][0]).toBeLessThan(coords[2][0]);
+ expect(coords[0][1]).toBeGreaterThan(coords[1][1]);expect(coords[1][1]).toBeGreaterThan(coords[2][1]);
+ expect(chart.querySelectorAll('circle')).toHaveLength(3);
+ cleanup();vi.restoreAllMocks();
+ stubEntreno({detail:()=>pointsOf('Sentadilla',[['2026-12-03',75,6,1800]])});
+ render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));
+ const single=await screen.findByRole('region',{name:'Progresión por ejercicio'});
+ expect(await within(single).findByText(/Aún no hay datos suficientes para dibujar la gráfica/)).toBeTruthy();expect(single.querySelector('svg')).toBeNull();
 });
 test('a_chart_without_enough_data_explains_itself',async()=>{
  stubEntreno({detail:()=>pointsOf('Press banca',[['2026-12-03',75,6,1800]]),volume:weeksOf([0,0,0,0,0,0,0,0,0,0,0,4000])});

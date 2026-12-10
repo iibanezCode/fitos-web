@@ -30,7 +30,7 @@ export function ExerciseProgression(){
   <label className="training-select">Ejercicio<select value={selected||''} onChange={event=>setChoice(event.target.value)}>{list.data.map(item=><option key={item.exercise_id} value={item.exercise_id}>{item.name}</option>)}</select></label>
   {detail.loading?<p role="status">Cargando progresión…</p>:detail.error||!detail.data?<Failure error={detail.error} retry={detail.retry}/>:<>
    <p id="training-progression-summary">{progressionSummary(points,unit)}</p>
-   {points.length>=2?<LineChart points={points.map(p=>({date:p.date,value:fromKg(p.top_weight_kg,unit)}))} label={`Gráfica del peso máximo por sesión de ${detail.data.name} en ${unit}`} describedBy="training-progression-summary" format={v=>formatCount(v)}/>
+   {points.length>=2?<LineChart points={points.map(p=>({date:p.date,value:fromKg(p.top_weight_kg,unit)}))} label={`Gráfica del peso máximo por sesión de ${detail.data.name} en ${unit}`} describedBy="training-progression-summary" format={v=>formatCount(v)} connect/>
     :<p className="training-explain">Aún no hay datos suficientes para dibujar la gráfica. Se necesitan al menos 2 sesiones de este ejercicio en las últimas 12 semanas; la tabla muestra lo registrado.</p>}
    <DataTable caption={`Datos de la progresión de ${detail.data.name}`} head={['Fecha','Peso máximo','Repeticiones','Volumen']} rows={[...points].reverse().map(p=>[formatShort(p.date),formatWeight(p.top_weight_kg,unit),String(p.top_reps),formatWeight(p.volume_kg,unit)])}/>
   </>}

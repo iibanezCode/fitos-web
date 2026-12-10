@@ -80,6 +80,14 @@ test("the_cuerpo_concept_meets_the_design_gates", () => {
   const entreno = readFileSync("docs/design/concepts/08ab/concept-02.html", "utf8");
   for (const copy of ["Aún no hay progreso", "Récords", "Progresión por ejercicio", "Volumen semanal", "Racha más larga", "Editar objetivo", "El cambio se aplica desde el próximo lunes", "Cambio en 14 días", "Sin tendencia todavía", "Sin mediciones", "Récords batidos", "Aún no hay datos suficientes para dibujar la gráfica", "Ver datos", 'role="dialog"', 'role="img"']) expect(entreno).toContain(copy);
 });
+test("the_accepted_concepts_are_recorded_as_accepted", () => {
+  const manifest: { id: string; deviations: string[] }[] = JSON.parse(readFileSync("docs/design/concepts/08ab/manifest.json", "utf8"));
+  expect(manifest).toHaveLength(2);
+  for (const item of manifest) {
+    expect(item.deviations.some((entry) => entry.includes("propose 08ab, aceptado por Igor el 2026-12-10"))).toBe(true);
+    expect(item.deviations.some((entry) => /pendiente/i.test(entry))).toBe(false);
+  }
+});
 test("the_routine_lifecycle_screens_have_an_accepted_concept", () => checkConcepts("docs/design/concepts/05/", ["rutinas-ciclo-de-vida"]));
 test("the_recipe_screens_have_an_accepted_concept", () => {
   checkConcepts("docs/design/concepts/10bc/", ["objetivo", "recetas"]);

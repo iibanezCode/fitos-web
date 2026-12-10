@@ -19,7 +19,7 @@ test('progreso_handles_empty_loading_error_and_units',async()=>{
  cleanup();weekCall.mockRejectedValueOnce(new ProgressError('network_error')).mockResolvedValueOnce(week);render(<WeekProgress/>);await screen.findByRole('alert');fireEvent.click(screen.getByRole('button',{name:'Actualizar progreso'}));expect(await screen.findByText('100 kg')).toBeTruthy();
  cleanup();weekCall.mockRejectedValueOnce(new ProgressError('expired',401));render(<WeekProgress/>);expect(await screen.findByRole('link',{name:'Iniciar sesión'})).toBeTruthy();expect(screen.queryByRole('button',{name:'Actualizar progreso'})).toBeNull();
  cleanup();profile.status='error';profile.value=null;weekCall.mockResolvedValue({...week,sessions:1});render(<WeekProgress/>);expect(await screen.findByText('100 kg')).toBeTruthy();
- cleanup();profile.status='ready';profile.value={timezone:'Europe/Madrid',units:'lb'};render(<WeekProgress/>);await waitFor(()=>expect(screen.getByText('220.5 lb')).toBeTruthy());
+ cleanup();profile.status='ready';profile.value={timezone:'Europe/Madrid',units:'lb'};render(<WeekProgress/>);await waitFor(()=>expect(screen.getByText('220,5 lb')).toBeTruthy());
 });
 test('progreso_retries_failed_history_and_handles_its_401',async()=>{
  vi.spyOn(progress,'week').mockResolvedValue({...week,sessions:0,volume_kg:0});
