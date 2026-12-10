@@ -99,7 +99,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-Fa166f2439f1d437da0104647fd198639
     decision: resolved
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -161,4 +161,70 @@ phase_reviews:
     fingerprint: 70b0fd778586514c4069229363dbf31b2175172db2739fd6fd3caf0401eaf56c
     review: *id001
 markdown_sha256: 801b502165b5308f947bec519838efb0e539548c09ce4f0ef2420c8a84410a88
-completed_phases: []
+completed_phases:
+- scheme
+plan_check:
+  tested: a999362f7e1edbc0960d2d0adffeb2c62fd8dd86
+  markdown_sha256: 801b502165b5308f947bec519838efb0e539548c09ce4f0ef2420c8a84410a88
+  review:
+    examined:
+    - Reviewed plan.yaml/plan.md phase scheme
+    - Diff d173fe9..a999362 for app/layout.tsx, app/account/ProfileProvider.tsx, tests/design-gates.test.ts,
+      tests/preferences.test.tsx, tests/profile-provider.test.tsx
+    - Suite attempt 2db962edcb1d4726 JUnit report (245 tests, 0 failures) and the
+      five linked test names
+    - tsc --noEmit in the task worktree
+    evidence:
+    - layout.tsx no longer emits the literal light class; font variable classes preserved
+    - ProfileProvider theme() sets exactly one explicit class when a profile theme
+      exists and removes both when absent, covering clear(), 401 reload and unmount;
+      saved-choice path unchanged
+    - The two obsolete assertions in profile-provider.test.tsx now expect neither
+      light nor dark; the new NAV-011 tests and recetas test appear in the JUnit report
+      and pass
+    - Only planned paths were edited; no persisted data touched. First attempt 757160017d354ba4
+      had one unrelated failure in routine-editor (timing flake, passes 3/3 in isolation);
+      the retry 2db962edcb1d4726 passed fully
+    - tsc --noEmit exit 0
+    conclusion: The tested commit implements every item of phase scheme with its linked
+      tests passing. Dockerfile build and computed browser colors/viewports are not
+      covered by this assessment; the latter remain manual delivery checks.
+tested: a999362f7e1edbc0960d2d0adffeb2c62fd8dd86
+configuration_specs_sha: 84fe374b7ea101cb38251c23ce92eea8cb938d5c
+local_attempts:
+- attempt: 2db962edcb1d4726
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: a999362f7e1edbc0960d2d0adffeb2c62fd8dd86
+    contracts:
+      contracts: {}
+      points:
+        NAV-011/task-part: 70bffb2d8d512f74be167fc8fa7a651a0834682915e36f6b85080c333fb5c874
+        REC-021/task-part: d3e770854f2b5225b7fcad25a656e21b8ad4feb7b493ba76bb28bd58c64b51ad
+        TASK/phase-scheme: a4c4ac20ecd90e9299da1f7bfcb5ea3ae94b53b5b5b63d5ba1d5a93dab6b2397
+    environment: {}
+  reports:
+    junit-0.xml: dbe23c21825758f8f0112f0bea4c83a6990ac71e99b952c7951801f5c65e936a
+  log: 5bb7a126ae4861563ec74c8a96e7fb2d590da768ac355a0686da4ea893ff9029
+  specs_sha: 84fe374b7ea101cb38251c23ce92eea8cb938d5c
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-web-fixes-v041-T02-fitos-web/e6d7140dbd61cb2727f78902ccb573f26d8f8e8a3ef7107598df12014a6b8da1/2db962edcb1d4726
