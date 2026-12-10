@@ -238,3 +238,26 @@ test('objetivo_and_the_d_a_summary_work_at_three_widths', async () => {
   expect(screen.queryByText(/Te quedan/)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Ver detalle' })).toBeNull();
 });
+
+test('the_day_summary_is_one_line_on_mobile', async () => {
+  const css = readFileSync('app/nutrition/nutrition.css', 'utf8');
+  expect(css).toMatch(/\.nutrition-summary\{position:sticky;top:0/);
+  expect(css).toMatch(/@media\(min-width:768px\)\{\.nutrition-summary-line button\{display:none\}\}/);
+  const mobile = css.match(/@media\(max-width:767px\)\{(?:[^{}]*\{[^{}]*\})*\}/g)!.find(block => block.includes('.nutrition-summary-title'))!;
+  expect(mobile).toBeTruthy();
+  expect(mobile).toMatch(/\.nutrition-summary \.nutrition-summary-title\{[^}]*position:absolute[^}]*clip/);
+  expect(mobile).toMatch(/\.nutrition-summary-line\{[^}]*flex-wrap:nowrap/);
+  expect(mobile).toMatch(/\.nutrition-summary-line strong\{[^}]*min-width:0[^}]*overflow:hidden[^}]*text-overflow:ellipsis[^}]*white-space:nowrap/);
+  expect(mobile).toMatch(/\.nutrition-summary\{[^}]*max-height:60vh[^}]*overflow-y:auto/);
+  stub([day({ target: target(), remaining: remaining() })]);
+  render(<Day/>);
+  const summary = within(await screen.findByRole('region', { name: 'Resumen del día' }));
+  expect(summary.getByRole('heading', { name: 'Resumen del día' }).className).toBe('nutrition-summary-title');
+  expect(summary.getByRole('button', { name: 'Ver detalle' })).toBeTruthy();
+  expect(summary.getByText('Energía').closest('dl')!.getAttribute('data-collapsed')).toBe('true');
+  cleanup();
+  stub([day()]);
+  render(<Day/>);
+  const plain = within(await screen.findByRole('region', { name: 'Resumen del día' }));
+  expect(plain.getByRole('heading', { name: 'Resumen del día' }).className).toBe('');
+});
