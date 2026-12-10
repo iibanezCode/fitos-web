@@ -1,0 +1,178 @@
+schema: 1
+phases:
+- id: pending-survives-remount
+  goal: Keep the pending tab restore outside the Shell instance so it survives the
+    session-guard remount that happens on every route change
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/shell/tab-memory.ts
+  - app/shell/useTabMemory.ts
+  - tests/tab-memory.test.ts
+  tests:
+  - tests/tab-memory.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: the_tab_scroll_is_restored_after_the_shell_remounts
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: the_remounted_shell_restores_under_strict_mode
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: an_old_shell_cleanup_cannot_cancel_the_new_restore
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: a_mount_at_another_href_discards_the_pending_scroll
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: navigate_clears_a_stale_pending_scroll
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: an_expired_pending_scroll_is_ignored
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: each_tab_returns_to_its_own_stack_and_scroll
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: a_tab_restores_its_scroll_once_its_content_is_tall_enough
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: the_scroll_restore_survives_a_rerender_with_the_same_href
+verification_parts:
+- case: NAV-004
+  mode: automated
+  description: The pending offset set by navigate() survives the Shell remount that
+    SessionGuard causes on every route change, including strict-mode effect replay
+    and an old instance's cleanup; it is discarded on a different-href mount, a newer
+    navigate(), the same-href shortcut and after 5 s; the earlier retry, cancellation
+    and per-tab tests still pass. Real 390 px behavior is verified manually at delivery.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: the_tab_scroll_is_restored_after_the_shell_remounts
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: the_remounted_shell_restores_under_strict_mode
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: an_old_shell_cleanup_cannot_cancel_the_new_restore
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: a_mount_at_another_href_discards_the_pending_scroll
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: navigate_clears_a_stale_pending_scroll
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: an_expired_pending_scroll_is_ignored
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: each_tab_returns_to_its_own_stack_and_scroll
+  - repo: fitos-web
+    suite: default
+    classname: tests/tab-memory.test.ts
+    name: a_tab_restores_its_scroll_once_its_content_is_tall_enough
+regression:
+- NAV-004
+repo: fitos-web
+task: T03
+proposal: web-fixes-v041-manual
+revision: 2bd3342c6006ed15a2104b50365a50ae980c6f09
+base: 054df8e6d2ad1d66492f2414fb7a2ca80e6a9eee
+agreement: fa0bf018fbc4a2c95145c30e5dd0e6cc2f4dfad323f8d62fe340cb55b4b6c46a
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: Keep the pending tab scroll across the session-guard remount
+  addresses:
+  - T01
+  cases:
+  - NAV-004
+review:
+  reason: 'T01 does not fix NAV-004 in the real browser: SessionGuard re-checks the
+    session on every route change and unmounts the Shell, so the hook-local pending
+    offset is lost before the target route renders. Add addressing task T03 that keeps
+    the pending offset outside the component; T01 stays unchanged.'
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T03
+    repo: fitos-web
+    reason: task added in review
+    source: derived
+  decisions: []
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - revised plan.yaml and plan.md of request 850df05b31afa1b2add750b7
+  - 'fitos-web @054df8e6: app/auth/SessionGuard.tsx, app/app/layout.tsx, app/shell/useTabMemory.ts,
+    app/shell/tab-memory.ts, app/shell/TabLink.tsx, tests/tab-memory.test.ts, tests/routine-editor.test.tsx'
+  evidence:
+  - 'Lifecycle re-confirmed: SessionGuard keys on pathname+query and returns only
+    the ''Comprobando tu sesión…'' fallback while state.key!==key, and layout.tsx
+    nests Shell inside it, so each route change unmounts the old Shell (which never
+    sees the new pathname) and mounts a new one after auth.me(). The module Map in
+    tab-memory.ts survives; the per-instance useRef pending does not. Moving pending
+    to tab-memory.ts and peeking it from the [pathname,query] effect of the new Shell
+    fixes exactly that.'
+  - 'Previous finding 1 (strict mode) resolved: decision 2 makes the effect peek without
+    consuming, clears the entry only on completion, the 2 s limit or wheel/touchstart/keydown,
+    and states that the mount-only unmount cleanup (which also runs in the strict
+    replay) cancels frame and listeners but leaves the pending, so the second effect
+    pass restarts the restore. The base cleanup ''useEffect(()=>()=>restoring.current?.(),[])''
+    and the effect without cleanup are consistent with this. Test the_remounted_shell_restores_under_strict_mode
+    covers it, linked in test_links and verification_parts.'
+  - 'Previous finding 2 (stale pending) resolved: decision 3 bounds the entry by navigate()
+    (overwrite, and clear in the same-href shortcut), reset(), clearPending when an
+    effect runs at a different href, completion/interaction, and 5 s expiry checked
+    in peekPending with performance.now. Tests: a_mount_at_another_href_discards_the_pending_scroll,
+    navigate_clears_a_stale_pending_scroll (including the same-href shortcut) and
+    an_expired_pending_scroll_is_ignored.'
+  - 'Previous finding 3 (test coverage) resolved: the new tests unmount and remount
+    Shell between click and arrival (red at base, where pending is a useRef), and
+    an_old_shell_cleanup_cannot_cancel_the_new_restore checks the old instance''s
+    cleanup ordering with a per-instance handle ref. The existing each_tab_returns_to_its_own_stack_and_scroll,
+    a_tab_restores_its_scroll_once_its_content_is_tall_enough and the rerender test
+    remain in test_links; the verification_parts tests are a subset of test_links.
+    Paths exist at base and match the Impact section; T01 unchanged, T03 addresses
+    T01 and owns NAV-004 as in the proposal. routine-editor.test.tsx, which uses useTabMemory,
+    is in the regression list.'
+  - 'changes_data false is correct: module-level in-memory state only, nothing persisted
+    (inspected tab-memory.ts and useTabMemory.ts).'
+  - 'Non-blocking observations: (a) clearPending on a different href only runs where
+    a Shell effect runs, so after logout to /login the entry lingers until the 5 s
+    expiry; the plan''s ''can never restore later'' is therefore bounded by 5 s rather
+    than absolute. (b) No test explicitly asserts that wheel/touch/keydown clears
+    the pending entry or that reset() clears it; the impact is negligible because
+    later arrivals are at other hrefs or after expiry. (c) Pre-existing: the remembered
+    href uses window.location.search while the effect compares with search.toString(),
+    which can differ for escaped query values.'
+  conclusion: The revised plan carries the pending offset across the SessionGuard
+    remount, is safe under strict-mode effect replay, bounds the pending lifetime,
+    and its linked tests detect the guard remount, old-cleanup ordering and cancellation;
+    no blocking findings.
+  data_changes: []
+phase_reviews:
+  pending-survives-remount:
+    fingerprint: 871601d7b6743445dbad05174d1756d9144820b2544c6da7514f37cdc47e9add
+    review: *id001
+markdown_sha256: 87ccbccb3341b5db161e2beab1393f466e3a09b3fdc70cda9e7fb4e60a1760f1
+completed_phases: []
