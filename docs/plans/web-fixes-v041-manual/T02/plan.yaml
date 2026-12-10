@@ -71,7 +71,7 @@ task_definition:
   cases:
   - TGT-018
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -109,4 +109,69 @@ phase_reviews:
     fingerprint: 1f6024d6b1a37f45607a40eb2317829675ca0f96103d7c387f6a74d2bc51b8c4
     review: *id001
 markdown_sha256: faf6b6c30798807a053005ccf2e87e7faf8b6578de3bdfd62daac308d0b762b4
-completed_phases: []
+completed_phases:
+- objetivo-styles
+plan_check:
+  tested: 14d02a8c8812a902123afe42490febc6bfffd968
+  markdown_sha256: faf6b6c30798807a053005ccf2e87e7faf8b6578de3bdfd62daac308d0b762b4
+  review:
+    examined:
+    - git diff 6cdfdccd..14d02a8 for Objetivo.tsx, nutrition.css, 10bc manifest.json,
+      tests/tgt-target.test.tsx
+    - reviewed plan.md (faf6b6c3) phase objetivo-styles
+    - suite attempt f9028e1ed7504570 (default suite, complete)
+    evidence:
+    - Objetivo.tsx imports ./nutrition.css, the root cause of the unstyled editor
+      and history; asserted by the_objetivo_route_loads_the_nutrition_styles.
+    - A separate @media(max-width:767px) block stacks .nutrition-target-history li
+      in a column with var(--space-xs) gap and does not touch the block containing
+      .nutrition-summary-title; the_day_summary_is_one_line_on_mobile and the three-widths
+      test still pass; asserted by the_target_history_separates_values_and_dates,
+      which also checks values, date and badge are three separate spans.
+    - The 10bc manifest first deviation of both entries now states DESIGN.md registers
+      the concept (fitos-docs b753cc4); design-gates tests still pass; tsc --noEmit
+      clean.
+    - 'Limit: all checks are CSS-source/import text plus jsdom; rendered editor and
+      history at 390 px light/dark remain the manual TGT-018 check. Dockerfile build
+      not run in this task.'
+    conclusion: All planned changes of phase objetivo-styles are present and match
+      the reviewed plan; no missing work found.
+    data_changes: []
+tested: 14d02a8c8812a902123afe42490febc6bfffd968
+configuration_specs_sha: 8647935698e94e538c763f36acf4612fa36b9e88
+local_attempts:
+- attempt: f9028e1ed7504570
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 14d02a8c8812a902123afe42490febc6bfffd968
+    contracts:
+      contracts: {}
+      points:
+        TGT-018/task-part: beaff9af9bfdd87c912b787d7b20099ffd152746703a35dadf39047ff5465217
+        TASK/phase-objetivo-styles: e154db9aa07757fd3cd776cf025e514a82bcd87a3559ff0a57a108fb5f092c37
+    environment: {}
+  reports:
+    junit-0.xml: 801273288d1c85531df4dfe25642e80436f31f66c2323563583e381ec68efa36
+  log: 43c09ea952e605cb7b703a6c612bf2e646dfbe4424fa9e1105dc7dae085daef0
+  specs_sha: 8647935698e94e538c763f36acf4612fa36b9e88
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-web-fixes-v041-manual-T02-fitos-web/34bfddc6746a2aefc8441d6ce1c38394a96e3502897897a682f686f1fe1d6fec/f9028e1ed7504570
