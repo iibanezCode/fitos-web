@@ -88,7 +88,7 @@ review:
     decision: resolved
   - finding: fitos-web-T02-F4547b4517e5149fdb5edc267842bcee8
     decision: resolved
-state: planned
+state: implementing
 dependencies: {}
 independent_review: &id001
   examined:
