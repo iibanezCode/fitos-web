@@ -66,7 +66,7 @@ task_definition:
   cases:
   - NAV-004
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -101,4 +101,68 @@ phase_reviews:
     fingerprint: 286b3193eb7580f80cafc36a296cf3a26a79c8c1b98dd654b635ed18af0594e3
     review: *id001
 markdown_sha256: bdf0627af5bf293e310a5897a81f9fe43e8e7d6741406705d8636a0495f8b5b6
-completed_phases: []
+completed_phases:
+- scroll-restore
+plan_check:
+  tested: cdbe6851bbec5927a0af460059e9ab2d5efc7df6
+  markdown_sha256: bdf0627af5bf293e310a5897a81f9fe43e8e7d6741406705d8636a0495f8b5b6
+  review:
+    examined:
+    - git diff 6cdfdccd..cdbe685 for app/shell/useTabMemory.ts and tests/tab-memory.test.ts
+    - reviewed plan.md (bdf0627a) phase scroll-restore
+    - suite attempt 3fd8eb80f98e4cc8 (default suite, complete)
+    evidence:
+    - Unconditional first scrollTo(0, offset) on the first animation frame, then retry
+      while |scrollY-offset|>=1 and under 2000 ms (performance.now), matching decision
+      2.
+    - Retry handle lives in a hook ref cancelled by reaching the offset, the time
+      limit, wheel/touchstart/keydown, unmount (mount-only effect) or the next navigate();
+      the [pathname,query] effect cleanup does not cancel, as in decision 3.
+    - New tests a_tab_restores_its_scroll_once_its_content_is_tall_enough (red at
+      base, retry with clamped maxScroll), the_scroll_restore_stops_on_wheel_touch_keydown_unmount_and_a_newer_navigation,
+      the_scroll_restore_survives_a_rerender_with_the_same_href (StrictMode) plus
+      an extra 2 s give-up test; existing each_tab_returns_to_its_own_stack_and_scroll
+      and routine-editor tests still pass; tsc --noEmit clean.
+    - 'Limit: jsdom simulates clamping; real 390 px behavior remains the manual NAV-004
+      delivery check. Dockerfile build not run in this task.'
+    conclusion: All planned changes of phase scroll-restore are present and match
+      the reviewed plan; no missing work found.
+    data_changes: []
+tested: cdbe6851bbec5927a0af460059e9ab2d5efc7df6
+configuration_specs_sha: 8647935698e94e538c763f36acf4612fa36b9e88
+local_attempts:
+- attempt: 3fd8eb80f98e4cc8
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: cdbe6851bbec5927a0af460059e9ab2d5efc7df6
+    contracts:
+      contracts: {}
+      points:
+        NAV-004/task-part: 4b918e07fa8dbef02c95a07533fcf2f114cd64d642205cf0cc4d1e27f719fea7
+        TASK/phase-scroll-restore: 774eb850a0a9c725328eba5959bfbbd4385b72cea2b5b98c824324c06fce64ee
+    environment: {}
+  reports:
+    junit-0.xml: 5b60e72690fc783d3153c724ded081e14fea799592b76af9f1cff990f9b7770d
+  log: b525787fb95d23120a650e67efeba5b950e5640360502f5969660366b3e6cd5a
+  specs_sha: 8647935698e94e538c763f36acf4612fa36b9e88
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-web-fixes-v041-manual-T01-fitos-web/0c570c7f9d560a0d8056927ca395cbd9deb802de1b08b018fb1e5e796542a16d/3fd8eb80f98e4cc8
