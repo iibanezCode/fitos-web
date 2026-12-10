@@ -33,7 +33,8 @@ phases:
     classname: tests/routines-api.test.ts
     name: the_routines_contract_is_vendored_at_the_proposal_revision
 - id: detail
-  goal: Lifecycle actions in the routine detail, delete confirmation and the 409 routine_archived handling
+  goal: Lifecycle actions in the routine detail, delete confirmation and the 409 routine_archived
+    handling
   review_depends_on:
   - client
   changes_data: false
@@ -106,7 +107,8 @@ phases:
     classname: tests/rtn-lifecycle.test.tsx
     name: the_archived_view_handles_empty_loading_error_and_expired_states
 - id: layout
-  goal: Adapt the lifecycle screens to the accepted concept and add the concept entry to the static design gates
+  goal: Adapt the lifecycle screens to the accepted concept and add the concept entry
+    to the static design gates
   review_depends_on:
   - detail
   - archived-view
@@ -132,7 +134,8 @@ phases:
 verification_parts:
 - case: RTN-010
   mode: automated
-  description: Aporte mínimo de la tarea exigido por el helper; no cierra el caso, que es solo manual en la entrega.
+  description: Aporte mínimo de la tarea exigido por el helper; no cierra el caso,
+    que es solo manual en la entrega.
   tests:
   - repo: fitos-web
     suite: default
@@ -175,7 +178,8 @@ verification_parts:
     name: archived_routines_have_their_own_view
 - case: RTN-019
   mode: automated
-  description: Aporte mínimo de la tarea exigido por el helper (puertas del concepto aceptado); no cierra el caso, que es solo manual en la entrega.
+  description: Aporte mínimo de la tarea exigido por el helper (puertas del concepto
+    aceptado); no cierra el caso, que es solo manual en la entrega.
   tests:
   - repo: fitos-web
     suite: default
@@ -207,5 +211,43 @@ task_definition:
   - RTN-018
   - RTN-019
 review: {}
-state: draft
+state: planned
 dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md (sha256 de la solicitud)
+  - propose.yaml y delta_RTN.md de 05-routine-lifecycle en fitos-docs 58d57a5
+  - routines-api.md y session-api.md en 9835081 con diff contra b8d757e
+  - 'fitos-web 7f4a77e: app/routines, app/sessions, app/app/entreno, shell, contracts.lock,
+    tests y concepto docs/design/concepts/05'
+  - review_depends_on de las 4 fases
+  - test_links y verification_parts frente a los puntos de la propose
+  evidence:
+  - sha256 de ambos contratos coinciden con la propose y el plan; el diff solo contiene
+    el ciclo de vida
+  - nombres y classname de RTN-011/013/014/017/018 coinciden con la propose; RTN-010
+    y RTN-019 enlazan los dos tests acordados con Igor
+  - afirmaciones sobre el código verificadas (api.ts, StartRoutine, routineMessage/sessionMessage,
+    routines.css, tabForPath, design-gates, contracts.lock)
+  - manifiesto del concepto compatible con checkConcepts y la entrada del plan pasaría
+  - regresión de consumidores cubierta por la lista de tests de client y detail; el
+    rename de only_editar_is_offered_on_a_routine está previsto
+  - review_depends_on acíclico; changes_data false; sin localStorage, cookies ni IndexedDB
+  conclusion: Las decisiones 1-16 no se contradicen entre sí ni con las fases; contratos
+    y errores 409, 404 y 401 cubiertos; nada bloquea implementar o verificar.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: e706c71ae3d76745fa7b4549bb3dcf934e325fdb18e03df209744dff0ca8257e
+    review: *id001
+  detail:
+    fingerprint: a0417f9b02ad5d560acfe24f9f75e24fec0f9423649baa147a19680ee6f50273
+    review: *id001
+  archived-view:
+    fingerprint: f6e837e2e5d3b817eb88e87327d84c048ee8e0b5f5d98c5bba6b392c0cb5a82f
+    review: *id001
+  layout:
+    fingerprint: 5d0cf5122028b8e496ade992e520e0f7f17a31ed8a17a105ddd501a0b8405904
+    review: *id001
+markdown_sha256: af7c2e3f1c5603b842b6a6f535e9679344c894c684d48cf3488d6627157b8ae9
+completed_phases: []
