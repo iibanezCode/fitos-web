@@ -21,7 +21,7 @@
 .routines .routine-actions > * { flex: 1 1 140px; }
 .routines .routine-actions { justify-content: flex-start; }
 .routines button.routine-danger, .routines .routine-actions > button.routine-danger { border-color: var(--danger); color: var(--danger); }
-.routines .routine-delete .routine-danger { background: var(--danger); border-color: var(--danger); color: var(--on-action); }
+.routines .routine-delete .routine-actions > button.routine-danger { background: var(--danger); border-color: var(--danger); color: var(--on-action); }
 .routine-badge { display: inline-block; padding: 0 var(--space-sm); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text-secondary); font-weight: 600; }
 .routines .routine-notice { padding: var(--space-md); border-radius: var(--radius-lg); background: var(--action-soft); color: var(--text-primary); }
 .routines .routine-alert { padding: var(--space-lg); border: 1px solid var(--danger); border-radius: var(--radius-xl); background: var(--surface-card); }
