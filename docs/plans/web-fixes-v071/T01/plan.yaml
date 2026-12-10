@@ -125,7 +125,7 @@ task_definition:
   - TRP-021
   - NAV-017
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -169,4 +169,80 @@ phase_reviews:
     fingerprint: 2917fb653171a7ad0ed98bc967acac40a7585d2b12306788bd3cde10de3daec1
     review: *id001
 markdown_sha256: d8c3660d68756e4d6e6f1b2b8991faff42d6b0b028f48b375b26a7ccdae8a7a4
-completed_phases: []
+completed_phases:
+- formatter
+- progression-line
+- accepted-manifest
+plan_check:
+  tested: 9a66ed67294a75c33f747a0740ce039614e07423
+  markdown_sha256: d8c3660d68756e4d6e6f1b2b8991faff42d6b0b028f48b375b26a7ccdae8a7a4
+  review:
+    examined:
+    - plan.md phases formatter, progression-line, accepted-manifest
+    - git diff d00b033..9a66ed6 (changed_paths)
+    - suite attempt b5ee11bd with JUnit report
+    evidence:
+    - 'formatter: units.ts exports formatNumber (Intl es-ES, max 1 decimal) and formatWeight
+      uses it; formatCount aliases it; SessionLogger (summary volume, Records batidos,
+      Ultima vez) and UnsavedChanges use formatWeight(.,''kg''); history, Hoy, week
+      summary, records, volume and progression tables already go through formatWeight/formatVolume;
+      body-format, WeightField and assistant untouched as planned; test weights_and_volumes_use_the_decimal_comma
+      added; old-string tests updated (progress-view, session-history, trp 10.500
+      kg). Other tests named as possibly affected (his, nav, hoy, session-logger,
+      session-conflict, ses) needed no change and pass.'
+    - 'progression-line: LineChart gets optional connect (sorted polyline of points,
+      default off so Body is unchanged); ExerciseProgression passes connect; test
+      the_progression_is_drawn_as_a_line checks one polyline with three x-ascending
+      pairs, three circles and the single-session explanation; bdy tests still pass.'
+    - 'accepted-manifest: both 08ab concepts replace the pending deviation with the
+      acceptance text of 2026-12-10; test the_accepted_concepts_are_recorded_as_accepted
+      added; the existing design gates pass.'
+    - Full web suite 58 files / 303 tests passed, tsc --noEmit exit 0 and next build
+      exit 0 read from real exit status.
+    conclusion: 'All planned phases are implemented with their linked tests; no missing
+      work. Limitation: no automated test was added for the logger records and Ultima
+      vez strings beyond the existing records test (102,5 kg) which passes with the
+      shared formatter.'
+tested: 9a66ed67294a75c33f747a0740ce039614e07423
+configuration_specs_sha: 66e9d296767281f39717b751f031f800191cc56e
+local_attempts:
+- attempt: b5ee11bd5dbc4680
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 9a66ed67294a75c33f747a0740ce039614e07423
+    contracts:
+      contracts: {}
+      points:
+        ACC-014/task-part: 6746142148d3ba354b34833bfb38cac0df19979444c96397b2c3a08015186d08
+        ACC-015/task-part: a9e220af1998aa75d9baf49dfac274c65d6f59e7e3648b41ecc1f892b06ffe81
+        TRP-021/task-part: 45a7a13e438f538b9ced2d478b9f05c34abfe7388d45dcc2bfa4d1c24e7a6760
+        NAV-017/task-part: 0f2555d434176f3298649e0a389d266eb2a4dba824021602c92700f9640a659c
+        TASK/phase-formatter: ebe8c0754d5563aa96a664b30cfb0b0111cebc76c128d973e015823dd245256a
+        TASK/phase-progression-line: 5866d1a1c76fe4a0cb2ec216132e661a3dc61222315a8ae4c97d108f225d350b
+        TASK/phase-accepted-manifest: 454e90a639be8ab985d35a99a541ea85c6394d1524980cb1a50cf2b578221691
+    environment: {}
+  reports:
+    junit-0.xml: 0421051af6fc6c65856a940a24405fb964586f122a118bafd4f3e01390bf1eb5
+  log: 45cc9b48ce295922ba457e54df7e9011b3373382c3591cf3a45d2ac44bba87f6
+  specs_sha: 66e9d296767281f39717b751f031f800191cc56e
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-web-fixes-v071-T01-fitos-web/cd6b3f80862205ed963f853d142c69f8173b582c8c39d4c91bbbed4852eb4db5/b5ee11bd5dbc4680
