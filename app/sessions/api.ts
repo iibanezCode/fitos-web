@@ -1,4 +1,4 @@
-import {routines} from '../routines/api';
+import {routines,ARCHIVED_MESSAGE} from '../routines/api';
 import type {Draft, DraftExercise, FinishResult, LastTime} from './types';
 export class SessionError extends Error {
  constructor(public code: string, public status = 0, public details: {exercise_index?: number; set_index?: number; reason?: string} = {}) {super(code);}
@@ -70,6 +70,7 @@ export async function resolveDraftNames(draft: Draft): Promise<Draft> {
 export function sessionMessage(error: unknown): string {
  if (error instanceof SessionError) {
   if (error.status === 401) return 'Tu sesión ha caducado';
+  if (error.code === 'routine_archived') return ARCHIVED_MESSAGE;
   if (error.code === 'csrf_failed') return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';
   if (error.status === 404) return 'Rutina no encontrada';
   if (error.status === 422) return 'Revisa las series completadas';

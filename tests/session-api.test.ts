@@ -32,3 +32,10 @@ test('last_time_uses_the_encoded_same_origin_route_and_handles_empty_and_failure
  expect((await sessions.lastTime('a/b'))?.sets[0]).toEqual({weight_kg:0,reps:8}); expect(await sessions.lastTime('a/b')).toBeNull(); await expect(sessions.lastTime('a/b')).rejects.toMatchObject({status:503,code:'unavailable'});
  expect(fetcher.mock.calls.every(([url,options])=>url==='/api/exercises/a%2Fb/last-time'&&options.credentials==='same-origin'&&options.cache==='no-store')).toBe(true);
 });
+test('a_routine_archived_conflict_is_not_a_draft_conflict_message', async () => {
+ vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response({error: {code: 'routine_archived'}}, 409)));
+ const e = await sessions.start('r').catch(e => e);
+ expect(e).toBeInstanceOf(SessionConflictError); expect(e.code).toBe('routine_archived'); expect(e.draft).toBeNull();
+ expect(sessionMessage(e)).toBe('Esta rutina está archivada. Restáurala para editarla o empezarla.');
+ expect(sessionMessage(new SessionConflictError('draft_exists', null))).not.toContain('archivada');
+});
