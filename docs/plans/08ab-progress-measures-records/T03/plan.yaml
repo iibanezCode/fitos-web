@@ -202,7 +202,7 @@ task_definition:
   - NAV-015
   - NAV-016
 review: {}
-state: planned
+state: implementing
 dependencies:
   T01:
     repo: fitos-web
