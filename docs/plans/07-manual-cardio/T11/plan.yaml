@@ -334,7 +334,7 @@ task_definition:
   - NAV-027
   - RTN-033
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T10:
     repo: fitos-web
@@ -391,4 +391,117 @@ phase_reviews:
     fingerprint: 8c3c1dc4419dcbdeff18939c4d6eca6a762431d2075e967f370dd35caa52375b
     review: *id001
 markdown_sha256: b081c49443a6be7b8c215d893214192c1c791235c6ae5474ffe0b9230f07a598
-completed_phases: []
+completed_phases:
+- cardio-draft-client
+- cardio-logger-core
+- cardio-editing
+- cardio-finish
+- cardio-entry-points
+plan_check:
+  tested: ca204f6501dc63b8b34059e2703e0eefe310477d
+  markdown_sha256: b081c49443a6be7b8c215d893214192c1c791235c6ae5474ffe0b9230f07a598
+  review:
+    examined:
+    - plan.md (sha b081c494) decisions 1-14 and the 5 phases
+    - git log/diff f0423b4..ca204f6 (16 files)
+    - 'app/sessions: CardioLogger, CardioStopwatch, CardioEntry, CardioFinish, useCardioDraft,
+      cardio-state, DiscardSession, StartRoutine, api, types, sessions.css'
+    - tests/car.test.tsx, tests/nav.test.tsx, tests/rtn.test.tsx diffs
+    - suite attempt bac99d3cc19e439b junit-0.xml (426 tests, 0 failures, 0 skipped)
+    - changed_paths vs declared phase paths; tests ses, session-logger, draft-start,
+      focused-flow, routines-api and contracts unchanged
+    evidence:
+    - All 15 linked names (CAR-014, CAR-032..CAR-043, NAV-027, RTN-033) are present
+      in the junit report under the right classname and pass.
+    - 'CAR-014: sessions.startCardio posts {kind:cardio} to /api/sessions/draft, the
+      201 draft shape is asserted and the session-api revision dcfffa0 and sha256
+      are pinned against contracts.lock.'
+    - 'CAR-032/042: no request before the pick, picker called with kind cardio, startCardio
+      then PUT with the entry; draft_exists raises the sheet, Cancelar and confirmed
+      discard flows, Manual does not call start or discard, a strength draft routes
+      to the strength logger.'
+    - 'CAR-033/034: timer calls asserted with saved versions (3 start, 4 pause, 5
+      resume, idle duration_s 0 resumes); clock under fake timers is derived from
+      server marks and a reload at a different wall-clock still shows 00:05:00; hero
+      shows Continuar sesion.'
+    - 'CAR-035/036/037: one debounced PUT with 5.2, 150 and note, reload shows values;
+      failure keeps values and Reintentar saves; 409 conflict shows the read-only
+      unsaved list, disables Terminar and Cargar la ultima version reloads.'
+    - 'CAR-038/039/040/041: three-request Siguiente entrada order [pause v3, PUT v4,
+      start v5]; review in hours/minutes, 29 min saved as 1740 s, summary 29 min,
+      5,00 km, 5:48 min/km; targets text and finishing without meeting them; discard
+      confirmation text and DELETE only on confirm then push to /app/entreno.'
+    - 'CAR-043: supplementary test checks css tokens, 44 px, 768 px breakpoint and
+      FocusedFlow only with a loaded draft (decision 4); the manual point stays open
+      for delivery as the plan states.'
+    - NAV-027 and RTN-033 tests use the real EntrenoHero and StartRoutine/CardioLogger;
+      StartRoutine now pushes draftRoute(started).
+    - Strength paths unchanged (DiscardSession keeps its default text, useDraftSave
+      and logger-state untouched); changed_paths are all within declared phase paths
+      plus plan docs.
+    - 'Minor non-blocking note: the CAR-043 width regex does not inspect the @media
+      line (preceded by an open parenthesis), so it is weaker than described, but
+      no fixed widths exist in the cardio css.'
+    conclusion: The tested commit covers every reviewed phase and decision; each of
+      the 15 cases has an existing, passing, exact-name test that demonstrates the
+      case. No unresolved findings.
+tested: ca204f6501dc63b8b34059e2703e0eefe310477d
+configuration_specs_sha: 87b9a06063caf59841b7bfd63f33712449dc5fc1
+local_attempts:
+- attempt: bac99d3cc19e439b
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: ca204f6501dc63b8b34059e2703e0eefe310477d
+    contracts:
+      contracts:
+        session-api:
+          path: session-api.md
+          revision: dcfffa07b3365754cdd1ec7ed395f97c7be007fc
+          sha256: 5a2c0b23e8212a4979a9e586e217a45e6d922ca18439c34efc7e23b287ac5955
+      points:
+        CAR-014/task-part: e6110bc37b7ceba747b2f81ce1c41ca4e35057bce6c512cce7a59b1868f703ec
+        CAR-032/task-part: 7e240c98fd51652513e19ca21bb1d4996fda9b2308752670721cffe22f51d3ac
+        CAR-033/task-part: c4dc4f7e7f6628db094386db3af1b6e99dc08deb2160ee4a19c4d70c1321af66
+        CAR-034/task-part: 841b8d68ebbec1ad556e74ed7fc924dfe312af09432524774bab093ad1eb2aba
+        CAR-035/task-part: 125f4b300ec749de226a09eaa06f2eff3c27d8572a29038534e0559b1e9c40dd
+        CAR-036/task-part: b27e9ebc4eab99080380962fc075c073f86295b707df029c065ce4a63559e865
+        CAR-037/task-part: 7db521554a6727ce2a2d29d3ad7b3f534dca715455063acd299f7447ee693580
+        CAR-038/task-part: a1fd4052a51ce49a8bf55488dd05b51b8f8cf69d613db7b3c02debbbcf61db8d
+        CAR-039/task-part: 81aeb4e95086562cfd1bf5079a666f5d5d6e4d46f7db8ba31a85a40eeb173315
+        CAR-040/task-part: f6baf68cdf7f49db0b313e2342dd8910e3362cdd4393d34b56e9d019afe1630e
+        CAR-041/task-part: 87eb3c0c4adbfc403c76c3ee75b5e3e332abd4e441eec85adc5e939e453c5ec7
+        CAR-042/task-part: bd5d30d3f07efcef808a7506bb78c537045b4161c51f7b39c01781c7ac43a4a0
+        CAR-043/task-part: 7e7fff630fa4611206f9875068d2bc8bd683070e199cf1912ba53e3f3321a5c5
+        NAV-027/task-part: 5bd8853b198a73ff0a2afe78056c3409505dde28b657829902acdc421f6380d7
+        RTN-033/task-part: 18e13c5c5dbd394a488d049290f7f7102edae5f4644b9a539aae13470396964e
+        TASK/phase-cardio-draft-client: fa42bace7e0a9c6db55b8c0d8ba1e56a83443cc506adcf05f3500ca512be15e3
+        TASK/phase-cardio-logger-core: e5366153634e4cf5484a79b00eb80dfaa6d0de6a42125d63b1cb4eea5e88947a
+        TASK/phase-cardio-editing: 5cd65b354301e3a99199ef072b7e01620f069a09e99e7e0e3084b71f95896824
+        TASK/phase-cardio-finish: 818f2c8de55025a6521d573ad16bdbb8d7d6783f7c35e6e43f1453196a7b2454
+        TASK/phase-cardio-entry-points: 8982756911f3ba6d3b6785c620edf36c51003257615b9d2b8466ea94bb39544d
+    environment: {}
+  reports:
+    junit-0.xml: 5da05158fd2adc6b061d16f5c937e71d63349df1db7c58050d71de91ac6eadbd
+  log: d8c7af07dbdec368f98eab47e01776faeeb897f221039d9ed8dc8c2aea10fdb5
+  specs_sha: 87b9a06063caf59841b7bfd63f33712449dc5fc1
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-07-manual-cardio-T11-fitos-web/8111a444ada42365423ddde8221a32b1a7d1191271dbb02c473b04c49dedf72d/bac99d3cc19e439b
