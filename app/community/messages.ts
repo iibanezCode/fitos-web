@@ -51,3 +51,16 @@ export function requestMessage(e: unknown): string {
 }
 export const gone = (e: unknown) => e instanceof CommunityError && (e.status === 404 || e.code === 'not_pending');
 export const friendMessage = (e: unknown) => generic(e);
+export const reasonLabels: Record<string, string> = { harassment: 'Acoso', impersonation: 'Suplantación de identidad', inappropriate_content: 'Contenido inapropiado', spam: 'Spam', other: 'Otro' };
+export function blockMessage(e: unknown): string {
+  if (e instanceof CommunityError && e.status === 404) return 'Este perfil ya no está disponible.';
+  return generic(e);
+}
+export function reportMessage(e: unknown): string {
+  if (!(e instanceof CommunityError)) return generic(e);
+  if (e.code === 'report_open') return 'Ya tienes un reporte abierto sobre este miembro. No hace falta que envíes otro.';
+  if (e.code === 'rate_limited') return 'Has llegado al límite de reportes de hoy.' + wait(e.detail.retryAfterS);
+  if (e.status === 404) return 'Este perfil ya no está disponible.';
+  if (e.code === 'invalid_report') return 'Revisa el motivo y la nota (hasta 500 caracteres). No se ha enviado el reporte.';
+  return generic(e);
+}

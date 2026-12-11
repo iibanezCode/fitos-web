@@ -10,6 +10,11 @@ export type Preview = { as: 'friend' | 'public'; visible: boolean; profile: Shar
 export type FriendRequest = { id: string; handle: string; created_at: string };
 export type Requests = { incoming: FriendRequest[]; outgoing: FriendRequest[] };
 export type SentRequest = { id: string; status: string; to: { handle: string }; created_at: string };
+export type Blocked = { handle: string; created_at: string };
+export type Relation = 'self' | 'friend' | 'none';
+export type PublicProfile = Shared & { handle: string; relation: Relation };
+export const REASONS = ['harassment', 'impersonation', 'inappropriate_content', 'spam', 'other'] as const;
+export type Reason = typeof REASONS[number];
 export type Friend = { handle: string; since: string; profile: Shared };
 
 type Obj = Record<string, unknown>;
@@ -28,6 +33,10 @@ const requests = (v: unknown): v is { incoming: unknown[]; outgoing: unknown[] }
 const sent = (v: unknown): v is SentRequest => object(v) && text(v.id) && text(v.status) && entry('to')(v) && instant(v.created_at);
 const accepted = (v: unknown): v is { handle: string; since: string } => object(v) && text(v.handle) && instant(v.since);
 const friends = (v: unknown): v is { items: Friend[] } => object(v) && Array.isArray(v.items) && v.items.every(i => object(i) && text(i.handle) && instant(i.since) && shared(i.profile));
+const blocks = (v: unknown): v is { items: Blocked[] } => object(v) && Array.isArray(v.items) && v.items.every(i => object(i) && text(i.handle) && instant(i.created_at));
+const PUBLIC_KEYS = ['handle', 'relation', 'display_name', 'initials', 'bio', 'streak_weeks', 'sessions_this_week'];
+const lookup = (v: unknown): v is PublicProfile => object(v) && Object.keys(v).every(k => PUBLIC_KEYS.includes(k)) && text(v.handle) && (v.relation === 'self' || v.relation === 'friend' || v.relation === 'none') && shared(v);
+const filed = (v: unknown): v is { id: string } => object(v) && Object.keys(v).length === 1 && text(v.id);
 const none = (v: unknown): v is undefined => v === undefined;
 
 function csrf() {
@@ -70,5 +79,10 @@ export const community = {
   accept: (id: string) => call(`/friend-requests/${seg(id)}/accept`, 'POST', accepted),
   decline: (id: string) => call(`/friend-requests/${seg(id)}/decline`, 'POST', none),
   cancel: (id: string) => call(`/friend-requests/${seg(id)}`, 'DELETE', none),
+  blocks: async () => (await call('/blocks', 'GET', blocks)).items,
+  block: (handle: string) => call(`/blocks/${seg(handle)}`, 'PUT', none),
+  unblock: (handle: string) => call(`/blocks/${seg(handle)}`, 'DELETE', none),
+  report: (data: { handle: string; reason: Reason; note?: string }) => call('/reports', 'POST', filed, data),
+  profileOf: (handle: string) => call(`/profiles/${seg(handle)}`, 'GET', lookup),
   removeFriend: (handle: string) => call(`/friends/${seg(handle)}`, 'DELETE', none),
 };

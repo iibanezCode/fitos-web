@@ -38,3 +38,16 @@
 .community-grid { display: grid; gap: var(--space-md); }
 .community-screen .community-list li { flex-wrap: wrap; }
 @media (min-width: 768px) { .community-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+
+/* Blocks, reports and public page */
+.community-sheet label { display: block; }
+.community-sheet textarea { min-height: 96px; resize: vertical; }
+.community-public { max-width: 720px; padding: 0 var(--space-md); }
+.community-public-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 56px; border-bottom: 1px solid var(--border-subtle); }
+.community-public-header a, .community-button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-lg); color: var(--action-text); text-decoration: none; }
+.community-button { background: var(--action-primary); color: var(--on-action); }
+.community-public a:focus-visible { outline: 2px solid var(--focus-ring); }
+.community-public main { padding: var(--space-lg) 0 var(--space-xl); min-width: 0; }
+.community-public .community-actions { justify-content: flex-start; }
+.community-public h1 { overflow-wrap: anywhere; }
+.community-list li > div { overflow-wrap: anywhere; }
