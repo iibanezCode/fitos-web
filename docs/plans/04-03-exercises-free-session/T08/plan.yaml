@@ -1,0 +1,343 @@
+regression:
+- RTN-002
+- SES-001
+phases:
+- id: contracts
+  goal: Pin the four 04-03 contracts in the web repo.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/exercises-api.md
+  - contracts/routines-api.md
+  - contracts/session-api.md
+  - contracts/history-api.md
+  - contracts.lock
+  - tests/routines-api.test.ts
+  tests:
+  - tests/routines-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/routines-api.test.ts
+    name: the_routines_contract_is_vendored_at_the_proposal_revision
+- id: api-types
+  goal: Exercise type with custom and nullable slug, error details and the create
+    call.
+  review_depends_on:
+  - contracts
+  changes_data: false
+  paths:
+  - app/routines/types.ts
+  - app/routines/api.ts
+  - tests/exc.test.tsx
+  tests:
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_exercise_client_posts_and_keeps_error_details
+- id: sheet
+  goal: The creation sheet with validation, duplicate, archived-name and failure states.
+  review_depends_on:
+  - api-types
+  changes_data: false
+  paths:
+  - app/routines/ExerciseSheet.tsx
+  - app/routines/routines.css
+  - tests/exc.test.tsx
+  tests:
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: a_member_creates_a_custom_exercise
+- id: picker
+  goal: Picker offers custom marker, Crear action and opens the sheet over itself.
+  review_depends_on:
+  - sheet
+  changes_data: false
+  paths:
+  - app/routines/ExercisePicker.tsx
+  - tests/exc.test.tsx
+  tests:
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_picker_offers_the_catalog_and_the_own_exercises
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_sheet_explains_duplicates_and_failures
+- id: editor-logger
+  goal: Wire the created exercise into the routine editor and the session logger.
+  review_depends_on:
+  - picker
+  changes_data: false
+  paths:
+  - app/routines/RoutineEditor.tsx
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/types.ts
+  - tests/exc.test.tsx
+  tests:
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: a_member_creates_an_exercise_from_the_picker_without_losing_the_routine
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_same_sheet_works_in_the_session_logger
+verification_parts:
+- case: EXC-003
+  mode: automated
+  description: Web consumer of the shared contract point; the sheet posts the name,
+    group and equipment to POST /exercises and uses the 201 exercise.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: a_member_creates_a_custom_exercise
+- case: EXC-022
+  mode: automated
+  description: Web consumer; the picker queries exercises?q=remo and shows catalog
+    and own exercises, own ones marked, without muscle group or equipment.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_picker_offers_the_catalog_and_the_own_exercises
+- case: EXC-027
+  mode: automated
+  description: Routine editor with name and two exercises; create from the picker
+    adds the third one and keeps the rest.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: a_member_creates_an_exercise_from_the_picker_without_losing_the_routine
+- case: EXC-028
+  mode: automated
+  description: Empty name, duplicate with Usar este ejercicio, and failure with Reintentar
+    keeping values.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_sheet_explains_duplicates_and_failures
+- case: EXC-029
+  mode: automated
+  description: Same sheet in the logger; the exercise joins the draft, the draft is
+    saved and typed sets remain.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_same_sheet_works_in_the_session_logger
+schema: 1
+repo: fitos-web
+task: T08
+proposal: 04-03-exercises-free-session
+revision: 6ef03ce3d832fb5ec54d3f40488e6dde7c06b018
+base: 632072dfa99dd143a826390c35782a5c71896d38
+agreement: 61fe2911a0b5c26ee0ef28426cfdc01456d22d2763222d06d46947444c417158
+task_definition:
+  id: T08
+  repo: fitos-web
+  title: Creation sheet in the exercise picker of the routine editor and the logger
+  depends_on:
+  - T07
+  cases:
+  - EXC-003
+  - EXC-022
+  - EXC-027
+  - EXC-028
+  - EXC-029
+review:
+  reason: Link the decision adapt to the blocking finding of EXC-008
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: EXC-008 example data corrected
+    source: declared
+  - task: T03
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T04
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T05
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T06
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  decisions:
+  - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
+    decision: adapt
+state: implemented
+dependencies:
+  T07:
+    repo: fitos-web
+    commit: 240f112f3ef037c3cab6afaa2135c95055bfbfdd
+    tested: ff00c68cf9c4d550fb288b53c32c0179f44c0be9
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (hashes of the request) for all five phases, shared context
+    and verification_parts
+  - cases EXC-003, EXC-022, EXC-027, EXC-028, EXC-029 in delta_EXC.md and EXC-R06
+    statement
+  - decisions D03-D06, D09, D10, D11, D15, D22, D24
+  - contracts exercises-api, routines-api, session-api, history-api at 877ed14 (sha256
+    recomputed)
+  - 'fitos-web at 632072d: contracts.lock, tests/routines-api.test.ts, tests/exc.test.tsx,
+    app/routines/{types,api,ExercisePicker,editor-state}, RoutineEditor, SessionLogger,
+    logger-state, useDraftSave, sessions/types, routines.css, vitest.config, other
+    tests referencing contracts.lock'
+  evidence:
+  - git show 877ed14:contracts/*.md sha256 equals the four hashes pinned in request.json
+    (exercises 0e4a35d7, routines a89c839c, session f583c988, history b1264b28).
+  - Only tests/routines-api.test.ts hardcodes the old routines-api/session-api revisions
+    and shas; other tests (progress-api, ai-api, com, nutrition, off) assert unrelated
+    lock entries that stay unchanged, so updating the lock does not break them.
+  - Test names match D15 (classname tests/exc.test.tsx, name = case title in snake_case)
+    for the five cases; the two support tests are not cases and use distinct names;
+    the existing T07 test is untouched.
+  - review_depends_on is a linear chain contracts -> api-types -> sheet -> picker
+    -> editor-logger; each phase's tests only need code from the same or earlier phases
+    (EXC-028 is linked to picker because it needs Crear plus the sheet; EXC-027/029
+    need the parent wiring).
+  - 'Code audit claims verified: Exercise type is {id,slug,name}, RoutineError keeps
+    only code/status, picker is a native dialog with its own Tab trap, logger addExercise
+    goes through useDraftSave autosave (sessions.save) so minimal production change
+    in editor-logger is plausible; logger imports only sessions.css while the picker
+    has no css import, which the plan handles.'
+  - Case texts (Escribe un nombre, Ya existe Press banca, Usar este ejercicio, Reintentar,
+    Crear «Remo Pendlay», third position, single POST with muscle_group back) are
+    all covered by the plan's tests; contract shapes (409 duplicate_name existing,
+    422 invalid_exercise fields, GET /exercises [{id,slug,name,custom}]) match the
+    plan's types and handling.
+  - Detalle link of D10 is not part of EXC-R06 or of any T08/T09 case; the plan declares
+    it out of scope and reports it explicitly, which is not a blocker.
+  conclusion: 'The plan covers EXC-003, EXC-022, EXC-027, EXC-028 and EXC-029 with
+    correctly named tests, valid paths, ordered phases and correct pinned contract
+    hashes. No persisted data is touched (changes_data false everywhere is correct:
+    only vendored contract files and the lock change, handled by the contracts phase).
+    No blocking findings. Limits: not run, so jsdom behaviour of inert/dialog focus
+    handling and the existing tests with the new Crear button was reasoned from the
+    code, not executed.'
+phase_reviews:
+  contracts:
+    fingerprint: 437f065c55cad802b4cc37eaa4d48f833397befceabf0d165d274c91db88d5c4
+    review: *id001
+  api-types:
+    fingerprint: 503fef44fe21047929f3cd35075c0141ae80f29c4f9b48a1a4aa4a0e47a79019
+    review: *id001
+  sheet:
+    fingerprint: 0e4b388438a62924b7f573d6b6ebd0516683f19b104954cd55b8034a586ee30b
+    review: *id001
+  picker:
+    fingerprint: af08ee18102001a8c7fa15e4fe35d7f9d8512c9cbfac5d2663805dd533001204
+    review: *id001
+  editor-logger:
+    fingerprint: 483f7bc4a8f68b41835da5a1e45eaffb5759156051bdca9a8e81e4535b5e12d3
+    review: *id001
+markdown_sha256: 2d7b0169b2d8fb9f7e7517e82d43cf04e2aabf4a0ffe990fc28e9d6e989349b3
+completed_phases:
+- contracts
+- api-types
+- sheet
+- picker
+- editor-logger
+plan_check:
+  tested: b0473a904cecbdca42a181329d63949cb96fa48d
+  markdown_sha256: 2d7b0169b2d8fb9f7e7517e82d43cf04e2aabf4a0ffe990fc28e9d6e989349b3
+  review:
+    examined:
+    - plan.md and plan.yaml phases contracts, api-types, sheet, picker, editor-logger
+    - tested commit b0473a9 diff (ExerciseSheet.tsx, ExercisePicker.tsx, api.ts, types.ts,
+      routines.css, tests/exc.test.tsx, contracts.lock, contracts/exercises-api.md)
+    - 'local suite attempt: full vitest, tsc --noEmit, next build'
+    evidence:
+    - 'api-types: createExercise posts kind strength, RoutineError keeps details;
+      tests the_exercise_client_posts_and_keeps_error_details and a_member_creates_a_custom_exercise
+      pass'
+    - 'sheet: ExerciseSheet validates empty/long names, duplicate with Usar este ejercicio,
+      archived reserved message, Reintentar keeping values, Escape/Tab stop propagation;
+      picker ignores cancel while the sheet is open and marks the rest inert; both
+      import routines.css'
+    - 'picker: Propio/Catalogo marker outside the button, Crear action hidden while
+      loading or on an exact match; tests the_picker_offers_the_catalog_and_the_own_exercises
+      and the_sheet_explains_duplicates_and_failures pass'
+    - 'editor-logger: no production change was needed; tests a_member_creates_an_exercise_from_the_picker_without_losing_the_routine
+      and the_same_sheet_works_in_the_session_logger pass (editor keeps name and two
+      exercises, logger saves the draft with both exercises and the typed set)'
+    - full suite 61 files, 363 tests passed; tsc and next build exit 0
+    conclusion: 'All phases are implemented with their linked tests, with one deviation:
+      the helper owns contracts/ and contracts.lock for the contracts scoped to this
+      task (exercises-api only) and blocks local edits to them, so routines-api, session-api
+      and history-api were not re-vendored and the old hardcoded lock test was left
+      unchanged; those contracts are synchronized by the later tasks that consume
+      them (T09, T11). The Detalle link of D10 is out of scope as declared in the
+      plan.'
+tested: b0473a904cecbdca42a181329d63949cb96fa48d
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: fcc25206c0004f92
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: b0473a904cecbdca42a181329d63949cb96fa48d
+    contracts:
+      contracts:
+        exercises-api:
+          path: exercises-api.md
+          revision: 877ed140cb5cca1624d38586fec707a289180a89
+          sha256: 0e4a35d7e519970a6bd5806fc32bcb62f5cbe95e0a090fa82f6511328cbb4968
+      points:
+        EXC-003/task-part: f0644e28f79fc16e3d1faa56844378017b7ced9882c0734c8e2ae7fe8d317902
+        EXC-022/task-part: 0a37dab9ba982444bd0ae2d66d44595076a726901eb99dba8ad26294f85b11ad
+        EXC-027/task-part: 4c6feea160e78316d16059aecd85b2bb8843b6b966f912b5e321833caf98ec61
+        EXC-028/task-part: e36fe6652172069eeb4c0c8d9d893b00268c914fa532d55883be01da83e14a76
+        EXC-029/task-part: c31818ba6e7574b772f15baac68956e97e82b7ab53796965ff73a3a9edad431d
+        TASK/phase-contracts: eb240ad62b7512e200a30cf5aaf376f2d64b061225ff82abc0ef14057a67b999
+        TASK/phase-api-types: df03caef8f56387eac4d951047ccf463d075af6069c2c36bfdfff3242d52c5bd
+        TASK/phase-sheet: dfbfaa938b2e88380fd2701f6b8f9c165de756169de269dfb01d4a1df7e19bfa
+        TASK/phase-picker: de0ccd289ac0b21cfe199941113e931915a8b2ed9c60b66239da137015793163
+        TASK/phase-editor-logger: dec6eac439f579ca53ff60f116864db246808acb751450d22dfc2a2948123d9a
+    environment: {}
+  reports:
+    junit-0.xml: a0c03d3b11f92e128d9ac4edec1dc70d0d1cdca7d2d97b384c262d298b802519
+  log: 0d228df51814adc86586a903c414fede3b5d2b71db40f80e92ba57d590212621
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-04-03-exercises-free-session-T08-fitos-web/01740509aa488889e671f915755994bc0b6f1ea8a5b156b2e58097390a9769e1/fcc25206c0004f92

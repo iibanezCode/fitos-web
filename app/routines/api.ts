@@ -1,7 +1,7 @@
-import type {Exercise, Routine, RoutineInput, RoutineSummary} from './types';
+import type {Exercise, ExerciseInput, Routine, RoutineInput, RoutineSummary} from './types';
 export const ARCHIVED_MESSAGE='Esta rutina está archivada. Restáurala para editarla o empezarla.';
-export class RoutineError extends Error {constructor(public code:string, public status=0){super(code);}}
-async function call<T>(path:string,method='GET',data?:RoutineInput):Promise<T> {
+export class RoutineError extends Error {constructor(public code:string, public status=0, public details:Record<string,unknown>={}){super(code);}}
+async function call<T>(path:string,method='GET',data?:unknown):Promise<T> {
  const headers:Record<string,string>={};
  if(data) headers['Content-Type']='application/json';
  if(method!=='GET') {
@@ -11,7 +11,7 @@ async function call<T>(path:string,method='GET',data?:RoutineInput):Promise<T> {
  let response:Response;
  try {response=await fetch('/api/'+path,{method,headers,credentials:'same-origin',cache:'no-store',...(data?{body:JSON.stringify(data)}:{})});}
  catch {throw new RoutineError('network_error');}
- if(!response.ok){let code='unexpected_error';try{code=(await response.json()).error?.code||code;}catch{/* non-JSON */}throw new RoutineError(code,response.status);}
+ if(!response.ok){let code='unexpected_error',details:Record<string,unknown>={};try{const error=(await response.json()).error;code=error?.code||code;if(error&&typeof error==='object')details=error;}catch{/* non-JSON */}throw new RoutineError(code,response.status,details);}
  if(response.status===204)return undefined as T;
  const text=await response.text();
  if(!text.trim())return undefined as T;
@@ -20,6 +20,7 @@ async function call<T>(path:string,method='GET',data?:RoutineInput):Promise<T> {
 function unwrap(body:Routine|{routine:Routine}|undefined):Routine {return body && 'routine' in body?body.routine:body as Routine || {name:'',exercises:[]};}
 export const routines={
  exercises:(q='')=>call<Exercise[]>('exercises?q='+encodeURIComponent(q)),
+ createExercise:(input:ExerciseInput)=>call<Exercise>('exercises','POST',{kind:'strength',...input}),
  list:(archived=false)=>call<RoutineSummary[]>(archived?'routines?archived=true':'routines'),
  get:async(id:string)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id))),
  create:async(data:RoutineInput)=>unwrap(await call<Routine|{routine:Routine}>('routines','POST',data)),
