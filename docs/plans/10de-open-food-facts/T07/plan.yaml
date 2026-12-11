@@ -95,7 +95,7 @@ task_definition:
   - OFF-031
   - OFF-037
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T06:
     repo: fitos-web
@@ -163,4 +163,70 @@ phase_reviews:
     fingerprint: f4db5db09a999f5ad73f6ac83abeee1fba7b7c2ed462f7983f5448497996343e
     review: *id001
 markdown_sha256: 0ec04f3627a5ad73199c1ef0ccdba4a3de86cf989bfe4dfd1440949d938d24f7
-completed_phases: []
+completed_phases:
+- recipes
+- attribution
+- responsive
+plan_check:
+  tested: f37b011c8504ac2640f0d6302659464a3cfecf1b
+  markdown_sha256: 0ec04f3627a5ad73199c1ef0ccdba4a3de86cf989bfe4dfd1440949d938d24f7
+  review:
+    examined:
+    - plan.md revisado (fases recipes, attribution, responsive)
+    - diff de app/nutrition/RecipeEditor.tsx, app/account/DataPrivacy.tsx, account.css,
+      nutrition.css, tests/off.test.tsx y tests/privacy.test.tsx
+    - 'suite default: 60 archivos y 356 tests en verde, tsc y next build con exit
+      0'
+    evidence:
+    - 'recipes: RecipeEditor muestra OFF_RECIPE_NOTE cuando la lista trae source off,
+      no ofrece copias OFF; test a_copy_cannot_be_a_recipe_ingredient cubre nota,
+      alta con alimento manual y 422 invalid_ingredients'
+    - 'attribution: DataPrivacy anade tarjeta con OFF_ATTRIBUTION y enlaces a la fuente
+      y a la licencia ODbL; privacy.test.tsx solo cambia el recuento de enlaces a
+      3 y el enlace de volver por nombre; test ajustes_shows_the_attribution'
+    - 'responsive: CSS de wrap, 44 px, scroll de dialogo y tabs; test the_search_screens_work_at_every_width_and_theme
+      audita las hojas; la revision visual 390/768/1280 queda manual para deliver'
+    conclusion: Las tres fases estan implementadas con los tests enlazados y sin trabajo
+      pendiente; sin datos persistidos.
+tested: f37b011c8504ac2640f0d6302659464a3cfecf1b
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: be24a825f1f84b57
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: f37b011c8504ac2640f0d6302659464a3cfecf1b
+    contracts:
+      contracts: {}
+      points:
+        OFF-031/task-part: 300c08a567d1df5be4d07541da92ef25f3e8868aac919036f2e9f6faac009ef0
+        OFF-039/task-part: a306d8acfaff49e72701874845f45caeb6f3396fa6fcab999a707ea5e9451e30
+        OFF-037/task-part: babdc0de61bd20b787c975ec00eab6d2786e61ba75f3ec0adce054cab35c019a
+        TASK/phase-recipes: 5c9ad11452fc8ecc263e5cf83172c7ae72f1c6da58db2e215f220a7318a57e7f
+        TASK/phase-attribution: 0e25756a32a4989afd2c929388aa61ffbbc41bc5c52fe726cf613913d0f78408
+        TASK/phase-responsive: e9942d732dcba2993727e3c1db550ce67dafcc70e35cbd724eff26339a7934b1
+    environment: {}
+  reports:
+    junit-0.xml: 79d92e2a23d4d7082bfef68cafe92de1b64728387e897a7f928511769ee55b67
+  log: 5aed4b7b4525a1314c77987505997d08496236af1de35678bdda43f6ea61ed7f
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T07-fitos-web/50fb41d4cebaebe90c589caa7f257a573e94b88a9868ae4a8ed4fe23da119b1a/be24a825f1f84b57
