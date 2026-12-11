@@ -1,0 +1,18 @@
+/* Exercise library and detail (propose 04-03). Tokens only. */
+.exercise-library .exercise-filter { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-block: var(--space-md); }
+.exercise-library .exercise-filter button[aria-pressed=true] { background: var(--action-soft); border-color: var(--action-primary); font-weight: 600; }
+.exercise-library .exercise-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-md); }
+.exercise-library .exercise-row h2 { margin: 0; font-size: 1.1rem; }
+.exercise-library .exercise-row h2 a { justify-content: flex-start; padding-inline: 0; color: var(--text-primary); text-decoration: none; }
+.exercise-library .exercise-row button { grid-column: 1 / -1; }
+.exercise-detail .exercise-figures { display: grid; grid-template-columns: 1fr; gap: var(--space-md); margin-block: var(--space-lg); }
+.exercise-detail .exercise-figures > div { padding: var(--space-md); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--surface-card); }
+.exercise-detail dt { color: var(--text-secondary); }
+.exercise-detail dd { margin: 0; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.exercise-detail header { justify-content: flex-start; }
+@media (min-width: 768px) {
+  .exercise-detail .exercise-figures { grid-template-columns: repeat(4, 1fr); }
+  .exercise-library .exercise-row { grid-template-columns: 1fr auto auto; }
+  .exercise-library .exercise-row button { grid-column: auto; }
+}
+@media (min-width: 1280px) { .exercise-library, .exercise-detail { max-width: 64rem; } }

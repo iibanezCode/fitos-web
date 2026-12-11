@@ -8,7 +8,7 @@ export function ExercisePicker({onSelect,onClose}:{onSelect:(exercise:Exercise)=
  const [query,setQuery]=useState(''),[results,setResults]=useState<Exercise[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState<unknown>(null),[attempt,setAttempt]=useState(0),[sheet,setSheet]=useState(false);
  const dialog=useRef<HTMLDialogElement>(null),search=useRef<HTMLInputElement>(null);
  useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const modal=dialog.current;if(modal?.showModal)modal.showModal();else modal?.setAttribute('open','');search.current?.focus();return()=>{modal?.close?.();previous?.focus();};},[]);
- useEffect(()=>{let active=true;setLoading(true);setError(null);const timer=setTimeout(()=>{routines.exercises(query).then(items=>{if(active){setResults(items);setLoading(false);}},e=>{if(active){setError(e);setLoading(false);}});},200);return()=>{active=false;clearTimeout(timer);};},[query,attempt]);
+ useEffect(()=>{let active=true;setLoading(true);setError(null);const timer=setTimeout(()=>{routines.exercises(query).then(items=>{if(active){setResults(items.filter(item=>!item.archived));setLoading(false);}},e=>{if(active){setError(e);setLoading(false);}});},200);return()=>{active=false;clearTimeout(timer);};},[query,attempt]);
  useEffect(()=>{if(!sheet)search.current?.focus();},[sheet]);
  const trimmed=query.trim().replace(/\s+/g,' '),canCreate=!!trimmed&&!loading&&!error&&!results.some(r=>r.name.toLocaleLowerCase()===trimmed.toLocaleLowerCase());
  return <dialog ref={dialog} className="exercise-picker routines" aria-modal="true" aria-labelledby="picker-title" onCancel={e=>{e.preventDefault();if(!sheet)onClose();}} onKeyDown={e=>{
