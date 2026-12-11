@@ -1,0 +1,418 @@
+regression:
+- NAV-R01
+- SYS-003
+phases:
+- id: client
+  goal: Typed community client with strict validators and error mapping, over the
+    pinned community-api contract.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/community/api.ts
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_profile_and_its_visibility_are_saved
+- id: profile
+  goal: The /app/comunidad route with loading, error and empty states, the handle
+    form, bio, per-field visibility with the public gate, and the friend and visitor
+    preview.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/app/comunidad/page.tsx
+  - app/community/Comunidad.tsx
+  - app/community/HandleForm.tsx
+  - app/community/Privacy.tsx
+  - app/community/Preview.tsx
+  - app/community/messages.ts
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  - tests/nav.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_handle_form_explains_each_failure
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: visibility_controls_save_and_explain_the_gate
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_preview_shows_what_others_see
+- id: friends
+  goal: Add by exact handle, friend list with confirmed removal, and incoming and
+    outgoing requests with accept, decline and cancel.
+  review_depends_on:
+  - client
+  - profile
+  changes_data: false
+  paths:
+  - app/community/AddFriend.tsx
+  - app/community/Friends.tsx
+  - app/community/Requests.tsx
+  - app/community/Comunidad.tsx
+  - app/community/messages.ts
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: adding_a_friend_explains_each_answer
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_shows_loading_empty_error_and_saved_states
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_request_is_sent_by_handle
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_request_is_accepted_and_both_become_friends
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_sender_cancels_a_request
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_is_removed_for_both
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: requests_show_their_direction
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: removing_a_friend_asks_for_confirmation
+verification_parts:
+- case: COM-006
+  mode: automated
+  description: Consumer side of the profile contract. The client sends PUT /community/profile
+    with the bio and the two visibility keys, accepts the contract profile and rejects
+    a malformed one, and the next GET returns the same values.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_profile_and_its_visibility_are_saved
+- case: COM-024
+  mode: automated
+  description: Consumer side of the request contract. POST /community/friend-requests
+    with the handle, the 201 body is validated, and the outgoing list shows the handle
+    only.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_request_is_sent_by_handle
+- case: COM-028
+  mode: automated
+  description: Accepting an incoming request posts accept, shows the new friend and
+    removes the request from both lists.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_request_is_accepted_and_both_become_friends
+- case: COM-030
+  mode: automated
+  description: Cancelling an outgoing request sends DELETE and removes it; a 404 on
+    a later accept is shown with the neutral message and refreshes the lists.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_sender_cancels_a_request
+- case: COM-034
+  mode: automated
+  description: Removing a friend sends DELETE /community/friends/{handle} after confirmation
+    and the friend leaves the list; a 404 is treated as already removed.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_is_removed_for_both
+- case: COM-062
+  mode: automated
+  description: Loading, empty (@ana, chip Privado, Aún no tienes amigos with the add
+    form), error with Reintentar and saved states.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_shows_loading_empty_error_and_saved_states
+- case: COM-063
+  mode: automated
+  description: invalid_handle with reason length, format and reserved (read from error.reason),
+    handle_taken, handle_change_too_soon and rate_limited each show their own message;
+    the first-handle help text.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_handle_form_explains_each_failure
+- case: COM-064
+  mode: automated
+  description: Visibility selects save on change with Guardado next to the field;
+    Público is disabled with the explanation while the flag is off and no copy promises
+    it.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: visibility_controls_save_and_explain_the_gate
+- case: COM-065
+  mode: automated
+  description: Each answer to the add form (201, 404, 409 request_exists, already_friends,
+    handle_required, 422 self_request, 429 rate_limited) has its own message, with
+    no search or suggestions.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: adding_a_friend_explains_each_answer
+- case: COM-066
+  mode: automated
+  description: Incoming requests offer Aceptar and Rechazar, outgoing ones Cancelar
+    solicitud, both labelled by direction and showing only the handle; accepting moves
+    the handle to the friend list.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: requests_show_their_direction
+- case: COM-067
+  mode: automated
+  description: Preview as friend shows display name, initials and no bio; as visitor
+    shows Nadie ve nada todavía with an enable action; the text says it is exactly
+    what that viewer sees.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_preview_shows_what_others_see
+- case: COM-068
+  mode: automated
+  description: Quitar amigo opens a sheet saying both stop being friends and that
+    the friend is not told; nothing is sent until Quitar amigo is confirmed; Cancelar
+    sends nothing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: removing_a_friend_asks_for_confirmation
+schema: 1
+repo: fitos-web
+task: T03
+proposal: 14-community
+revision: b764aa05442737da532b74483e800c556fd23414
+base: e1999411cc38706ffabb9042f15219746918c28c
+agreement: db426950e0586079e43b28a909b7bdf2bb86df462d4ebb8f23ef95a4cdb3364d
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: 'Comunidad screen: profile, handle, preview, friends and requests'
+  depends_on:
+  - T02
+  cases:
+  - COM-006
+  - COM-024
+  - COM-028
+  - COM-030
+  - COM-034
+  - COM-062
+  - COM-063
+  - COM-064
+  - COM-065
+  - COM-066
+  - COM-067
+  - COM-068
+review:
+  reason: Record the decisions of the three findings of 14-community
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected: []
+  decisions:
+  - finding: fitos-backend-T01-Fc55fc8d89ef144f087b63f61a35b508d
+    decision: adapt
+  - finding: fitos-backend-T02-Fd2762ec4a72c463099117c7097e1bf95
+    decision: adapt
+  - finding: fitos-backend-T02-F7267248187554173b3f7ebd4d3ebc345
+    decision: adapt
+state: implemented
+dependencies:
+  T02:
+    repo: fitos-web
+    commit: 537d09e097b3e37daa18683d59759a394994e196
+    tested: d5b321ea59dc2166c1d4d0aa6f2cc1ea12334d06
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (immutable artifacts) for phases client, profile, friends
+  - propose.yaml test_links and points of the 12 assigned cases, delta_COM.md case
+    text, decisions.md
+  - contracts/community-api.md (sha256 f5af0f94 matches the pin and contracts.lock
+    at base)
+  - 'fitos-web at e1999411: app/community/notifications.ts, community.css, tests/com.test.tsx,
+    tests/nav.test.ts, contracts.lock, app/app/notificaciones/page.tsx, vitest config
+    and token/design-gate tests, concept-01 copy'
+  evidence:
+  - The 12 plan test_links (classname tests/com.test.tsx, repo fitos-web, suite default)
+    equal the 12 names of the web points in propose.yaml character by character; each
+    assigned case has exactly one linked test (COM-006 and COM-024 are the web side
+    of contract points, the rest are web points).
+  - 'Phase order: client holds only the api-level test (COM-006); profile holds COM-063/064/067
+    whose components (HandleForm, Privacy, Preview, messages) are in its paths; friends
+    holds COM-062/024/028/030/034/065/066/068 whose components (AddFriend, Friends,
+    Requests) are in its paths. COM-062 is linked to friends because its empty friends
+    area and add form need them, and plan.md says so. COM-065 handle_required needs
+    HandleForm from profile, and review_depends_on friends = [client, profile] covers
+    it. review_depends_on are client [], profile [client], friends [client, profile],
+    consistent with the path dependencies.'
+  - 'Contract shapes in plan.md match the contract: PUT /community/handle, GET/PUT
+    /community/profile, GET /community/profile/preview?as=friend|public returning
+    {as,visible,profile}, POST/GET /community/friend-requests with {id,status,to,created_at}
+    and {incoming,outgoing}, accept {handle,since}, decline/cancel 204, GET /community/friends
+    {items:[{handle,since,profile}]}, DELETE /community/friends/{handle}; error body
+    {error:{code,reason,available_from,retry_after_s,scope}}, with invalid_handle
+    read from error.reason (finding T01-Fc55 adapted) and handle_change_too_soon,
+    request_exists, request_incoming, already_friends, handle_required, blocked, friend_limit,
+    self_request, not_pending and rate_limited by scope covered.'
+  - 'The three recorded findings are consistent with the plan: reason is read in COM-063;
+    COM-033/029/035 extensions are backend-only; the per-IP limit is backend T08 and
+    the plan states it is not built in web.'
+  - 'Base check: contracts.lock and contracts/community-api.md already pin b7232ea4
+    (no contract change needed); /app/comunidad has no page yet (plan adds app/app/comunidad/page.tsx);
+    tests/com.test.tsx exists from T02, so phases extend it without name clashes;
+    tests/nav.test.ts already asserts the top bar link to /app/comunidad and is rerun
+    in the profile phase; community.css uses design tokens only, matching the plan
+    rule of no hex or rgb.'
+  - 'Persisted data: plan declares changes_data false in all phases and plan.md says
+    no localStorage, cookies or migrations; the described client keeps only in-memory
+    state and the CSRF cookie read pattern of notifications.ts. No persisted change
+    found.'
+  - 'Local deviations are documented and do not break the cases: preview buttons use
+    the concept labels Como amigo/Como visitante instead of the case wording Amigos/Público,
+    with the text exactly what the viewer sees; the dates use the member timezone,
+    so the test must fix the timezone (plan.md says it uses useProfile timezone).
+    Minor observations, not findings: the error type does not list invalid_profile
+    fields or public_profile_disabled, but no assigned case needs them and the plan
+    says unknown codes map to a generic text with a 160-character client limit.'
+  conclusion: The plan covers all 12 assigned cases with exact test names, enabling
+    each test at the end of the phase that links it, follows the pinned contract routes
+    and shapes, declares correct review_depends_on and persists no data. No findings;
+    the plan can be closed as reviewed.
+phase_reviews:
+  client:
+    fingerprint: f29ba857482ddc82f1cec97784411d56915282ad0fc604cef46df5c2c75059bc
+    review: *id001
+  profile:
+    fingerprint: 03ab36ed10916a3ae5074fbdc061d94a7c7adba97717e98ca55319518c64f225
+    review: *id001
+  friends:
+    fingerprint: 228325111340bfda3442874a90bdb5238ca7229bb2054de7be03f0307cabb727
+    review: *id001
+markdown_sha256: 4b81391a202153c78329d780c23b5d33fbe4dfa630c370b04375fe302710b5f5
+completed_phases:
+- client
+- profile
+- friends
+plan_check:
+  tested: f631cea84399fa6872a0a9eb94cef1ef9222cef3
+  markdown_sha256: 4b81391a202153c78329d780c23b5d33fbe4dfa630c370b04375fe302710b5f5
+  review:
+    examined:
+    - plan.md phases client, profile, friends and local decisions
+    - changed paths of f631cea (all within declared phase paths plus plan docs)
+    - suite attempt 4f22745b5f064131 (complete) and tests/com.test.tsx
+    - app/community/api.ts, messages.ts, Comunidad, HandleForm, Privacy, Preview,
+      AddFriend, Friends, Requests, community.css, app/app/comunidad/page.tsx
+    evidence:
+    - 'client: api.ts maps the contract routes under /api/community with strict validators,
+      CSRF header, 204 handling and error detail (reason, available_from, retry_after_s,
+      scope); the_profile_and_its_visibility_are_saved checks request body, response,
+      next read and rejection of a malformed body'
+    - 'profile: route /app/comunidad renders Comunidad with loading, error with Reintentar,
+      handle form reading error.reason, bio and per-field selects saving on change
+      with Guardado, disabled Publico with gate text, preview as friend and visitor
+      with Nadie ve nada todavia; tests for COM-063, COM-064, COM-067'
+    - 'friends: AddFriend with per-answer messages, Requests with direction and accept/decline/cancel
+      and neutral 404 message, Friends with confirmation sheet before DELETE; tests
+      for COM-024, 028, 030, 034, 062, 065, 066, 068'
+    - Full vitest run 353 passed, tsc --noEmit 0 and next build 0 run in the worktree;
+      no persisted data written; shell files, contracts.lock and DESIGN.md untouched
+    - Layout at 390 and 1280 px, light and dark, and concept acceptance were not rendered
+      in a browser; they stay manual for delivery. Preview button labels follow the
+      concept (Como amigo, Como visitante) as declared in local decision 2
+    conclusion: All three phases are implemented within their declared paths and every
+      linked test passes; no missing work found against the reviewed plan.
+    data_changes: []
+tested: f631cea84399fa6872a0a9eb94cef1ef9222cef3
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: 4f22745b5f064131
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: f631cea84399fa6872a0a9eb94cef1ef9222cef3
+    contracts:
+      contracts:
+        community-api:
+          path: community-api.md
+          revision: b7232ea4ce8cbaa01fe524c0de6c1bfadca58f94
+          sha256: f5af0f9429e409bc318c94137a99de3ec066818693aa276ed223e81909df5765
+      points:
+        COM-006/task-part: b8ec45bcd17b6d2eec9bdc45ae9d9d614ade9b2b33c35061f12fca695d2d2967
+        COM-024/task-part: 3af283309deeea015ca0afc144fa52128e519d0a572e9c41bff5834f35909d8d
+        COM-028/task-part: 89da4618e63405e9bc6ccd18e5918970b0742673a9fd060e5a137168de0eff2c
+        COM-030/task-part: e833e78e6fb1e39382aee73b1bd00982df49746b94b18b531d1e75bbddd3f138
+        COM-034/task-part: fe5c1a5113649e6811cf65001f811845d3213f1506ef71fedd28867dad5d67ed
+        COM-062/task-part: b6b58466d3369fb977bed66521fb38397a59abafb6f51277b64f9866610fb07b
+        COM-063/task-part: 30eec6d7ea9e4ec347e6858a4c573fdf7efd6fd3695084fc64896652ad36c9c7
+        COM-064/task-part: e0e7e0126948bcab82869c694c00e8db3334c3d222dceff1d49331f89091c885
+        COM-065/task-part: 63bc52a7fd9306dcd8fcbc4b10f65b7c36164f4fa9b919cf92b6ced75d7ad3ff
+        COM-066/task-part: b4ee814a92207a2eb9972dd6b246895b1ef973411b69242aeae52d5dcdf5729f
+        COM-067/task-part: f0b7be047c7f00b8053008958faec5420df6fbc824dac91d4ef3fea3d69d61a9
+        COM-068/task-part: 6761241d025ed521cd8ca73e8da53d43a26cd7d1ceed30f209805307ebecb491
+        TASK/phase-client: a64e55b731cd1bb48991133343bf3d4c17174ca0d333a7a5ca3ff51aa1714ecd
+        TASK/phase-profile: b52cdd26daba185744aaf400ead83f4dc4a1d0455278ab354657e40caa417cbe
+        TASK/phase-friends: 0667c0793c5eb7b10ed3e038b5ab924bb9d483e34d24d0b140c1c65aa2b5f762
+    environment: {}
+  reports:
+    junit-0.xml: 411c67a176ff3df4254e4f20a340e671b0504e251f27284026d121dc7b07cf2c
+  log: 48ec62d29db91da4583bd8558a28747d060171e7a5faac41ab5edd8b6f1f204e
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-14-community-T03-fitos-web/7904e51b230654f6c307906d554d60fd8d1ef478daaf716709a2ae87d159a61b/4f22745b5f064131

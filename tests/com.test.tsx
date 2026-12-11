@@ -6,6 +6,8 @@ import { notifications } from "../app/community/notifications";
 import { UnreadCountProvider } from "../app/community/UnreadCount";
 import { NotificationsPage } from "../app/community/NotificationsPage";
 import { TopBar } from "../app/shell/TopBar";
+import { Comunidad } from "../app/community/Comunidad";
+import { community } from "../app/community/api";
 
 const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
   JSDOM: new (html: string, options: { runScripts: string }) => { window: Window & typeof globalThis };
@@ -154,4 +156,253 @@ test("a_request_notifies_the_recipient", async () => {
   render(<UnreadCountProvider><NotificationsPage /></UnreadCountProvider>);
   const row = (await screen.findByText("@ana te ha enviado una solicitud de amistad.")).closest("li")!;
   expect(row.textContent).toContain("Sin leer");
+});
+
+type Vis = "private" | "friends" | "public";
+type World = {
+  profile: Record<string, unknown>; friends: { handle: string; since: string; profile: Record<string, unknown> }[];
+  incoming: { id: string; from: { handle: string }; created_at: string }[]; outgoing: { id: string; to: { handle: string }; created_at: string }[];
+  fail: Record<string, [number, Record<string, unknown>]>; calls: { method: string; url: string; body: unknown }[]; preview: (as: string) => unknown; profileFail?: boolean; gone?: Set<string>;
+};
+const ownProfile = (over: Record<string, unknown> = {}) => ({ handle: "ana", display_name: "Ana", initials: "A", bio: null, visibility: { display_name: "private", bio: "private", streak: "private", weekly_sessions: "private" }, handle_changed_at: null, handle_available_from: null, public_profile_enabled: false, ...over });
+const world = (over: Partial<World> = {}): World => {
+  const w: World = { profile: ownProfile(), friends: [], incoming: [], outgoing: [], fail: {}, calls: [], preview: () => ({ as: "friend", visible: false, profile: null }), ...over };
+  vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET";
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    w.calls.push({ method, url, body });
+    const key = `${method} ${url.replace("/api/community", "")}`;
+    const failure = w.fail[key];
+    if (failure) return reply({ error: failure[1] }, failure[0]);
+    if (w.profileFail && key === "GET /profile") return reply({ error: { code: "unexpected_error" } }, 500);
+    const none = () => Promise.resolve(new Response(null, { status: 204 }));
+    if (key === "GET /profile") return reply(w.profile);
+    if (key === "PUT /profile") { const b = body as { bio?: string; visibility?: Record<string, Vis> }; w.profile = { ...w.profile, ...(b.bio !== undefined ? { bio: b.bio.trim() || null } : {}), visibility: { ...(w.profile.visibility as object), ...(b.visibility ?? {}) } }; return reply(w.profile); }
+    if (key === "PUT /handle") { w.profile = { ...w.profile, handle: (body as { handle: string }).handle }; return reply(w.profile); }
+    if (key.startsWith("GET /profile/preview?as=")) return reply(w.preview(key.slice(-"friend".length).replace("public", "public")));
+    if (key === "GET /friends") return reply({ items: w.friends });
+    if (key === "GET /friend-requests") return reply({ incoming: w.incoming, outgoing: w.outgoing });
+    if (key === "POST /friend-requests") { const r = { id: "r-new", status: "pending", to: { handle: (body as { handle: string }).handle }, created_at: "2026-12-11T10:00:00Z" }; w.outgoing = [r, ...w.outgoing]; return reply(r, 201); }
+    const accept = key.match(/^POST \/friend-requests\/(.+)\/accept$/);
+    if (accept) { const r = w.incoming.find(i => i.id === accept[1]); if (!r || w.gone?.has(accept[1])) return reply({ error: { code: "not_found" } }, 404); w.incoming = w.incoming.filter(i => i !== r); w.friends = [...w.friends, { handle: r.from.handle, since: "2026-12-11T10:00:00Z", profile: {} }].sort((a, b) => a.handle.localeCompare(b.handle)); return reply({ handle: r.from.handle, since: "2026-12-11T10:00:00Z" }); }
+    const decline = key.match(/^POST \/friend-requests\/(.+)\/decline$/);
+    if (decline) { w.incoming = w.incoming.filter(i => i.id !== decline[1]); return none(); }
+    const cancel = key.match(/^DELETE \/friend-requests\/(.+)$/);
+    if (cancel) { w.outgoing = w.outgoing.filter(i => i.id !== cancel[1]); return none(); }
+    const remove = key.match(/^DELETE \/friends\/(.+)$/);
+    if (remove) { w.friends = w.friends.filter(f => f.handle !== remove[1]); return none(); }
+    return reply({ error: { code: "not_found" } }, 404);
+  }));
+  return w;
+};
+const bea = { handle: "bea", since: "2026-11-01T10:00:00Z", profile: { display_name: "Bea Ruiz", initials: "BR", streak_weeks: 6, sessions_this_week: 3 } };
+const writes = (w: World, method: string, url: string) => w.calls.filter(c => c.method === method && c.url === "/api/community" + url);
+const mount = () => render(<Comunidad />);
+
+test("the_profile_and_its_visibility_are_saved", async () => {
+  expect(readFileSync("contracts/community-api.md", "utf8")).toContain("PUT /community/profile");
+  const w = world({ profile: ownProfile() });
+  const saved = await community.saveProfile({ bio: "Entreno por las mañanas", visibility: { display_name: "friends", streak: "friends" } });
+  expect(w.calls[0]).toMatchObject({ method: "PUT", url: "/api/community/profile", body: { bio: "Entreno por las mañanas", visibility: { display_name: "friends", streak: "friends" } } });
+  expect(saved).toMatchObject({ bio: "Entreno por las mañanas", visibility: { display_name: "friends", bio: "private", streak: "friends", weekly_sessions: "private" } });
+  expect(await community.profile()).toMatchObject({ bio: "Entreno por las mañanas", visibility: { display_name: "friends", streak: "friends" } });
+  vi.stubGlobal("fetch", vi.fn(() => reply({ ...ownProfile(), visibility: { display_name: "everyone" } })));
+  await expect(community.profile()).rejects.toMatchObject({ code: "unexpected_error" });
+});
+
+test("comunidad_shows_loading_empty_error_and_saved_states", async () => {
+  world({ profileFail: true });
+  mount();
+  expect(screen.getByRole("status", { name: "Cargando tu perfil" })).toBeTruthy();
+  expect(await screen.findByText("No se ha podido cargar tu perfil")).toBeTruthy();
+  const w = world();
+  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+  const summary = await screen.findByText((_, el) => el?.className === "community-summary" && el.textContent === "@ana Privado");
+  expect(summary).toBeTruthy();
+  expect(await screen.findByText("Aún no tienes amigos")).toBeTruthy();
+  expect(screen.getByRole("textbox", { name: "Nombre de usuario de tu amigo" })).toBeTruthy();
+  expect(document.body.textContent).not.toMatch(/ranking|clasificaci/i);
+  fireEvent.change(screen.getByLabelText("Visibilidad de Racha de entrenamiento"), { target: { value: "friends" } });
+  expect((await screen.findAllByText("Cambios guardados.")).length).toBe(1);
+  expect(w.profile.visibility).toMatchObject({ streak: "friends" });
+  cleanup();
+  world({ profile: ownProfile({ handle: null }) });
+  mount();
+  expect(await screen.findByText("Elige tu nombre de usuario")).toBeTruthy();
+});
+
+test("the_handle_form_explains_each_failure", async () => {
+  const w = world({ profile: ownProfile({ handle: null }) });
+  mount();
+  const input = await screen.findByRole("textbox", { name: "Nombre de usuario" });
+  expect(document.body.textContent).toContain("una vez cada 30 días");
+  const cases: [number, Record<string, unknown>, string][] = [
+    [422, { code: "invalid_handle", reason: "length" }, "entre 3 y 30 caracteres"],
+    [422, { code: "invalid_handle", reason: "format" }, "letras minúsculas, números, guion bajo y guion"],
+    [422, { code: "invalid_handle", reason: "reserved" }, "Ese nombre está reservado"],
+    [409, { code: "handle_taken" }, "ya está en uso"],
+    [429, { code: "handle_change_too_soon", available_from: "2026-02-04T12:00:00Z" }, "Podrás cambiarlo el 4 de febrero de 2026"],
+    [429, { code: "rate_limited", retry_after_s: 30 }, "demasiados intentos"],
+  ];
+  for (const [status, error, text] of cases) {
+    w.fail = { "PUT /handle": [status, error] };
+    fireEvent.change(input, { target: { value: "Ana_Fit" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar nombre de usuario" }));
+    const alert = await waitFor(() => { const a = screen.getByText((_, el) => el?.getAttribute("role") === "alert" && el.textContent!.includes(text)); return a; });
+    expect(alert).toBeTruthy();
+    expect((input as HTMLInputElement).value).toBe("Ana_Fit");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+  }
+  expect(screen.getByText((_, el) => el?.getAttribute("role") === "alert" && el.textContent!.includes("30 segundos"))).toBeTruthy();
+  w.fail = {};
+  fireEvent.click(screen.getByRole("button", { name: "Guardar nombre de usuario" }));
+  await waitFor(() => expect(writes(w, "PUT", "/handle").at(-1)?.body).toEqual({ handle: "ana_fit" }));
+  expect(await screen.findByText("@ana_fit", { selector: "p.community-muted" })).toBeTruthy();
+});
+
+test("visibility_controls_save_and_explain_the_gate", async () => {
+  const w = world();
+  mount();
+  fireEvent.change(await screen.findByLabelText("Visibilidad de Biografía"), { target: { value: "friends" } });
+  await waitFor(() => expect(writes(w, "PUT", "/profile")[0].body).toEqual({ visibility: { bio: "friends" } }));
+  const fieldset = screen.getByLabelText("Visibilidad de Biografía").closest("fieldset")!;
+  await waitFor(() => expect(within(fieldset).getByText("Guardado")).toBeTruthy());
+  const select = screen.getByLabelText("Visibilidad de Nombre visible") as HTMLSelectElement;
+  const option = within(select).getByRole("option", { name: /Público/ }) as HTMLOptionElement;
+  expect(option.disabled).toBe(true);
+  expect(option.textContent).toContain("no disponible");
+  expect(document.body.textContent).toContain("La opción Público no está disponible todavía");
+  expect(document.body.textContent).not.toMatch(/pronto|próximamente|a partir del/i);
+  w.fail = { "PUT /profile": [422, { code: "public_profile_disabled" }] };
+  fireEvent.change(select, { target: { value: "friends" } });
+  expect(await screen.findByText(/perfiles públicos no están disponibles/)).toBeTruthy();
+});
+
+test("the_preview_shows_what_others_see", async () => {
+  const w = world({ profile: ownProfile({ visibility: { display_name: "friends", bio: "private", streak: "private", weekly_sessions: "private" } }) });
+  w.preview = (as) => as === "friend" ? { as, visible: true, profile: { display_name: "Ana", initials: "A" } } : { as, visible: false, profile: null };
+  mount();
+  const view = await screen.findByRole("heading", { name: "Vista previa" });
+  const card = within(view.closest("section")!);
+  expect(await card.findByText("Ana")).toBeTruthy();
+  expect(card.getByText("A")).toBeTruthy();
+  expect(card.queryByText(/Entreno/)).toBeNull();
+  expect(card.getByText("Esto es exactamente lo que ve un amigo.")).toBeTruthy();
+  fireEvent.click(card.getByRole("button", { name: "Como visitante" }));
+  expect(await card.findByText("Nadie ve nada todavía.")).toBeTruthy();
+  expect(card.getByText("Esto es exactamente lo que ve un visitante.")).toBeTruthy();
+  expect(card.getByRole("button", { name: "Cambiar la visibilidad" })).toBeTruthy();
+  expect(w.calls.some(c => c.url === "/api/community/profile/preview?as=public")).toBe(true);
+});
+
+test("adding_a_friend_explains_each_answer", async () => {
+  const w = world();
+  mount();
+  const input = await screen.findByRole("textbox", { name: "Nombre de usuario de tu amigo" });
+  const send = () => fireEvent.click(screen.getByRole("button", { name: "Enviar solicitud" }));
+  const cases: [number, Record<string, unknown>, string][] = [
+    [404, { code: "not_found" }, "No hemos podido enviar la solicitud"],
+    [409, { code: "request_exists", id: "r1" }, "Ya has enviado una solicitud"],
+    [409, { code: "already_friends" }, "Ya sois amigos"],
+    [409, { code: "handle_required" }, "Necesitas un nombre de usuario propio"],
+    [422, { code: "self_request" }, "No puedes enviarte una solicitud a ti mismo"],
+    [429, { code: "rate_limited", scope: "daily", retry_after_s: 100 }, "demasiadas solicitudes"],
+  ];
+  for (const [status, error, text] of cases) {
+    w.fail = { "POST /friend-requests": [status, error] };
+    fireEvent.change(input, { target: { value: "Bea" } });
+    send();
+    await waitFor(() => expect(screen.getByText((_, el) => el?.getAttribute("role") === "alert" && el.textContent!.includes(text))).toBeTruthy());
+    expect((input as HTMLInputElement).value).toBe("Bea");
+    if (error.code === "handle_required") expect(screen.getByRole("button", { name: "Elegir mi nombre de usuario" })).toBeTruthy();
+  }
+  w.fail = {};
+  send();
+  expect(await screen.findByText("Solicitud enviada a @bea")).toBeTruthy();
+  expect(writes(w, "POST", "/friend-requests").at(-1)?.body).toEqual({ handle: "bea" });
+  expect(document.querySelectorAll('input[type="search"], [role="combobox"], [role="listbox"]')).toHaveLength(0);
+});
+
+test("requests_show_their_direction", async () => {
+  world({ incoming: [{ id: "r1", from: { handle: "bea" }, created_at: "2026-12-09T10:00:00Z" }], outgoing: [{ id: "r2", to: { handle: "cris" }, created_at: "2026-12-10T10:00:00Z" }] });
+  mount();
+  const received = within((await screen.findByRole("heading", { name: "Solicitudes recibidas" })).closest("section")!);
+  const sentList = within(screen.getByRole("heading", { name: "Solicitudes enviadas" }).closest("section")!);
+  expect(received.getByText("@bea")).toBeTruthy();
+  expect(received.getByRole("button", { name: /Aceptar/ })).toBeTruthy();
+  expect(received.getByRole("button", { name: /Rechazar/ })).toBeTruthy();
+  expect(received.queryByRole("button", { name: /Cancelar/ })).toBeNull();
+  expect(sentList.getByText("@cris")).toBeTruthy();
+  expect(sentList.getByRole("button", { name: "Cancelar solicitud a @cris" })).toBeTruthy();
+  expect(sentList.queryByRole("button", { name: /Aceptar/ })).toBeNull();
+  fireEvent.click(received.getByRole("button", { name: "Aceptar solicitud de @bea" }));
+  const friends = within(screen.getByRole("heading", { name: "Amigos" }).closest("section")!);
+  expect(await friends.findByText(/@bea ·/)).toBeTruthy();
+  await waitFor(() => expect(received.queryByText("@bea")).toBeNull());
+});
+
+test("removing_a_friend_asks_for_confirmation", async () => {
+  const w = world({ friends: [bea] });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
+  fireEvent.click(screen.getByRole("button", { name: "Quitar amigo @bea" }));
+  const sheet = within(screen.getByRole("dialog", { name: "Quitar a @bea" }));
+  expect(sheet.getByText(/Dejaréis de ser amigos los dos/)).toBeTruthy();
+  expect(sheet.getByText(/@bea no recibirá ningún aviso/)).toBeTruthy();
+  expect(writes(w, "DELETE", "/friends/bea")).toHaveLength(0);
+  fireEvent.click(sheet.getByRole("button", { name: "Cancelar" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(writes(w, "DELETE", "/friends/bea")).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Quitar amigo @bea" }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Quitar amigo" }));
+  expect(await screen.findByText("Aún no tienes amigos")).toBeTruthy();
+  expect(writes(w, "DELETE", "/friends/bea")).toHaveLength(1);
+});
+
+test("a_friend_request_is_sent_by_handle", async () => {
+  const w = world();
+  const r = await community.sendRequest("bea");
+  expect(w.calls[0]).toMatchObject({ method: "POST", url: "/api/community/friend-requests", body: { handle: "bea" } });
+  expect(r).toMatchObject({ status: "pending", to: { handle: "bea" } });
+  const lists = await community.requests();
+  expect(lists.outgoing).toEqual([{ id: "r-new", handle: "bea", created_at: "2026-12-11T10:00:00Z" }]);
+  vi.stubGlobal("fetch", vi.fn(() => reply({ incoming: [{ id: "r1", from: { handle: "ana", display_name: "Ana" }, created_at: "2026-12-11T10:00:00Z" }], outgoing: [] })));
+  const incoming = await community.requests();
+  expect(incoming.incoming).toEqual([{ id: "r1", handle: "ana", created_at: "2026-12-11T10:00:00Z" }]);
+  vi.stubGlobal("fetch", vi.fn(() => reply({ id: "r", status: "pending", created_at: "2026-12-11T10:00:00Z" }, 201)));
+  await expect(community.sendRequest("bea")).rejects.toMatchObject({ code: "unexpected_error" });
+});
+
+test("a_request_is_accepted_and_both_become_friends", async () => {
+  const w = world({ incoming: [{ id: "r1", from: { handle: "bea" }, created_at: "2026-12-09T10:00:00Z" }] });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Aceptar solicitud de @bea" }));
+  expect(await screen.findByText(/@bea · No comparte datos/)).toBeTruthy();
+  expect(w.calls.some(c => c.method === "POST" && c.url === "/api/community/friend-requests/r1/accept")).toBe(true);
+  expect(screen.queryByRole("button", { name: /Aceptar/ })).toBeNull();
+  expect(screen.getByText("No tienes solicitudes recibidas.")).toBeTruthy();
+  expect(w.friends.map(f => f.handle)).toEqual(["bea"]);
+});
+
+test("a_sender_cancels_a_request", async () => {
+  const w = world({ outgoing: [{ id: "r2", to: { handle: "cris" }, created_at: "2026-12-10T10:00:00Z" }], incoming: [{ id: "r9", from: { handle: "dani" }, created_at: "2026-12-10T10:00:00Z" }] });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Cancelar solicitud a @cris" }));
+  await waitFor(() => expect(screen.getByText("No tienes solicitudes enviadas.")).toBeTruthy());
+  expect(w.calls.some(c => c.method === "DELETE" && c.url === "/api/community/friend-requests/r2")).toBe(true);
+  w.gone = new Set(["r9"]);
+  fireEvent.click(screen.getByRole("button", { name: "Aceptar solicitud de @dani" }));
+  expect(await screen.findByText("Esta solicitud ya no está disponible.")).toBeTruthy();
+  expect(document.body.textContent).not.toMatch(/cancel(ó|ada) por|rechaz(ó|ada) por/i);
+});
+
+test("a_friend_is_removed_for_both", async () => {
+  const w = world({ friends: [bea] });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
+  fireEvent.click(screen.getByRole("button", { name: "Quitar amigo @bea" }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Quitar amigo" }));
+  await waitFor(() => expect(screen.getByText("Aún no tienes amigos")).toBeTruthy());
+  expect(w.calls.find(c => c.method === "DELETE")).toMatchObject({ url: "/api/community/friends/bea" });
+  expect(w.calls.some(c => c.url.includes("notifications"))).toBe(false);
 });
