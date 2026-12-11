@@ -1,5 +1,5 @@
 export type WeekProgress = {week_start:string;week_end:string;sessions:number;volume_kg:number};
-export type TodaySession = {id:string;started_at:string;routine_name:string|null;duration_s:number};
+export type TodaySession = {id:string;started_at:string;routine_name:string|null;kind?:'strength'|'cardio';duration_s:number;distance_km?:number|null};
 export type TargetChange = {sessions_per_week:number;effective_from:string};
 export type Target = {sessions_per_week:number;next:TargetChange|null};
 export type Streak = {current_weeks:number;best_weeks:number};
@@ -11,3 +11,5 @@ export type ExerciseRef = {exercise_id:string;name:string};
 export type ExercisePoint = {session_id:string;date:string;top_weight_kg:number;top_reps:number;volume_kg:number};
 export type ExerciseProgress = {exercise_id:string;name:string;points:ExercisePoint[]};
 export type VolumeWeek = {week_start:string;sessions:number;volume_kg:number};
+export type CardioWeek = {week_start:string;sessions:number;duration_s:number|null;distance_km:number|null};
+export type CardioProgress = {weeks:CardioWeek[];sessions:number;duration_s:number|null;distance_km:number|null};

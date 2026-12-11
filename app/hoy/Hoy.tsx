@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {useProfile,useUnits} from '../account/ProfileProvider';
 import {HistoryError,historyMessage} from '../history/api';
 import {formatDuration,formatVolume,routineName} from '../history/format';
+import {cardioFigures,isCardio,sessionName} from '../history/format';
 import {formatChange,formatWaist,formatWeight} from '../progress/body-format';
 import {bodyApi} from '../progress/body-api';
 import type {BodySummary} from '../progress/body-types';
@@ -46,7 +47,7 @@ export function Hoy(){
   {Boolean(state.week.error)&&<div role="alert" className="hoy-week-error"><p>{progressMessage(state.week.error)}</p>{unauthorized(state.week.error)?<Link href="/login">Iniciar sesión</Link>:<button onClick={retry}>Actualizar resumen</button>}</div>}
   {streakOpen&&state.training&&<StreakSheet training={state.training} restoreFocusTo={badge.current} onClose={()=>setStreakOpen(false)}/>}
   <section className="hoy-timeline" aria-label="Sesiones de hoy"><h2>Hoy</h2>
-   {loading?<p role="status">Cargando resumen…</p>:state.today.error?<div role="alert"><p>{progressMessage(state.today.error)}</p>{unauthorized(state.today.error)?<Link href="/login">Iniciar sesión</Link>:<button onClick={retry}>Actualizar resumen</button>}</div>:state.today.value?.length?<ul>{state.today.value.map(item=><li key={item.id}><time dateTime={item.started_at}>{formatTime(item.started_at,timeZone)}</time><strong>{routineName(item.routine_name)}</strong><span>{formatDuration(item.duration_s)}</span><Link href={'/app/entreno/sesiones/'+encodeURIComponent(item.id)}>Ver sesión</Link></li>)}</ul>:state.history===true?<p>sin sesiones hoy</p>:null}
+   {loading?<p role="status">Cargando resumen…</p>:state.today.error?<div role="alert"><p>{progressMessage(state.today.error)}</p>{unauthorized(state.today.error)?<Link href="/login">Iniciar sesión</Link>:<button onClick={retry}>Actualizar resumen</button>}</div>:state.today.value?.length?<ul>{state.today.value.map(item=><li key={item.id}><time dateTime={item.started_at}>{formatTime(item.started_at,timeZone)}</time>{isCardio(item)?<><strong>{sessionName(item)}</strong><span>Cardio</span>{cardioFigures(item).map(figure=><span key={figure}>{figure}</span>)}</>:<><strong>{routineName(item.routine_name)}</strong><span>{formatDuration(item.duration_s)}</span></>}<Link href={'/app/entreno/sesiones/'+encodeURIComponent(item.id)}>Ver sesión</Link></li>)}</ul>:state.history===true?<p>sin sesiones hoy</p>:null}
   </section>
   {!loading&&Boolean(state.historyError)&&<div role="alert" className="hoy-history-error"><p>{historyMessage(state.historyError)}</p>{unauthorized(state.historyError)?<Link href="/login">Iniciar sesión</Link>:<button onClick={retry}>Actualizar resumen</button>}</div>}
   {!loading&&state.history===false&&<section className="hoy-empty"><h2>Empieza a entrenar</h2><p>Tu resumen aparecerá aquí cuando registres tu primera sesión</p><Link href="/app/entreno?segmento=rutinas">Crear tu primera rutina</Link></section>}

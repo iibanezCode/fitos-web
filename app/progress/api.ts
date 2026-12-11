@@ -1,4 +1,4 @@
-import type {ExerciseProgress,ExerciseRef,Records,Target,TodaySession,TrainingProgress,VolumeWeek,WeekProgress} from './types';
+import type {CardioProgress,ExerciseProgress,ExerciseRef,Records,Target,TodaySession,TrainingProgress,VolumeWeek,WeekProgress} from './types';
 
 export class ProgressError extends Error {constructor(public code:string,public status=0){super(code);}}
 
@@ -28,6 +28,8 @@ const isText=(value:unknown):value is string=>typeof value==='string'&&value.len
 const isRecord=(item:unknown)=>record(item)&&isText(item.exercise_id)&&isText(item.name)&&isNumber(item.weight_kg)&&isCount(item.reps)&&isDate(item.date);
 const isBest=(item:unknown)=>record(item)&&isText(item.session_id)&&(item.routine_name===null||typeof item.routine_name==='string')&&isNumber(item.volume_kg)&&isDate(item.date);
 const isPoint=(item:unknown)=>record(item)&&isText(item.session_id)&&isDate(item.date)&&isNumber(item.top_weight_kg)&&isCount(item.top_reps)&&isNumber(item.volume_kg);
+const isNullableNumber=(value:unknown)=>value===null||isNumber(value);
+const isCardioWeek=(item:unknown)=>record(item)&&isDate(item.week_start)&&isCount(item.sessions)&&isNullableNumber(item.duration_s)&&isNullableNumber(item.distance_km);
 const isWeek=(item:unknown)=>record(item)&&isDate(item.week_start)&&isCount(item.sessions)&&isNumber(item.volume_kg);
 function target(body:unknown):Target{if(!isTarget(body))throw new ProgressError('unexpected_error');return body;}
 export const progress={
@@ -58,6 +60,11 @@ export const progress={
   if(!record(body)||!Array.isArray(body.weeks)||!body.weeks.every(isWeek))throw new ProgressError('unexpected_error');
   return body.weeks as VolumeWeek[];
  },
+ cardio:async():Promise<CardioProgress>=>{
+  const body=await get('/progress/cardio');
+  if(!record(body)||!Array.isArray(body.weeks)||!body.weeks.every(isCardioWeek)||!isCount(body.sessions)||!isNullableNumber(body.duration_s)||!isNullableNumber(body.distance_km))throw new ProgressError('unexpected_error');
+  return body as CardioProgress;
+ },
  week:async():Promise<WeekProgress>=>{
   const body=await get('/progress/week');
   if(!record(body)||typeof body.week_start!=='string'||typeof body.week_end!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(body.week_start)||!/^\d{4}-\d{2}-\d{2}$/.test(body.week_end)||typeof body.sessions!=='number'||!Number.isFinite(body.sessions)||typeof body.volume_kg!=='number'||!Number.isFinite(body.volume_kg))throw new ProgressError('unexpected_error');
@@ -65,7 +72,7 @@ export const progress={
  },
  today:async():Promise<TodaySession[]>=>{
   const body=await get('/sessions/today');
-  if(!Array.isArray(body)||!body.every(item=>record(item)&&typeof item.id==='string'&&typeof item.started_at==='string'&&(typeof item.routine_name==='string'||item.routine_name===null)&&typeof item.duration_s==='number'&&Number.isFinite(item.duration_s)))throw new ProgressError('unexpected_error');
+  if(!Array.isArray(body)||!body.every(item=>record(item)&&typeof item.id==='string'&&typeof item.started_at==='string'&&(typeof item.routine_name==='string'||item.routine_name===null)&&(item.kind==='strength'||item.kind==='cardio')&&typeof item.duration_s==='number'&&Number.isFinite(item.duration_s)&&isNullableNumber(item.distance_km)))throw new ProgressError('unexpected_error');
   return body as TodaySession[];
  }
 };
