@@ -1,0 +1,229 @@
+regression:
+- SYS-003
+phases:
+- id: gate-test
+  goal: Add the free-session concept design gate test and keep the exercise set test
+    valid with the longer manifest.
+  review_depends_on:
+  - concepts
+  changes_data: false
+  paths:
+  - tests/exc.test.tsx
+  tests:
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_free_session_concepts_meet_the_design_gates
+- id: concepts
+  goal: Draw and register the three free-session concepts (Entreno libre hero, empty
+    logger, finish summary with Guardar como rutina).
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/04-03/manifest.json
+  - docs/design/concepts/04-03/concept-04.html
+  - docs/design/concepts/04-03/concept-05.html
+  - docs/design/concepts/04-03/concept-06.html
+  tests:
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_free_session_concepts_meet_the_design_gates
+verification_parts:
+- case: NAV-025
+  mode: automated
+  description: Supplementary to the two manual points of NAV-025 (concept-exercises
+    and concept-free-session), which stay open for delivery. This task covers the
+    free-session set only (hero, empty logger, finish summary). The test checks the
+    manifest entries concept-04 to concept-06 (390 and 1280, light and dark, four
+    states, Spanish copy, token stylesheets, no hex colors, pending acceptance) and
+    that every surface of the set is drawn. Acceptance by the product owner and the
+    DESIGN.md generatedConcepts entry belong to fitos-docs.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_free_session_concepts_meet_the_design_gates
+schema: 1
+repo: fitos-web
+task: T10
+proposal: 04-03-exercises-free-session
+revision: 6ef03ce3d832fb5ec54d3f40488e6dde7c06b018
+base: 15c5215476c2085afdbf3bb0a639710ca6ed3251
+agreement: 64f56d31aaa6b9cd9dce19fb06524fae9329d9f3741ad96b811f4ed781ec2358
+task_definition:
+  id: T10
+  repo: fitos-web
+  title: 'Design concepts: Entreno libre hero, empty logger and finish summary with
+    Guardar como rutina'
+  depends_on:
+  - T09
+  cases:
+  - NAV-025
+review:
+  reason: Link the decision adapt to the blocking finding of EXC-008
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: EXC-008 example data corrected
+    source: declared
+  - task: T03
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T04
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T05
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T06
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  decisions:
+  - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
+    decision: adapt
+state: implemented
+dependencies:
+  T09:
+    repo: fitos-web
+    commit: bc3cb0589ee296419bcffadf2e782270d9e46509
+    tested: 3caca8b6fea6023c5a3d0849002cec9469ce1048
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md (hashes de los artifacts)
+  - 'propose.yaml (T10: depends_on T09, cases NAV-025) y delta_NAV.md NAV-025'
+  - decisions.md D13, D14, D17, D18, D19, D21, D22 (y D10, D15, D24 por contexto)
+  - contratos session-api.md y routines-api.md en fitos-docs@877ed14
+  - 'fitos-web@15c5215: tests/exc.test.tsx, docs/design/concepts/04-03/manifest.json
+    y concept-01.html, vocabulario de app/sessions/*'
+  - plan de T07 (docs/plans/04-03-exercises-free-session/T07/plan.yaml) como referencia
+    de estructura
+  evidence:
+  - NAV-025 es Manual con dos puntos (concept-exercises, concept-free-session). verification_parts
+    lo declara mode automated y suplementario, acotado al conjunto de sesion libre
+    (hero, logger vacio, resumen). D21 reparte los conceptos en dos conjuntos bajo
+    docs/design/concepts/04-03/ con 390/1280, claro/oscuro y cuatro estados; el plan
+    lo respeta y deja la aceptacion y DESIGN.md generatedConcepts a fitos-docs.
+  - 'Estructura identica a la de T07 (ya aceptada): fases gate-test (review_depends_on
+    concepts) y concepts (review_depends_on vacio), changes_data false en ambas, paths
+    existentes o nuevos coherentes (manifest.json existe con concept-01..03; concept-04..06
+    son nuevos; tests/exc.test.tsx existe). test_links con repo fitos-web, suite default,
+    classname tests/exc.test.tsx y name the_free_session_concepts_meet_the_design_gates,
+    igual en ambas fases y en verification_parts; sigue la convencion de D15 (classname
+    .tsx, nombre en snake case).'
+  - El test existente the_exercise_concepts_meet_the_design_gates hace expect(manifest
+    ids).toEqual([concept-01..03]) y screens exactos; al anadir entradas se romperia.
+    La decision 5 del plan lo cubre (helper compartido, aserciones de ids restringidas
+    a las pantallas de ejercicios, el test conserva su nombre) y la fase gate-test
+    lo declara ('keep the exercise set test valid with the longer manifest'). Los
+    selectores del test (Navegacion lateral/inferior, data-state, data-select-state,
+    data-theme, role=dialog con aria-label) coinciden con concept-01.html a 15c5215.
+  - 'Contratos: session-api confirma POST /sessions/draft libre con nombre por defecto
+    ''Entreno <d> <mon>'' (ej. Entreno 11 dic), 1-80 caracteres invalid_name, draft_exists,
+    version_conflict, no_completed_set, name_not_editable para rutinas (D13, D14);
+    routines-api confirma POST /sessions/{id}/routine con nombre por defecto de la
+    sesion y 422 invalid_name (D18). El plan usa esos estados y mensajes en los paneles;
+    D19 (no idempotente, accion deshabilitada tras exito) aparece en el estado saved
+    del resumen; D17 (sesiones libres cuentan como cualquier otra) no exige cambio
+    de UI en T10; D22 aparece como ''Sin registro'' nunca cero y confirmacion de descarte
+    con consecuencia.'
+  - Vocabulario citado en el plan (Sesion en curso, Continuar sesion, Ya tienes una
+    sesion en curso, Descartar y empezar, Volver a guardar, Sesion guardada, Terminar
+    sesion, Anadir ejercicio) verificado en app/sessions/DraftBanner.tsx, DraftSheet.tsx
+    y SessionLogger.tsx a 15c5215.
+  - 'Alcance: T10 no incluye comportamiento de aplicacion (SES-035..041, NAV-021..023,
+    RTN-025 pertenecen a T11); no hay migracion, almacenamiento ni cambio de servidor;
+    changes_data false en ambas fases es correcto, ya que solo se crean HTML estaticos
+    de diseno, se edita manifest.json y un test. Regresion SYS-003 igual que T07.
+    Dependencia T09 pineada en request.json y plan.yaml coincide.'
+  conclusion: 'El plan cubre completamente el alcance revisado de T10 (conceptos de
+    sesion libre de NAV-025, parte automatizada suplementaria) con fases, test_links
+    y verification_parts bien formados y coherentes con la propose, las decisiones
+    y los contratos. No se encontraron discrepancias ni cambios de datos persistentes
+    sin declarar. Limite: la revision es sobre el texto del plan y el codigo pinned;
+    los conceptos concept-04..06 aun no existen y no se pudo evaluar su contenido.'
+  data_changes: []
+phase_reviews:
+  gate-test:
+    fingerprint: e015029fe73f03acc8e2131e8b8a58e3e6bb4fb97714c7542a6dffcc063428e1
+    review: *id001
+  concepts:
+    fingerprint: 970b4d11889f6a064aa6413d6719410a10cf15b0404d17a9528d27218a11af47
+    review: *id001
+markdown_sha256: c50c7e539803921a6616a61dd3a1d6e25c5a3737f0c6bb711fe0aef8475adfac
+completed_phases:
+- gate-test
+- concepts
+plan_check:
+  tested: bdfb28ef699080b0f1952d7a494e8e5a6083b070
+  markdown_sha256: c50c7e539803921a6616a61dd3a1d6e25c5a3737f0c6bb711fe0aef8475adfac
+  review:
+    examined:
+    - Reviewed plan.md phases concepts and gate-test
+    - git show --stat bdfb28e
+    - docs/design/concepts/04-03 manifest and concept-04 to concept-06
+    - tests/exc.test.tsx
+    - local suite attempt
+    evidence:
+    - 'The commit touches only the five declared paths: manifest.json, concept-04..06.html
+      and tests/exc.test.tsx.'
+    - The manifest keeps concept-01..03 and appends entreno-libre, logger-vacio and
+      resumen-libre at 390 and 1280, light and dark, four states, copy es, DESIGN.md
+      deviations with PENDIENTE de aceptacion; DESIGN.md is not edited.
+    - tests/exc.test.tsx shares a checkConcepts helper; the exercise test keeps its
+      name and the new the_free_session_concepts_meet_the_design_gates checks the
+      copy of each surface; full vitest 62 files 384 tests passed, tsc exit 0, next
+      build exit 0.
+    conclusion: Both phases are implemented within declared paths and the linked test
+      passes. Visual rendering in a browser at both viewports was not checked; manual
+      acceptance and the DESIGN.md entry remain for delivery.
+    data_changes: []
+tested: bdfb28ef699080b0f1952d7a494e8e5a6083b070
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: 31e31dc68f884a80
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: bdfb28ef699080b0f1952d7a494e8e5a6083b070
+    contracts:
+      contracts: {}
+      points:
+        NAV-025/task-part: 9d535a524ce923517719fddc1c6196f570665801dd1fde827db514df72560c19
+        TASK/phase-gate-test: 908aa56af57d0dffd300cbfe0261abf9098747fe3730ddc65ce4be16de8aca99
+        TASK/phase-concepts: 59ae628c1d545c5bbef4e629293b71cf2cf0ee0b3a112ee2649764e937f3318a
+    environment: {}
+  reports:
+    junit-0.xml: 8f77f239a27691e0a851b6c202104232a49462a727e6205528c1c2cb3a066799
+  log: e2ad90e514bd54c2eb09f31a4580b680b934a134bc49a10f1627a32ee7430528
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-04-03-exercises-free-session-T10-fitos-web/6bf499661cd64148f4e0a540447aa3d337f30ebb6ce87374fdaefe20703aad44/31e31dc68f884a80

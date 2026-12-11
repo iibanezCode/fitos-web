@@ -23,17 +23,13 @@ const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
   JSDOM: new (html: string, options: { runScripts: string }) => { window: Window & typeof globalThis };
 };
 
-test("the_exercise_concepts_meet_the_design_gates", () => {
+type Concept = { id: string; screen: string; file: string; viewports: number[]; themes: string[]; states: string[]; copy: string; deviations: string[] };
+function checkConcepts(ids: string[], surfaces: Record<string, string[]>) {
   const root = "docs/design/concepts/04-03/";
-  const manifest: { id: string; screen: string; file: string; viewports: number[]; themes: string[]; states: string[]; copy: string; deviations: string[] }[] = JSON.parse(readFileSync(root + "manifest.json", "utf8"));
+  const manifest: Concept[] = (JSON.parse(readFileSync(root + "manifest.json", "utf8")) as Concept[]).filter((item) => ids.includes(item.id));
   const states = ["empty", "loading", "error", "saved"];
-  const surfaces: Record<string, string[]> = {
-    "crear-ejercicio": ['role="dialog"', "Crear ejercicio", "Crear y añadir", "Ya tienes «Press banca» en tu biblioteca", "Usar este ejercicio", "Reintentar", "Escribe un nombre.", "hasta 80 caracteres", "Detalle", 'target="_blank"', "Ejercicio creado y añadido a tu rutina"],
-    biblioteca: ["Biblioteca de ejercicios", "Todos", "Míos", "Archivados", "Aún no tienes ejercicios propios", "Sin resultados", "Restaurar", "Propio", "Catálogo", "Sin registro"],
-    "ficha-ejercicio": ["Rutinas que lo usan", "Series completadas", "Última sesión", "Mejor serie", "Sin registro", "Si cambias el nombre, se verá el nuevo", "se archiva", "Eliminar para siempre", "Restaurar", "no se puede editar hasta restaurarlo", "Ejercicio no encontrado"],
-  };
-  expect(manifest.map((item) => item.id)).toEqual(["concept-01", "concept-02", "concept-03"]);
-  expect(manifest.map((item) => item.screen)).toEqual(["crear-ejercicio", "biblioteca", "ficha-ejercicio"]);
+  expect(manifest.map((item) => item.id)).toEqual(ids);
+  expect(manifest.map((item) => item.screen)).toEqual(Object.keys(surfaces));
   const texts = new Map<string, Set<string>>();
   for (const item of manifest) {
     expect(item.viewports).toEqual([390, 1280]);
@@ -77,6 +73,23 @@ test("the_exercise_concepts_meet_the_design_gates", () => {
     for (const dialog of doc.querySelectorAll('[role="dialog"]')) expect(dialog.getAttribute("aria-label")).toBeTruthy();
     dom.window.close();
   }
+}
+
+test("the_exercise_concepts_meet_the_design_gates", () => {
+  const surfaces: Record<string, string[]> = {
+    "crear-ejercicio": ['role="dialog"', "Crear ejercicio", "Crear y añadir", "Ya tienes «Press banca» en tu biblioteca", "Usar este ejercicio", "Reintentar", "Escribe un nombre.", "hasta 80 caracteres", "Detalle", 'target="_blank"', "Ejercicio creado y añadido a tu rutina"],
+    biblioteca: ["Biblioteca de ejercicios", "Todos", "Míos", "Archivados", "Aún no tienes ejercicios propios", "Sin resultados", "Restaurar", "Propio", "Catálogo", "Sin registro"],
+    "ficha-ejercicio": ["Rutinas que lo usan", "Series completadas", "Última sesión", "Mejor serie", "Sin registro", "Si cambias el nombre, se verá el nuevo", "se archiva", "Eliminar para siempre", "Restaurar", "no se puede editar hasta restaurarlo", "Ejercicio no encontrado"],
+  };
+  checkConcepts(["concept-01", "concept-02", "concept-03"], surfaces);
+});
+
+test("the_free_session_concepts_meet_the_design_gates", () => {
+  checkConcepts(["concept-04", "concept-05", "concept-06"], {
+    "entreno-libre": ["Entreno libre", "Crear rutina", "Empezar", "Sesión en curso", "Continuar sesión", "Reintentar", "Ya tienes una sesión en curso", "Descartar y empezar", "Cancelar", "Confirmar descarte y empezar", "Empezando", "Sin registro", 'role="dialog"'],
+    "logger-vacio": ["Entreno 11 dic", "Añade tu primer ejercicio", "Añadir ejercicio", "Terminar sesión", "Descartar sesión", "Se perderá el borrador", "Volver a guardar", "Esta sesión cambió en otro dispositivo", "de 1 a 80 caracteres", "Completa al menos una serie", "Repetido", "Pierna en casa", 'role="dialog"'],
+    "resumen-libre": ["Guardar como rutina", "Rutina guardada", "Ver rutina", "Reintentar", "No se ha podido guardar la rutina", "de 1 a 255 caracteres", "Guardando", "Sin registro", "Volumen", "Récords batidos", "no ofrecen esta acción"],
+  });
 });
 
 const remo = { id: "c1", slug: null, name: "Remo Pendlay", kind: "strength", custom: true, archived: false, muscle_group: "back", equipment: "barbell", last_performed_at: null };
