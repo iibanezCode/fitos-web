@@ -21,3 +21,6 @@
 .account .account-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .account .account-choice { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; }
 @media (min-width: 1024px) { .account h1 { font-size: 36px; } }
+.account .account-attribution p { margin: 0; overflow-wrap: anywhere; }
+.account .account-attribution-links { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.account .account-attribution-links a { display: inline-flex; align-items: center; min-height: 44px; }

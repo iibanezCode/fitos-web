@@ -1,6 +1,6 @@
 import{act,cleanup,fireEvent,render,screen,waitFor,within}from'@testing-library/react';import{readFileSync}from'node:fs';import{afterEach,beforeEach,expect,test,vi}from'vitest';
-import{AddFood}from'../app/nutrition/AddFood';import{nutrition}from'../app/nutrition/api';import{off}from'../app/nutrition/off';import{validGtin}from'../app/nutrition/scan';import{ScanSheet}from'../app/nutrition/ScanSheet';
-const router=vi.hoisted(()=>({push:vi.fn()}));vi.mock('next/navigation',()=>({useRouter:()=>router}));vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{timezone:'Europe/Madrid'}})}));
+import{RecipeEditor,OFF_RECIPE_NOTE}from'../app/nutrition/RecipeEditor';import{DataPrivacy}from'../app/account/DataPrivacy';import{NutritionError}from'../app/nutrition/api';import{AddFood}from'../app/nutrition/AddFood';import{nutrition}from'../app/nutrition/api';import{off}from'../app/nutrition/off';import{validGtin}from'../app/nutrition/scan';import{ScanSheet}from'../app/nutrition/ScanSheet';
+const router=vi.hoisted(()=>({push:vi.fn()}));vi.mock('next/navigation',()=>({useRouter:()=>router,usePathname:()=>'/app/ajustes/datos'}));vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{timezone:'Europe/Madrid'}})}));
 const product=(over:Record<string,unknown>={})=>({code:'8410000001013',name:'Avena integral',brand:'Marca Ejemplo',basis:'g',kcal:372,protein:13.5,carbs:58.7,fat:7,fiber:10,serving_size:40,complete:true,missing:[],coherence_warning:false,source_url:'https://world.openfoodfacts.org/product/8410000001013',attribution:'Datos de Open Food Facts (ODbL)',saved_food_id:null,...over});
 const avena=product(),bebida=product({code:'8410000001037',name:'Bebida de avena',brand:null,basis:'ml',kcal:46,protein:1,carbs:6.7,fat:1.5,fiber:null,serving_size:null});
 const galletas=product({code:'8410000001020',name:'Galletas de avena',kcal:480,protein:6,carbs:null,fat:null,fiber:null,serving_size:null,complete:false,missing:['carbs','fat']});
@@ -360,4 +360,57 @@ test('an_unreadable_code_is_explained_without_blocking',async()=>{
  expect(onTyped).toHaveBeenCalledWith('8410000001013');
  fireEvent.click(screen.getByRole('button',{name:'Cerrar'}));expect(onClose).toHaveBeenCalled();
  expect(phone.getUserMedia).toHaveBeenCalledTimes(1);
+});
+
+// T07: recipes rule, Ajustes attribution and the responsive stylesheet audit.
+const offCopy={id:'copy',name:'Avena integral',basis:'g',kcal:372,protein:13.5,carbs:58.7,fat:7,fiber:10,serving_size:40,source:'off',brand:'Marca Ejemplo',barcode:'8410000001013'};
+const manualFood={id:'pan',name:'Pan casero',basis:'g',kcal:250,protein:8,carbs:50,fat:2,fiber:null,serving_size:null,source:'manual',brand:null,barcode:null};
+test('a_copy_cannot_be_a_recipe_ingredient',async()=>{
+ vi.spyOn(nutrition,'foods').mockResolvedValue([offCopy as never,manualFood as never]);
+ const create=vi.spyOn(nutrition,'createRecipe').mockResolvedValue({id:'r9'} as never);
+ render(<RecipeEditor/>);
+ await screen.findByLabelText('Nombre');
+ fireEvent.change(screen.getByLabelText('Nombre'),{target:{value:'Gachas'}});
+ fireEvent.click(screen.getByRole('button',{name:'Continuar'}));
+ await screen.findByLabelText('Buscar ingrediente');
+ expect(screen.getByText(OFF_RECIPE_NOTE)).toBeTruthy();
+ expect(OFF_RECIPE_NOTE).toBe('Los alimentos de Open Food Facts no se pueden usar en recetas; crea un alimento manual con sus valores');
+ expect(screen.queryByRole('button',{name:'Añadir Avena integral'})).toBeNull();
+ fireEvent.click(screen.getByRole('button',{name:'Añadir Pan casero'}));
+ fireEvent.click(screen.getByRole('button',{name:'Continuar'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Guardar receta'}));
+ await waitFor(()=>expect(create).toHaveBeenCalledTimes(1));
+ expect(create.mock.calls[0][0].ingredients.map(item=>item.food_id)).toEqual(['pan']);
+ await waitFor(()=>expect(router.push).toHaveBeenCalledWith('/app/nutricion/recetas/r9'));
+ cleanup();
+ create.mockReset().mockRejectedValue(new NutritionError('invalid_ingredients',422,['ingredients']));
+ vi.spyOn(nutrition,'foods').mockResolvedValue([manualFood as never]);
+ render(<RecipeEditor/>);
+ await screen.findByLabelText('Nombre');
+ expect(screen.queryByText(OFF_RECIPE_NOTE)).toBeNull();
+ fireEvent.change(screen.getByLabelText('Nombre'),{target:{value:'Gachas'}});
+ fireEvent.click(screen.getByRole('button',{name:'Continuar'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Añadir Pan casero'}));
+ fireEvent.click(screen.getByRole('button',{name:'Continuar'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Guardar receta'}));
+ await screen.findByRole('heading',{name:'Ingredientes'}).catch(()=>undefined);
+ expect((await screen.findAllByRole('alert')).some(node=>/Revisa los campos marcados/.test(node.textContent||''))).toBe(true);
+});
+test('ajustes_shows_the_attribution',()=>{
+ render(<DataPrivacy/>);
+ const text=screen.getByText('Datos de Open Food Facts (ODbL)');
+ expect(text.closest('[aria-disabled]')).toBeNull();
+ expect(screen.getByRole('link',{name:'Open Food Facts'}).getAttribute('href')).toBe('https://world.openfoodfacts.org');
+ expect(screen.getByRole('link',{name:'Licencia ODbL'}).getAttribute('href')).toBe('https://opendatacommons.org/licenses/odbl/1-0/');
+ expect(screen.getAllByText('Todavía no disponible')).toHaveLength(4);
+});
+test('the_search_screens_work_at_every_width_and_theme',()=>{
+ const nut=readFileSync('app/nutrition/nutrition.css','utf8'),acc=readFileSync('app/account/account.css','utf8');
+ const rule=(css:string,selector:string)=>css.split('}').filter(block=>block.trim().split('{')[0].split(',').map(part=>part.trim()).includes(selector)).join('}');
+ expect(rule(nut,'.nutrition-dialog')).toContain('max-height:90dvh');expect(rule(nut,'.nutrition-dialog')).toContain('overflow-y:auto');
+ expect(rule(nut,'.nutrition-attribution a')).toContain('min-height:44px');
+ expect(rule(nut,'.nutrition-tabs')).toContain('flex-wrap:wrap');
+ expect(nut).toContain('overflow-wrap:anywhere');
+ expect(acc).toContain('.account .account-attribution-links a { display: inline-flex; align-items: center; min-height: 44px; }');
+ for(const css of[nut,acc]){expect(css).not.toMatch(/(^|[^-])width:\s*\d{3,}px/);expect(css).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);}
 });
