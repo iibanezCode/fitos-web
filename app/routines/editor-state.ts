@@ -45,6 +45,19 @@ export function cardioProblem(item:EditorItem):CardioProblem{
  if(km!==null&&(Number.isNaN(km)||km<0.01||km>1000))problem.distance=DISTANCE_MESSAGE;
  return problem;
 }
+/** Messages for an `invalid_target {item_index, fields}` answer of the server on item `index`. */
+export function serverProblem(error:unknown,index:number):CardioProblem{
+ const details=(error as {code?:string;details?:Record<string,unknown>}|null)?.details;
+ if(!error||(error as {code?:string}).code!=='invalid_target'||!details||details.item_index!==index)return {};
+ const fields=Array.isArray(details.fields)?details.fields as {field?:string;code?:string}[]:[];
+ const problem:CardioProblem={};
+ for(const {field,code} of fields){
+  if(code==='required')problem.target=TARGET_MESSAGE;
+  else if(field==='target_duration_s')problem.duration=DURATION_MESSAGE;
+  else if(field==='target_distance_km')problem.distance=DISTANCE_MESSAGE;
+ }
+ return problem;
+}
 export const hasProblem=(p:CardioProblem)=>!!(p.target||p.duration||p.distance);
 export function payload(state:EditorState):RoutineInput {
  if(state.kind==='cardio')return {name:state.name.trim(),kind:'cardio',notes:state.notes||'',exercises:state.exercises.map(item=>{

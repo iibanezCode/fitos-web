@@ -8,6 +8,7 @@ import {within} from '@testing-library/react';
 import {RoutineEditor} from '../app/routines/RoutineEditor';
 import {RoutineList} from '../app/routines/RoutineList';
 import {RoutineDetail} from '../app/routines/RoutineDetail';
+import {ArchivedRoutines} from '../app/routines/ArchivedRoutines';
 import {payload,initialState} from '../app/routines/editor-state';
 import {SessionLogger} from '../app/sessions/SessionLogger';
 import type {Draft, FinishResult} from '../app/sessions/types';
@@ -100,6 +101,16 @@ test('the_editor_asks_for_the_kind_and_the_targets',async()=>{
  await screen.findByText('Rutina guardada · 2 ejercicios');
  expect(create).toHaveBeenCalledExactlyOnceWith({name:'Rodaje suave',kind:'cardio',notes:'',exercises:[{exercise_id:'run',target_duration_s:1800,target_distance_km:5,notes:''},{exercise_id:'walk',target_duration_s:600,notes:''}]});
  cleanup();
+ create.mockRejectedValueOnce(new RoutineError('invalid_target',422,{code:'invalid_target',item_index:1,fields:[{field:'target_distance_km',code:'decimals'}]}));
+  cleanup();
+  render(<RoutineEditor/>);
+  fireEvent.click(screen.getByRole('radio',{name:'Cardio'}));
+  fireEvent.change(screen.getByLabelText('Nombre de la rutina'),{target:{value:'Dos'}});
+  for(const name of ['Correr','Caminar']){fireEvent.click(screen.getByRole('button',{name:'Añadir ejercicio de cardio'}));fireEvent.click(await screen.findByRole('button',{name}));}
+  fireEvent.change(screen.getAllByLabelText('Duración objetivo (min)')[0],{target:{value:'30'}});fireEvent.change(screen.getAllByLabelText('Duración objetivo (min)')[1],{target:{value:'10'}});
+  fireEvent.click(screen.getByRole('button',{name:'Guardar rutina'}));
+  expect(await screen.findByText('La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.')).toBeTruthy();
+  cleanup();
  const loaded={...cardioRoutine,exercises:[{...cardioRoutine.exercises[0],target_duration_s:90,target_distance_km:null}]};
  vi.spyOn(routines,'get').mockResolvedValue(loaded);
  const update=vi.spyOn(routines,'update').mockResolvedValue(loaded);
@@ -117,6 +128,11 @@ test('rutinas_shows_the_kind_of_each_routine',async()=>{
  expect(screen.getAllByRole('listitem').map(row=>row.querySelector('.routine-badge')!.textContent)).toEqual(['Cardio','Fuerza','Fuerza']);
  expect(screen.getByText(/^2 ejercicios · Sin realizar/)).toBeTruthy();
  list.unmount();
+ vi.spyOn(routines,'list').mockResolvedValue([{id:'r9',name:'Rodaje suave',kind:'cardio',exercise_count:2,last_performed_at:null}]);
+ const archivedView=render(<ArchivedRoutines/>);
+ await screen.findByText('Rodaje suave');
+ expect(Array.from(document.querySelectorAll('.routine-badge')).map(b=>b.textContent)).toEqual(['Archivada','Cardio']);
+ archivedView.unmount();
  const get=vi.spyOn(routines,'get').mockResolvedValue({...cardioRoutine,exercises:[...cardioRoutine.exercises,{...cardioRoutine.exercises[1],exercise_id:'swim',name:'Natación',target_duration_s:90}]});
  render(<RoutineDetail id="r9"/>);
  await screen.findByRole('heading',{name:'Rodaje suave'});
