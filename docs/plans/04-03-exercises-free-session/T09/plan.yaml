@@ -263,7 +263,7 @@ review:
   decisions:
   - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
     decision: adapt
-state: implementing
+state: implemented
 dependencies:
   T08:
     repo: fitos-web
@@ -356,4 +356,103 @@ phase_reviews:
     fingerprint: b5a566d20760d4788abe10590bdf5499289c01d7ecf02807517a19bb038643ad
     review: *id001
 markdown_sha256: 503785b82ca180f12362980b30f898725f4ab41247f014d2de6240c48d184188
-completed_phases: []
+completed_phases:
+- api-types
+- library
+- rutinas-link
+- detail
+- manage
+- editor-archived
+- layout
+plan_check:
+  tested: 3caca8b6fea6023c5a3d0849002cec9469ce1048
+  markdown_sha256: 503785b82ca180f12362980b30f898725f4ab41247f014d2de6240c48d184188
+  review:
+    examined:
+    - plan.md and plan.yaml phases api-types, library, rutinas-link, detail, manage,
+      editor-archived, layout
+    - 'tested commit 3caca8b diff: app/exercises/*, app/app/entreno/ejercicios/**,
+      app/routines/{ExerciseSheet,ExercisePicker,RoutineEditor,RoutineList,api,types}.tsx/ts,
+      routines.css, tests/exc.test.tsx, tests/nav.test.tsx'
+    - 'local suite attempt: full vitest, tsc --noEmit, next build'
+    evidence:
+    - 'api-types: library/exerciseDetail/updateExercise/deleteExercise/restoreExercise
+      in api.ts and the new types; test the_exercise_library_client_calls_the_exercise_routes
+      checks URLs, methods, bodies and kept error details'
+    - 'library: ExerciseLibrary with search, Todos/Mis ejercicios/Archivados, Propio/Catalogo
+      labels, Restaurar, empty cases; ExerciseSheet gets only submitLabel in that
+      phase''s scope; tests the_library_explains_the_empty_cases and the_library_is_reached_from_rutinas_and_filters_by_owner
+      pass'
+    - 'rutinas-link: RoutineList link to /app/entreno/ejercicios; nav.test.tsx test
+      rutinas_links_to_the_library_and_it_is_not_a_destination passes (tab Entreno,
+      two segments, four bottom-bar links, no segment control on the library page)'
+    - 'detail: ExerciseDetail with figures, Ultima sesion, Mejor serie, Ver sesion,
+      Sin registro instead of zeros, archived and not found states; test the_detail_page_shows_the_summary_and_the_last_mark
+      passes'
+    - 'manage: ExerciseSheet edit mode with rename warning, ExerciseDeleteDialog with
+      archive or delete consequence, DELETE only on confirm, restore; tests renaming_warns_that_past_sessions_show_the_new_name
+      and deleting_asks_for_confirmation_and_states_the_consequence pass'
+    - 'editor-archived: Archivado label in the editor, PUT keeps the archived exercise
+      in the reordered list, picker drops archived results; test the_routine_editor_keeps_an_archived_exercise
+      passes'
+    - 'layout: responsive CSS and supporting test the_exercise_screens_declare_the_three_width_layout;
+      EXC-036 stays manual for delivery'
+    - full suite 62 files, 383 tests passed; tsc and next build exit 0
+    conclusion: 'All phases are implemented with their linked tests and no missing
+      work found against the reviewed plan. Known limits: the D10 Detalle link is
+      not built (no case asks for it); routines-api, session-api and history-api stay
+      stale in contracts/ as declared; the small routines.css additions (library link
+      style, 390 px sheet limit) live outside the rutinas-link paths but within the
+      plan''s manage and layout paths; EXC-036 needs the manual browser check at delivery;
+      jsdom does not exercise real layout.'
+tested: 3caca8b6fea6023c5a3d0849002cec9469ce1048
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: d1bd7a9c707e4612
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 3caca8b6fea6023c5a3d0849002cec9469ce1048
+    contracts:
+      contracts: {}
+      points:
+        EXC-030/task-part: 2be0508badca5e7e10129f7d4616cca54a307784e310f3c4a37f4a7bd3699888
+        EXC-031/task-part: 60ff36c3be217bd6b3ff1ccbaeb623b981ac35a68b551cdc75480f2751544156
+        EXC-032/task-part: 58f79275da3a798742e16dba431ebf33d0db02c81a1ff78574e9422e8eea7726
+        EXC-033/task-part: a7f2456ac7399f82eec0f37cd294ceb4c117b571a87ee0dee9950007080675de
+        EXC-034/task-part: e1dd6a78f32a029fa44b7c08eefc6810c4e43442639436205c7d14b0726b476d
+        EXC-035/task-part: b8d737c37edd3bf5b529b430f8c0897d22570e182e6ec220b9bd9b0cad064bef
+        EXC-036/task-part: 17311919b68f27d457cd61e63b41a1b0548c99d0786e2b2dd8430b89c6e7ac8c
+        NAV-024/task-part: 8f9bc02eddc29c8a3169a5a6bb8dfc11186e50a6ea82c5d01d49a4c0f4726c46
+        TASK/phase-api-types: 3609c2cf3a3704d79e4d783aeb2b3ea0a964732ded80126b2844f199d61a7203
+        TASK/phase-library: d1ae86a103ddf95f86707ef1e5f1b9c9fafdce1d75a2300f73d1c744a96ef3ac
+        TASK/phase-rutinas-link: 4d802b1bc54c244162dbce254b8af2077593ee89a6dc39ae30fe11029fffe695
+        TASK/phase-detail: 5ce0b6530a03a2cf833ce6060dce654ad98a6230446b8e9d038b44df18951a6a
+        TASK/phase-manage: 914de2ce49c178f86eed3ac7d424062265d825464fe9aa6091bac57648713b87
+        TASK/phase-editor-archived: a97c51cb3785b8d5ed4c06b94bd95d18222a29d0138e9a710dd52366a4e318b3
+        TASK/phase-layout: 026e1380008b2815e557442402104a32d874ec81a7ea719a72d7ae12052a96ca
+    environment: {}
+  reports:
+    junit-0.xml: 61c6a2ee4b729476778326c1c6d972cb280c03858026583acbb8de2cc8c3cbc8
+  log: 6061559609ff05084c591d918fd9747daf193cd844650f428724ac73b5149736
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-04-03-exercises-free-session-T09-fitos-web/d19572835bd8d42364f0dddb826f86f6b1674a0336a13dd99114bd0adebff656/d1bd7a9c707e4612
