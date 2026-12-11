@@ -169,7 +169,7 @@ review:
     decision: adapt
   - finding: fitos-backend-T02-F7267248187554173b3f7ebd4d3ebc345
     decision: adapt
-state: implementing
+state: implemented
 dependencies:
   T01:
     repo: fitos-web
@@ -258,4 +258,83 @@ phase_reviews:
     fingerprint: 23299bad4ebbb87d956e8023ade54696cd32d456660dbc389c8a9a1c8bbec851
     review: *id001
 markdown_sha256: 58226e84b75ed7ff4d36cde734a721024e55aa9a57f0c66fd5dc5948e0b3ad71
-completed_phases: []
+completed_phases:
+- client
+- bell
+- page
+plan_check:
+  tested: d5b321ea59dc2166c1d4d0aa6f2cc1ea12334d06
+  markdown_sha256: 58226e84b75ed7ff4d36cde734a721024e55aa9a57f0c66fd5dc5948e0b3ad71
+  review:
+    examined:
+    - Reviewed plan.md phases client, bell, page
+    - Changed paths of tested commit d5b321ea
+    - Suite attempt 40af02b11f0f4379 and its JUnit report
+    - tests/nav.test.ts and tests/com.test.tsx
+    evidence:
+    - 'client: contracts/community-api.md and its lock entry (b7232ea) plus app/community/notifications.ts
+      with strict validators; a_request_notifies_the_recipient checks the lock, the
+      contract shape and rejection of an invalid body'
+    - 'bell: UnreadCount.tsx (poll on load, focus and every 60 s, errors ignored,
+      cleanup on unmount, default context without provider), Bell.tsx (badge 99+,
+      accessible name), TopBar with Comunidad beside Asistente, Shell provider, titleForPath;
+      tests the_top_bar_opens_comunidad_and_the_bell, hoy_carries_no_social_card,
+      the_top_bar_fits_at_every_width and the_bell_shows_one_unread_count'
+    - 'page: NotificationsPage grouped by group with Social, mark-all, empty, loading,
+      error and load more; the_notifications_page_groups_by_type'
+    - Only declared paths changed; the literal CSS line pinned by ai-assistant.test.tsx
+      is kept; full suite, tsc and next build passed
+    conclusion: All three phases are implemented within declared paths and linked
+      tests pass. Layout at 390, 768 and 1280 px was not rendered in a browser; NAV-020
+      manual check stays for delivery. The Comunidad link points to /app/comunidad,
+      created by T03.
+    data_changes: []
+tested: d5b321ea59dc2166c1d4d0aa6f2cc1ea12334d06
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: 40af02b11f0f4379
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: d5b321ea59dc2166c1d4d0aa6f2cc1ea12334d06
+    contracts:
+      contracts:
+        community-api:
+          path: community-api.md
+          revision: b7232ea4ce8cbaa01fe524c0de6c1bfadca58f94
+          sha256: f5af0f9429e409bc318c94137a99de3ec066818693aa276ed223e81909df5765
+      points:
+        NAV-018/task-part: eca18cf52bc9b19d8ffaa5a9c304e2c18f12f1aa495e196b77fc1bf0dcaafebc
+        NAV-019/task-part: 47d49f4c2cfee95587efe741b356439ee140da04984bc2867091b6398b0346fa
+        NAV-020/task-part: 1a2c86d58192a2797e186172c2449f1a2335cf02502b071d82fbc7cc405fad27
+        COM-057/task-part: d493fa8d8f52de84cd0e671b3472c4b0d477771a9fe24701f78e9ccc204910a2
+        COM-058/task-part: f67ee0e54bbc8aeaf343db4af259b69e0fdacd66e80ceaff98173b8aa0cd47dd
+        COM-053/task-part: 63c93124a9613678c0ec6488aafdb233b1a0c9ed0c21089475644916688b5f3c
+        TASK/phase-client: 2ddc813d9282630035daa769d58d304ed561eb9609f8bef78600b5a5d7b53478
+        TASK/phase-bell: f82643540dfef0107fc458cafa23d27cf85e77d93494e9dd4ebfab2e106dc515
+        TASK/phase-page: 857cd7e773b2a1268ee0a498a1730154d84cb55c001ec9d04fcfd0637e6b5f0a
+    environment: {}
+  reports:
+    junit-0.xml: 50a0ea6a2cfac307ae8b7a9276be92bc609c08c8f62c5082a4f0a65904bc1b01
+  log: 0839621b4d0acceefb2427f10da4679cd1ba4efdf323a95c9d1db1a767b4ee6b
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-14-community-T02-fitos-web/d49d43d73d3c0066df469343c197149d1405c30809bf0b72f8070d6bac9559b8/40af02b11f0f4379
