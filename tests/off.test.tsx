@@ -1,3 +1,4 @@
+import{createRequire}from'node:module';
 import{act,cleanup,fireEvent,render,screen,waitFor,within}from'@testing-library/react';import{readFileSync}from'node:fs';import{afterEach,beforeEach,expect,test,vi}from'vitest';
 import{RecipeEditor,OFF_RECIPE_NOTE}from'../app/nutrition/RecipeEditor';import{DataPrivacy}from'../app/account/DataPrivacy';import{NutritionError}from'../app/nutrition/api';import{AddFood}from'../app/nutrition/AddFood';import{nutrition}from'../app/nutrition/api';import{off}from'../app/nutrition/off';import{validGtin}from'../app/nutrition/scan';import{ScanSheet}from'../app/nutrition/ScanSheet';
 const router=vi.hoisted(()=>({push:vi.fn()}));vi.mock('next/navigation',()=>({useRouter:()=>router,usePathname:()=>'/app/ajustes/datos'}));vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{timezone:'Europe/Madrid'}})}));
@@ -413,4 +414,58 @@ test('the_search_screens_work_at_every_width_and_theme',()=>{
  expect(nut).toContain('overflow-wrap:anywhere');
  expect(acc).toContain('.account .account-attribution-links a { display: inline-flex; align-items: center; min-height: 44px; }');
  for(const css of[nut,acc]){expect(css).not.toMatch(/(^|[^-])width:\s*\d{3,}px/);expect(css).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);}
+});
+
+const{JSDOM}=createRequire(import.meta.url)('jsdom') as{JSDOM:new(html:string,options:{runScripts:string})=>{window:Window&typeof globalThis;}};
+type Concept={id:string;screen:string;file:string;viewports:number[];themes:string[];states:string[];copy:string;deviations:string[]};
+function gate(id:string,screen:string,states:string[],surfaces:Record<string,string[]>){
+ const root='docs/design/concepts/10de/';
+ const manifest:Concept[]=JSON.parse(readFileSync(root+'manifest.json','utf8'));
+ const item=manifest.find(entry=>entry.id===id)!;
+ expect(item.screen).toBe(screen);expect(item.viewports).toEqual([390,1280]);expect(item.themes).toEqual(['light','dark']);expect(item.states).toEqual(states);expect(item.copy).toBe('es');
+ expect(item.deviations.every(entry=>entry.includes('DESIGN.md'))).toBe(true);
+ expect(item.deviations.some(entry=>entry.includes('PENDIENTE de aceptación del product owner'))).toBe(true);
+ expect(item.deviations.some(entry=>/(^|\W)aceptado por/i.test(entry))).toBe(false);
+ const html=readFileSync(root+item.file,'utf8');
+ expect(html).toContain('lang="es"');expect(html).toContain('../../../../app/design/tokens.css');expect(html).toContain('../../../../app/design/scale.css');
+ expect(html).not.toMatch(/#[0-9a-f]{3,8}\b/i);expect(html).not.toMatch(/\brgba?\(|\bhsla?\(/i);
+ const dom=new JSDOM(html,{runScripts:'dangerously'}),doc=dom.window.document;
+ expect(doc.querySelector('[aria-label="Navegación lateral"]')).not.toBeNull();expect(doc.querySelector('[aria-label="Navegación inferior"]')).not.toBeNull();expect(doc.querySelector('header [aria-label="Comunidad"]')).toBeNull();
+ const seen=new Set<string>();
+ for(const state of states){
+  const panels=[...doc.querySelectorAll<HTMLElement>(`[data-state="${state}"]`)];expect(panels.length).toBe(1);
+  const text=panels[0].textContent!.replace(/\s+/g,' ').trim();expect(text.length).toBeGreaterThan(80);expect(seen.has(text)).toBe(false);seen.add(text);
+  const labels=[...panels[0].querySelectorAll('[aria-label]')].map(node=>node.getAttribute('aria-label')).join(' ');
+  for(const literal of surfaces[state]??[])expect(`${text} ${labels}`,`${state}: ${literal}`).toContain(literal);
+ }
+ expect(Object.keys(surfaces).every(key=>states.includes(key))).toBe(true);
+ const visible=()=>[...doc.querySelectorAll<HTMLElement>('[data-state]')].filter(panel=>!panel.hidden);
+ expect(visible()).toHaveLength(1);
+ for(const state of states){doc.querySelector<HTMLButtonElement>(`[data-select-state="${state}"]`)!.click();expect(visible()).toHaveLength(1);expect(visible()[0].dataset.state).toBe(state);}
+ doc.querySelector<HTMLButtonElement>('[data-theme="dark"]')!.click();expect(doc.documentElement.className).toBe('dark');
+ for(const dialog of doc.querySelectorAll('[role="dialog"]'))expect(dialog.getAttribute('aria-label')).toBeTruthy();
+ dom.window.close();
+ return doc;
+}
+test('the_search_screens_have_an_accepted_concept',()=>{
+ gate('concept-01','busqueda-off',['empty','loading','error','unavailable','saved'],{
+  empty:['Origen del alimento','Mis alimentos','Open Food Facts','Buscar por nombre o marca','Buscar','Código de barras','Buscar código','Escanear código','solo está disponible en móviles y tablets','Sin resultados','Revisa la ortografía, prueba con el código de barras o crea un alimento manual.','No hemos encontrado ese código','Crear alimento manual','Escribe entre 2 y 100 caracteres','Escribe 8, 12, 13 o 14 dígitos'],
+  loading:['Buscando en Open Food Facts…'],
+  error:['No se ha podido consultar Open Food Facts. Inténtalo de nuevo.','Reintentar','Copia del producto','Revisa el nombre','Revisa este valor','No se ha podido guardar la copia. Inténtalo de nuevo.','No se ha podido guardar el producto. Inténtalo de nuevo.','No hemos encontrado ese producto','Esa copia ya no existe. Puedes guardar el producto de nuevo.'],
+  unavailable:['Open Food Facts no está disponible ahora. Tus alimentos siguen funcionando.','Reintentar','Puedes reintentar en 30 s','Open Food Facts no está disponible ahora. Inténtalo de nuevo en unos segundos.'],
+  saved:['Ver producto','Ver más','Datos incompletos: falta','Los datos no cuadran','Datos de Open Food Facts (ODbL)','Ver en Open Food Facts','Guardar y añadir al día','Corregir y guardar','Completar y guardar','Falta este valor','Guardar copia','Copia guardada','Añadir al día','Ver mi copia','Datos y privacidad','Licencia ODbL'],
+ });
+});
+test('the_scan_screens_have_an_accepted_concept',()=>{
+ gate('concept-02','escaneo-codigo',['permission','scanning','unreadable','unsupported','denied','loading','error','unavailable','saved'],{
+  permission:['Escanear código de barras','Escribir código','Buscar código','Cerrar','permiso para usar la cámara','solo se envían los dígitos'],
+  scanning:['Escanear código de barras','Vista previa de la cámara','Apunta la cámara al código de barras','Escribir código','Buscar código','Cerrar','Escribe 8, 12, 13 o 14 dígitos'],
+  unreadable:['No se puede leer el código. Prueba con más luz o escríbelo.','Escribir código','Buscar código'],
+  unsupported:['El escaneo con cámara solo está disponible en móviles y tablets. Escribe el código.','La cámara solo está disponible en una página segura (HTTPS). Escribe el código.','Este navegador no puede leer códigos con la cámara. Escribe el código.','Este dispositivo no tiene cámara. Escribe el código.','Código de barras','Buscar código'],
+  denied:['No tenemos permiso para usar la cámara. Escribe el código.','No encontramos ninguna cámara. Escribe el código.','No se ha podido abrir la cámara. Escribe el código.','Código de barras','Buscar código'],
+  loading:['Buscando en Open Food Facts…'],
+  error:['No se ha podido consultar Open Food Facts','Reintentar','No hemos encontrado ese código'],
+  unavailable:['Open Food Facts no está disponible ahora','Puedes reintentar en 30 s'],
+  saved:['Datos de Open Food Facts (ODbL)','Guardar y añadir al día','Código leído'],
+ });
 });
