@@ -1,0 +1,437 @@
+schema: 1
+phases:
+- id: contracts
+  goal: Vendor food-search-api at 8700a03 and repin the revision assertion
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/food-search-api.md
+  - contracts.lock
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_is_found_by_its_barcode
+verification_parts:
+- case: OFF-032
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_add_food_screen_offers_mis_alimentos_and_open_food_facts
+- case: OFF-033
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_shows_loading_and_then_its_results
+- case: OFF-015
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_search_returns_products_in_the_service_order
+- case: OFF-019
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_search_with_no_products_is_empty_and_not_unavailable
+- case: OFF-021
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unavailable_service_is_never_an_empty_search
+- case: OFF-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_query_shorter_than_2_or_longer_than_100_characters_is_rejected
+- case: OFF-010
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_is_found_by_its_barcode
+- case: OFF-013
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_malformed_barcode_is_rejected_without_calling_the_service
+- case: OFF-012
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unknown_code_is_not_found_and_not_cached
+- case: OFF-036
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_code_that_is_not_found_offers_a_manual_food
+- case: OFF-045
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_typed_code_is_cleaned_of_spaces_and_hyphens
+- case: OFF-035
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: more_results_are_appended
+- case: OFF-034
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_product_detail_shows_its_values_and_actions
+- case: OFF-022
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_incomplete_product_is_labeled_and_keeps_its_gaps
+- case: OFF-023
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: values_that_do_not_add_up_are_flagged
+- case: OFF-024
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_is_saved_as_a_local_copy
+- case: OFF-025
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_copy_is_saved_with_corrected_values_and_stays_editable
+- case: OFF-026
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_with_missing_macros_is_saved_only_with_corrections
+- case: OFF-029
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_saved_product_is_logged_with_a_computed_snapshot
+- case: OFF-014
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_looked_up_product_shows_the_member_s_copy
+- case: OFF-038
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_attribution_shows_on_open_food_facts_foods_only
+- case: OFF-039
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: ajustes_shows_the_attribution
+- case: OFF-031
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_copy_cannot_be_a_recipe_ingredient
+- case: OFF-037
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_screens_work_at_every_width_and_theme
+regression:
+- OFF-R03
+- OFF-R04
+- OFF-R05
+- OFF-R06
+- OFF-R07
+- OFF-R08
+- OFF-R09
+- OFF-R11
+repo: fitos-web
+task: T11
+proposal: 10de-open-food-facts
+revision: 0bfb246f163c9000c01917e70ffe571d8528eae1
+base: b283248698a3bed050f67bf56d6ee5b727dfac1c
+agreement: 991f8fa3664cb6233e907d208f2288d622bf8fbd54d7274b0ddec29c0dac0383
+task_definition:
+  id: T11
+  repo: fitos-web
+  title: Pin food-search-api after the basis and nameless product rules
+  priority: 0
+  depends_on:
+  - T10
+  addresses:
+  - T03
+  - T05
+  - T07
+  - T10
+  cases:
+  - OFF-032
+  - OFF-033
+  - OFF-015
+  - OFF-019
+  - OFF-021
+  - OFF-018
+  - OFF-010
+  - OFF-013
+  - OFF-012
+  - OFF-036
+  - OFF-045
+  - OFF-035
+  - OFF-034
+  - OFF-022
+  - OFF-023
+  - OFF-024
+  - OFF-025
+  - OFF-026
+  - OFF-029
+  - OFF-014
+  - OFF-038
+  - OFF-039
+  - OFF-031
+  - OFF-037
+review:
+  reason: 'Product owner decision R03 (2026-12-11): liquid basis needs a number before
+    ml, cl or l and a product with no name is not found'
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T01
+    repo: fitos-backend
+    reason: OFF-011 changes and the new case of the nameless product belongs to it;
+      the implemented task stays as it is
+    source: declared
+  - task: T02
+    repo: fitos-backend
+    reason: its contract point OFF-015 pins the food-search-api revision, which changes
+    source: declared
+  - task: T04
+    repo: fitos-backend
+    reason: its contract point OFF-024 pins the food-search-api revision, which changes,
+      and saving by code answers 404 for a product with no name
+    source: declared
+  - task: T10
+    repo: fitos-backend
+    reason: covers the cases of T04 whose food-search-api revision changes
+    source: declared
+  - task: T03
+    repo: fitos-web
+    reason: its contract points OFF-010 and OFF-015 pin the food-search-api revision,
+      which changes
+    source: declared
+  - task: T05
+    repo: fitos-web
+    reason: its contract point OFF-024 pins the food-search-api revision, which changes
+    source: declared
+  - task: T06
+    repo: fitos-web
+    reason: depends on T05, whose case verification changes
+    source: declared
+  - task: T07
+    repo: fitos-web
+    reason: its contract point OFF-039 pins the food-search-api revision, which changes
+    source: declared
+  - task: T09
+    repo: fitos-web
+    reason: depends on T07, whose case verification changes
+    source: declared
+  - task: T10
+    repo: fitos-web
+    reason: covers the cases of T07 whose food-search-api revision changes
+    source: declared
+  - task: T11
+    repo: fitos-backend
+    reason: new task adapting T01, T02, T04 and T10 to the changed OFF-011, the new
+      nameless case and the new food-search-api revision
+    source: declared
+  - task: T11
+    repo: fitos-web
+    reason: new task adapting T03, T05, T07 and T10 to the new food-search-api revision
+    source: declared
+  decisions:
+  - finding: fitos-backend-T04-Fea1737765ee0460ba2bf9f8a03d5d850
+    decision: adapt
+  - finding: fitos-web-T10-F79b63127d4c24f2693af6846960424fe
+    decision: adapt
+state: implemented
+dependencies:
+  T10:
+    repo: fitos-web
+    commit: 1c45f7f5ac67f49256768b955ce7f2ad559bc448
+    tested: 47a9f6dfec9b815270b65bf1a09db6c2c0d0e776
+independent_review: &id001
+  examined:
+  - plan.yaml phase contracts and verification_parts
+  - plan.md shared context
+  - fitos-web pinned code at b283248 (contracts.lock, contracts/, tests/)
+  - fitos-docs contracts/food-search-api.md at 8700a03 vs 99667fe
+  - request decisions and review (R03, T10 findings)
+  evidence:
+  - 'git show b283248:contracts.lock: food-search-api.md is at 99667fe7 (sha 7125d79e),
+    nutrition-api.md at 4fa861d6; the vendored md hashes to 7125d79e, so the copy
+    is the old one and 8700a03 (sha 201ebf85, confirmed with git show 8700a03:contracts/food-search-api.md
+    | sha256sum) is a real update to vendor.'
+  - 'git diff 99667fe 8700a03 in fitos-docs touches only contracts/food-search-api.md:
+    liquid basis rule (number before ml/cl/l) and nameless product treated as not
+    found (404 product_not_found); no API shape change the web consumes, so no web
+    code change is needed.'
+  - All 24 test names in verification_parts (and the phase test_link a_product_is_found_by_its_barcode)
+    occur exactly once in tests/off.test.tsx at b283248 (471 lines); the 24 cases
+    in the task equal the 24 verification_parts cases.
+  - 'git grep at b283248 for 99667fe/food-search-api in tests/src/app/lib: the only
+    revision pin is tests/off.test.tsx:17 (99667fe7). Other tests reading contracts.lock
+    pin ai-api, community, nutrition-api (4fa861d, unchanged), progress, routines;
+    none touch food-search-api. The plan correctly limits paths to contracts/food-search-api.md,
+    contracts.lock, tests/off.test.tsx.'
+  - No migration, storage or schema paths in the phase; changes_data false is consistent
+    with a contract copy, a lock entry and one assertion. data_review candidates empty.
+  - Regression OFF-R03..R09, R11 are covered by the same off.test.tsx suite; plan
+    requires full vitest, tsc and next build. Lock is advanced by the helper sync
+    (cases OFF-010/015/039 reference the contract), which addresses the T10 finding
+    about hand edits.
+  conclusion: 'The plan covers the reviewed scope: vendor food-search-api 8700a035
+    (sha 201ebf85), sync the lock through the helper, repin only a_product_is_found_by_its_barcode,
+    all assigned cases verified by existing automated tests, no persisted data change
+    and no behavior regression expected. Limit: I did not run the test suite; manual
+    width/zoom checks stay with delivery.'
+  data_changes: []
+phase_reviews:
+  contracts:
+    fingerprint: cad6e171bfb25b0cfa6addb1fe0716814702465161a930e6c013342d5a667fc6
+    review: *id001
+markdown_sha256: d2de0ffb354207c4136adb39aa2fbb7d79669471c729dedf32cd5692f9d8483d
+completed_phases:
+- contracts
+plan_check:
+  tested: 34afbd6174911398309ebe67cb619914faa40120
+  markdown_sha256: d2de0ffb354207c4136adb39aa2fbb7d79669471c729dedf32cd5692f9d8483d
+  review:
+    examined:
+    - reviewed plan.md
+    - git diff b283248..34afbd6
+    - contracts.lock
+    - tests/off.test.tsx
+    - suite attempt 463669a0bc84434c junit-0.xml
+    evidence:
+    - Changed paths are exactly contracts/food-search-api.md, contracts.lock, tests/off.test.tsx
+      plus plan docs.
+    - Lock food-search-api at 8700a035; nutrition-api unchanged at 4fa861d6; off.test.tsx
+      line 17 repinned to 8700a035.
+    - 'Attempt junit: 397 testcases, 0 failures; the 24 case tests exist and passed.'
+    conclusion: The change matches the contracts phase and its tests; no missing work
+      and no behavior change.
+tested: 34afbd6174911398309ebe67cb619914faa40120
+configuration_specs_sha: 724a2aef157452f47ef547c2c857139542d46782
+local_attempts:
+- attempt: 463669a0bc84434c
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 34afbd6174911398309ebe67cb619914faa40120
+    contracts:
+      contracts:
+        food-search-api:
+          path: food-search-api.md
+          revision: 8700a035e728798d45ed4ab4748b0bfc76e6d2e4
+          sha256: 201ebf8554a816d9bd5c91e8baa511595e8f6bad6f71fdf0ab05614e1ec4beec
+        nutrition-api:
+          path: nutrition-api.md
+          revision: 4fa861d6146c2bf0a74ab11de914810007ccd8c4
+          sha256: f2e5b4549a894d75efa1b778f80af089ad7c5677570d54ec2e62283a637b468c
+      points:
+        OFF-032/task-part: 5f126a589c01070233b7c7b89303d50b53117bd216fc1cd1ece0adcc02fd376d
+        OFF-033/task-part: 7a4aed3f4bb8666dcfb91b0224a11a61462fd94406acf6cc49b5ce39b1ec3ea5
+        OFF-015/task-part: 15473ebffaf67642d900494f522c565c93718d926aa8192587d189ef1079e8d9
+        OFF-019/task-part: eebaefe2026e0267fd96167f8ffe1d093159d56435e74d36a6c3129b6d796d44
+        OFF-021/task-part: ecb5df9fcb327621a72c870956c2a8556984f72c64cbdc658493b753daf537f6
+        OFF-018/task-part: b086d2df3a23428b37cee63097b2e601bd5079a6eedbb9e9fa419d89df70f7c3
+        OFF-010/task-part: aeb38a1193575c1638c4eaafeb17b362f4c499cb4fdaab502894ca0b367519f2
+        OFF-013/task-part: 6fe4637a932a76876e37a19f6e0f71bd936d4ef8328046660eff349ceba07a39
+        OFF-012/task-part: df2c0d862a9c0a69e89fd2bb4186bb0ab22cc22cf6e6bb4fec3e80a3acc24247
+        OFF-036/task-part: 2cd4e030497d1cd1f7560bd92b062b6a602fb30851740835d13ab950a899ef6d
+        OFF-045/task-part: c905c3bb614348118a6897b078075574562b260927c0b5c858b78976b2f7f076
+        OFF-035/task-part: 565d3d10ce99afd0d691bd80ba5e773edef026c95e0a95334388773a085a61bf
+        OFF-034/task-part: c58b9eafa7e052ae2a7fbfdce7a0f86b50c7418d5bf6627431233cbf949650de
+        OFF-022/task-part: 75e9e25ae40572ea7c1f7df8eee180fa779627c78f4702b33cf9715bb9230a54
+        OFF-023/task-part: 8607ef98265d48f1662cbaa6fe64af7cf938cc02e537d8c7cb10c646523d5d04
+        OFF-024/task-part: 06f72c31fb50280ba275060ff9266a834ee94e45b5d9fe87782c07a8e1e644f1
+        OFF-025/task-part: 4e44cf83a4a97b05bc3d450734519e0476a66ae94c97bb5923364e98f4cc2fdb
+        OFF-026/task-part: 097c9ae19c1cef33c0f78b4117e3403bc43b7b742abf9da9bc0227de687665dc
+        OFF-029/task-part: f2515008ab2554162f644b42621e9dd1378178c6496c539358e1962a9c42430a
+        OFF-014/task-part: 2f7f7a47f933d08a58601d87bb2aa06cfa67c3de4d35505411af8dbf970e41d9
+        OFF-038/task-part: c6a073ee00ebc2c53c5c9ff33baaa5159c4ae3815be7f79c2f05ab12bd7280b9
+        OFF-039/task-part: 8d322dc75654214f774f632e1765862066de9fb503e3b4e5cf50d7c6082f27b7
+        OFF-031/task-part: eaac88f6e026e38744cdd117986e8fe2c738ff774ba6341f2ac40a5a8ffd8e4c
+        OFF-037/task-part: d156225acf4fd2f748e4fe3f400352baafde6c85562ebd55a33039f0709a5ae4
+        TASK/phase-contracts: 07a13acecae53693fcf0deccfa7ed813dbf820866ffc5e6197372c58534cc91f
+    environment: {}
+  reports:
+    junit-0.xml: 2b6c1a4d51eee35c2e4bc2c5c1606127c5bcb9adff4ec7c5f704d071613addb9
+  log: 2c3a08ce9e88bc997ff9a7937ba26673742b7bff24d10fb0aeb0443c580137ec
+  specs_sha: 724a2aef157452f47ef547c2c857139542d46782
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T11-fitos-web/241bd9510343a7134e116d3eba4f207dd2acf48edd0e3bd192a170df86700782/463669a0bc84434c

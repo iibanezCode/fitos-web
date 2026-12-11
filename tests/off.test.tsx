@@ -14,7 +14,7 @@ const typeCode=(text:string)=>{const field=screen.getByLabelText('Código de bar
 beforeEach(()=>{fetcher.mockReset();vi.stubGlobal('fetch',fetcher);vi.spyOn(nutrition,'meals').mockResolvedValue([{id:'m',name:'Desayuno',position:1}]);vi.spyOn(nutrition,'foods').mockResolvedValue([]);});
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();vi.restoreAllMocks();});
 test('a_product_is_found_by_its_barcode',async()=>{
- expect(readFileSync('contracts.lock','utf8')).toContain('99667fe7d3fbfd96edda34ead32a620b61773b9a');
+ expect(readFileSync('contracts.lock','utf8')).toContain('8700a035e728798d45ed4ab4748b0bfc76e6d2e4');
  fetcher.mockResolvedValueOnce(json({...avena,cached:false})).mockResolvedValueOnce(json({...avena}));
  const found=await off.product('8410000001013');
  expect(fetcher.mock.calls[0][0]).toBe('/api/nutrition/off/products/8410000001013');
@@ -424,8 +424,8 @@ function gate(id:string,screen:string,states:string[],surfaces:Record<string,str
  const item=manifest.find(entry=>entry.id===id)!;
  expect(item.screen).toBe(screen);expect(item.viewports).toEqual([390,1280]);expect(item.themes).toEqual(['light','dark']);expect(item.states).toEqual(states);expect(item.copy).toBe('es');
  expect(item.deviations.every(entry=>entry.includes('DESIGN.md'))).toBe(true);
- expect(item.deviations.some(entry=>entry.includes('PENDIENTE de aceptación del product owner'))).toBe(true);
- expect(item.deviations.some(entry=>/(^|\W)aceptado por/i.test(entry))).toBe(false);
+ expect(item.deviations.some(entry=>/aceptado por Igor el 2026-12-11/.test(entry))).toBe(true);
+ expect(item.deviations.some(entry=>entry.includes('PENDIENTE'))).toBe(false);
  const html=readFileSync(root+item.file,'utf8');
  expect(html).toContain('lang="es"');expect(html).toContain('../../../../app/design/tokens.css');expect(html).toContain('../../../../app/design/scale.css');
  expect(html).not.toMatch(/#[0-9a-f]{3,8}\b/i);expect(html).not.toMatch(/\brgba?\(|\bhsla?\(/i);
