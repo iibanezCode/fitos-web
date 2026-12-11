@@ -1,0 +1,329 @@
+schema: 1
+phases:
+- id: contracts
+  goal: Vendor session-api at the new revision and repin the vendoring test
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/session-api.md
+  - contracts.lock
+  - tests/routines-api.test.ts
+  tests:
+  - tests/routines-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/routines-api.test.ts
+    name: the_routines_contract_is_vendored_at_the_proposal_revision
+verification_parts:
+- case: NAV-021
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_starts_a_free_session
+- case: NAV-022
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: with_a_draft_the_hero_offers_only_to_continue
+- case: NAV-023
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_empty_state_offers_a_free_session
+- case: SES-019
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: a_member_starts_a_free_session
+- case: SES-035
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_empty_logger_invites_to_add_the_first_exercise
+- case: SES-036
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_member_renames_the_free_session_from_the_logger
+- case: SES-037
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_same_exercise_twice_is_flagged
+- case: SES-038
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: a_free_draft_resumes_after_reloading
+- case: SES-039
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_web_asks_what_to_do_with_an_existing_draft
+- case: SES-040
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: discarding_a_free_session_asks_for_confirmation
+- case: SES-041
+  mode: automated
+  description: Supplementary automated evidence of a manual case; the widths in light
+    and dark stay for delivery.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_free_session_screens_follow_the_shell_patterns
+- case: RTN-020
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: a_free_session_is_saved_as_a_routine
+- case: RTN-025
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_finish_summary_offers_guardar_como_rutina
+- case: SES-032
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/routines-api.test.ts
+    name: the_routines_contract_is_vendored_at_the_proposal_revision
+regression:
+- SES-R05
+- SES-R06
+- RTN-R04
+- NAV-R06
+repo: fitos-web
+task: T13
+proposal: 04-03-exercises-free-session
+revision: 724a2aef157452f47ef547c2c857139542d46782
+base: d159cb4c98df3bf3bb6ece8c0c02569c320811eb
+agreement: f78a10e3a9732e440cbcfb9cedd7b155f1694b95c1a28b05f43bfa1c2c6c66a3
+task_definition:
+  id: T13
+  repo: fitos-web
+  title: Pin session-api after the finish response clarification
+  depends_on:
+  - T12
+  addresses:
+  - T11
+  - T12
+  cases:
+  - NAV-021
+  - NAV-022
+  - NAV-023
+  - SES-019
+  - SES-035
+  - SES-036
+  - SES-037
+  - SES-038
+  - SES-039
+  - SES-040
+  - SES-041
+  - RTN-020
+  - RTN-025
+  - SES-032
+review:
+  reason: 'Product owner decisions 2026-12-11: session-api finish session includes
+    id; Detalle link deferred (D26)'
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T05
+    repo: fitos-backend
+    reason: its contract point SES-019 pins the session-api revision, which changes
+      (the finish response session always includes id); the implemented task stays
+      as it is
+    source: declared
+  - task: T06
+    repo: fitos-backend
+    reason: depends on T05, whose case verification changes
+    source: declared
+  - task: T12
+    repo: fitos-backend
+    reason: its case SES-019 pins the session-api revision, which changes
+    source: declared
+  - task: T13
+    repo: fitos-backend
+    reason: 'new addressing task: covers every case of T05 and T12 and its SES-019
+      session-api contract point lets it sync the contract; no behavior change'
+    source: declared
+  - task: T11
+    repo: fitos-web
+    reason: its contract point SES-019 pins the session-api revision, which changes;
+      the implemented task stays as it is
+    source: declared
+  - task: T12
+    repo: fitos-web
+    reason: its case SES-019 pins the session-api revision, which changes
+    source: declared
+  - task: T13
+    repo: fitos-web
+    reason: 'new addressing task: covers every case of T11 and T12, vendors session-api
+      at the new revision and repins the vendoring test; no behavior change'
+    source: declared
+  decisions:
+  - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
+    decision: adapt
+state: implemented
+dependencies:
+  T12:
+    repo: fitos-web
+    commit: 7a3852cf446fc205580746b913955115df9cd526
+    tested: 3e44c0380a9c6305109e6745313b94950e33dc30
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phase contracts, verification_parts, regression)
+  - 'request.json: contracts pins, review.affected, pinned dependency T12'
+  - 'fitos-web at d159cb4: contracts.lock, contracts/session-api.md, tests/routines-api.test.ts,
+    tests/nav.test.tsx, tests/ses.test.tsx, tests/rtn.test.tsx, app/sessions/FinishSummary.tsx'
+  - fitos-docs diff of contracts/session-api.md between 877ed14 and 0d58d41
+  evidence:
+  - git show d159cb4:contracts/session-api.md hashes to f583c988... and the lock entry
+    is 877ed14/f583c988..., matching the plan's stated current state; fitos-docs 0d58d41:contracts/session-api.md
+    hashes to 070d9263..., equal to the request pin.
+  - 'The docs diff 877ed14..0d58d41 for session-api.md is 2 insertions and 1 deletion:
+    it only states that the finish response session always includes id. No route,
+    shape or error changes.'
+  - git grep for session-api / session_api in tests, app, lib at d159cb4 finds the
+    revision/sha only in tests/routines-api.test.ts line 32 (the_routines_contract_is_vendored_at_the_proposal_revision,
+    which hardcodes session-api sha f583c988 and revision 877ed14). The other tests
+    that read contracts.lock or contracts/ (ai-api, com, nutrition-api, off, progress-api)
+    check only their own entries, so no other test pins session-api.md or its lock
+    entry. package.json, scripts and .github have no reference to contracts.
+  - That vendoring test also pins routines-api.md and history-api.md at 877ed14; the
+    plan keeps those entries unchanged, which matches the request contracts (routines-api
+    and history-api stay at 877ed14).
+  - 'All 14 test names in verification_parts and the phase test_link exist at the
+    base in the declared files: nav.test.tsx (NAV-021/022/023), ses.test.tsx (SES-019,
+    035-041), rtn.test.tsx (RTN-020, RTN-025), routines-api.test.ts (SES-032).'
+  - app/sessions/FinishSummary.tsx already tolerates and reads session.id (session?.id
+    || draftId), so no code change is needed for the clarification; phase paths are
+    only contracts/session-api.md, contracts.lock and tests/routines-api.test.ts.
+  - The phase declares changes_data false; the paths touch only contract markdown,
+    lock and a test. No migration, schema, seed, storage or persisted-data change
+    found in the plan or the docs diff.
+  conclusion: 'The contracts phase covers the reviewed scope: the helper-synced contract
+    and lock at 0d58d41 plus the repin of the session-api entry (sha 070d9263...,
+    revision 0d58d41) in the single test that pins it. No other test or code pins
+    session-api.md or its lock entry, the referenced test names exist, and there are
+    no persisted-data changes. Limit: I did not run the suite; the plan''s own audit
+    notes grep confirmation, which I did against d159cb4 only (tests/, app/, lib/,
+    package.json, scripts, .github).'
+  data_changes: []
+phase_reviews:
+  contracts:
+    fingerprint: 58ad519ab2d66038400e8f5c26efad8b80ffde8a46c577c98bbae998b5a21a74
+    review: *id001
+markdown_sha256: 2d285a9479f5d8439b16bdb24b2798e4355c5d1884dd0b5f4ca5d7be37b62449
+completed_phases:
+- contracts
+plan_check:
+  tested: 374d23cbf694e33ba107da811fbfe8daddca6f29
+  markdown_sha256: 2d285a9479f5d8439b16bdb24b2798e4355c5d1884dd0b5f4ca5d7be37b62449
+  review:
+    examined:
+    - reviewed plan.md
+    - git diff d159cb4..374d23c (contracts.lock, contracts/session-api.md, tests/routines-api.test.ts)
+    - local suite run
+    evidence:
+    - Changed paths are exactly the planned contracts/session-api.md, contracts.lock
+      (helper-synced) and tests/routines-api.test.ts.
+    - session-api.md sha256 070d9263... and lock revision 0d58d41 match the plan;
+      the vendoring test changes only the session-api entry and keeps routines-api
+      and history-api.
+    - vitest 397/397 on rerun (one earlier local run showed 1 transient failure not
+      reproduced), tsc and next build exit 0; no behavior or data change.
+    conclusion: The change matches the plan phase and its test link; the other 13
+      task parts are covered by existing unchanged tests that pass.
+tested: 374d23cbf694e33ba107da811fbfe8daddca6f29
+configuration_specs_sha: b4c50df14444dee00ef7567c5eaf124e0f191336
+local_attempts:
+- attempt: cbc9b20d38fe4a06
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 374d23cbf694e33ba107da811fbfe8daddca6f29
+    contracts:
+      contracts:
+        session-api:
+          path: session-api.md
+          revision: 0d58d41773dfa20d6985034888ef7d8e6ee5b23e
+          sha256: 070d9263059a33ba58c356a4e67bd902b15c32cd4712138847e3e1d464ddc69f
+        history-api:
+          path: history-api.md
+          revision: 877ed140cb5cca1624d38586fec707a289180a89
+          sha256: b1264b28832c319fd0ab70a454d4840eb575a4f2591ae66ad318306c6d683688
+        routines-api:
+          path: routines-api.md
+          revision: 877ed140cb5cca1624d38586fec707a289180a89
+          sha256: a89c839cc1b17d080d7c7241583df803924925deaeb9bc807bedfa6e23f81ab8
+      points:
+        NAV-021/task-part: 9a9b82316b3091d24a9e1e913cd1d2de217d312121bd65ccbf5acdde6ae302cf
+        NAV-022/task-part: 6d0ff136391ff8244ae357def8de1d2071184bb59e73255f6ea31f73d7f1e669
+        NAV-023/task-part: 34c500a65fd3d66669c86b465ea8525e57dde825872e43251c7d4785d08b72a1
+        SES-019/task-part: a5caa8b13403dd67c2dcdb45719cb215bbef4c5c4c39dbcbe514f47aa7cf8028
+        SES-035/task-part: 7d0f6c1135b798e62e38ee7f69ead6d954d7c45014d0056e73757e7f9e0368bd
+        SES-036/task-part: 0cd8fd48248377f68923ffe92bba6fe486c5e629c3fd46e1e60980d882b94fe6
+        SES-037/task-part: 19046813cba7c975d0a370d92115ef7704c047eed2787f6b65060ed7f59e8586
+        SES-038/task-part: 22093fc94ed76a4a2e803b04a219e5af6ec82520b5d4545686f349475c031f02
+        SES-039/task-part: 5b04a619da9ff8fe32f2aa06a191e37ae49e1a4fa9c022518a8d5aad2f7652d9
+        SES-040/task-part: ef69a6427b2020fe3fbc114b595fbc415d52f8c2a02a9832d2fe3bc193b499fb
+        SES-041/task-part: d60d2dbed14b71cc2f03f41a11e6ae908e25b5e21d8f4cb94feb85584000d2c5
+        RTN-020/task-part: 2cf227b2b4b7d130aff6aff53722557c727ec4ca639a9cf19f3fdf636af54fcf
+        RTN-025/task-part: c6587fbb0a93ad8421914f5c6e6275b79cfdfdde3633e8ac0d521d54d89d2f96
+        SES-032/task-part: b279476ac087f227b8d8b332326d865e422162fc52cd8fb9c7af80027221f9fe
+        TASK/phase-contracts: df3c140a8743b13198bd25255442f0bc2392266512ff67a18416f0e6dc707880
+    environment: {}
+  reports:
+    junit-0.xml: 8c8b0dd51d7656426aabcc64353b8380231b0978fa7c04532be871306c9b7179
+  log: e313b181fe18d315b4e24d727e335bbe63b2d90c4f2f17a3ab868898eddce479
+  specs_sha: b4c50df14444dee00ef7567c5eaf124e0f191336
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-04-03-exercises-free-session-T13-fitos-web/6df54422df39ed1e1aafe35b57bd1f0bbfcea112d8e8ccdede46ee44f71fe2bd/cbc9b20d38fe4a06
