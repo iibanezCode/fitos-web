@@ -69,7 +69,7 @@ task_definition:
   - COM-074
   - COM-075
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -116,4 +116,72 @@ phase_reviews:
     fingerprint: 27c1e514a0f0f1e19df8358c8adc5f9a9fb4a20a2907de98baa86e44f9188578
     review: *id001
 markdown_sha256: b7aab4d37ef21864b5a57e9e520db70bd87e653006d184f3fdde8aa2b7ef1358
-completed_phases: []
+completed_phases:
+- gate-test
+- concepts
+plan_check:
+  tested: 6f44706f7dc85287f69c8959d6ad676e9cfa8fda
+  markdown_sha256: b7aab4d37ef21864b5a57e9e520db70bd87e653006d184f3fdde8aa2b7ef1358
+  review:
+    examined:
+    - Reviewed plan.md and phases concepts and gate-test
+    - Changed paths of tested commit 6f44706f (four concept HTML files, manifest.json,
+      tests/com.test.tsx)
+    - Suite attempt 566270bbb383405e and its JUnit report
+    evidence:
+    - The manifest lists four concepts (comunidad, amigos, notificaciones, perfil-publico)
+      at 390 and 1280, light and dark, states empty, loading, error, saved, copy es,
+      and each deviation list contains DESIGN.md and the PENDIENTE de aceptacion entry;
+      DESIGN.md is not edited.
+    - tests/com.test.tsx holds the single test the_concept_files_are_complete, which
+      checks manifest fields, token links, no hex or rgb colors, one panel per state
+      with distinct text, state and theme controls, shell labels and the COM-075 surfaces
+      by copy.
+    - 'JUnit report: 304 tests, 0 failures, 0 errors, including tests/com.test.tsx
+      the_concept_files_are_complete; only paths declared in the plan were changed
+      (plus plan docs).'
+    conclusion: Both phases are implemented within declared paths and the linked test
+      passes. COM-075 acceptance by the product owner and the DESIGN.md date remain
+      manual for delivery; visual rendering at both viewports was not checked in a
+      browser.
+    data_changes: []
+tested: 6f44706f7dc85287f69c8959d6ad676e9cfa8fda
+configuration_specs_sha: c3ef291fd7eb42302ca5dd6d8c5c2ff001c42ec2
+local_attempts:
+- attempt: 566270bbb383405e
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 6f44706f7dc85287f69c8959d6ad676e9cfa8fda
+    contracts:
+      contracts: {}
+      points:
+        COM-074/task-part: cd89ae7224cbae66bceeed5a19157d19222c1786457c370a5c9e166951ad951e
+        COM-075/task-part: dcbdb95378827aa87bad55d73219d896b6a52e3a4ed167b38bcee069625a4f37
+        TASK/phase-gate-test: 6f455f402c1040852a3f495a2ea2a50cd43700503a8bd9cb58b4213ad9713914
+        TASK/phase-concepts: fdb9918b405de7acf5514416c8d803a45d2fc18c4ffe3f748fa299e34e590ce5
+    environment: {}
+  reports:
+    junit-0.xml: e536cd95a4960cbeaca54fa00a08c0b3ff1326362522eabde2200f27eb130dfe
+  log: 0166da0c803f0eaab15311a539d42953440d4ef75356f6a1b6e558bf4804eff3
+  specs_sha: c3ef291fd7eb42302ca5dd6d8c5c2ff001c42ec2
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-14-community-T01-fitos-web/0b6a8fcbf7272fa62fe44584ed13c7ddf3271d201e3f80816fbb46a2b93fb6fc/566270bbb383405e
