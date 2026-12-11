@@ -1,5 +1,5 @@
 import{act,cleanup,fireEvent,render,screen,waitFor,within}from'@testing-library/react';import{readFileSync}from'node:fs';import{afterEach,beforeEach,expect,test,vi}from'vitest';
-import{AddFood}from'../app/nutrition/AddFood';import{nutrition}from'../app/nutrition/api';import{off}from'../app/nutrition/off';
+import{AddFood}from'../app/nutrition/AddFood';import{nutrition}from'../app/nutrition/api';import{off}from'../app/nutrition/off';import{validGtin}from'../app/nutrition/scan';import{ScanSheet}from'../app/nutrition/ScanSheet';
 const router=vi.hoisted(()=>({push:vi.fn()}));vi.mock('next/navigation',()=>({useRouter:()=>router}));vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{timezone:'Europe/Madrid'}})}));
 const product=(over:Record<string,unknown>={})=>({code:'8410000001013',name:'Avena integral',brand:'Marca Ejemplo',basis:'g',kcal:372,protein:13.5,carbs:58.7,fat:7,fiber:10,serving_size:40,complete:true,missing:[],coherence_warning:false,source_url:'https://world.openfoodfacts.org/product/8410000001013',attribution:'Datos de Open Food Facts (ODbL)',saved_food_id:null,...over});
 const avena=product(),bebida=product({code:'8410000001037',name:'Bebida de avena',brand:null,basis:'ml',kcal:46,protein:1,carbs:6.7,fat:1.5,fiber:null,serving_size:null});
@@ -232,4 +232,132 @@ test('the_attribution_shows_on_open_food_facts_foods_only',async()=>{
  expect(screen.queryByText(text)).toBeNull();
  fireEvent.click(within(screen.getByRole('region',{name:'Detalle del alimento'})).getByRole('button',{name:'Elegir alimento'}));
  await screen.findByRole('heading',{name:'Cantidad y comida'});expect(screen.queryByText(text)).toBeNull();
+});
+
+// Barcode scanning (T06): the browser, camera and detector are simulated, never real hardware.
+type Phone={coarse?:boolean;secure?:boolean;detector?:boolean;formats?:string[];devices?:{kind:string}[]|null;media?:boolean};
+const restore:(()=>void)[]=[];
+const define=(target:object,key:string,value:unknown)=>{const had=Object.getOwnPropertyDescriptor(target,key);Object.defineProperty(target,key,{value,configurable:true,writable:true});restore.push(()=>{if(had)Object.defineProperty(target,key,had);else delete (target as Record<string,unknown>)[key];});};
+const rig=(options:Phone={},reads:{rawValue:string}[][]=[])=>{
+ vi.useFakeTimers();
+ const tracks=[{stop:vi.fn()},{stop:vi.fn()}],stream={getTracks:()=>tracks};
+ const getUserMedia=vi.fn(async()=>stream),detect=vi.fn(async()=>reads.shift()||[]);
+ define(window,'matchMedia',(query:string)=>({matches:(options.coarse??true)&&query==='(pointer: coarse)',media:query,addEventListener(){},removeEventListener(){}}));
+ define(window,'isSecureContext',options.secure??true);
+ if(options.detector??true){
+  class Detector{static getSupportedFormats=async()=>options.formats??['ean_13','ean_8','upc_a','qr_code'];constructor(public options?:unknown){}detect=detect;}
+  define(globalThis,'BarcodeDetector',Detector);
+ }else define(globalThis,'BarcodeDetector',undefined);
+ define(navigator,'mediaDevices',options.media===false?undefined:{getUserMedia,enumerateDevices:async()=>options.devices??[{kind:'videoinput'},{kind:'audioinput'}]});
+ define(HTMLMediaElement.prototype,'play',vi.fn(async()=>undefined));
+ return{tracks,getUserMedia,detect};
+};
+const flush=async(ms=0)=>{await act(async()=>{await vi.advanceTimersByTimeAsync(ms);});};
+const openScan=async()=>{render(<AddFood selectedDate="2026-12-01"/>);await flush();fireEvent.click(screen.getByRole('tab',{name:'Open Food Facts'}));await flush();};
+const tap=async()=>{fireEvent.click(screen.getByRole('button',{name:'Escanear código'}));await flush();};
+afterEach(()=>{while(restore.length)restore.pop()!();});
+test('a_check_digit_is_validated_for_ean_13_ean_8_and_upc_a',()=>{
+ expect(validGtin('8410000001013')).toBe(true);expect(validGtin('8410000001014')).toBe(false);
+ expect(validGtin('96385074')).toBe(true);expect(validGtin('96385075')).toBe(false);
+ expect(validGtin('036000291452')).toBe(true);expect(validGtin('036000291453')).toBe(false);
+ expect(validGtin('84100000010')).toBe(false);expect(validGtin('84100000010130')).toBe(false);expect(validGtin('84100000010A3')).toBe(false);expect(validGtin('')).toBe(false);
+});
+test('the_camera_reads_a_code_after_an_explicit_tap',async()=>{
+ const phone=rig({},[[],[{rawValue:'8410000001013'}]]);
+ fetcher.mockResolvedValueOnce(json({...avena,cached:false}));
+ await openScan();
+ expect(phone.getUserMedia).not.toHaveBeenCalled();
+ await tap();
+ expect(phone.getUserMedia).toHaveBeenCalledTimes(1);
+ const dialog=screen.getByRole('dialog',{name:'Escanear código de barras'});
+ expect(within(dialog).getByText('Apunta la cámara al código de barras')).toBeTruthy();expect(dialog.querySelector('video')).toBeTruthy();
+ expect(fetcher).not.toHaveBeenCalled();
+ await flush(250);expect(fetcher).not.toHaveBeenCalled();
+ await flush(250);
+ expect(fetcher).toHaveBeenCalledTimes(1);expect(fetcher.mock.calls[0][0]).toBe('/api/nutrition/off/products/8410000001013');
+ expect(screen.queryByRole('dialog')).toBeNull();
+ expect(screen.getByRole('heading',{name:'Avena integral'})).toBeTruthy();
+ phone.tracks.forEach(track=>expect(track.stop).toHaveBeenCalled());
+});
+test('only_the_digits_of_the_code_are_sent',async()=>{
+ const phone=rig({},[[{rawValue:'8410000001013'}]]);
+ const toBlob=vi.spyOn(HTMLCanvasElement.prototype,'toBlob'),toUrl=vi.spyOn(HTMLCanvasElement.prototype,'toDataURL'),blob=vi.spyOn(globalThis,'Blob'),store=vi.spyOn(Storage.prototype,'setItem'),scripts=document.querySelectorAll('script').length;
+ fetcher.mockResolvedValueOnce(json({...avena,cached:false}));
+ await openScan();await tap();await flush(250);
+ expect(fetcher).toHaveBeenCalledTimes(1);expect(fetcher.mock.calls[0][0]).toBe('/api/nutrition/off/products/8410000001013');
+ expect(fetcher.mock.calls[0][1]?.body).toBeUndefined();expect([undefined,'GET']).toContain(fetcher.mock.calls[0][1]?.method);
+ expect(phone.detect).toHaveBeenCalledWith(expect.any(HTMLVideoElement));
+ expect(toBlob).not.toHaveBeenCalled();expect(toUrl).not.toHaveBeenCalled();expect(blob).not.toHaveBeenCalled();expect(store).not.toHaveBeenCalled();
+ expect(document.querySelectorAll('script').length).toBe(scripts);
+ const source=['scan.ts','ScanSheet.tsx','OffSearch.tsx'].map(name=>readFileSync(`app/nutrition/${name}`,'utf8')).join('\n');
+ expect(source).not.toMatch(/from\s*['"](?!\.|react)/);expect(source).not.toMatch(/canvas|createElement\(['"]script/i);
+});
+test('a_read_with_a_wrong_check_digit_is_ignored',async()=>{
+ const phone=rig({},[[{rawValue:'8410000001014'}],[{rawValue:'abc'}],[{rawValue:'8410000001013'}]]);
+ const onCode=vi.fn(),onTyped=vi.fn(),onError=vi.fn(),onClose=vi.fn();
+ render(<ScanSheet onCode={onCode} onTyped={onTyped} onError={onError} onClose={onClose}/>);
+ await flush();await flush(250);
+ expect(phone.detect).toHaveBeenCalledTimes(1);expect(onCode).not.toHaveBeenCalled();expect(phone.tracks[0].stop).not.toHaveBeenCalled();
+ await flush(250);expect(onCode).not.toHaveBeenCalled();
+ await flush(250);expect(onCode).toHaveBeenCalledTimes(1);expect(onCode).toHaveBeenCalledWith('8410000001013');
+ expect(phone.tracks[0].stop).toHaveBeenCalled();
+});
+test('the_camera_always_stops',async()=>{
+ let phone=rig();
+ fetcher.mockResolvedValue(json({...avena,cached:false}));
+ await openScan();await tap();
+ fireEvent.click(screen.getByRole('button',{name:'Cerrar'}));await flush();
+ phone.tracks.forEach(track=>expect(track.stop).toHaveBeenCalled());expect(screen.queryByRole('dialog')).toBeNull();
+ const calls=phone.detect.mock.calls.length;await flush(1000);expect(phone.detect.mock.calls.length).toBe(calls);
+ await tap();expect(phone.getUserMedia).toHaveBeenCalledTimes(2);
+ const second=phone.getUserMedia.mock.results.length;expect(second).toBe(2);
+ phone.tracks.forEach(track=>track.stop.mockClear());
+ cleanup();await flush(1000);
+ phone.tracks.forEach(track=>expect(track.stop).toHaveBeenCalled());
+ const idle=phone.detect.mock.calls.length;await flush(1000);expect(phone.detect.mock.calls.length).toBe(idle);
+ phone=rig({},[[{rawValue:'8410000001013'}]]);
+ await openScan();await tap();await flush(250);
+ phone.tracks.forEach(track=>expect(track.stop).toHaveBeenCalled());expect(screen.queryByRole('dialog')).toBeNull();
+ const after=phone.detect.mock.calls.length;await flush(1000);expect(phone.detect.mock.calls.length).toBe(after);
+});
+test('a_denied_camera_falls_back_to_typing',async()=>{
+ const phone=rig();phone.getUserMedia.mockRejectedValueOnce(Object.assign(new Error('denied'),{name:'NotAllowedError'}));
+ await openScan();await tap();await flush();
+ expect(screen.getByText('No tenemos permiso para usar la cámara. Escribe el código.')).toBeTruthy();
+ expect(screen.queryByRole('dialog')).toBeNull();expect(document.activeElement).toBe(screen.getByLabelText('Código de barras'));
+ fetcher.mockResolvedValueOnce(json({...avena,cached:false}));typeCode('8410000001013');await flush();
+ expect(fetcher.mock.calls[0][0]).toBe('/api/nutrition/off/products/8410000001013');expect(screen.getByText('Avena integral')).toBeTruthy();
+});
+test('an_unsupported_browser_or_page_falls_back_to_typing',async()=>{
+ const cases:[Phone,string][]=[[{detector:false},'Este navegador no puede leer códigos con la cámara. Escribe el código.'],[{secure:false},'La cámara solo está disponible en una página segura (HTTPS). Escribe el código.'],[{devices:[{kind:'audioinput'}]},'Este dispositivo no tiene cámara. Escribe el código.'],[{formats:['qr_code']},'Este navegador no puede leer códigos con la cámara. Escribe el código.']];
+ for(const[options,line]of cases){
+  while(restore.length)restore.pop()!();cleanup();fetcher.mockReset();
+  const phone=rig(options);await openScan();
+  expect(screen.queryByRole('button',{name:'Escanear código'})).toBeNull();expect(screen.getAllByText(line)).toHaveLength(1);expect(phone.getUserMedia).not.toHaveBeenCalled();
+  fetcher.mockResolvedValueOnce(json({...avena,cached:false}));typeCode('8410000001013');await flush();expect(screen.getByText('Avena integral')).toBeTruthy();
+ }
+});
+test('over_plain_http_the_page_explains_that_the_camera_is_not_available',async()=>{
+ const phone=rig({secure:false,media:false});await openScan();
+ expect(screen.queryByRole('button',{name:'Escanear código'})).toBeNull();expect(screen.getByText(/La cámara solo está disponible en una página segura/)).toBeTruthy();
+ fetcher.mockResolvedValueOnce(json({...avena,cached:false}));typeCode('8410000001013');await flush();
+ expect(fetcher.mock.calls[0][0]).toBe('/api/nutrition/off/products/8410000001013');expect(phone.getUserMedia).not.toHaveBeenCalled();
+});
+test('desktop_offers_only_the_typed_code',async()=>{
+ const phone=rig({coarse:false});await openScan();
+ expect(screen.queryByRole('button',{name:'Escanear código'})).toBeNull();expect(screen.getByLabelText('Código de barras')).toBeTruthy();
+ expect(screen.getByText('El escaneo con cámara solo está disponible en móviles y tablets. Escribe el código.')).toBeTruthy();
+ expect(phone.getUserMedia).not.toHaveBeenCalled();
+});
+test('an_unreadable_code_is_explained_without_blocking',async()=>{
+ const phone=rig();
+ const onCode=vi.fn(),onTyped=vi.fn(),onError=vi.fn(),onClose=vi.fn();
+ render(<ScanSheet onCode={onCode} onTyped={onTyped} onError={onError} onClose={onClose}/>);
+ await flush(19000);expect(screen.queryByText('No se puede leer el código. Prueba con más luz o escríbelo.')).toBeNull();
+ await flush(1000);
+ expect(screen.getByText('No se puede leer el código. Prueba con más luz o escríbelo.')).toBeTruthy();
+ const field=screen.getByLabelText('Escribir código');fireEvent.change(field,{target:{value:'8410000001013'}});fireEvent.submit(field.closest('form')!);
+ expect(onTyped).toHaveBeenCalledWith('8410000001013');
+ fireEvent.click(screen.getByRole('button',{name:'Cerrar'}));expect(onClose).toHaveBeenCalled();
+ expect(phone.getUserMedia).toHaveBeenCalledTimes(1);
 });
