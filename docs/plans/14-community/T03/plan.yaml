@@ -254,7 +254,7 @@ review:
     decision: adapt
   - finding: fitos-backend-T02-F7267248187554173b3f7ebd4d3ebc345
     decision: adapt
-state: implementing
+state: implemented
 dependencies:
   T02:
     repo: fitos-web
@@ -327,4 +327,92 @@ phase_reviews:
     fingerprint: 228325111340bfda3442874a90bdb5238ca7229bb2054de7be03f0307cabb727
     review: *id001
 markdown_sha256: 4b81391a202153c78329d780c23b5d33fbe4dfa630c370b04375fe302710b5f5
-completed_phases: []
+completed_phases:
+- client
+- profile
+- friends
+plan_check:
+  tested: f631cea84399fa6872a0a9eb94cef1ef9222cef3
+  markdown_sha256: 4b81391a202153c78329d780c23b5d33fbe4dfa630c370b04375fe302710b5f5
+  review:
+    examined:
+    - plan.md phases client, profile, friends and local decisions
+    - changed paths of f631cea (all within declared phase paths plus plan docs)
+    - suite attempt 4f22745b5f064131 (complete) and tests/com.test.tsx
+    - app/community/api.ts, messages.ts, Comunidad, HandleForm, Privacy, Preview,
+      AddFriend, Friends, Requests, community.css, app/app/comunidad/page.tsx
+    evidence:
+    - 'client: api.ts maps the contract routes under /api/community with strict validators,
+      CSRF header, 204 handling and error detail (reason, available_from, retry_after_s,
+      scope); the_profile_and_its_visibility_are_saved checks request body, response,
+      next read and rejection of a malformed body'
+    - 'profile: route /app/comunidad renders Comunidad with loading, error with Reintentar,
+      handle form reading error.reason, bio and per-field selects saving on change
+      with Guardado, disabled Publico with gate text, preview as friend and visitor
+      with Nadie ve nada todavia; tests for COM-063, COM-064, COM-067'
+    - 'friends: AddFriend with per-answer messages, Requests with direction and accept/decline/cancel
+      and neutral 404 message, Friends with confirmation sheet before DELETE; tests
+      for COM-024, 028, 030, 034, 062, 065, 066, 068'
+    - Full vitest run 353 passed, tsc --noEmit 0 and next build 0 run in the worktree;
+      no persisted data written; shell files, contracts.lock and DESIGN.md untouched
+    - Layout at 390 and 1280 px, light and dark, and concept acceptance were not rendered
+      in a browser; they stay manual for delivery. Preview button labels follow the
+      concept (Como amigo, Como visitante) as declared in local decision 2
+    conclusion: All three phases are implemented within their declared paths and every
+      linked test passes; no missing work found against the reviewed plan.
+    data_changes: []
+tested: f631cea84399fa6872a0a9eb94cef1ef9222cef3
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: 4f22745b5f064131
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: f631cea84399fa6872a0a9eb94cef1ef9222cef3
+    contracts:
+      contracts:
+        community-api:
+          path: community-api.md
+          revision: b7232ea4ce8cbaa01fe524c0de6c1bfadca58f94
+          sha256: f5af0f9429e409bc318c94137a99de3ec066818693aa276ed223e81909df5765
+      points:
+        COM-006/task-part: b8ec45bcd17b6d2eec9bdc45ae9d9d614ade9b2b33c35061f12fca695d2d2967
+        COM-024/task-part: 3af283309deeea015ca0afc144fa52128e519d0a572e9c41bff5834f35909d8d
+        COM-028/task-part: 89da4618e63405e9bc6ccd18e5918970b0742673a9fd060e5a137168de0eff2c
+        COM-030/task-part: e833e78e6fb1e39382aee73b1bd00982df49746b94b18b531d1e75bbddd3f138
+        COM-034/task-part: fe5c1a5113649e6811cf65001f811845d3213f1506ef71fedd28867dad5d67ed
+        COM-062/task-part: b6b58466d3369fb977bed66521fb38397a59abafb6f51277b64f9866610fb07b
+        COM-063/task-part: 30eec6d7ea9e4ec347e6858a4c573fdf7efd6fd3695084fc64896652ad36c9c7
+        COM-064/task-part: e0e7e0126948bcab82869c694c00e8db3334c3d222dceff1d49331f89091c885
+        COM-065/task-part: 63bc52a7fd9306dcd8fcbc4b10f65b7c36164f4fa9b919cf92b6ced75d7ad3ff
+        COM-066/task-part: b4ee814a92207a2eb9972dd6b246895b1ef973411b69242aeae52d5dcdf5729f
+        COM-067/task-part: f0b7be047c7f00b8053008958faec5420df6fbc824dac91d4ef3fea3d69d61a9
+        COM-068/task-part: 6761241d025ed521cd8ca73e8da53d43a26cd7d1ceed30f209805307ebecb491
+        TASK/phase-client: a64e55b731cd1bb48991133343bf3d4c17174ca0d333a7a5ca3ff51aa1714ecd
+        TASK/phase-profile: b52cdd26daba185744aaf400ead83f4dc4a1d0455278ab354657e40caa417cbe
+        TASK/phase-friends: 0667c0793c5eb7b10ed3e038b5ab924bb9d483e34d24d0b140c1c65aa2b5f762
+    environment: {}
+  reports:
+    junit-0.xml: 411c67a176ff3df4254e4f20a340e671b0504e251f27284026d121dc7b07cf2c
+  log: 48ec62d29db91da4583bd8558a28747d060171e7a5faac41ab5edd8b6f1f204e
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-14-community-T03-fitos-web/7904e51b230654f6c307906d554d60fd8d1ef478daaf716709a2ae87d159a61b/4f22745b5f064131
