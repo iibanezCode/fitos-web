@@ -29,7 +29,7 @@ test('routine_lifecycle_calls_use_the_contract_routes_with_csrf',async()=>{
 });
 test('the_routines_contract_is_vendored_at_the_proposal_revision',()=>{
  const lock=readFileSync('contracts.lock','utf8');
- for(const [file,sha,revision] of [['routines-api.md','a89c839cc1b17d080d7c7241583df803924925deaeb9bc807bedfa6e23f81ab8','877ed140cb5cca1624d38586fec707a289180a89'],['session-api.md','070d9263059a33ba58c356a4e67bd902b15c32cd4712138847e3e1d464ddc69f','0d58d41773dfa20d6985034888ef7d8e6ee5b23e'],['history-api.md','b1264b28832c319fd0ab70a454d4840eb575a4f2591ae66ad318306c6d683688','877ed140cb5cca1624d38586fec707a289180a89']]){
+ for(const [file,sha,revision] of [['routines-api.md','50ef150ed7836e7364461d3a3565183a0723dab0b6c2e3d02291d3e31bd59765','9363ee2301ab1efa220ed3f993ae0f1c0f5cd658'],['session-api.md','070d9263059a33ba58c356a4e67bd902b15c32cd4712138847e3e1d464ddc69f','0d58d41773dfa20d6985034888ef7d8e6ee5b23e'],['history-api.md','b1264b28832c319fd0ab70a454d4840eb575a4f2591ae66ad318306c6d683688','877ed140cb5cca1624d38586fec707a289180a89']]){
   expect(createHash('sha256').update(readFileSync('contracts/'+file)).digest('hex')).toBe(sha);
   expect(lock).toContain(file+':\n    revision: '+revision+'\n    sha256: '+sha);
  }

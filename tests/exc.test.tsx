@@ -10,7 +10,7 @@ import { RoutineEditor } from "../app/routines/RoutineEditor";
 import { RoutineList } from "../app/routines/RoutineList";
 import { ExerciseLibrary } from "../app/exercises/ExerciseLibrary";
 import { ExerciseDetail } from "../app/exercises/ExerciseDetail";
-import type { ExerciseDetailData, LibraryExercise } from "../app/routines/types";
+import type { Exercise, ExerciseDetailData, LibraryExercise } from "../app/routines/types";
 import { sessions } from "../app/sessions/api";
 import { SessionLogger } from "../app/sessions/SessionLogger";
 import type { Draft } from "../app/sessions/types";
@@ -141,6 +141,7 @@ test("the_picker_offers_the_catalog_and_the_own_exercises", async () => {
 });
 
 test("the_sheet_explains_duplicates_and_failures", async () => {
+  vi.spyOn(routines, "exerciseDetail").mockResolvedValue({ id: "e1", name: "Press banca", kind: "strength", used: false, routines: 0, summary: { sessions: 0, sets: 0, last: null, best: null } });
   const create = vi.spyOn(routines, "createExercise").mockRejectedValueOnce(duplicate()).mockRejectedValueOnce(new RoutineError("network_error")).mockResolvedValueOnce({ id: "n1", slug: null, name: "Press nuevo", custom: true });
   const select = vi.fn();
   const sheet = await openSheet(select, "Press");
@@ -389,4 +390,155 @@ test("the_exercise_screens_declare_the_three_width_layout", () => {
   expect(css).toMatch(/@media \(max-width: 767px\) \{ \.exercise-sheet \{ max-height: 100dvh;/);
   expect(css).toContain("env(safe-area-inset-bottom)");
   expect(readFileSync("app/exercises/exercises.css", "utf8")).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(/i);
+});
+
+const cardioRemo = { id: "k9", slug: null, name: "Remo en el río", kind: "cardio", custom: true, archived: false, muscle_group: null, equipment: null, last_performed_at: null };
+const byKind = async (q = "", kind: "strength" | "cardio" = "strength"): Promise<Exercise[]> => (kind === "cardio"
+  ? [{ id: "k5", slug: "rowing", name: "Remo", kind: "cardio", custom: false }, { id: "k9", slug: null, name: "Remo en el río", kind: "cardio", custom: true }]
+  : [{ id: "k1", slug: "barbell-row", name: "Remo con barra", kind: "strength", custom: false }, { id: "c1", slug: null, name: "Remo Pendlay", kind: "strength", custom: true }]).filter((e) => e.name.toLowerCase().includes(q.toLowerCase())) as Exercise[];
+
+test("a_member_creates_a_custom_cardio_exercise", async () => {
+  const fetcher = vi.fn().mockImplementation(async (url: string, init?: { method?: string }) => {
+    if (init?.method === "POST") return new Response(JSON.stringify(cardioRemo), { status: 201 });
+    if (url.startsWith("/api/exercises/library")) return new Response(JSON.stringify({ items: [cardioRemo] }));
+    return new Response(JSON.stringify(url.includes("kind=cardio") ? [{ id: "k9", slug: null, name: "Remo en el río", kind: "cardio", custom: true }] : [{ id: "k1", slug: "barbell-row", name: "Remo con barra", kind: "strength", custom: false }]));
+  });
+  vi.stubGlobal("fetch", fetcher);
+  const created = await routines.createExercise({ name: "Remo en el río", kind: "cardio" });
+  expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ kind: "cardio", name: "Remo en el río" });
+  expect(created).toMatchObject({ id: "k9", slug: null, kind: "cardio", custom: true, archived: false, muscle_group: null, equipment: null });
+  expect((await routines.exercises("remo", "cardio")).map((e) => e.name)).toEqual(["Remo en el río"]);
+  expect(fetcher.mock.calls.at(-1)![0]).toBe("/api/exercises?q=remo&kind=cardio");
+  expect((await routines.exercises("remo")).map((e) => e.name)).toEqual(["Remo con barra"]);
+  expect(fetcher.mock.calls.at(-1)![0]).toBe("/api/exercises?q=remo");
+  expect((await routines.library({ kind: "cardio" })).map((e) => e.name)).toEqual(["Remo en el río"]);
+  expect(fetcher.mock.calls.at(-1)![0]).toBe("/api/exercises/library?kind=cardio");
+  await routines.updateExercise("k9", { name: "Remo en el río 2", kind: "cardio" });
+  expect(JSON.parse(fetcher.mock.calls.at(-1)![1].body)).toEqual({ kind: "cardio", name: "Remo en el río 2" });
+});
+
+test("the_creation_sheet_offers_the_kind", async () => {
+  vi.spyOn(routines, "exercises").mockImplementation(async () => []);
+  const create = vi.spyOn(routines, "createExercise").mockResolvedValue(cardioRemo as never);
+  const strengthSelect = vi.fn();
+  const first = render(<ExercisePicker onClose={() => {}} onSelect={strengthSelect} />);
+  fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "Remo en el río" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Crear «Remo en el río»" }));
+  let sheet = await screen.findByRole("dialog", { name: "Crear ejercicio" });
+  expect((within(sheet).getByRole("radio", { name: "Fuerza" }) as HTMLInputElement).checked).toBe(true);
+  expect(within(sheet).getByRole("radio", { name: "Cardio" })).toBeTruthy();
+  expect(within(sheet).getByLabelText("Grupo muscular (opcional)")).toBeTruthy();
+  fireEvent.click(within(sheet).getByRole("radio", { name: "Cardio" }));
+  expect(within(sheet).queryByLabelText("Grupo muscular (opcional)")).toBeNull();
+  expect(within(sheet).queryByLabelText("Equipamiento (opcional)")).toBeNull();
+  fireEvent.click(within(sheet).getByRole("button", { name: "Crear y añadir" }));
+  await waitFor(() => expect(create).toHaveBeenCalledExactlyOnceWith({ name: "Remo en el río", kind: "cardio" }));
+  expect(strengthSelect).not.toHaveBeenCalled();
+  expect(await screen.findByText(/Una rutina de fuerza solo admite ejercicios de fuerza\./)).toBeTruthy();
+  first.unmount();
+  const cardioSelect = vi.fn();
+  render(<ExercisePicker kind="cardio" onClose={() => {}} onSelect={cardioSelect} />);
+  fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "Remo en el río" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Crear «Remo en el río»" }));
+  sheet = await screen.findByRole("dialog", { name: "Crear ejercicio" });
+  expect(within(sheet).queryByRole("radio")).toBeNull();
+  expect(sheet.textContent).toContain("Tipo: Cardio");
+  expect(within(sheet).queryByLabelText("Grupo muscular (opcional)")).toBeNull();
+  fireEvent.click(within(sheet).getByRole("button", { name: "Crear y añadir" }));
+  await waitFor(() => expect(cardioSelect).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: "k9", kind: "cardio" })));
+  cleanup();
+  vi.spyOn(routines, "exerciseDetail").mockResolvedValue(detailOf(own("k1", "Remo")));
+  create.mockRejectedValueOnce(new RoutineError("duplicate_name", 409, { code: "duplicate_name", existing: { id: "k1", name: "Remo", custom: false, archived: false } }));
+  const other = vi.fn();
+  render(<ExercisePicker kind="cardio" onClose={() => {}} onSelect={other} />);
+  fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "Remo" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Crear «Remo»" }));
+  sheet = await screen.findByRole("dialog", { name: "Crear ejercicio" });
+  fireEvent.click(within(sheet).getByRole("button", { name: "Crear y añadir" }));
+  await within(sheet).findByText(/Ya existe como ejercicio de fuerza/);
+  expect(within(sheet).queryByRole("button", { name: "Usar este ejercicio" })).toBeNull();
+  expect(other).not.toHaveBeenCalled();
+  cleanup();
+  const draft: Draft = { version: 2, started_at: "2026-12-01T10:00:00Z", routine_name: "Fuerza", exercises: [{ exercise_id: "a", name: "Press", notes: "", sets: [{ weight_kg: 40, reps: 8, completed: false }] }] };
+  vi.spyOn(sessions, "draft").mockResolvedValue(draft);
+  vi.spyOn(sessions, "lastTime").mockResolvedValue(null);
+  render(<SessionLogger />);
+  await screen.findByLabelText("Peso, kg");
+  fireEvent.click(screen.getByRole("button", { name: "Añadir ejercicio" }));
+  fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "Zzz" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Crear «Zzz»" }));
+  const logSheet = await screen.findByRole("dialog", { name: "Crear ejercicio" });
+  expect(within(logSheet).getByRole("radio", { name: "Fuerza" })).toBeTruthy();
+  expect(within(logSheet).getByRole("radio", { name: "Cardio" })).toBeTruthy();
+});
+
+test("each_picker_keeps_to_the_kind_of_its_context", async () => {
+  const list = vi.spyOn(routines, "exercises").mockImplementation(byKind);
+  const rows = () => screen.getAllByRole("listitem").map((row) => row.textContent);
+  render(<RoutineEditor />);
+  fireEvent.click(screen.getByRole("button", { name: "Añadir ejercicio" }));
+  fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "remo" } });
+  await screen.findByRole("button", { name: "Remo Pendlay" });
+  expect(rows()).toEqual(["Remo con barraCatálogo", "Remo PendlayPropio"]);
+  expect(list).toHaveBeenLastCalledWith("remo");
+  cleanup();
+  render(<RoutineEditor />);
+  fireEvent.click(screen.getByRole("radio", { name: "Cardio" }));
+  fireEvent.click(screen.getByRole("button", { name: "Añadir ejercicio de cardio" }));
+  expect(screen.getByRole("heading", { name: "Elegir ejercicio de cardio" })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "remo" } });
+  await screen.findByRole("button", { name: "Remo en el río" });
+  expect(rows()).toEqual(["RemoCatálogo", "Remo en el ríoPropio"]);
+  expect(list).toHaveBeenLastCalledWith("remo", "cardio");
+  cleanup();
+  const draft: Draft = { version: 2, started_at: "2026-12-01T10:00:00Z", routine_name: "Fuerza", exercises: [{ exercise_id: "a", name: "Press", notes: "", sets: [{ weight_kg: 40, reps: 8, completed: false }] }] };
+  vi.spyOn(sessions, "draft").mockResolvedValue(draft);
+  vi.spyOn(sessions, "lastTime").mockResolvedValue(null);
+  render(<SessionLogger />);
+  await screen.findByLabelText("Peso, kg");
+  fireEvent.click(screen.getByRole("button", { name: "Añadir ejercicio" }));
+  fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "remo" } });
+  await screen.findByRole("button", { name: "Remo Pendlay" });
+  expect(rows().filter((text) => /Remo/.test(text!))).toEqual(["Remo con barraCatálogo", "Remo PendlayPropio"]);
+  cleanup();
+  render(<ExercisePicker kind="cardio" onClose={() => {}} onSelect={() => {}} />);
+  fireEvent.change(screen.getByLabelText("Buscar ejercicio"), { target: { value: "remo" } });
+  await screen.findByRole("button", { name: "Remo en el río" });
+  expect(list).toHaveBeenLastCalledWith("remo", "cardio");
+});
+
+test("the_library_filters_by_kind_and_shows_the_cardio_detail", async () => {
+  const lib = vi.spyOn(routines, "library").mockImplementation(async (o = {}) => {
+    const all = [{ ...catalog("k1", "Remo con barra"), kind: undefined }, own("c1", "Remo Pendlay"), { ...catalog("k2", "Correr"), kind: "cardio" as const }, { ...own("k9", "Remo en el río"), kind: "cardio" as const }];
+    return all.filter((e) => !o.kind || o.kind === "all" || (e.kind || "strength") === o.kind);
+  });
+  const first = render(<ExerciseLibrary />);
+  await screen.findByText("Remo con barra");
+  const kinds = () => screen.getAllByRole("listitem").map((row) => row.querySelector("p")!.textContent!.split(" · ")[0]);
+  expect(kinds()).toEqual(["Fuerza", "Fuerza", "Cardio", "Cardio"]);
+  const group = screen.getByRole("group", { name: "Tipo" });
+  expect(within(group).getAllByRole("button").map((b) => b.textContent)).toEqual(["Todos", "Fuerza", "Cardio"]);
+  fireEvent.click(within(group).getByRole("button", { name: "Cardio" }));
+  await waitFor(() => expect(lib).toHaveBeenLastCalledWith({ q: "", source: "all", archived: false, kind: "cardio" }));
+  await waitFor(() => expect(screen.queryByText("Remo Pendlay")).toBeNull());
+  expect(screen.getAllByRole("listitem").map((row) => row.querySelector("h2")!.textContent)).toEqual(["Correr", "Remo en el río"]);
+  expect(kinds()).toEqual(["Cardio", "Cardio"]);
+  first.unmount();
+  const cardioDetail = (summary: ExerciseDetailData["summary"]) => detailOf({ ...catalog("k2", "Correr"), kind: "cardio" }, { routines: 1, summary });
+  const get = vi.spyOn(routines, "exerciseDetail").mockResolvedValueOnce(cardioDetail({ sessions: 2, duration_s: 4200, distance_km: 5, last: { performed_at: "2026-12-08", duration_s: 2400, distance_km: null } }));
+  const second = render(<ExerciseDetail id="k2" />);
+  await screen.findByRole("heading", { name: "Correr" });
+  const figures = () => Object.fromEntries([...document.querySelectorAll(".exercise-figures > div")].map((d) => [d.querySelector("dt")!.textContent, d.querySelector("dd")!.textContent]));
+  expect(figures()).toEqual({ "Rutinas que lo usan": "1", Sesiones: "2", "Duración total": "1 h 10 min", "Distancia total": "5,00 km", "Última vez": "08/12/2026" });
+  expect(document.body.textContent).toContain("40 min · Sin registro");
+  expect(document.body.textContent).toContain("Cardio");
+  expect(screen.queryByText("Mejor serie")).toBeNull();
+  expect(screen.queryByText("Series completadas")).toBeNull();
+  second.unmount();
+  get.mockResolvedValueOnce(cardioDetail({ sessions: 0, duration_s: null, distance_km: null, last: null }));
+  render(<ExerciseDetail id="k2" />);
+  await screen.findByRole("heading", { name: "Correr" });
+  expect(Object.values(figures())).toEqual(["1", "Sin registro", "Sin registro", "Sin registro", "Sin registro"]);
+  expect(document.body.textContent).toContain("Todavía no has registrado ninguna sesión de cardio con este ejercicio.");
+  expect(screen.queryByText("Mejor serie")).toBeNull();
 });

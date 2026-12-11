@@ -39,3 +39,10 @@
 @media (min-width: 768px) { .exercise-sheet { inset: 10dvh max(2rem, calc((100vw - 32rem) / 2)) auto; max-height: 80dvh; border: 2px solid var(--border-strong); border-radius: var(--radius-xl); } }
 .routines .routine-library-link { background: transparent; border: 1px solid var(--border-strong); border-radius: .75rem; color: var(--action-text); text-decoration: none; }
 @media (max-width: 767px) { .exercise-sheet { max-height: 100dvh; overscroll-behavior: contain; } }
+.routine-kind { border: 0; padding: 0; margin: var(--space-md) 0; }
+.routine-kind legend { font-weight: 600; }
+.routines .routine-kind label, .exercise-sheet fieldset label { display: flex; align-items: center; gap: var(--space-sm); }
+.routines .routine-kind input[type=radio], .exercise-sheet input[type=radio] { width: auto; min-height: 24px; }
+.exercise-sheet fieldset { border: 0; padding: 0; margin: var(--space-md) 0; }
+.routine-card .routine-badge { margin-inline-end: var(--space-sm); }
+@media (max-width: 767px) { .exercise-picker { overscroll-behavior: contain; } }

@@ -1,4 +1,4 @@
-import type {Exercise, ExerciseDetailData, ExerciseInput, LibraryExercise, LibrarySource, Routine, RoutineInput, RoutineSummary} from './types';
+import type {Exercise, ExerciseDetailData, ExerciseInput, ExerciseKind, LibraryExercise, LibraryKind, LibrarySource, Routine, RoutineInput, RoutineSummary} from './types';
 export const ARCHIVED_MESSAGE='Esta rutina está archivada. Restáurala para editarla o empezarla.';
 export class RoutineError extends Error {constructor(public code:string, public status=0, public details:Record<string,unknown>={}){super(code);}}
 async function call<T>(path:string,method='GET',data?:unknown):Promise<T> {
@@ -19,10 +19,10 @@ async function call<T>(path:string,method='GET',data?:unknown):Promise<T> {
 }
 function unwrap(body:Routine|{routine:Routine}|undefined):Routine {return body && 'routine' in body?body.routine:body as Routine || {name:'',exercises:[]};}
 export const routines={
- exercises:(q='')=>call<Exercise[]>('exercises?q='+encodeURIComponent(q)),
+ exercises:(q='',kind:ExerciseKind='strength')=>call<Exercise[]>('exercises?q='+encodeURIComponent(q)+(kind==='cardio'?'&kind=cardio':'')),
  createExercise:(input:ExerciseInput)=>call<Exercise>('exercises','POST',{kind:'strength',...input}),
- library:async(o:{q?:string;source?:LibrarySource;archived?:boolean}={})=>{
-  const p=new URLSearchParams();if(o.q)p.set('q',o.q);if(o.source==='mine')p.set('source','mine');if(o.archived)p.set('archived','true');
+ library:async(o:{q?:string;source?:LibrarySource;archived?:boolean;kind?:LibraryKind}={})=>{
+  const p=new URLSearchParams();if(o.q)p.set('q',o.q);if(o.source==='mine')p.set('source','mine');if(o.archived)p.set('archived','true');if(o.kind==='strength'||o.kind==='cardio')p.set('kind',o.kind);
   const qs=p.toString();return (await call<{items:LibraryExercise[]}>('exercises/library'+(qs?'?'+qs:''))).items;
  },
  exerciseDetail:(id:string)=>call<ExerciseDetailData>('exercises/'+encodeURIComponent(id)),
@@ -52,6 +52,8 @@ export function routineMessage(error:unknown):string {
   if(error.status===404)return 'Rutina no encontrada';
   if(error.code==='routine_archived')return ARCHIVED_MESSAGE;
   if(error.code==='csrf_failed')return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';
+  if(error.code==='wrong_kind')return 'Esta rutina solo admite ejercicios de su tipo.';
+  if(error.code==='kind_not_editable')return 'El tipo de una rutina no se puede cambiar.';
   if(error.status===422)return 'Revisa el nombre, los ejercicios y sus objetivos.';
   if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';
  }
