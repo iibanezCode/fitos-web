@@ -1,0 +1,266 @@
+schema: 1
+phases:
+- id: client
+  goal: Typed client to save a product as a copy and to edit a food, and brand and
+    barcode on Food
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/off.ts
+  - app/nutrition/api.ts
+  - app/nutrition/types.ts
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  - tests/nutrition-api.test.ts
+  - tests/nut-foods.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_is_saved_as_a_local_copy
+- id: detail
+  goal: Complete product detail with values, attribution, quality labels and actions
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/nutrition/OffProductDetail.tsx
+  - app/nutrition/FoodAttribution.tsx
+  - app/nutrition/FoodDetail.tsx
+  - app/nutrition/AddFood.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_product_detail_shows_its_values_and_actions
+- id: copy
+  goal: Save the copy directly or through the correction form, then log it in the
+    day
+  review_depends_on:
+  - client
+  - detail
+  changes_data: false
+  paths:
+  - app/nutrition/OffCopyForm.tsx
+  - app/nutrition/OffProductDetail.tsx
+  - app/nutrition/AddFood.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/ai-actions.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_saved_product_is_logged_with_a_computed_snapshot
+- id: attribution
+  goal: Attribution and a detail for foods with source off, absent on manual foods
+  review_depends_on:
+  - client
+  - detail
+  - copy
+  changes_data: false
+  paths:
+  - app/nutrition/FoodAttribution.tsx
+  - app/nutrition/FoodDetail.tsx
+  - app/nutrition/FoodSearch.tsx
+  - app/nutrition/QuantityStep.tsx
+  - app/nutrition/OffProductDetail.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  - tests/nut-foods.test.tsx
+  - tests/nut-entries.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_attribution_shows_on_open_food_facts_foods_only
+verification_parts:
+- case: OFF-034
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_product_detail_shows_its_values_and_actions
+- case: OFF-022
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_incomplete_product_is_labeled_and_keeps_its_gaps
+- case: OFF-023
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: values_that_do_not_add_up_are_flagged
+- case: OFF-024
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_is_saved_as_a_local_copy
+- case: OFF-025
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_copy_is_saved_with_corrected_values_and_stays_editable
+- case: OFF-026
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_with_missing_macros_is_saved_only_with_corrections
+- case: OFF-029
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_saved_product_is_logged_with_a_computed_snapshot
+- case: OFF-014
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_looked_up_product_shows_the_member_s_copy
+- case: OFF-038
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_attribution_shows_on_open_food_facts_foods_only
+repo: fitos-web
+task: T05
+proposal: 10de-open-food-facts
+revision: 5701ae96337c6111fb7ff60770868fd07790a5bd
+base: 0f21fc40ce334376ceb4b338abd79379fb1a5764
+agreement: 7f1cf73bb907b0cad19374dd25777f84db57149138bd5ebd49830e2128140fe2
+task_definition:
+  id: T05
+  repo: fitos-web
+  title: Product detail, attribution and saving the copy
+  priority: 5
+  depends_on:
+  - T03
+  cases:
+  - OFF-034
+  - OFF-022
+  - OFF-023
+  - OFF-024
+  - OFF-025
+  - OFF-026
+  - OFF-029
+  - OFF-014
+  - OFF-038
+review: {}
+state: planned
+dependencies:
+  T03:
+    repo: fitos-web
+    commit: e4f37e7bc5f4e1621ce54e3126b6a16ccb4bce81
+    tested: cf339c5c4ddf91bc9c303fb66a3398663a3a77f1
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md (artefactos inmutables de la peticion, 4 fases y contexto
+    compartido)
+  - casos OFF-034, OFF-022, OFF-023, OFF-024, OFF-025, OFF-026, OFF-029, OFF-014,
+    OFF-038 (show.py en 5701ae9)
+  - propose.yaml 10de-open-food-facts congelado (tareas T05, T06, T07 y puntos de
+    verificacion web)
+  - contratos food-search-api y nutrition-api en 4fa861d (y nutrition-api en 337f60c,
+    la copia pinada en web)
+  - 'fitos-web en 0f21fc4: off.ts, OffProductDetail.tsx, AddFood.tsx, QuantityStep.tsx,
+    FoodSearch.tsx, types.ts, api.ts, tests/off.test.tsx, contracts.lock, tests/nutrition-api.test.ts'
+  - reglas de validacion de verification_parts y test_links (src/dsdd/tasks.py, reference/data-model.md)
+  evidence:
+  - 'Cobertura: verification_parts tiene exactamente una entrada por caso asignado
+    (9/9, sin duplicados) y los nombres coinciden letra por letra con los de propose.yaml
+    (the_product_detail_shows_its_values_and_actions, an_incomplete_product_is_labeled_and_keeps_its_gaps,
+    values_that_do_not_add_up_are_flagged, a_product_is_saved_as_a_local_copy, a_copy_is_saved_with_corrected_values_and_stays_editable,
+    a_product_with_missing_macros_is_saved_only_with_corrections, a_saved_product_is_logged_with_a_computed_snapshot,
+    a_looked_up_product_shows_the_member_s_copy, the_attribution_shows_on_open_food_facts_foods_only),
+    todos en tests/off.test.tsx, suite default, repo fitos-web.'
+  - 'Contenido de los casos: plan.md cubre cada Given/When/Then con los fixtures del
+    contrato (8410000001013, 8410000001020, 8410000001044), los valores 372/13,5/58,7/7/10/40,
+    overrides {kcal:380, serving_size:50}, 422 invalid_food con fields carbs y fat,
+    186 kcal con 50 g en Desayuno, Ver mi copia en lugar de guardar y la atribucion
+    solo con source off. Los casos con parte de backend (022, 023, 024, 025, 026,
+    029, 014) se cubren aqui solo en su parte web.'
+  - 'Secuenciacion: client crea saveCopy/OffError/updateFood y brand/barcode antes
+    de que los use nada; detail crea FoodAttribution y FoodDetail y cablea Ver mi
+    copia en AddFood, de modo que OFF-034, 022, 023 y 014 pasan con off.ts/types.ts
+    (client) y las rutas de detail (los botones de guardar/corregir solo necesitan
+    estar presentes ahi); copy anade OffCopyForm y el flujo de AddFood sobre las acciones
+    de detail y el cliente (OFF-025, 026, 029; QuantityStep no cambia en esta fase,
+    el aviso de guardado vive en AddFood, que esta en sus rutas); attribution anade
+    el boton Ver detalle de FoodSearch y la atribucion en QuantityStep, que son lo
+    unico que le falta a OFF-038. Los review_depends_on son coherentes con ese orden.'
+  - 'Rutas y tests de fase: cada fase lista tests/off.test.tsx en sus rutas y un test_link
+    que existe en la lista de partes; los tests de regresion citados (nutrition-api,
+    nut-foods, nut-entries, ai-actions) existen en 0f21fc4. off.ts, OffProductDetail.tsx,
+    AddFood.tsx, QuantityStep.tsx y FoodSearch.tsx existen y el plan describe su estado
+    real (OffProductDetail de solo lectura, FoodSearch sin Ver detalle, Food sin brand/barcode,
+    sin updateFood, QuantityStep con createEntry). tasks.py exige parte automatizada
+    por caso y que no haya partes duplicadas: se cumple.'
+  - 'Contratos: POST /nutrition/foods/off (201, 409 food_exists, 422 invalid_food
+    con fields, 404, 503 off_unavailable) y PATCH /nutrition/foods/{id} (source off
+    se mantiene) en 4fa861d coinciden con lo que el plan consume. La decision local
+    1 (no vendorizar nutrition-api, brand/barcode opcionales) es coherente: ningun
+    punto de T05 referencia nutrition-api, contracts.lock de web fija 337f60c y tests/nutrition-api.test.ts
+    comprueba ese hash; en 337f60c PATCH /foods/{id} ya existe, asi que updateFood
+    es valido con la copia antigua. Es el mismo desfase que el hallazgo no bloqueante
+    de fitos-backend T04; no se reabre aqui. Observacion menor sin efecto en los casos:
+    el plan describe el 503 como {error:{code,reason,retry_after_s}} y el contrato
+    lo define plano {code,reason,retry_after_s}; el analizador existente acepta ambos,
+    y ningun caso asignado prueba el 503 de guardado.'
+  - 'Datos persistidos: las cuatro fases declaran changes_data false y no hay migraciones,
+    localStorage ni cookies nuevos en las rutas; solo POST y PATCH por la API. No
+    encontre un cambio de datos no declarado.'
+  - 'Alcance: no se tocan el escaneo (T06: sin BarcodeDetector ni camara, OffSearch
+    fuera de rutas), Ajustes ni DataPrivacy.tsx ni la regla del editor de recetas
+    (T07: RecipeEditor y OFF-031/039/037 fuera de rutas; solo regresion de rec-recipes).
+    La atribucion en QuantityStep, FoodDetail y el detalle del producto corresponde
+    a OFF-038 y R09, y la de Ajustes queda para T07. OFF-025 se limita a updateFood
+    y su test sin crear interfaz de edicion, lo que el plan declara y deja como pregunta
+    al product owner.'
+  conclusion: 'El plan cubre los 9 casos asignados con los nombres de test exactos,
+    las fases son ejecutables en el orden declarado con sus rutas y dependencias,
+    no declara ni oculta cambios de datos persistidos y respeta el alcance de T05
+    frente a T06 y T07. No hay hallazgos ni preguntas bloqueantes. Limite de la inspeccion:
+    se lee el codigo fijado de web y los contratos, pero no se ejecuta ninguna suite;
+    la verificacion semantica de las interacciones de UI queda para los tests en implementacion.'
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: 448eac7530b16689a19b23bb5653872f7e9b7d755fcd40355e36ec0db8a8e769
+    review: *id001
+  detail:
+    fingerprint: 76b5dd79d76e1cb6e0a1cc39d926a4cdd68a2944f1281389bdb9917f8fb286e7
+    review: *id001
+  copy:
+    fingerprint: e569eb894c7e84c66ba396e53e66d32c74d4bb4bc8021dd0b492c9fe76c04e5d
+    review: *id001
+  attribution:
+    fingerprint: f27aae88981c69e5c3d3fc56460ccfddd8e67dcabf55737aedb8d4e4e2be61d2
+    review: *id001
+markdown_sha256: 31b65e2eb4d01657cbc7c565414d18f12e0f863ec3c3a305a4709350b6268884
+completed_phases: []
