@@ -14,6 +14,7 @@ phases:
   - app/sessions/types.ts
   - app/sessions/api.ts
   - app/routines/api.ts
+  - tests/routines-api.test.ts
   - tests/ses.test.tsx
   tests:
   - tests/ses.test.tsx
@@ -252,7 +253,7 @@ review:
   decisions:
   - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
     decision: adapt
-state: implementing
+state: planned
 dependencies:
   T10:
     repo: fitos-web
@@ -260,85 +261,55 @@ dependencies:
     tested: bdfb28ef699080b0f1952d7a494e8e5a6083b070
 independent_review: &id001
   examined:
-  - plan.yaml and plan.md of T11 (phases client, hero, logger, summary; verification_parts;
-    regression SYS-003)
-  - request.json (pinned revisions, frozen contract hashes, verify_phases, decisions)
-  - case texts NAV-021/022/023, SES-019, SES-035..041, RTN-020, RTN-025 in fitos-docs
-    6ef03ce spec-deltas
-  - contracts session-api and routines-api at 877ed14 (draft shape, POST/PUT /sessions/draft,
-    name rules, POST /sessions/{id}/routine) and web contracts.lock at 9c98f99
-  - 'pinned web code: app/sessions/{api,types,SessionLogger,logger-state,useDraftSave,DraftBanner,DraftSheet,StartRoutine,sessions.css},
-    app/routines/{api,RoutineList,RoutineEditor}, app/app/entreno/page.tsx, sesiones/nueva/page.tsx,
-    shell/FocusedFlow'
-  - 'existing tests: draft-start, ses.test.ts, session-logger, session-conflict, nav.test.tsx,
-    exc.test.tsx, vitest.config.ts'
-  - concepts concept-04/05/06 copy in docs/design/concepts/04-03
-  - DSDD reference data-model.md on verification_parts (mode automated for manual
-    cases)
-  - fitos-backend tests/test_ses.py test_finishing_returns_the_summary
+  - plan.yaml and plan.md of T11 (phases client, hero, logger, summary, verification_parts,
+    regression)
+  - request.json (pinned revisions, frozen contract hashes, case list, verify_phases)
+  - case titles of the 13 assigned cases via show.py
+  - pinned worktree 656adfa tests/routines-api.test.ts, contracts.lock and other tests
+    that read contracts or lock
   evidence:
-  - 'Coverage: all 13 task cases have a verification_part with one explicit automated
-    link; test names equal the snake-case case titles for NAV-021/022/023, SES-019,
-    SES-035..040, RTN-020/025 (checked against delta titles). SES-041 is manual in
-    the case; the plan links a supplementary automated test with a different name
-    and mode automated, which data-model.md requires (manual validation stays for
-    delivery).'
-  - 'Test files: tests/ses.test.tsx and tests/rtn.test.tsx do not exist at the pin
-    (only ses.test.ts and rtn.test.ts, same pattern already coexists as nav.test.ts/nav.test.tsx);
-    vitest include tests/**/*.test.{ts,tsx} picks them up and the junit classname
-    differs. nav.test.tsx exists.'
-  - 'Contracts: web contracts.lock has session-api e9a8205, routines-api 9835081,
-    history-api b8d757e, stale versus the frozen 877ed14; the plan lists contracts/*.md
-    and contracts.lock in phase client and handles history-api conditionally. Plan
-    shapes match the frozen contract: POST /sessions/draft with {} or {name}, PUT
-    name only for free drafts (name_not_editable otherwise, so routine drafts must
-    not send name, which the plan does), invalid_name 1..80, draft_exists 409 with
-    draft, POST /sessions/{id}/routine with optional {name}, 255 limit.'
-  - 'Code fit: sessions.save has a fixed three-argument call asserted by ses.test.ts,
-    so an optional fourth argument sent only when defined is consistent; sameInput
-    compares only exercises today and the plan adds name for free drafts; the logger
-    renders the summary inline and has no discard or empty state, matching plan; Repetido
-    flag exists in RoutineEditor; logger route already wraps FocusedFlow; DraftBanner
-    is imported by draft-start.test.tsx so keeping it exported is needed and planned;
-    no test imports the Entreno page, so replacing DraftBanner with EntrenoHero there
-    does not break existing tests.'
-  - 'Finish id: backend test_finishing_returns_the_summary asserts answer[''session''][''id'']
-    == draft[''id''], supporting the plan claim; plan also falls back to the declared
-    draft.id, so no undeclared field dependency remains.'
-  - 'Concept copy: concept-05 contains «¿Descartar esta sesión?», Se perderá el borrador,
-    Seguir registrando, Confirmar descarte; concept-04/06 contain Confirmar descarte
-    y empezar and Ver rutina; the plan copy matches. exc.test.tsx only checks concept
-    HTML, not app code.'
-  - 'Persisted data: grep of app/sessions and app/routines at the pin shows no localStorage,
-    sessionStorage or cookie use beyond the csrf cookie read; the draft lives in the
-    backend. All four phases declare changes_data false; no data_changes found. Limit:
-    static inspection of the two directories only.'
-  - 'Non-blocking notes for the implementer: (1) routineMessage maps any 404 to «Rutina
-    no encontrada», which would be misleading for a 404 of POST /sessions/{id}/routine,
-    so fromSession should map its own 404 message; (2) the existing nav.test.tsx mock
-    returns a fresh push vi.fn() per useRouter call, so the new NAV tests must switch
-    it to a shared hoisted push without changing the existing test; (3) sessions.css
-    already has max-width 900px and width min(90vw,480px), so the SES-041 supplementary
-    test should scan only the new rules or allow non-clipping max-width/min() forms;
-    (4) during the hero''s loading phase it should not flash Entreno libre before
-    the draft is known (NAV-022).'
-  conclusion: 'The plan covers the assigned scope: every case has a correctly named
-    automated test link, phases and paths are consistent with the pinned tree and
-    dependencies, the contract consumption matches the frozen revision, existing tests
-    at risk are listed per phase, and no undeclared persisted-data change exists.
-    Approved with the four non-blocking implementation notes above.'
+  - 'git show 656adfa:tests/routines-api.test.ts: test the_routines_contract_is_vendored_at_the_proposal_revision
+    hardcodes sha256 and revision of routines-api.md (a85c1340 / 9835081) and session-api.md
+    (4e6dd115 / e9a82058) and compares them with contracts/ and contracts.lock. Syncing
+    these copies to frozen 877ed14 (routines-api a89c839c, session-api f583c988 per
+    request) breaks it unless the constants are updated, so listing the file in client
+    paths and tests is needed and correct.'
+  - 'git grep of old hashes/revisions in tests and app: only routines-api.test.ts
+    pins them; tests/progress-api.test.ts uses toContain(''revision: e9a82058...'')
+    on the whole lock, which still holds because progress-api.md keeps that revision;
+    no test pins history-api.md or exercises-api.md hashes, so the optional history-api
+    sync is safe.'
+  - contracts.lock currently has exercises-api at 877ed14 already (T10); routines-api
+    and session-api are stale as the plan states; the request pins the four contracts
+    at 877ed14 and plan phase client lists session-api, routines-api, history-api
+    and lock.
+  - 'Case coverage: each of NAV-021/022/023, SES-019, SES-035..041, RTN-020, RTN-025
+    has exactly one verification_part with the snake_case title as test name; classnames
+    tests/nav.test.tsx, tests/ses.test.tsx, tests/rtn.test.tsx match the phase paths
+    and tests lists (nav and ses in hero/logger, rtn in summary). SES-041 is manual-supplemented
+    by an automated test, declared as such.'
+  - Phase ordering and review_depends_on are consistent (hero depends on client, logger
+    on client+hero because of the resume test, summary on client+logger). All phases
+    changes_data false, consistent with a web client with no local persistence; the
+    plan states no migration, storage or cookie change.
+  - 'Risk with existing tests is addressed: ses.test.ts, session-api, session-logger,
+    session-conflict, trp, draft-start, nav.test.tsx are listed in phase tests; the
+    save signature keeps the three-argument call for routine drafts.'
+  conclusion: The plan covers the reviewed scope. The added tests/routines-api.test.ts
+    in the client phase paths resolves the vendored-hash test risk; no new findings.
+  data_changes: []
 phase_reviews:
   client:
-    fingerprint: e32ab7fb41231ddef283ac46017565a3cab2532600966cd983905396a3d746a3
+    fingerprint: 536f3e5396a5cee092410eaa8faed61ee277f9226809655bb08cd39de62b404a
     review: *id001
   hero:
-    fingerprint: 9cd5ae4ee59b86de81fd0376dc838c4e216a62d2743711c6c212e66f09a331e2
+    fingerprint: 3ed0b9f18e029a7047baccb257bb816bb5e1b8fc7c968fc3656390a77656974f
     review: *id001
   logger:
-    fingerprint: b470cddd4646e499bf9fe0f1b3aa4af78c1d93b9aa5c5b0daa7cf538ae494354
+    fingerprint: c30b348f1a889b1494140caac14c8112ccf3a7a890ec5b0bc55cb372a5c0d3fe
     review: *id001
   summary:
-    fingerprint: 90510034c230e2a57e4cf87d9294cb630256820a6b4e4a3008dca122a7a8bb32
+    fingerprint: 63b1e0b65b2efc3d1401cb122fe7a8b96c225a4a030ecd8152ae214c7fbb70c5
     review: *id001
-markdown_sha256: b06848e99c22db6512b4d0b9ae0a5ec68ea0551d1d95f43421477ef893b10fb6
+markdown_sha256: 8380672ad5e52454e5e4354350f7b4e4713cf6b29eb8fdf1884ec0193d9837db
 completed_phases: []

@@ -29,6 +29,8 @@ All phases declare `changes_data: false`: no migration, storage, cookie or serve
 
 ## Phase client
 
+Scope note found at implement time: `tests/routines-api.test.ts` pins the old revision and hashes of `routines-api.md` and `session-api.md` (`the_routines_contract_is_vendored_at_the_proposal_revision`), so syncing the contract copies requires updating those constants to the frozen revision 877ed14; the file is added to the phase paths.
+
 Sync `contracts/session-api.md`, `contracts/routines-api.md` and `contracts.lock` (helper). In `app/sessions/types.ts`: `Draft` gains `id?: string`, `free?: boolean` and `routine_id?: string | null`; `FinishResult.session` becomes `{id?: string} & unknown` compatible. In `app/sessions/api.ts`: `sessions.startFree(name?)`, `save` gains `name` as an optional fourth parameter, sent only when defined, so routine drafts keep calling it with three arguments (`ses.test.ts` asserts that exact call), `sessionMessage` maps `invalid_name` and `draft_exists` before the generic 422 branch; in `app/routines/api.ts`: `routines.fromSession(sessionId, name?)` and an `invalid_name` message placed before its generic 422 branch. Test `a_member_starts_a_free_session` (SES-019, consumer): fetch stub returning the contract draft (`routine_id: null`, `free: true`, name «Entreno 11 dic», no exercise, version 1) asserts the POST to `/api/sessions/draft` with `{}` and that the returned draft keeps those fields.
 
 ## Phase hero
