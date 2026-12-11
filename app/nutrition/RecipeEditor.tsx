@@ -7,6 +7,7 @@ import {eligibleFood,recipePreview,recipeProblems,type DraftIngredient} from './
 import type {Food,RecipeUnit} from './types';
 import './nutrition.css';
 
+export const OFF_RECIPE_NOTE='Los alimentos de Open Food Facts no se pueden usar en recetas; crea un alimento manual con sus valores';
 type Step='datos'|'ingredientes'|'revision';
 type Ingredient={food:Food;quantity:string;unit:RecipeUnit};
 const unitLabel=(value:string,amount?:number|null)=>value==='serving'?(amount===1?'ración':'raciones'):value;
@@ -14,12 +15,12 @@ const unitLabel=(value:string,amount?:number|null)=>value==='serving'?(amount===
 export function RecipeEditor({recipeId}:{recipeId?:string}){
  const router=useRouter();
  const[name,setName]=useState(''),[servings,setServings]=useState('2'),[ingredients,setIngredients]=useState<Ingredient[]>([]);
- const[foods,setFoods]=useState<Food[]>([]),[query,setQuery]=useState(''),[step,setStep]=useState<Step>('datos');
+ const[foods,setFoods]=useState<Food[]>([]),[hasOff,setHasOff]=useState(false),[query,setQuery]=useState(''),[step,setStep]=useState<Step>('datos');
  const[loading,setLoading]=useState(true),[loadingError,setLoadingError]=useState<unknown>(null),[error,setError]=useState(''),[fields,setFields]=useState<string[]>([]),[saving,setSaving]=useState(false),[attempt,setAttempt]=useState(0);
  useEffect(()=>{let active=true;setLoading(true);setLoadingError(null);Promise.all([nutrition.foods(),recipeId?nutrition.recipe(recipeId):Promise.resolve(null)]).then(([foodList,recipe])=>{
   if(!active)return;
   const eligible=foodList.filter(eligibleFood);
-  setFoods(eligible);
+  setFoods(eligible);setHasOff(foodList.some(food=>food.source==='off'));
   if(recipe){
    setName(recipe.name);setServings(String(recipe.servings));
    setIngredients(recipe.ingredients.flatMap(item=>{const food=eligible.find(candidate=>candidate.id===item.food_id);return food?[{food,quantity:String(item.quantity),unit:item.unit}]:[];}));
@@ -76,6 +77,7 @@ export function RecipeEditor({recipeId}:{recipeId?:string}){
   </section>}
   {step==='ingredientes'&&<section className="nutrition-recipe-step-panel" aria-label="Ingredientes">
    <label>Buscar ingrediente<input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Buscar entre tus alimentos"/></label>
+   {hasOff&&<p className="nutrition-muted nutrition-recipe-off-note">{OFF_RECIPE_NOTE}</p>}
    {available.length===0?<p className="nutrition-muted">No hay más alimentos disponibles</p>:<ul className="nutrition-recipe-food-results">{available.map(food=><li key={food.id}><div><strong>{food.name}</strong><span className="nutrition-muted">{food.kcal} kcal / 100 {food.basis}</span></div><button disabled={ingredients.length>=30} onClick={()=>add(food)}>Añadir {food.name}</button></li>)}</ul>}
    {ingredients.length===0?<p>Añade al menos un ingrediente</p>:<ul className="nutrition-recipe-ingredients-list">{ingredients.map(item=><li key={item.food.id} className="nutrition-recipe-ingredient"><strong>{item.food.name}</strong><label>Cantidad de {item.food.name}<input type="number" step="any" value={item.quantity} aria-invalid={fields.includes('quantity')} onChange={event=>update(item.food.id,'quantity',event.target.value)}/></label><label>Unidad de {item.food.name}<select value={item.unit} aria-invalid={fields.includes('unit')} onChange={event=>update(item.food.id,'unit',event.target.value)}><option value={item.food.basis}>{item.food.basis}</option>{item.food.serving_size!==null&&<option value="serving">ración</option>}</select></label><button onClick={()=>remove(item.food.id)}>Quitar {item.food.name}</button></li>)}</ul>}
    {error&&<p role="alert">{error}</p>}
