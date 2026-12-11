@@ -1,7 +1,7 @@
 import type {Draft, DraftExercise, DraftSet} from './types';
 export type UnsavedSet = {name: string; index: number; set: DraftSet};
 export type LoggerState = {saved: Draft; local: Draft; conflict: boolean; unsaved: UnsavedSet[]};
-export function sameInput(a: Draft, b: Draft): boolean {return JSON.stringify(a.exercises) === JSON.stringify(b.exercises);}
+export function sameInput(a: Draft, b: Draft): boolean {return JSON.stringify(a.exercises) === JSON.stringify(b.exercises) && (!a.free || a.routine_name === b.routine_name);}
 export function changes(local: Draft, saved: Draft): UnsavedSet[] {
  return local.exercises.flatMap((e, i) => e.sets.flatMap((set, j) => {
   const previous = saved.exercises[i];
@@ -9,10 +9,11 @@ export function changes(local: Draft, saved: Draft): UnsavedSet[] {
    ? [{name: e.name || 'Ejercicio desconocido', index: j + 1, set: {...set}}] : [];
  }));
 }
-export type LoggerAction = {type: 'edit'; exercise: number; set: number; patch: Partial<DraftSet>} | {type: 'addSet'; exercise: number} | {type: 'moveExercise'; index: number; direction: -1 | 1} | {type: 'removeExercise'; index: number} | {type: 'addExercise'; exercise: DraftExercise} | {type: 'saved'; sent: Draft; draft: Draft} | {type: 'conflict'} | {type: 'load'; draft: Draft} | {type: 'discardList'};
+export type LoggerAction = {type: 'edit'; exercise: number; set: number; patch: Partial<DraftSet>} | {type: 'rename'; name: string} | {type: 'addSet'; exercise: number} | {type: 'moveExercise'; index: number; direction: -1 | 1} | {type: 'removeExercise'; index: number} | {type: 'addExercise'; exercise: DraftExercise} | {type: 'saved'; sent: Draft; draft: Draft} | {type: 'conflict'} | {type: 'load'; draft: Draft} | {type: 'discardList'};
 export function loggerReducer(state: LoggerState, action: LoggerAction): LoggerState {
  switch (action.type) {
   case 'edit': return state.conflict ? state : {...state, local: {...state.local, exercises: state.local.exercises.map((e, i) => i !== action.exercise ? e : {...e, sets: e.sets.map((s, j) => j !== action.set ? s : {...s, ...action.patch})})}};
+  case 'rename': return state.conflict || !state.local.free ? state : {...state, local: {...state.local, routine_name: action.name}};
   case 'addSet': return state.conflict ? state : {...state, local: {...state.local, exercises: state.local.exercises.map((e, i) => i !== action.exercise ? e : {...e, sets: [...e.sets, {...(e.sets.at(-1) || {weight_kg: null, reps: null}), completed: false}]})}};
   case 'moveExercise': {
    if (state.conflict) return state;

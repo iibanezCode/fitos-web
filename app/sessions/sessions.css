@@ -18,3 +18,10 @@
 .session-last-time { color: var(--text-secondary); font-size: .9rem; }
 .session-summary { padding: 20px; margin-block: 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); }
 @media (max-width: 600px) { .session-set { grid-template-columns: 1fr 1fr; } }
+.session-hero { padding: 20px; margin-block: 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); min-width: 0; }
+.session-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.session-free { background: var(--surface-card); }
+.session-hero .session-start { background: var(--action-primary); color: var(--on-action); }
+.session-header-name, .session-save-routine label { display: grid; gap: 6px; color: var(--text-secondary); }
+.session-save-routine input, .session-logger header input { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px; background: var(--surface-muted); color: var(--text-primary); }
+.session-repeated { color: var(--text-secondary); font-size: .9rem; }

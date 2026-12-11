@@ -7,6 +7,8 @@ import {useDraftSave} from './useDraftSave';
 import {UnsavedChanges} from './UnsavedChanges';
 import {ExercisePicker} from '../routines/ExercisePicker';
 import {formatWeight} from '../account/units';
+import {FinishSummary} from './FinishSummary';
+import {DiscardSession} from './DiscardSession';
 import './sessions.css';
 export function SessionLogger() {
  const [draft, setDraft] = useState<Draft | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState<unknown>(null), [attempt, setAttempt] = useState(0);
@@ -29,6 +31,9 @@ function DraftEditor({initial}: {initial: Draft}) {
  const keys = useRef(state.local.exercises.map((_, i) => i));
  const nextKey = useRef(keys.current.length);
  const addButton = useRef<HTMLButtonElement>(null);
+ const [nameText, setNameText] = useState(initial.routine_name || '');
+ const nameTrimmed = nameText.trim(), nameValid = nameTrimmed.length >= 1 && nameTrimmed.length <= 80;
+ const free = !!state.local.free, completedSets = state.local.exercises.reduce((n, e) => n + e.sets.filter(s => s.completed).length, 0);
  const pending = useRef(false);
  const ids = [...new Set(state.local.exercises.map(e => e.exercise_id))].join('\u0000');
  visibleIds.current = new Set(state.local.exercises.map(e => e.exercise_id));
@@ -62,7 +67,7 @@ function DraftEditor({initial}: {initial: Draft}) {
  async function latest() {
   if (pending.current) return;
   pending.current = true; setBusy(true); setActionError('');
-  try {const draft = await sessions.draft(); if (draft) {const resolved = await resolveDraftNames(draft); generation.current++; requested.current.clear(); setLastTime({}); keys.current = resolved.exercises.map(() => nextKey.current++); load(resolved);} else setEnded(true);}
+  try {const draft = await sessions.draft(); if (draft) {const resolved = await resolveDraftNames(draft); generation.current++; requested.current.clear(); setLastTime({}); keys.current = resolved.exercises.map(() => nextKey.current++); setNameText(resolved.routine_name || ''); load(resolved);} else setEnded(true);}
   catch (e) {setActionError(sessionMessage(e));}
   finally {pending.current = false; setBusy(false);}
  }
@@ -73,12 +78,12 @@ function DraftEditor({initial}: {initial: Draft}) {
   catch (e) {if (e instanceof SessionConflictError) dispatch({type: 'conflict'}); else setActionError(actionMessage(e));}
   finally {pending.current = false; setBusy(false);}
  }
- if (ended || finished) return <section className="sessions"><h1>{finished ? 'Sesión guardada' : 'Esta sesión ya no está en curso'}</h1>{finished && <div className="session-summary" aria-label="Resumen de la sesión"><p>Duración: {Math.floor(finished.summary.duration_s / 60)} min {finished.summary.duration_s % 60} s</p><p>Series completadas: {finished.summary.sets}</p><p>Volumen: {formatWeight(finished.summary.volume_kg, 'kg')}</p>{(finished.summary.new_records ?? []).length > 0 && <section aria-labelledby="session-records-title"><h2 id="session-records-title">Récords batidos</h2><ul>{(finished.summary.new_records ?? []).map(record => <li key={record.exercise_id}>{record.name}: {formatWeight(record.weight_kg, 'kg')} × {record.reps} {record.reps === 1 ? 'repetición' : 'repeticiones'}</li>)}</ul></section>}</div>}<Link href="/app/entreno">Volver a Entreno</Link><UnsavedChanges items={state.unsaved} onDiscard={() => dispatch({type: 'discardList'})}/></section>;
- return <section className="sessions session-logger"><header><Link href="/app/entreno">Volver a Entreno</Link><h1>Registrar sesión</h1><p>{state.local.routine_name || 'Sesión en curso'}</p></header>
+ if (ended || finished) return <section className="sessions"><h1>{finished ? 'Sesión guardada' : 'Esta sesión ya no está en curso'}</h1>{finished && <FinishSummary finished={finished} free={free} sessionName={state.local.routine_name || ''} draftId={state.saved.id}/>}<Link href="/app/entreno">Volver a Entreno</Link><UnsavedChanges items={state.unsaved} onDiscard={() => dispatch({type: 'discardList'})}/></section>;
+ return <section className="sessions session-logger"><header><Link href="/app/entreno">Volver a Entreno</Link><h1>Registrar sesión</h1>{free ? <><label>Nombre de la sesión<input value={nameText} disabled={state.conflict || busy} aria-invalid={!nameValid} onChange={e => {setNameText(e.target.value); const t = e.target.value.trim(); if (t.length >= 1 && t.length <= 80) dispatch({type: 'rename', name: t});}}/></label>{!nameValid && <p role="alert">El nombre debe tener de 1 a 80 caracteres.</p>}</> : <p>{state.local.routine_name || 'Sesión en curso'}</p>}</header>
   {state.conflict ? <div role="alert" className="session-conflict"><h2>Esta sesión cambió en otro dispositivo</h2><p>Tus cambios no se han guardado. Carga la última versión para continuar.</p><button disabled={busy} onClick={() => void latest()}>Cargar la última versión</button></div> :
    error ? <div role="alert"><p>No se ha guardado todavía</p><p>{sessionMessage(error)}</p><button onClick={retry}>Volver a guardar</button></div> : <p role="status">{dirty || saving ? 'Guardando tus cambios…' : 'Guardado'}</p>}
   {actionError && <p role="alert">{actionError}</p>}
-  {state.local.exercises.map((exercise, i) => <fieldset className="session-card" key={keys.current[i]} disabled={state.conflict || busy}><legend>{exercise.name}</legend>{exercise.notes && <p>{exercise.notes}</p>}
+  {state.local.exercises.map((exercise, i) => <fieldset className="session-card" key={keys.current[i]} disabled={state.conflict || busy}><legend>{exercise.name}{state.local.exercises.filter(other => other.exercise_id === exercise.exercise_id).length > 1 && <span className="session-repeated"> Repetido</span>}</legend>{exercise.notes && <p>{exercise.notes}</p>}
    <div className="session-exercise-actions"><button type="button" aria-label={'Subir ejercicio ' + exercise.name} disabled={i === 0} onClick={() => { [keys.current[i - 1], keys.current[i]] = [keys.current[i], keys.current[i - 1]]; dispatch({type: 'moveExercise', index: i, direction: -1});}}>Subir</button><button type="button" aria-label={'Bajar ejercicio ' + exercise.name} disabled={i === state.local.exercises.length - 1} onClick={() => { [keys.current[i], keys.current[i + 1]] = [keys.current[i + 1], keys.current[i]]; dispatch({type: 'moveExercise', index: i, direction: 1});}}>Bajar</button><button type="button" aria-label={'Quitar ejercicio ' + exercise.name} onClick={() => {keys.current.splice(i, 1); if (!state.local.exercises.some((e, n) => n !== i && e.exercise_id === exercise.exercise_id)) {requested.current.delete(exercise.exercise_id); requests.current.set(exercise.exercise_id, (requests.current.get(exercise.exercise_id) || 0) + 1); setLastTime(old => {const next = {...old}; delete next[exercise.exercise_id]; return next;});} dispatch({type: 'removeExercise', index: i});}}>Quitar</button></div>
    <div className="session-last-time">{lastTime[exercise.exercise_id]?.error ? <p>Última vez no disponible. <button type="button" onClick={() => retryLastTime(exercise.exercise_id)}>Reintentar última vez</button></p> : lastTime[exercise.exercise_id] && 'value' in lastTime[exercise.exercise_id] ? lastTime[exercise.exercise_id].value ? <p>Última vez: {new Intl.DateTimeFormat('es-ES', {dateStyle: 'medium'}).format(new Date(lastTime[exercise.exercise_id].value!.performed_at))} · {lastTime[exercise.exercise_id].value!.sets.map(s => `${formatWeight(s.weight_kg ?? 0, 'kg')} × ${s.reps}`).join(', ')}</p> : <p>Aún no hay una sesión anterior.</p> : <p role="status">Cargando última vez…</p>}</div>
    {exercise.sets.map((set, j) => <div className="session-set" key={j} role="group" aria-label={'Serie ' + (j + 1) + ' de ' + exercise.name}><span>Serie {j + 1}</span>
@@ -88,10 +93,11 @@ function DraftEditor({initial}: {initial: Draft}) {
    </div>)}
    <button type="button" onClick={() => dispatch({type: 'addSet', exercise: i})}>Añadir serie</button>
   </fieldset>)}
+  {free && !state.local.exercises.length && <div className="session-card"><h2>Añade tu primer ejercicio</h2><p>Elige un ejercicio del catálogo o crea uno propio. Terminar se activa cuando completes una serie.</p></div>}
   <button type="button" ref={addButton} disabled={state.conflict || busy} onClick={() => setPicker(true)}>Añadir ejercicio</button>
   {picker && <ExercisePicker onClose={() => {setPicker(false); addButton.current?.focus();}} onSelect={exercise => {keys.current.push(nextKey.current++); dispatch({type: 'addExercise', exercise: {exercise_id: exercise.id, name: exercise.name, sets: [{weight_kg: null, reps: null, completed: false}]}}); setPicker(false); addButton.current?.focus();}}/>}
   <UnsavedChanges items={state.unsaved} onDiscard={() => dispatch({type: 'discardList'})}/>
-  <footer className="session-finish"><button disabled={state.conflict || saving || dirty || !!error || busy} onClick={() => void finish()}>Terminar sesión</button>
+  <footer className="session-finish"><button disabled={state.conflict || saving || dirty || !!error || busy || (free && !state.local.exercises.length)} onClick={() => void finish()}>Terminar sesión</button>{free && <DiscardSession completedSets={completedSets} disabled={saving || busy}/>}
    {state.conflict ? <p>Carga la última versión para poder terminar.</p> : error ? <p>Vuelve a guardar para poder terminar.</p> : (dirty || saving) && <p>Guardando tus cambios…</p>}
   </footer>
  </section>;
