@@ -1,0 +1,344 @@
+regression:
+- SYS-003
+phases:
+- id: client
+  goal: Sync the session-api and routines-api copies and extend the web clients and
+    types for free drafts, rename and saving a session as a routine.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/session-api.md
+  - contracts/routines-api.md
+  - contracts/history-api.md
+  - contracts.lock
+  - app/sessions/types.ts
+  - app/sessions/api.ts
+  - app/routines/api.ts
+  - tests/ses.test.tsx
+  tests:
+  - tests/ses.test.tsx
+  - tests/session-api.test.ts
+  - tests/routines-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: a_member_starts_a_free_session
+- id: hero
+  goal: Entreno hero with Empezar plus Entreno libre, the continue-only hero with
+    a draft, the empty state, and the existing-draft sheet.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/sessions/StartFree.tsx
+  - app/sessions/EntrenoHero.tsx
+  - app/sessions/DraftBanner.tsx
+  - app/sessions/DraftSheet.tsx
+  - app/sessions/sessions.css
+  - app/app/entreno/page.tsx
+  - tests/nav.test.tsx
+  - tests/ses.test.tsx
+  tests:
+  - tests/nav.test.tsx
+  - tests/ses.test.tsx
+  - tests/draft-start.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_starts_a_free_session
+- id: logger
+  goal: Free session logger - editable name, empty state, repeated flag, resume after
+    reload and confirmed discard.
+  review_depends_on:
+  - client
+  - hero
+  changes_data: false
+  paths:
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/logger-state.ts
+  - app/sessions/useDraftSave.ts
+  - app/sessions/DiscardSession.tsx
+  - app/sessions/sessions.css
+  - tests/ses.test.tsx
+  tests:
+  - tests/ses.test.tsx
+  - tests/session-logger.test.tsx
+  - tests/session-conflict.test.tsx
+  - tests/ses.test.ts
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_empty_logger_invites_to_add_the_first_exercise
+- id: summary
+  goal: Finish summary of a free session with Guardar como rutina.
+  review_depends_on:
+  - client
+  - logger
+  changes_data: false
+  paths:
+  - app/sessions/FinishSummary.tsx
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/sessions.css
+  - tests/rtn.test.tsx
+  tests:
+  - tests/rtn.test.tsx
+  - tests/ses.test.ts
+  - tests/trp.test.tsx
+  - tests/session-logger.test.tsx
+  - tests/session-conflict.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_finish_summary_offers_guardar_como_rutina
+verification_parts:
+- case: NAV-021
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_starts_a_free_session
+- case: NAV-022
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: with_a_draft_the_hero_offers_only_to_continue
+- case: NAV-023
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_empty_state_offers_a_free_session
+- case: SES-019
+  mode: automated
+  description: Consumer side of the shared session-api contract point (producer test
+    lives in fitos-backend, T05).
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: a_member_starts_a_free_session
+- case: SES-035
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_empty_logger_invites_to_add_the_first_exercise
+- case: SES-036
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_member_renames_the_free_session_from_the_logger
+- case: SES-037
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_same_exercise_twice_is_flagged
+- case: SES-038
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: a_free_draft_resumes_after_reloading
+- case: SES-039
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_web_asks_what_to_do_with_an_existing_draft
+- case: SES-040
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: discarding_a_free_session_asks_for_confirmation
+- case: SES-041
+  mode: automated
+  description: Supplementary automated evidence of a manual case (the three widths
+    in light and dark stay open for delivery). The test checks that the logger route
+    sits in the focused flow that hides the bottom bar, and that the new styles use
+    only semantic tokens, no hex colors and no fixed widths that would clip at 390
+    px.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_free_session_screens_follow_the_shell_patterns
+- case: RTN-020
+  mode: automated
+  description: Consumer side of the shared routines-api contract point (producer test
+    lives in fitos-backend, T06).
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: a_free_session_is_saved_as_a_routine
+- case: RTN-025
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_finish_summary_offers_guardar_como_rutina
+schema: 1
+repo: fitos-web
+task: T11
+proposal: 04-03-exercises-free-session
+revision: 6ef03ce3d832fb5ec54d3f40488e6dde7c06b018
+base: 9c98f999cd646b7af311f1c758c017911cdf62f1
+agreement: ea78b7f22020ac2d4a83ac3e7dba265bebe8baae5c3f4873c1165a8ed8703708
+task_definition:
+  id: T11
+  repo: fitos-web
+  title: Free session in Entreno and the logger, and Guardar como rutina in the finish
+    summary
+  depends_on:
+  - T10
+  cases:
+  - NAV-021
+  - NAV-022
+  - NAV-023
+  - SES-019
+  - SES-035
+  - SES-036
+  - SES-037
+  - SES-038
+  - SES-039
+  - SES-040
+  - SES-041
+  - RTN-020
+  - RTN-025
+review:
+  reason: Link the decision adapt to the blocking finding of EXC-008
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: EXC-008 example data corrected
+    source: declared
+  - task: T03
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T04
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T05
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T06
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  decisions:
+  - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
+    decision: adapt
+state: planned
+dependencies:
+  T10:
+    repo: fitos-web
+    commit: 623e24e06a9e0af3670f2635b46ad348d540d90a
+    tested: bdfb28ef699080b0f1952d7a494e8e5a6083b070
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md of T11 (phases client, hero, logger, summary; verification_parts;
+    regression SYS-003)
+  - request.json (pinned revisions, frozen contract hashes, verify_phases, decisions)
+  - case texts NAV-021/022/023, SES-019, SES-035..041, RTN-020, RTN-025 in fitos-docs
+    6ef03ce spec-deltas
+  - contracts session-api and routines-api at 877ed14 (draft shape, POST/PUT /sessions/draft,
+    name rules, POST /sessions/{id}/routine) and web contracts.lock at 9c98f99
+  - 'pinned web code: app/sessions/{api,types,SessionLogger,logger-state,useDraftSave,DraftBanner,DraftSheet,StartRoutine,sessions.css},
+    app/routines/{api,RoutineList,RoutineEditor}, app/app/entreno/page.tsx, sesiones/nueva/page.tsx,
+    shell/FocusedFlow'
+  - 'existing tests: draft-start, ses.test.ts, session-logger, session-conflict, nav.test.tsx,
+    exc.test.tsx, vitest.config.ts'
+  - concepts concept-04/05/06 copy in docs/design/concepts/04-03
+  - DSDD reference data-model.md on verification_parts (mode automated for manual
+    cases)
+  - fitos-backend tests/test_ses.py test_finishing_returns_the_summary
+  evidence:
+  - 'Coverage: all 13 task cases have a verification_part with one explicit automated
+    link; test names equal the snake-case case titles for NAV-021/022/023, SES-019,
+    SES-035..040, RTN-020/025 (checked against delta titles). SES-041 is manual in
+    the case; the plan links a supplementary automated test with a different name
+    and mode automated, which data-model.md requires (manual validation stays for
+    delivery).'
+  - 'Test files: tests/ses.test.tsx and tests/rtn.test.tsx do not exist at the pin
+    (only ses.test.ts and rtn.test.ts, same pattern already coexists as nav.test.ts/nav.test.tsx);
+    vitest include tests/**/*.test.{ts,tsx} picks them up and the junit classname
+    differs. nav.test.tsx exists.'
+  - 'Contracts: web contracts.lock has session-api e9a8205, routines-api 9835081,
+    history-api b8d757e, stale versus the frozen 877ed14; the plan lists contracts/*.md
+    and contracts.lock in phase client and handles history-api conditionally. Plan
+    shapes match the frozen contract: POST /sessions/draft with {} or {name}, PUT
+    name only for free drafts (name_not_editable otherwise, so routine drafts must
+    not send name, which the plan does), invalid_name 1..80, draft_exists 409 with
+    draft, POST /sessions/{id}/routine with optional {name}, 255 limit.'
+  - 'Code fit: sessions.save has a fixed three-argument call asserted by ses.test.ts,
+    so an optional fourth argument sent only when defined is consistent; sameInput
+    compares only exercises today and the plan adds name for free drafts; the logger
+    renders the summary inline and has no discard or empty state, matching plan; Repetido
+    flag exists in RoutineEditor; logger route already wraps FocusedFlow; DraftBanner
+    is imported by draft-start.test.tsx so keeping it exported is needed and planned;
+    no test imports the Entreno page, so replacing DraftBanner with EntrenoHero there
+    does not break existing tests.'
+  - 'Finish id: backend test_finishing_returns_the_summary asserts answer[''session''][''id'']
+    == draft[''id''], supporting the plan claim; plan also falls back to the declared
+    draft.id, so no undeclared field dependency remains.'
+  - 'Concept copy: concept-05 contains «¿Descartar esta sesión?», Se perderá el borrador,
+    Seguir registrando, Confirmar descarte; concept-04/06 contain Confirmar descarte
+    y empezar and Ver rutina; the plan copy matches. exc.test.tsx only checks concept
+    HTML, not app code.'
+  - 'Persisted data: grep of app/sessions and app/routines at the pin shows no localStorage,
+    sessionStorage or cookie use beyond the csrf cookie read; the draft lives in the
+    backend. All four phases declare changes_data false; no data_changes found. Limit:
+    static inspection of the two directories only.'
+  - 'Non-blocking notes for the implementer: (1) routineMessage maps any 404 to «Rutina
+    no encontrada», which would be misleading for a 404 of POST /sessions/{id}/routine,
+    so fromSession should map its own 404 message; (2) the existing nav.test.tsx mock
+    returns a fresh push vi.fn() per useRouter call, so the new NAV tests must switch
+    it to a shared hoisted push without changing the existing test; (3) sessions.css
+    already has max-width 900px and width min(90vw,480px), so the SES-041 supplementary
+    test should scan only the new rules or allow non-clipping max-width/min() forms;
+    (4) during the hero''s loading phase it should not flash Entreno libre before
+    the draft is known (NAV-022).'
+  conclusion: 'The plan covers the assigned scope: every case has a correctly named
+    automated test link, phases and paths are consistent with the pinned tree and
+    dependencies, the contract consumption matches the frozen revision, existing tests
+    at risk are listed per phase, and no undeclared persisted-data change exists.
+    Approved with the four non-blocking implementation notes above.'
+phase_reviews:
+  client:
+    fingerprint: e32ab7fb41231ddef283ac46017565a3cab2532600966cd983905396a3d746a3
+    review: *id001
+  hero:
+    fingerprint: 9cd5ae4ee59b86de81fd0376dc838c4e216a62d2743711c6c212e66f09a331e2
+    review: *id001
+  logger:
+    fingerprint: b470cddd4646e499bf9fe0f1b3aa4af78c1d93b9aa5c5b0daa7cf538ae494354
+    review: *id001
+  summary:
+    fingerprint: 90510034c230e2a57e4cf87d9294cb630256820a6b4e4a3008dca122a7a8bb32
+    review: *id001
+markdown_sha256: b06848e99c22db6512b4d0b9ae0a5ec68ea0551d1d95f43421477ef893b10fb6
+completed_phases: []
