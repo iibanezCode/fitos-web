@@ -1,0 +1,316 @@
+schema: 1
+phases:
+- id: support
+  goal: Scan helpers (check digit, support detection with the reason it is missing)
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/scan.ts
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_check_digit_is_validated_for_ean_13_ean_8_and_upc_a
+- id: sheet
+  goal: Scan sheet with the on-device camera loop, the 20 second notice and the guaranteed
+    stop
+  review_depends_on:
+  - support
+  changes_data: false
+  paths:
+  - app/nutrition/ScanSheet.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_read_with_a_wrong_check_digit_is_ignored
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unreadable_code_is_explained_without_blocking
+- id: flow
+  goal: Escanear código button, fallbacks and one-line reasons, detail opened after
+    a read
+  review_depends_on:
+  - support
+  - sheet
+  changes_data: false
+  paths:
+  - app/nutrition/OffSearch.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  - tests/nut-foods.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_camera_reads_a_code_after_an_explicit_tap
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: only_the_digits_of_the_code_are_sent
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_camera_always_stops
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_denied_camera_falls_back_to_typing
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unsupported_browser_or_page_falls_back_to_typing
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: desktop_offers_only_the_typed_code
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: over_plain_http_the_page_explains_that_the_camera_is_not_available
+verification_parts:
+- case: OFF-040
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_camera_reads_a_code_after_an_explicit_tap
+- case: OFF-041
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: only_the_digits_of_the_code_are_sent
+- case: OFF-042
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_read_with_a_wrong_check_digit_is_ignored
+- case: OFF-043
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_camera_always_stops
+- case: OFF-044
+  mode: automated
+  description: Automated half of the manual point (plain HTTP explains and typing
+    works); the real phone read stays manual for deliver
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: over_plain_http_the_page_explains_that_the_camera_is_not_available
+- case: OFF-046
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_denied_camera_falls_back_to_typing
+- case: OFF-047
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unsupported_browser_or_page_falls_back_to_typing
+- case: OFF-048
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: desktop_offers_only_the_typed_code
+- case: OFF-049
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unreadable_code_is_explained_without_blocking
+repo: fitos-web
+task: T06
+proposal: 10de-open-food-facts
+revision: 5701ae96337c6111fb7ff60770868fd07790a5bd
+base: 96511514258ce911fbb7d45e0a13935585487119
+agreement: 994705d564def1e30990d4180ebe6cb29affc1efe06fa18cf8b20fdc250f57a1
+task_definition:
+  id: T06
+  repo: fitos-web
+  title: Barcode scanning with BarcodeDetector and its fallbacks
+  priority: 4
+  depends_on:
+  - T05
+  cases:
+  - OFF-040
+  - OFF-041
+  - OFF-042
+  - OFF-043
+  - OFF-046
+  - OFF-047
+  - OFF-048
+  - OFF-049
+  - OFF-044
+review: {}
+state: implemented
+dependencies:
+  T05:
+    repo: fitos-web
+    commit: ace121ee489c9a14b7e86643104d364ec31e4fbf
+    tested: b06c3794f2fe3160cd3869792e8c1ba5350ced79
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md inmutables (fases support, sheet, flow; verification_parts;
+    review_depends_on; test_links)
+  - casos OFF-040, 041, 042, 043, 044, 046, 047, 048, 049 y requisitos OFF-R10, OFF-R11
+    (show.py)
+  - 'propose.yaml de 10de-open-food-facts: nombres de test y modos (automated/manual)
+    por caso'
+  - 'decisions.md: D07, D14, D16, D18'
+  - 'contrato food-search-api (GET /nutrition/off/products/{code}: 8, 12, 13 o 14
+    dígitos, 422/404/503)'
+  - 'fitos-web en 96511514 (base): OffSearch.tsx, AddFood.tsx, off.ts (cleanCode,
+    validCode, off.product) y lista de tests de tests/off.test.tsx'
+  evidence:
+  - 'Cobertura: los 9 casos asignados tienen un verification_part automatizado con
+    el nombre exacto de propose.yaml (D18). OFF-040 conserva su parte manual web-manual
+    para deliver; OFF-044 es solo manual en propose y el plan aporta una mitad automatizada
+    con un test extra local declarado (over_plain_http_the_page_explains_that_the_camera_is_not_available),
+    que es lo que exige data-model 4.7.2 (toda parte necesita evidencia automatizada).'
+  - 'Nombres: los dos tests no presentes en propose.yaml (a_check_digit_is_validated_for_ean_13_ean_8_and_upc_a
+    y el de HTTP simple) están declarados como locales en plan.md y siguen la forma
+    título en snake case de D18; classname tests/off.test.tsx.'
+  - 'review_depends_on: support [] -> sheet [support] -> flow [support, sheet], acíclico.
+    Cada test enlazado puede pasar con su fase y dependencias: el de support solo
+    usa validGtin; los de sheet montan ScanSheet aislado con validGtin (support) y
+    cleanCode/validCode ya existentes en off.ts; los de flow pasan por AddFood/OffSearch
+    y necesitan scanSupport (support) y ScanSheet (sheet). OFF-043 se enlaza a flow
+    porque su camino de salir de la pantalla requiere desmontar AddFood.'
+  - 'Código base: OffSearch no tiene prop de apertura tras código; la decisión 8 añade
+    open al tipo Last y reutiliza onOpen de AddFood (existe en base), por lo que el
+    detalle de OFF-040 es alcanzable. El campo ''Código de barras'' existe para el
+    foco de OFF-046. cleanCode/validCode aceptan 8/12/13/14, y validGtin restringe
+    el escaneo a 8/12/13 (formatos ean_8, upc_a, ean_13), coherente con D07 y D14.
+    Comprobado a mano que 8410000001013 tiene dígito de control válido y 8410000001014
+    no (OFF-042).'
+  - 'Contrato: el escaneo solo envía GET /nutrition/off/products/{dígitos}; 404/503
+    reutilizan los estados de T03 (not_found, unavailable con retry); sin cambio de
+    contrato ni de backend. D16: fetch simulado, BarcodeDetector/getUserMedia/matchMedia
+    simulados, sin hardware ni servicio real. D14: cámara solo tras el toque, puntero
+    táctil, contexto seguro, parada en leer/cerrar/salir, aviso a los 20 s que mantiene
+    el campo escrito; los textos exactos de permiso y 20 s coinciden con los del caso.'
+  - 'Datos persistentes: las tres fases declaran changes_data false; el plan no usa
+    localStorage, canvas, Blob ni almacenamiento (OFF-041 lo aserta); no se detectaron
+    cambios de datos no declarados en los paths (app/nutrition/scan.ts, ScanSheet.tsx,
+    OffSearch.tsx, nutrition.css, tests). Limitación: se revisó el diseño del plan
+    y el código base, no una implementación.'
+  conclusion: El plan cubre OFF-040..049 y OFF-R10/R11 con los nombres de test del
+    propose, dependencias de revisión coherentes, tests enlazables a su fase y sin
+    datos persistentes no declarados; compatible con food-search-api y D07, D14, D16
+    y D18. Sin hallazgos bloqueantes.
+phase_reviews:
+  support:
+    fingerprint: ba64ae2c1fc72f97c808d6503000f53ab88c8bfcee3bf860d0d69bde511b7f3d
+    review: *id001
+  sheet:
+    fingerprint: 2d7e6f6a589d703681609e3de1afc5b35f759c0b5b2c1e7626700f84820699c8
+    review: *id001
+  flow:
+    fingerprint: 5b69cb12a26f08d480b6e9ce20a6adc0e0a15a1cc0be56745022a4df53cfe422
+    review: *id001
+markdown_sha256: 946d78c01631c4776ed9ca3f61e741e391941243020d15805c4ac1440073ec8f
+completed_phases:
+- support
+- sheet
+- flow
+plan_check:
+  tested: a08aabe009fec7d96ff4265172c76007ed9097fa
+  markdown_sha256: 946d78c01631c4776ed9ca3f61e741e391941243020d15805c4ac1440073ec8f
+  review:
+    examined:
+    - plan.md y plan.yaml revisados
+    - commit probado a08aabe (scan.ts, ScanSheet.tsx, OffSearch.tsx, nutrition.css,
+      tests/off.test.tsx)
+    - intentos de suite local
+    evidence:
+    - 'support: scan.ts define validGtin (8, 12, 13 dígitos, GS1) y scanSupport tolerante
+      a matchMedia, isSecureContext, BarcodeDetector, mediaDevices y enumerateDevices
+      ausentes; test a_check_digit_is_validated_for_ean_13_ean_8_and_upc_a'
+    - 'sheet: ScanSheet.tsx pide la cámara al montar, bucle de detect sobre el vídeo
+      cada 250 ms, ignora lecturas con dígito inválido, aviso a los 20 s con campo
+      escrito y Cerrar, stop() único en lectura, cierre, desmontaje y llegada tardía
+      de getUserMedia; tests a_read_with_a_wrong_check_digit_is_ignored y an_unreadable_code_is_explained_without_blocking'
+    - 'flow: OffSearch.tsx ofrece Escanear código solo con soporte ok, muestra una
+      línea con el motivo si no, enfoca el campo tras permiso denegado, abre el detalle
+      tras una lectura y reutiliza open en el reintento; tests the_camera_reads_a_code_after_an_explicit_tap,
+      only_the_digits_of_the_code_are_sent, the_camera_always_stops, a_denied_camera_falls_back_to_typing,
+      an_unsupported_browser_or_page_falls_back_to_typing, desktop_offers_only_the_typed_code
+      y over_plain_http_the_page_explains_that_the_camera_is_not_available'
+    - suite completa 341/341, tsc --noEmit y next build con salida 0 en el worktree
+    conclusion: 'Todas las fases del plan tienen su código y sus tests enlazados;
+      no falta trabajo de las fases revisadas. Límite: es una evaluación del agente
+      sobre el diff, sin hardware real (OFF-040 manual y OFF-044 quedan para deliver).'
+tested: a08aabe009fec7d96ff4265172c76007ed9097fa
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: c04352f31f5a4520
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: a08aabe009fec7d96ff4265172c76007ed9097fa
+    contracts:
+      contracts: {}
+      points:
+        OFF-040/task-part: eeb327d9abafea276c79e843a56927c8f879f7b6bae70668897504fa27278368
+        OFF-041/task-part: b4074368e202d4bd16588f9503f66da708282a53883956766f079aa014c59e1c
+        OFF-042/task-part: 61a2f2164a54dc239d98c4ac512af3113b570ebde68e17036ef7541a36591932
+        OFF-043/task-part: 2eb2dd143db48d5b87d173c2946b97d6cd897a79d01b2ac94fbc68e64fcace18
+        OFF-044/task-part: 9174f62701380f44befcb42391e994483a3a1a21cb45b9c77b1b2d3b825e0333
+        OFF-046/task-part: 336ce616e7662e18c34138f33fa7684f42cebcd91a12634bb61b39d1cf193ca0
+        OFF-047/task-part: 2f631d485716a857d767d254a4af6266dad50f08014a8227f30981b28fdf6b0a
+        OFF-048/task-part: 79941dfccfc6f966090190764fad5e156bcffa9f08b37c3fb4067e1f437e7227
+        OFF-049/task-part: e271725257675a4de9a43cd21fa907912908a115150268741e5a5875edaa0abd
+        TASK/phase-support: 8b7ceac792710657269f38cb8924e8d404f16e2937680c1cd479659ea295448f
+        TASK/phase-sheet: ca062367e74e4ad19b8782514008511345c12eff69f79ae33e641c682de48275
+        TASK/phase-flow: 72a4a75ac9b716571f8a366c3ef3becb66c0e5332fecb7b43e11cd8d8bce2686
+    environment: {}
+  reports:
+    junit-0.xml: 128b22c9f9e72296c0e4fee428d46539da50eaa45265af7f72d6c9498a87db8d
+  log: 12f18ede0b66e1219d140084cd72181afc82cbb7f131f5073189302b0dc86580
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T06-fitos-web/3ee55be71f54212814890489a31edbec3e3fa261a46a11cd46e7d3a089ccc2d4/c04352f31f5a4520
