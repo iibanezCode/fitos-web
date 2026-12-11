@@ -150,7 +150,7 @@ review:
     decision: adapt
   - finding: fitos-web-T10-F79b63127d4c24f2693af6846960424fe
     decision: adapt
-state: implementing
+state: implemented
 dependencies:
   T11:
     repo: fitos-web
@@ -183,4 +183,71 @@ phase_reviews:
     fingerprint: 69128ec1a153021ebe9f66d1a3af9cdd2ecb30651d95fe5f543ff9dbe1209605
     review: *id001
 markdown_sha256: 5e8662e405ffc92cbca18c7621451c9e5a154b1fe1e211bb0021950415d16ffd
-completed_phases: []
+completed_phases:
+- verify
+plan_check:
+  tested: 8e5cd490a21b1fd0311a3006bf1deb2aa28e2455
+  markdown_sha256: 5e8662e405ffc92cbca18c7621451c9e5a154b1fe1e211bb0021950415d16ffd
+  review:
+    examined:
+    - request changed_paths and suite attempt 01efc259e4b84ce3
+    - junit-0.xml of the attempt
+    - reviewed plan.md and plan.yaml (phase verify)
+    evidence:
+    - 'changed_paths contains only docs/plans/10de-open-food-facts/T12/plan.md and
+      plan.yaml: no code or contract change, as the plan states'
+    - 'junit-0.xml: 397 tests, 0 failures; each of the 11 linked test names appears
+      exactly once'
+    - 'local run before the attempt: vitest 397/397, npx tsc --noEmit exit 0, npx
+      next build exit 0'
+    conclusion: 'The phase verify is satisfied: nothing to implement, all linked existing
+      tests pass at the tested commit.'
+    data_changes: []
+tested: 8e5cd490a21b1fd0311a3006bf1deb2aa28e2455
+configuration_specs_sha: 1e6d270dda1204437fec51ad1a856e5417995ac7
+local_attempts:
+- attempt: 01efc259e4b84ce3
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 8e5cd490a21b1fd0311a3006bf1deb2aa28e2455
+    contracts:
+      contracts: {}
+      points:
+        OFF-040/task-part: 4e90702a1b817f3aab38227646fdb49b9403ecbb805da6d6a1da61bbb2929772
+        OFF-041/task-part: 8ff810b4b77be1ddb35de3ab6d0c104b14b38a2f6e6a400f2e03f404a74a0e86
+        OFF-042/task-part: ebf5aab99b99f971c1eda7049e83dea022c7d30783265146df2d6d5038d104d7
+        OFF-043/task-part: 1d701cd312afb30acdb388c6b3a52d996c2a134c3a8fd384c1f48e33853a9259
+        OFF-046/task-part: dfc9a133a3379d2478b8c90824fd661b403c4cd09c789d3bd2ca5632e9d67bd6
+        OFF-047/task-part: e4aeca77ec5911bd2e859d7513f99cbecaa3d75bda8686dbde521e454f580704
+        OFF-048/task-part: 510d627bb4742b1fa3e37058ee2c33f1d82ae7c84cfc147e2cacd5abf2af53b2
+        OFF-049/task-part: 018dd64bb98b75532ca11dfdd167b8712222a2a1e341cc24b15179f16109cdda
+        OFF-044/task-part: b2898ec60cd3d18c6bea05356b8b436490ec40e62e888b58525446a39b697b5d
+        OFF-051/task-part: 4bb38158f7f4bf95f2d915dc607b2083662da1d5d749c9b70c61c3073c0244a3
+        OFF-052/task-part: d8f4d18086b64d5e62f1d9efb3bcb22ec720c7a1ab588c9a81e3ec888a27c2e3
+        TASK/phase-verify: c9282133ef6079b32e00b43202bf0a9565b134a48c8a2ffaa0d09b5267aeb627
+    environment: {}
+  reports:
+    junit-0.xml: 888010c51cee00bd674b27dff296198c61b951dc8c186e9b0de3ecf25eddc7e5
+  log: 096614ee61181923abaed89168df04c2ffad7477d1cacdd648abb539a821b438
+  specs_sha: 1e6d270dda1204437fec51ad1a856e5417995ac7
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T12-fitos-web/f26a428c2f84ba53c28708e43f8616f8bdf6b4bd1fe9103fb341109b15967bcd/01efc259e4b84ce3
