@@ -1,0 +1,154 @@
+regression:
+- SYS-003
+phases:
+- id: gate-test
+  goal: Add the exercise concept design gate test.
+  review_depends_on:
+  - concepts
+  changes_data: false
+  paths:
+  - tests/exc.test.tsx
+  tests:
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_exercise_concepts_meet_the_design_gates
+- id: concepts
+  goal: Draw and register the three exercise concepts (creation sheet in the picker,
+    library, detail).
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/04-03/manifest.json
+  - docs/design/concepts/04-03/concept-01.html
+  - docs/design/concepts/04-03/concept-02.html
+  - docs/design/concepts/04-03/concept-03.html
+  tests:
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_exercise_concepts_meet_the_design_gates
+verification_parts:
+- case: NAV-025
+  mode: automated
+  description: Supplementary to the two manual points of NAV-025 (concept-exercises
+    and concept-free-session), which stay open for delivery. This task covers only
+    the exercise set (creation sheet, library, detail). The test checks the manifest
+    (390 and 1280, light and dark, four states, Spanish copy, token stylesheets, no
+    hex colors, pending acceptance) and that every surface of the set is drawn. Acceptance
+    by the product owner and the DESIGN.md generatedConcepts entry belong to fitos-docs;
+    the free-session set is task T10.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_exercise_concepts_meet_the_design_gates
+schema: 1
+repo: fitos-web
+task: T07
+proposal: 04-03-exercises-free-session
+revision: 6ef03ce3d832fb5ec54d3f40488e6dde7c06b018
+base: 9d7008088e34f76d744434eaa634ab55682b71ed
+agreement: 306f6c83ac832c857f090bec17ca8b803695fc10bf47b15bf86ba3b235f228bf
+task_definition:
+  id: T07
+  repo: fitos-web
+  title: 'Design concepts: creation sheet in the picker, exercise library and detail'
+  cases:
+  - NAV-025
+review:
+  reason: Link the decision adapt to the blocking finding of EXC-008
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: EXC-008 example data corrected
+    source: declared
+  - task: T03
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T04
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T05
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T06
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  decisions:
+  - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
+    decision: adapt
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phases gate-test and concepts, audit, decisions, verification_parts)
+  - 'propose.yaml task T07/T10 and NAV-025 verification parts (two manual points,
+    tests: [])'
+  - spec-deltas/delta_NAV.md NAV-R06, NAV-024, NAV-025
+  - decisions.md D02-D12, D15, D21, D22, D24
+  - contracts/exercises-api.md (exercise shape, enums, name rules, picker/library,
+    create/edit/delete/restore, detail, errors)
+  - 'fitos-web at 9d70080: tests/design-gates.test.ts (checkConcepts), tests/com.test.tsx,
+    docs/design/concepts/14 (manifest and concept-01), tests dir listing, vitest.config.ts,
+    package.json'
+  evidence:
+  - 'Scope: D21 splits the concepts into exercise set (T07) and free-session set (T10)
+    under docs/design/concepts/04-03/; plan keeps manifest at concept-01..03 and leaves
+    concept-04+ to T10, consistent with propose.yaml T10 depending on T09.'
+  - 'Gate rules: plan''s test checks the same rules as checkConcepts and com.test.tsx
+    (ids, screens, viewports [390,1280], themes, states empty/loading/error/saved,
+    copy es, deviations containing DESIGN.md, token and scale links, no hex/rgb, lang=es,
+    shell nav aria-labels, one data-state panel per state with distinct text, state
+    and theme controls with jsdom, role=dialog sheets, PENDIENTE acceptance). checkConcepts
+    is private in design-gates.test.ts, so a new file is justified and the old one
+    stays untouched.'
+  - 'Test identity: D15 requires web classname tests/exc.test.tsx and the .tsx extension;
+    the name the_exercise_concepts_meet_the_design_gates is a documented local decision
+    because the proposal gives no identity for the manual NAV-025 points; it matches
+    the snake-case precedent and the test_links in both phases and in verification_parts.'
+  - 'Contract coverage: muscle groups back..other and equipment barbell..other as
+    Spanish labels, 409 duplicate_name with existing (also archived) and Usar este
+    ejercicio (D04/D11), invalid_exercise codes required/too_long, network failure
+    with Reintentar keeping values (D11), rename warning (D07), delete vs archive
+    consequence (D08), archived not editable until Restaurar (D09), Detalle link in
+    new tab (D10), Sin registro never zero for last/best (D22, detail contract), 404
+    not found state. All consistent with the contract text; no field or route invented.'
+  - 'NAV-R06: library reached through a link in Rutinas, not a segment/tab/top-bar
+    item; plan draws it as a breadcrumb/link and routes are explicitly concept-only
+    (T09 fixes them), matching NAV-024.'
+  - NAV-025 is manual in the proposal; the plan declares its automated part as supplementary,
+    leaves both manual points and the DESIGN.md generatedConcepts entry to delivery/fitos-docs,
+    and marks concepts PENDIENTE (precedent 14 manifest wording). No claim of acceptance.
+  - 'Persisted data: only new files (4 under docs/design/concepts/04-03/ and tests/exc.test.tsx);
+    no route, stylesheet, storage, migration or server change; both phases changes_data
+    false. No other test in the pinned tests dir enumerates concept folders or generatedConcepts,
+    so adding 04-03 does not break the suite; SYS-003 regression runs in the full
+    suite (vitest include tests/**/*.test.{ts,tsx}).'
+  - 'Phase order: gate-test review_depends_on concepts, both list the same test link;
+    paths are disjoint and cover every created file.'
+  conclusion: 'The plan phases gate-test and concepts cover the reviewed scope of
+    T07 (NAV-025 exercise concept set) and are consistent with the proposal, decisions,
+    contract and pinned code. No blocking findings; minor implementation note (non-blocking):
+    the hex regex used by precedent also matches in-page anchors like href="#abc",
+    so avoid fragment links that look like hex colors.'
+  data_changes: []
+phase_reviews:
+  gate-test:
+    fingerprint: 9ba1ee6a5cdd1b89f3cd808f1902e8f3e95ea196a91661cc3bb75d11b18fe8ab
+    review: *id001
+  concepts:
+    fingerprint: 13eacb038126ea231e88eab897ce4326403b49ef2810e8c8c3edfaea936fc626
+    review: *id001
+markdown_sha256: a1ba4d9c5c676c8494b156593232f88c6c2a31db51134e92d7183e05747e6f12
+completed_phases: []
