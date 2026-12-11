@@ -471,6 +471,22 @@ test("the_web_asks_what_to_do_with_an_existing_draft", async () => {
   expect(screen.getByRole("button", { name: "Guardar cardio" })).toBeTruthy();
   expect(discard).toHaveBeenCalledTimes(1);
   expect(start).toHaveBeenCalledTimes(3);
+  cleanup();
+  const strength = { id: "s9", version: 3, started_at: "2026-12-11T09:00:00Z", routine_id: null, routine_name: "Entreno 11 dic", free: true, kind: "strength", exercises: [] } as never;
+  await openLogger(null);
+  start.mockRejectedValueOnce(new SessionConflictError("draft_exists", strength));
+  await pick();
+  fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+  expect(nav.push).toHaveBeenCalledWith("/app/entreno/sesiones/nueva");
+  expect(discard).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  start.mockRejectedValueOnce(new SessionConflictError("draft_exists", other));
+  await pick();
+  fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+  await advance(0);
+  expect(screen.getByText("En pausa: 10 min guardados")).toBeTruthy();
+  expect(discard).toHaveBeenCalledTimes(1);
+  expect(start).toHaveBeenCalledTimes(5);
 });
 
 test("the_cardio_screens_work_at_three_widths", async () => {
