@@ -172,7 +172,7 @@ task_definition:
   - OFF-014
   - OFF-038
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T03:
     repo: fitos-web
@@ -263,4 +263,88 @@ phase_reviews:
     fingerprint: f27aae88981c69e5c3d3fc56460ccfddd8e67dcabf55737aedb8d4e4e2be61d2
     review: *id001
 markdown_sha256: 31b65e2eb4d01657cbc7c565414d18f12e0f863ec3c3a305a4709350b6268884
-completed_phases: []
+completed_phases:
+- client
+- detail
+- copy
+- attribution
+plan_check:
+  tested: b06c3794f2fe3160cd3869792e8c1ba5350ced79
+  markdown_sha256: 31b65e2eb4d01657cbc7c565414d18f12e0f863ec3c3a305a4709350b6268884
+  review:
+    examined:
+    - reviewed plan.md and plan.yaml (phases client, detail, copy, attribution)
+    - tested commit b06c3794 changed paths vs phase paths
+    - tests/off.test.tsx new tests
+    - 'local suite attempt: vitest 325/325, tsc 0, next build 0'
+    evidence:
+    - 'client: off.ts saveCopy/OffError fields+id, api.ts updateFood and isFood with
+      optional brand/barcode, types.ts Food; test a_product_is_saved_as_a_local_copy'
+    - 'detail: OffProductDetail with values, attribution, incomplete and coherence
+      labels and actions, FoodDetail and FoodAttribution created, Ver mi copia wired
+      in AddFood; tests the_product_detail_shows_its_values_and_actions, an_incomplete_product_is_labeled_and_keeps_its_gaps,
+      values_that_do_not_add_up_are_flagged, a_looked_up_product_shows_the_member_s_copy'
+    - 'copy: OffCopyForm without local macro validation (server 422 marks fields),
+      saved panel, 409 routes to existing copy; tests a_product_with_missing_macros_is_saved_only_with_corrections,
+      a_copy_is_saved_with_corrected_values_and_stays_editable, a_saved_product_is_logged_with_a_computed_snapshot'
+    - 'attribution: FoodSearch Ver detalle, QuantityStep attribution only for source
+      off; test the_attribution_shows_on_open_food_facts_foods_only'
+    - changed paths are all within declared phase paths (plus plan files); nutrition-api
+      not vendored as planned; no edit UI created as planned
+    conclusion: 'The tested changes cover every reviewed phase and its linked tests.
+      Limits: the OFF-025 and OFF-029 web tests use mocked fetch and check request
+      shapes and client behaviour, not server persistence; the 409 and ''copy no longer
+      exists'' branches are implemented but have no dedicated test.'
+tested: b06c3794f2fe3160cd3869792e8c1ba5350ced79
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: 3b23da3ed29b430d
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: b06c3794f2fe3160cd3869792e8c1ba5350ced79
+    contracts:
+      contracts:
+        food-search-api:
+          path: food-search-api.md
+          revision: 4fa861d6146c2bf0a74ab11de914810007ccd8c4
+          sha256: e5b8257455788b3704e618acc75d0df34b5b41e0da615e5a2dc59e03cfae7e20
+      points:
+        OFF-034/task-part: bc4aaf3663edf63389fe9b6cc8e4fb1f5d61274fd77f701c1dc0cd2275ca52a4
+        OFF-022/task-part: be7e7586c2b1f35d71af2320c25d007302f73a95a0bddaf32335abba61727a08
+        OFF-023/task-part: 97e068212bd9cce6042c77aa30cc836a297ea4cbccb3bca17a6cab22ecd42e55
+        OFF-024/task-part: 989d21c375abaab733f8dbcbf43f39cc2074b8f0247c714a5a7458bd1f690295
+        OFF-025/task-part: ed5388ad461db91e27f04778c23665c4ca779cac426847c5631e0eacac820b03
+        OFF-026/task-part: 9d2f1bcdb24e89fdc585ebc56f68f20ba063f4d4a19907ec3fd57378e91e0fec
+        OFF-029/task-part: 7c2ef55af248c1a478a108849986283823b73fd306d90b13555d3f2a90de4b43
+        OFF-014/task-part: 42c93b81f7b02f17f44bdf1dc2e7156749bf09201389c9ad90194ace03a3f016
+        OFF-038/task-part: 3d4ebeb18834e6c9e01ed9dc6669404fe4b3b8f1c2ee8b7907d1f074673f69fb
+        TASK/phase-client: 33b137b855a052846fbb14aaee7008543409f7b7963bf5b2306da121e095412b
+        TASK/phase-detail: 6663dde7094d9f629e1e980d2dc210ed19201cc942f391895858baadeb4f7001
+        TASK/phase-copy: 65a83576d1984d123c36d72532b3b965c82ad699e1ccfc9d6eed65365edbfe7b
+        TASK/phase-attribution: 76ae4fa4f94ca585858422324838ecc80e6ff5fd412f63d620bca16b78149a83
+    environment: {}
+  reports:
+    junit-0.xml: c6416a1b0a0ce0f212c7cdef5f9c8bee259ff6c7ac93bd1c780f2b4dd422b5fe
+  log: eb81504b61fafc48e5d4ab1df676a36f5b47f74b0fef3080e730e0ad74c58743
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T05-fitos-web/ac22ec5e5ffe0179f93437a8bed4c9fc8671901d24a8b5c223b2df3d2d6fdbcb/3b23da3ed29b430d
