@@ -7,6 +7,9 @@ import type { MealAction } from '../assistant/types';
 import { todayIn } from './date';
 import { nutrition, nutritionMessage } from './api';
 import { FoodSearch } from './FoodSearch';
+import { OffSearch } from './OffSearch';
+import { OffProductDetail } from './OffProductDetail';
+import type { OffProduct } from './off';
 import { FoodForm } from './FoodForm';
 import { QuantityStep } from './QuantityStep';
 import { QuickEntry } from './QuickEntry';
@@ -20,6 +23,7 @@ export function AddFood({ selectedDate, initialMeal, actionId }: { selectedDate?
   const profile = useProfile(), zone = profile.profile?.timezone || 'Europe/Madrid', router = useRouter();
   const [meals, setMeals] = useState<MealLabel[]>([]), [error, setError] = useState(''), [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<'search' | 'manual' | 'quick' | 'quantity'>('search'), [food, setFood] = useState<Food | null>(null);
+  const [tab, setTab] = useState<'mine' | 'off'>('mine'), [offProduct, setOffProduct] = useState<OffProduct | null>(null);
   const [future, setFuture] = useState(false), [attempt, setAttempt] = useState(0);
   const [action, setAction] = useState<MealAction | null>(null), [queue, setQueue] = useState<QueueItem[]>([]), [index, setIndex] = useState(0);
   const [matches, setMatches] = useState<Match[]>([]), [confirmed, setConfirmed] = useState<number[]>([]), [savedIds, setSavedIds] = useState<string[]>([]);
@@ -64,6 +68,6 @@ export function AddFood({ selectedDate, initialMeal, actionId }: { selectedDate?
         {queue.length > 0 && index >= queue.length && savedIds.length > 0 && <button type="button" disabled={acceptPending} onClick={() => void accept(savedIds[savedIds.length - 1])}>Reintentar notificación</button>}
         {notice && <p role="status">{notice}</p>}
       </>}
-    </> : <><nav className="nutrition-modes" aria-label="Modo de registro"><button aria-current={mode === 'search' || mode === 'quantity' ? 'page' : undefined} onClick={() => setMode('search')}>Buscar alimento</button><button aria-current={mode === 'manual' ? 'page' : undefined} onClick={() => setMode('manual')}>Crear alimento manual</button><button aria-current={mode === 'quick' ? 'page' : undefined} onClick={() => setMode('quick')}>Entrada rápida</button></nav>{mode === 'search' ? <FoodSearch onChoose={choose} /> : mode === 'manual' ? <FoodForm onCreated={choose} /> : mode === 'quick' ? <QuickEntry date={date} meals={meals} initialMeal={meal} onSaved={saved} onFuture={() => setFuture(true)} /> : food && <QuantityStep food={food} meals={meals} initialMeal={meal} date={date} onSaved={saved} onFuture={() => setFuture(true)} onReload={() => { setMode('search'); setAttempt(n => n + 1); }} />}</>}
+    </> : <><nav className="nutrition-modes" aria-label="Modo de registro"><button aria-current={mode === 'search' || mode === 'quantity' ? 'page' : undefined} onClick={() => setMode('search')}>Buscar alimento</button><button aria-current={mode === 'manual' ? 'page' : undefined} onClick={() => setMode('manual')}>Crear alimento manual</button><button aria-current={mode === 'quick' ? 'page' : undefined} onClick={() => setMode('quick')}>Entrada rápida</button></nav>{mode === 'search' ? <><div role="tablist" aria-label="Origen del alimento" className="nutrition-tabs"><button type="button" role="tab" aria-selected={tab === 'mine'} onClick={() => { setTab('mine'); setOffProduct(null); }}>Mis alimentos</button><button type="button" role="tab" aria-selected={tab === 'off'} onClick={() => setTab('off')}>Open Food Facts</button></div><div role="tabpanel">{tab === 'mine' ? <FoodSearch onChoose={choose} /> : <><div hidden={offProduct !== null}><OffSearch onOpen={setOffProduct} onManual={() => setMode('manual')} /></div>{offProduct && <OffProductDetail product={offProduct} onBack={() => setOffProduct(null)} />}</>}</div></> : mode === 'manual' ? <FoodForm onCreated={choose} /> : mode === 'quick' ? <QuickEntry date={date} meals={meals} initialMeal={meal} onSaved={saved} onFuture={() => setFuture(true)} /> : food && <QuantityStep food={food} meals={meals} initialMeal={meal} date={date} onSaved={saved} onFuture={() => setFuture(true)} onReload={() => { setMode('search'); setAttempt(n => n + 1); }} />}</>}
   </section>;
 }

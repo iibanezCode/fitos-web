@@ -1,0 +1,47 @@
+'use client';
+import{useEffect,useRef,useState}from'react';import{off,OffError,cleanCode,validCode,servingText}from'./off';import type{OffProduct}from'./off';import{kcal,macro}from'./format';
+type Last={kind:'search';q:string;page:number}|{kind:'code';code:string};
+type Problem={kind:'unavailable';wait:number}|{kind:'error'}|{kind:'not_found';code:string};
+const names={kcal:'kcal',protein:'proteína',carbs:'carbohidratos',fat:'grasa'};
+function Row({product,onOpen}:{product:OffProduct;onOpen:(product:OffProduct)=>void}){
+ return <li><div><strong>{product.name}</strong>{product.brand&&<span>{product.brand}</span>}<span>{product.kcal===null?'Sin kcal':`${kcal(product.kcal)} kcal por 100 ${product.basis}`}</span>{product.serving_size!==null&&<span>Ración {servingText(product.serving_size)} {product.basis}</span>}<span>Open Food Facts</span>{!product.complete&&<span className="nutrition-off-flag">Datos incompletos: falta {product.missing.map(key=>names[key]).join(', ')}</span>}</div><div className="nutrition-food-actions"><button type="button" onClick={()=>onOpen(product)} aria-label={`Ver producto ${product.name}`}>Ver producto</button></div></li>;
+}
+export function OffSearch({onOpen,onManual}:{onOpen:(product:OffProduct)=>void;onManual:()=>void}){
+ const[q,setQ]=useState(''),[code,setCode]=useState(''),[items,setItems]=useState<OffProduct[]>([]),[page,setPage]=useState(0),[hasMore,setHasMore]=useState(false),[total,setTotal]=useState<number|null>(null);
+ const[loading,setLoading]=useState(false),[problem,setProblem]=useState<Problem|null>(null),[formError,setFormError]=useState(''),[shown,setShown]=useState<'none'|'search'|'code'>('none'),[last,setLast]=useState<Last|null>(null);
+ const token=useRef(0);
+ useEffect(()=>{if(problem?.kind!=='unavailable'||problem.wait<=0)return;const timer=setTimeout(()=>setProblem(old=>old&&old.kind==='unavailable'?{kind:'unavailable',wait:Math.max(0,old.wait-1)}:old),1000);return()=>clearTimeout(timer);},[problem]);
+ function fail(cause:unknown,request:Last){
+  if(cause instanceof OffError&&cause.status===404&&cause.code==='product_not_found'&&request.kind==='code')setProblem({kind:'not_found',code:request.code});
+  else if(cause instanceof OffError&&cause.status===503&&cause.code==='off_unavailable')setProblem({kind:'unavailable',wait:cause.retryAfter||1});
+  else setProblem({kind:'error'});
+ }
+ async function run(request:Last){
+  const mine=++token.current;setLast(request);setLoading(true);setProblem(null);setFormError('');
+  try{
+   if(request.kind==='search'){
+    const result=await off.search(request.q,request.page);if(mine!==token.current)return;
+    setShown('search');setItems(old=>request.page===1?result.items:[...old,...result.items]);setPage(result.page);setHasMore(result.has_more);setTotal(result.total);
+   }else{
+    const product=await off.product(request.code);if(mine!==token.current)return;
+    setShown('code');setItems([product]);setPage(1);setHasMore(false);setTotal(1);
+   }
+  }catch(cause){if(mine!==token.current)return;if(request.kind==='code'||request.page===1){setItems([]);setHasMore(false);setTotal(null);setShown(request.kind==='code'?'code':'search');}fail(cause,request);}
+  finally{if(mine===token.current)setLoading(false);}
+ }
+ function submitSearch(event:React.FormEvent){event.preventDefault();const text=q.trim();if(text.length<2||text.length>100){setFormError('Escribe entre 2 y 100 caracteres');return;}void run({kind:'search',q:text,page:1});}
+ function submitCode(event:React.FormEvent){event.preventDefault();const clean=cleanCode(code);if(!validCode(clean)){setFormError('Escribe 8, 12, 13 o 14 dígitos');return;}void run({kind:'code',code:clean});}
+ const waiting=problem?.kind==='unavailable'&&problem.wait>0;
+ return <div className="nutrition-off">
+  <form onSubmit={submitSearch} className="nutrition-off-form"><label>Buscar por nombre o marca<input type="search" value={q} onChange={event=>setQ(event.target.value)} placeholder="Avena, marca…"/></label><button type="submit" disabled={loading}>Buscar</button></form>
+  <form onSubmit={submitCode} className="nutrition-off-form"><label>Código de barras<input inputMode="numeric" value={code} onChange={event=>setCode(event.target.value)} placeholder="8410000001013"/></label><button type="submit" disabled={loading}>Buscar código</button></form>
+  {formError&&<p role="alert" className="nutrition-off-error">{formError}</p>}
+  {loading&&<p role="status">Buscando en Open Food Facts…</p>}
+  {problem?.kind==='unavailable'&&<div role="alert" className="nutrition-off-error"><p>Open Food Facts no está disponible ahora. Tus alimentos siguen funcionando.</p><button type="button" disabled={waiting||loading} onClick={()=>last&&void run(last)}>Reintentar</button>{waiting&&<p role="status">Puedes reintentar en {problem.wait} s</p>}</div>}
+  {problem?.kind==='error'&&<div role="alert" className="nutrition-off-error"><p>No se ha podido consultar Open Food Facts. Inténtalo de nuevo.</p><button type="button" disabled={loading} onClick={()=>last&&void run(last)}>Reintentar</button></div>}
+  {problem?.kind==='not_found'&&<div role="alert" className="nutrition-off-error"><p>No hemos encontrado ese código</p><p>Código {problem.code}</p><button type="button" onClick={onManual}>Crear alimento manual</button></div>}
+  {!loading&&!problem&&shown==='search'&&items.length===0&&total===0&&<div><p>Sin resultados</p><p>Revisa la ortografía, prueba con el código de barras o crea un alimento manual.</p></div>}
+  {items.length>0&&<ul className="nutrition-food-results">{items.map((product,index)=><Row key={`${product.code}-${index}`} product={product} onOpen={onOpen}/>)}</ul>}
+  {shown==='search'&&hasMore&&!loading&&<button type="button" onClick={()=>last&&void run({kind:'search',q:last.kind==='search'?last.q:'',page:page+1})}>Ver más</button>}
+ </div>;
+}
