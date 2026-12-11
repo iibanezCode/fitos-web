@@ -188,7 +188,7 @@ task_definition:
   - OFF-045
   - OFF-035
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -251,4 +251,90 @@ phase_reviews:
     fingerprint: 2294818a4184c305d5765f2d0684182b3ebd6f7c3d21fe9f5ad9875d554e8b72
     review: *id001
 markdown_sha256: 1687ee19f1717823d1ca2bd86be2f3c7ce2bc36d7e77719f434c221903d9ec2f
-completed_phases: []
+completed_phases:
+- client
+- tabs
+- search
+- code-and-states
+plan_check:
+  tested: cf339c5c4ddf91bc9c303fb66a3398663a3a77f1
+  markdown_sha256: 1687ee19f1717823d1ca2bd86be2f3c7ce2bc36d7e77719f434c221903d9ec2f
+  review:
+    examined:
+    - reviewed plan.md and plan.yaml
+    - 'tested commit cf339c5 changes: off.ts, OffSearch.tsx, OffProductDetail.tsx,
+      AddFood.tsx, nutrition.css, contracts.lock, contracts/food-search-api.md, tests/off.test.tsx'
+    - local suite attempt of the default web suite
+    evidence:
+    - 'client: contract vendored with lock revision 4fa861d6 and sha e5b82574; off.ts
+      validates product, page and lookup (cached) and reads the 503 envelope error.*;
+      test a_product_is_found_by_its_barcode'
+    - 'tabs: AddFood renders the Mis alimentos / Open Food Facts tablist with Mis
+      alimentos selected; test the_add_food_screen_offers_mis_alimentos_and_open_food_facts;
+      nut-foods and nut-entries suites still pass'
+    - 'search: explicit submit, 2..100 validation, loading, rows, Sin resultados and
+      Ver más append are covered by the OFF-033/015/019/018/035 tests'
+    - 'code-and-states: cleaning, 8/12/13/14 validation, not found with manual form,
+      unavailable with countdown and retry, and the minimal read-only detail are covered
+      by OFF-045/013/012/036/021 tests'
+    - all 12 JUnit names in tests/off.test.tsx match the plan test_links; full vitest
+      run 60 files 316 tests pass, tsc exit 0, next build exit 0
+    conclusion: Every reviewed phase is implemented and its linked test exists; no
+      phase work is missing. Save copy, attribution, scanning and nutrition-api vendoring
+      stay out of scope as planned.
+tested: cf339c5c4ddf91bc9c303fb66a3398663a3a77f1
+configuration_specs_sha: bb5e373ccc72a83d07dd41d35cc9b305cae173e8
+local_attempts:
+- attempt: f10f2028e6d5427a
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: cf339c5c4ddf91bc9c303fb66a3398663a3a77f1
+    contracts:
+      contracts:
+        food-search-api:
+          path: food-search-api.md
+          revision: 4fa861d6146c2bf0a74ab11de914810007ccd8c4
+          sha256: e5b8257455788b3704e618acc75d0df34b5b41e0da615e5a2dc59e03cfae7e20
+      points:
+        OFF-032/task-part: f7a6743a0fbe8f1726647196d95938c211eb21fdea6cd92dfeea065b843b2031
+        OFF-033/task-part: 19176a0e185d9612c982c56d33dd634e38731fe18368097b74e9bb73baa557d8
+        OFF-015/task-part: 315ba8da4a30f6874612a009504b423c7a04f911126b31e06d4fe5dc802db789
+        OFF-019/task-part: 0d821a6feb5c01371b1f9efc85aecb17c13632f1afbc4862f4c4f3052e159304
+        OFF-021/task-part: 71820f63c05b324acadd61ab02ebffb7bf86429428ea328a80f80e6f2701af0b
+        OFF-018/task-part: 2a375ba96f01da798529021211181741545ea02dc6944812d4bbfe5e0786a6a6
+        OFF-010/task-part: e4b8f212b71e60ba8619a6b6e345656cf317cd8d8b26058fae43431dd7e584cf
+        OFF-013/task-part: 26caf2e762674e4407f94a2a39dca85d3bf80204f7e1cc28a7c45b005820b2c0
+        OFF-012/task-part: cb431218b3560ee80d0896e872ffb1eecdea10c0cbacab68d071927ee0e7217c
+        OFF-036/task-part: 97e6054f1fc22fe31f85fb32d7b9979b38f45cd50b087f4413ba8157342bdedf
+        OFF-045/task-part: 9d99caf63ba5f13e80d72bb03d2eea8455a15933b76df97e57a97d53b388e6ef
+        OFF-035/task-part: 90568cf21be4f0d3c063207e39c99caded9813ca64f3fed74dc3850b03e0c0a7
+        TASK/phase-client: a05196235e7f6b6bf76af7f45901bddd39bfa1e21be664ace132b590c3804f01
+        TASK/phase-tabs: b72277d46f16b2e5cc197daa689498b4b46ddc90272a65de4b8d2016deb27907
+        TASK/phase-search: a1d221cea96832f45d41c5308ace388218f387e46fd7ea950c19c320da73146d
+        TASK/phase-code-and-states: 6221e6da33692a2dd81309cac177b8c0418b7ef4e7caa29f0b1de5db076b1f6b
+    environment: {}
+  reports:
+    junit-0.xml: ce46dc6a80385e247bafdb0c28a55880c242506d4891467f51f073a73b5a699d
+  log: 2b51d18a0224c3d4518c0c9ee215838775cee10c7e784487b2c74e7ca00bf5ef
+  specs_sha: bb5e373ccc72a83d07dd41d35cc9b305cae173e8
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T03-fitos-web/3f7dfdc18b039700c7ced7960c869723bf1e1e9ccb610816df7ccb735f831d4d/f10f2028e6d5427a
