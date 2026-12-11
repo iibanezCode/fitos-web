@@ -1,0 +1,388 @@
+regression:
+- SYS-003
+phases:
+- id: history-cardio-model
+  goal: History types, the cardio formatters and the synced history-api contract point.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/history/types.ts
+  - app/history/format.ts
+  - tests/his.test.tsx
+  - tests/routines-api.test.ts
+  - tests/progress-api.test.ts
+  tests:
+  - tests/his.test.tsx
+  - tests/routines-api.test.ts
+  - tests/progress-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: history_lists_cardio_and_strength_sessions_together
+- id: history-cardio-ui
+  goal: The cardio row in History, the cardio detail with its entries and the confirmed
+    delete, with their styles.
+  review_depends_on:
+  - history-cardio-model
+  changes_data: false
+  paths:
+  - app/history/SessionHistory.tsx
+  - app/history/SessionDetail.tsx
+  - app/history/ConfirmDelete.tsx
+  - app/history/history.css
+  - tests/his.test.tsx
+  tests:
+  - tests/his.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: the_cardio_row_shows_duration_distance_and_pace
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: a_cardio_row_without_distance_shows_only_the_duration
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: the_detail_of_a_cardio_session_shows_its_entries
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: deleting_a_cardio_session_asks_for_confirmation
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: the_cardio_history_screens_work_at_three_widths
+- id: today-cardio
+  goal: Today's sessions with kind and distance in the progress client and the cardio
+    line in the Hoy timeline.
+  review_depends_on:
+  - history-cardio-model
+  changes_data: false
+  paths:
+  - app/progress/types.ts
+  - app/progress/api.ts
+  - app/hoy/Hoy.tsx
+  - app/hoy/hoy.css
+  - tests/nav.test.tsx
+  - tests/progress-api.test.ts
+  tests:
+  - tests/nav.test.tsx
+  - tests/progress-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: hoy_lists_a_cardio_session
+- id: cardio-progress-block
+  goal: The progress-api cardio client, its formatters and the Cardio block of Progreso
+    Entreno with bars, summary, table, empty state and retry, with its styles; the
+    progress-api contract point.
+  review_depends_on:
+  - today-cardio
+  changes_data: false
+  paths:
+  - app/progress/types.ts
+  - app/progress/api.ts
+  - app/progress/cardio-format.ts
+  - app/progress/CardioProgress.tsx
+  - app/app/progreso/page.tsx
+  - app/progress/training.css
+  - tests/trp.test.tsx
+  - tests/progress-api.test.ts
+  tests:
+  - tests/trp.test.tsx
+  - tests/progress-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_figures_cover_twelve_weeks
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_draws_bars_with_a_summary_and_a_table
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_explains_itself_without_cardio
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_works_at_three_widths
+- id: strength-figures-with-cardio
+  goal: Tests-only phase proving the existing strength figures (volume chart, selector,
+    week summary) neither switch nor change with cardio sessions.
+  review_depends_on:
+  - cardio-progress-block
+  changes_data: false
+  paths:
+  - tests/trp.test.tsx
+  tests:
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: progreso_does_not_switch_the_volume_for_a_mostly_cardio_range
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_week_summary_counts_cardio_sessions
+verification_parts:
+- case: HIS-013
+  mode: automated
+  description: Web side of the history-api contract point. The client lists a page
+    with a cardio item (kind cardio, duration 1800, sets null, volume null, distance
+    5.00, pace 360) and a strength item (distance and pace null) and exposes both
+    unchanged; the test pins the synced history-api revision and sha256 from contracts.lock.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: history_lists_cardio_and_strength_sessions_together
+- case: HIS-018
+  mode: automated
+  description: The cardio row shows the name, Cardio, 32 min, 5,00 km and 6:24 min/km
+    and no sets or volume; the strength row is unchanged and both are grouped by week.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: the_cardio_row_shows_duration_distance_and_pace
+- case: HIS-019
+  mode: automated
+  description: A cardio row of 45 minutes without distance shows the type and 45 min
+    and no distance, pace or zero; its detail says Sin distancia.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: a_cardio_row_without_distance_shows_only_the_duration
+- case: HIS-020
+  mode: automated
+  description: The detail of a cardio session with two entries shows the name, date,
+    total duration, distance and pace and each entry with activity, duration, distance,
+    pace, heart rate and notes, with Sin registro for what is missing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: the_detail_of_a_cardio_session_shows_its_entries
+- case: HIS-021
+  mode: automated
+  description: Eliminar on a cardio detail opens a confirmation that says the session
+    disappears from History and from the weekly figures, nothing is sent before confirming
+    and DELETE is sent after.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: deleting_a_cardio_session_asks_for_confirmation
+- case: HIS-022
+  mode: automated
+  description: Manual in delivery (three widths, themes, zoom). The task contribution
+    is an automated structural test of the history styles (semantic tokens only, no
+    fixed widths, 44 px targets, wrapping text, breakpoint) and of the cardio markup.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/his.test.tsx
+    name: the_cardio_history_screens_work_at_three_widths
+- case: NAV-029
+  mode: automated
+  description: Hoy lists a strength and a cardio session of the day, the cardio one
+    with its name, Cardio, 32 min and 5,00 km, and the empty-state shortcut is not
+    shown.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: hoy_lists_a_cardio_session
+- case: TRP-028
+  mode: automated
+  description: With a Progreso Entreno whose recent weeks are mostly cardio the volume
+    bars, their summary and the exercise selector describe strength only and the cardio
+    sits only in the Cardio block.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: progreso_does_not_switch_the_volume_for_a_mostly_cardio_range
+- case: TRP-029
+  mode: automated
+  description: A week with a 1000 kg strength session and a cardio session shows 2
+    sessions and 1000 kg in the Entreno week summary (WeekSummary) and in the weekly
+    block of Progreso (WeekProgress), and the volume without cardio; the active days
+    counting both are asserted in the WeekSummary only, because WeekProgress does
+    not show them.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_week_summary_counts_cardio_sessions
+- case: TRP-030
+  mode: automated
+  description: Web side of the progress-api contract point. The client reads GET /api/progress/cardio
+    with twelve ascending weeks (2 sessions 3600 s 8.00 km, 1 session 2700 s null
+    distance, empty weeks 0 and null) and totals 3, 6300 s and 8.00 km; the test pins
+    the synced progress-api revision and sha256.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_figures_cover_twelve_weeks
+- case: TRP-032
+  mode: automated
+  description: The Cardio block draws duration bars, the summary Últimas 12 semanas
+    3 sesiones 1 h 45 min y 8,00 km and a table Semana, Sesiones, Duración, Distancia
+    where the missing distance reads Sin registro.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_draws_bars_with_a_summary_and_a_table
+- case: TRP-033
+  mode: automated
+  description: Without cardio the block says Aún no has registrado cardio, offers
+    the link Registrar cardio, draws no chart and shows no zero.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_explains_itself_without_cardio
+- case: TRP-034
+  mode: automated
+  description: Manual in delivery (three widths, themes, zoom). The task contribution
+    is an automated structural test of the Cardio block styles and markup.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_works_at_three_widths
+schema: 1
+repo: fitos-web
+task: T12
+proposal: 07-manual-cardio
+revision: 3a3402c5fa7651fd828ba70b405a61a0ba70cd61
+base: 5db8e96c57431da35575ca15cfee97afd58c2d83
+agreement: 50dd9c5c68d0a1a0ea388159f16bf0c30a676c5189ebbed6cb60d2caf9379673
+task_definition:
+  id: T12
+  repo: fitos-web
+  title: Cardio in History, Hoy and the Cardio block of Progreso
+  depends_on:
+  - T11
+  cases:
+  - HIS-013
+  - HIS-018
+  - HIS-019
+  - HIS-020
+  - HIS-021
+  - HIS-022
+  - NAV-029
+  - TRP-030
+  - TRP-032
+  - TRP-033
+  - TRP-028
+  - TRP-029
+  - TRP-034
+review: {}
+state: planned
+dependencies:
+  T11:
+    repo: fitos-web
+    commit: 7933f29a2ed3227f999c773f1b0330ea1325549f
+    tested: ca204f6501dc63b8b34059e2703e0eefe310477d
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md of T12 (5 phases, 13 verification_parts, review_depends_on,
+    paths, test_links)
+  - the 13 assigned cases via show.py (HIS-013, HIS-018..022, NAV-029, TRP-028..030,
+    TRP-032..034) and model sections 4.7.1, 4.7.2, 4.7.4
+  - propose 07-manual-cardio decisions.md (D13, D19, D20, D21, D25, D26, D28)
+  - contracts history-api (2a1b092) and progress-api (3d1b7c3) in repos/fitos-docs/contracts,
+    plus the diff of both against the revisions currently locked in fitos-web
+  - 'fitos-web code: app/history/{types,format,api,SessionHistory,SessionDetail,ConfirmDelete},
+    app/hoy/Hoy.tsx, app/progress/{api,types,WeekSummary,WeekProgress,WeeklyVolume,BarChart,TargetReadout,training-format,history},
+    app/app/progreso/page.tsx, app/exercises/format.ts, app/sessions/cardio-form.ts,
+    contracts.lock, tests dir and the tests that pin contract revisions'
+  - accepted concepts concept-03.html and concept-04.html and manifest.json in docs/design/concepts/07
+  evidence:
+  - 'Coverage: every case has one verification_part with an explicit test link; test
+    names equal the case titles in snake case (D26) in tests/his.test.tsx (new file;
+    his.test.ts is a different existing file), tests/nav.test.tsx and tests/trp.test.tsx.
+    Each link also appears in a phase test_links list. HIS-022 and TRP-034 (manual)
+    have their own automated structural test.'
+  - 'Contract repins: contracts.lock currently holds history-api 877ed14/b1264b28
+    and progress-api e9a82058/5d5754f9, and only tests/routines-api.test.ts (line
+    32, history-api) and tests/progress-api.test.ts (lines 70-72, progress-api) pin
+    those values (grep over tests/ and app/). Both repins sit in the first phase history-cardio-model,
+    whose paths include both files, so nothing is left red after the helper syncs
+    both contracts at once. The pins of the other contracts (routines 9363ee2, session
+    dcfffa0, exercises 6b570b4) already match the request.'
+  - 'Shapes: history.get requires session.exercises to be an array and the contract
+    gives exercises [] for cardio, so app/history/api.ts needs no change; history.list
+    only checks items and next_cursor, so the nullable sets/volume_kg and the new
+    fields pass through. progress.today validation does need the kind/distance_km
+    change (today-cardio phase, api.ts in its paths). progress.volume/exercises are
+    unchanged by the contract (strength only), which supports the no-source-change
+    decision 8 for TRP-028 and TRP-029.'
+  - 'Ordering: today-cardio and cardio-progress-block both edit progress/types.ts
+    and api.ts and are chained by review_depends_on; today-cardio uses the cardio
+    helpers of history-cardio-model (history/format.ts) and declares that dependency;
+    strength-figures-with-cardio is tests-only and depends on cardio-progress-block.
+    The strict kind validation of today only affects tests/progress-api.test.ts: no
+    other test fetch-stubs /sessions/today (grep), and hoy.test.tsx mocks the progress
+    client.'
+  - 'Existing tests: strength fixtures without kind read as strength, ConfirmDelete
+    keeps the strength text, formatDuration of history/format.ts (m:ss) is kept for
+    strength and the cardio helpers alias the exercises/format.ts one, so existing
+    his/history-api/session-history/hoy/progress-view tests stay valid in every phase
+    (vitest does not typecheck). Reused helpers exist with the expected output: formatDuration
+    (32 min, 1 h 45 min, 1 h), formatKm (5,00 km), NO_RECORD, formatPace (6:24 min/km),
+    kindLabel, cardioRoute.'
+  - 'Concepts: concept-03 (row pill Cardio, 32 min / 5,00 km / 6:24 min/km, detail
+    stats Duración/Distancia/Ritmo medio, numbered entries with Sin registro, confirmation
+    copy Desaparecerá del Historial y de las cifras de la semana) and concept-04 (summary
+    Últimas 12 semanas: 3 sesiones, 1 h 45 min y 8,00 km, bars, table Semana/Sesiones/Duración/Distancia
+    newest first, empty state with Registrar cardio, own error and retry) match decisions
+    3-7 and 13; deviations (1 h 5 min, row without distance shows no Sin distancia
+    per HIS-019, no session-level heart rate, no Fuerza label) are declared and are
+    consistent with the cases and contracts.'
+  - 'Persisted data: no migrations, storage, localStorage or server writes in any
+    phase; all phases declare changes_data false and the code read confirms the changes
+    are types, formatters, rendering and read-only client calls.'
+  conclusion: 'The plan covers all 13 cases with correctly named tests, places both
+    contract repins in the first phase, keeps every phase green for the test suite,
+    declares no data changes (none found) and invents no scope beyond declared local
+    copy (the no-distance summary wording and the Sesión de cardio fallback name).
+    Non-blocking notes for the implementer: (1) making SessionSummaryItem.volume_kg
+    nullable in phase 1 leaves SessionHistory.tsx passing number|null to formatVolume
+    until phase 2, so tsc only passes after history-cardio-ui (vitest is unaffected;
+    the final tsc gate is at the end); (2) the concept manifest.json in fitos-web
+    still says PENDIENTE while fitos-docs DESIGN.md 87b9a06 registered the acceptance
+    after the frozen revision, which decision 10 correctly leaves to NAV-030/T08,
+    outside T12; (3) the TRP-029 test should render a target so the sessions-against-target
+    readout is asserted in WeekSummary.'
+  data_changes: []
+phase_reviews:
+  history-cardio-model:
+    fingerprint: 15e06811e4f9681404f777107554d439dae07a90db40fb37a22c4e5b65d698fa
+    review: *id001
+  history-cardio-ui:
+    fingerprint: 669bec5e94b7fe2c0fdd502dd8b487fefee58432534c8c9febbaa5c99a9a72a7
+    review: *id001
+  today-cardio:
+    fingerprint: 9f9f790b1430d04edca1899c31e493e28dd19ebfb3c9643b0481c4fdc0a25041
+    review: *id001
+  cardio-progress-block:
+    fingerprint: 21af52b6f77e23715c9fc93c007fcbaf3e1c37f10858e7fbecc4d456c43ec4dc
+    review: *id001
+  strength-figures-with-cardio:
+    fingerprint: 2bef315febcd1c6509ecc01885868219d625951fc1dfbe0fc1e0ee6e0ff2829b
+    review: *id001
+markdown_sha256: e93cd2de561fe4e8f94d1918b4c961e153790507b8bdc06317ce129a4bc9a732
+completed_phases: []
