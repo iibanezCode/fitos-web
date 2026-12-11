@@ -25,3 +25,24 @@
 .session-header-name, .session-save-routine label { display: grid; gap: 6px; color: var(--text-secondary); }
 .session-save-routine input, .session-logger header input { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px; background: var(--surface-muted); color: var(--text-primary); }
 .session-repeated { color: var(--text-secondary); font-size: .9rem; }
+.cardio-logger { display: grid; gap: 12px; }
+.cardio-modes { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-sunken); }
+.cardio-modes button { flex: 1; border: 0; background: transparent; color: var(--text-primary); }
+.cardio-modes button[aria-pressed=true] { background: var(--action-primary); color: var(--on-action); }
+.cardio-form { display: grid; gap: 8px; min-width: 0; }
+.cardio-form label { display: grid; gap: 4px; color: var(--text-secondary); }
+.cardio-form input, .cardio-form select, .cardio-form textarea { width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-card); color: var(--text-primary); font: inherit; }
+.cardio-form input[aria-invalid=true], .cardio-form textarea[aria-invalid=true] { border-color: var(--danger); }
+.cardio-pair { display: grid; gap: 8px; }
+.cardio-error { margin: 0; color: var(--danger); font-weight: 500; }
+.cardio-muted { color: var(--text-secondary); }
+.cardio-skeleton { height: 20px; border-radius: 10px; background: var(--surface-sunken); }
+.cardio-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 8px; }
+.cardio-save { background: var(--action-primary); color: var(--on-action); }
+.cardio-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--action-text); }
+.cardio-saved { padding: 20px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); }
+.cardio-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.cardio-stats div { padding: 12px; border-radius: 12px; background: var(--surface-sunken); }
+.cardio-stats dt { color: var(--text-secondary); font-size: 12px; }
+.cardio-stats dd { margin: 0; font-size: 20px; }
+@media (min-width: 768px) { .cardio-pair { grid-template-columns: 1fr 1fr; } }

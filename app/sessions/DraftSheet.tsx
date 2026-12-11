@@ -24,7 +24,7 @@ export function DraftSheet({draft, restoreFocusTo, busy, error, onContinue, onDi
    }
   }}>
   <h2 id={title}>Ya tienes una sesión en curso</h2><p>{draft?.routine_name || 'Sesión en curso'}</p>
-  <p>{draft?.exercises.reduce((n, e) => n + e.sets.filter(s => s.completed).length, 0) ?? 0} series completadas</p>
+  {draft?.kind === 'cardio' ? <p>Sesión de cardio en curso</p> : <p>{draft?.exercises.reduce((n, e) => n + e.sets.filter(s => s.completed).length, 0) ?? 0} series completadas</p>}
   {error && <p role="alert">{error}</p>}
   {confirm ? <><p>Se perderán las series de la sesión en curso</p><button disabled={busy} onClick={onDiscard}>Confirmar descarte y empezar</button><button disabled={busy} onClick={() => setConfirm(false)}>Volver</button></> :
    <><button ref={first} disabled={busy} onClick={onContinue}>Continuar</button><button disabled={busy} onClick={() => setConfirm(true)}>Descartar y empezar</button></>}

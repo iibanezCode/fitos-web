@@ -1,5 +1,5 @@
 import {routines,ARCHIVED_MESSAGE} from '../routines/api';
-import type {Draft, DraftExercise, FinishResult, LastTime} from './types';
+import type {CardioBody, CardioResult, Draft, DraftExercise, FinishResult, LastTime} from './types';
 export class SessionError extends Error {
  constructor(public code: string, public status = 0, public details: {exercise_index?: number; set_index?: number; reason?: string} = {}) {super(code);}
 }
@@ -11,7 +11,7 @@ function unwrap(body: unknown): Draft | null {
  const value = 'draft' in body ? body.draft : body;
  return value && typeof value === 'object' && 'version' in value && 'exercises' in value ? value as Draft : null;
 }
-async function call(path: string, method = 'GET', data?: unknown): Promise<unknown> {
+async function call(path: string, method = 'GET', data?: unknown, base = '/api/sessions/draft'): Promise<unknown> {
  const headers: Record<string, string> = {};
  if (data !== undefined) headers['Content-Type'] = 'application/json';
  if (method !== 'GET') {
@@ -19,7 +19,7 @@ async function call(path: string, method = 'GET', data?: unknown): Promise<unkno
   if (cookie) try {headers['X-CSRF-Token'] = decodeURIComponent(cookie.slice(11));} catch {/* malformed cookie */}
  }
  let response: Response;
- try {response = await fetch('/api/sessions/draft' + path, {method, headers, credentials: 'same-origin', cache: 'no-store', ...(data !== undefined ? {body: JSON.stringify(data)} : {})});}
+ try {response = await fetch(base + path, {method, headers, credentials: 'same-origin', cache: 'no-store', ...(data !== undefined ? {body: JSON.stringify(data)} : {})});}
  catch {throw new SessionError('network_error');}
  let body: any = null;
  if (response.status !== 204) {
@@ -46,6 +46,7 @@ export const sessions = {
   base_version: baseVersion, started_at: startedAt, ...(name !== undefined ? {name} : {}),
   exercises: exercises.map(({exercise_id, notes, sets}) => ({exercise_id, ...(notes !== undefined ? {notes} : {}), sets: sets.map(({weight_kg, reps, completed}) => ({weight_kg: weight_kg ?? null, reps, completed}))}))
  }),
+ logCardio: async (body: CardioBody) => await call('', 'POST', body, '/api/sessions/cardio') as CardioResult,
  discard: async () => {await call('', 'DELETE');},
  finish: async (baseVersion: number) => await call('/finish', 'POST', {base_version: baseVersion}) as FinishResult,
  lastTime: async (id: string): Promise<LastTime | null> => {
@@ -74,6 +75,7 @@ export function sessionMessage(error: unknown): string {
   if (error.code === 'routine_archived') return ARCHIVED_MESSAGE;
   if (error.code === 'csrf_failed') return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';
   if (error.status === 404) return 'Rutina no encontrada';
+  if (error.code === 'invalid_entry' || error.code === 'no_entries' || error.code === 'invalid_started_at') return 'Revisa los datos del cardio.';
   if (error.code === 'invalid_name') return 'El nombre debe tener de 1 a 80 caracteres.';
   if (error.status === 422) return 'Revisa las series completadas';
   if (error.code === 'network_error') return 'Comprueba tu conexión e inténtalo de nuevo.';

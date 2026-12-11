@@ -5,7 +5,9 @@ import {sessions, sessionMessage, SessionConflictError} from './api';
 import {DraftSheet} from './DraftSheet';
 import type {Draft} from './types';
 import './sessions.css';
+import {cardioRoute} from './cardio-form';
 export const loggerRoute = '/app/entreno/sesiones/nueva';
+export const draftRoute = (draft: Draft | null) => draft?.kind === 'cardio' ? cardioRoute : loggerRoute;
 export function StartRoutine({id, name, disabled = false}: {id: string; name: string; disabled?: boolean}) {
  const router = useRouter(), pending = useRef(false), trigger = useRef<HTMLButtonElement>(null);
  const [busy, setBusy] = useState(false), [sheet, setSheet] = useState(false), [draft, setDraft] = useState<Draft | null>(null), [error, setError] = useState('');
@@ -26,6 +28,6 @@ export function StartRoutine({id, name, disabled = false}: {id: string; name: st
  }
  return <><button ref={trigger} className="session-start" aria-label={'Empezar rutina ' + name} disabled={busy || disabled} onClick={() => void run()}>Empezar</button>
   {!sheet && error && <p role="alert">{error}</p>}
-  {sheet && <DraftSheet draft={draft} restoreFocusTo={trigger.current} busy={busy} error={error} onContinue={() => router.push(loggerRoute)} onDiscard={() => void run(true)} onClose={() => {setSheet(false); setError('');}}/>}
+  {sheet && <DraftSheet draft={draft} restoreFocusTo={trigger.current} busy={busy} error={error} onContinue={() => router.push(draftRoute(draft))} onDiscard={() => void run(true)} onClose={() => {setSheet(false); setError('');}}/>}
  </>;
 }

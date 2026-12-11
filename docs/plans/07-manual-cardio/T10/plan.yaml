@@ -1,0 +1,403 @@
+regression:
+- SYS-003
+phases:
+- id: cardio-client
+  goal: Session client call for the manual cardio session, cardio types, the form
+    validation and the pace and summary formatters.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/sessions/api.ts
+  - app/sessions/types.ts
+  - app/sessions/cardio-form.ts
+  - tests/car.test.tsx
+  - tests/routines-api.test.ts
+  - tests/progress-api.test.ts
+  tests:
+  - tests/car.test.tsx
+  - tests/routines-api.test.ts
+  - tests/progress-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_member_logs_a_5_km_run_by_hand
+- id: cardio-form
+  goal: The cardio logger route inside Entreno with the Cronometro and Manual switch
+    and the manual form with its exact Spanish messages and the saved summary.
+  review_depends_on:
+  - cardio-client
+  changes_data: false
+  paths:
+  - app/sessions/CardioLogger.tsx
+  - app/sessions/CardioManualForm.tsx
+  - app/sessions/CardioStopwatch.tsx
+  - app/app/entreno/cardio/page.tsx
+  - app/sessions/sessions.css
+  - tests/car.test.tsx
+  tests:
+  - tests/car.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_manual_form_saves_a_session
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_manual_form_shows_exact_messages_in_spanish
+- id: entreno-entry
+  goal: Registrar cardio in the Entreno hero and empty state, and the cardio draft
+    card that is the only action while a draft exists.
+  review_depends_on:
+  - cardio-client
+  - cardio-form
+  changes_data: false
+  paths:
+  - app/sessions/EntrenoHero.tsx
+  - app/sessions/DraftBanner.tsx
+  - app/sessions/DraftSheet.tsx
+  - app/sessions/StartFree.tsx
+  - app/sessions/StartRoutine.tsx
+  - app/sessions/sessions.css
+  - tests/nav.test.tsx
+  - tests/ses.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/focused-flow.test.tsx
+  tests:
+  - tests/nav.test.tsx
+  - tests/ses.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/focused-flow.test.tsx
+  - tests/session-logger.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_starts_a_free_session
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_empty_state_offers_a_free_session
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_opens_the_cardio_logger
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_empty_state_offers_cardio
+verification_parts:
+- case: CAR-003
+  mode: automated
+  description: Web side of the session-api contract point. The client posts to POST
+    /api/sessions/cardio one entry {exercise_id, duration_s 1800, distance_km 5, avg_hr
+    150} with no name and no started_at, reads the 201 summary (kind cardio, 1800
+    s, 5.00 km, 1 entry, pace 360 s/km) and exposes it; the test pins the synced session-api
+    revision.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_member_logs_a_5_km_run_by_hand
+- case: CAR-044
+  mode: automated
+  description: In the manual form the member chooses Correr, 0 h 30 min, 5,2 km, 150
+    and a note and saves; the four text inputs (Duración, Distancia, Pulsaciones,
+    Fecha y hora) have numeric keypads (inputmode, no type number, no steppers); Notas
+    is a textarea, exempt as declared in plan.md decision 5 (a textarea cannot take
+    a numeric keypad), with no stepper either, one request carries 1800 s, 5.20 km
+    and 150, and the summary shows Cardio guardado, 30 min, 5,20 km and 5:46 min/km.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_manual_form_saves_a_session
+- case: CAR-045
+  mode: automated
+  description: Each invalid value shows its exact message beside its field (duration,
+    both distances, heart rate, notes, future start, name of 81 characters), nothing
+    is sent, and the form also works with a strength draft held (no draft call is
+    made).
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_manual_form_shows_exact_messages_in_spanish
+- case: NAV-021
+  mode: automated
+  description: Modified case, existing test updated. With routines and no draft the
+    hero shows Empezar first and Entreno libre and Registrar cardio as secondary actions;
+    Entreno libre still starts a free draft and opens the logger.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_starts_a_free_session
+- case: NAV-023
+  mode: automated
+  description: Modified case, existing test updated. The empty state offers Crear
+    rutina, Entreno libre and Registrar cardio and Entreno libre still starts a free
+    session.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_empty_state_offers_a_free_session
+- case: NAV-026
+  mode: automated
+  description: Registrar cardio from the hero goes to the cardio logger route; the
+    tap calls neither sessions.start, sessions.startFree nor any draft POST (the hero's
+    own GET sessions.draft on mount is expected), the logger page renders with the
+    bottom bar present (no draft exists), the hero with a cardio draft shows only
+    Continuar sesion to the cardio route, and the draft sheet raised by a draft_exists
+    on a cardio draft continues to the cardio route.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_opens_the_cardio_logger
+- case: NAV-028
+  mode: automated
+  description: In the empty state Registrar cardio opens the cardio logger and Crear
+    rutina and Entreno libre stay.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_empty_state_offers_cardio
+schema: 1
+repo: fitos-web
+task: T10
+proposal: 07-manual-cardio
+revision: 3a3402c5fa7651fd828ba70b405a61a0ba70cd61
+base: 93fbb0c7e681698aecc1ebd4810d19bc1f7e51da
+agreement: f9ce525ef55c87906aa60943742836b6a6f7bf94969e3a28bb9034e6241ffd97
+task_definition:
+  id: T10
+  repo: fitos-web
+  title: Registrar cardio in Entreno and the manual cardio form
+  depends_on:
+  - T09
+  cases:
+  - NAV-021
+  - NAV-023
+  - NAV-026
+  - NAV-028
+  - CAR-003
+  - CAR-044
+  - CAR-045
+review: {}
+state: implemented
+dependencies:
+  T09:
+    repo: fitos-web
+    commit: c162b388c24704700b9066407676c3f67450bd4d
+    tested: cda74f7f7a47525852c2531155891b69787a34c9
+independent_review: &id001
+  examined:
+  - 'plan.yaml and plan.md (immutable artifacts): phases cardio-client, cardio-form,
+    entreno-entry, paths, tests, test_links, verification_parts, changes_data'
+  - Assigned cases CAR-003, CAR-044, CAR-045, NAV-021, NAV-023, NAV-026, NAV-028 and
+    requirements CAR-R02, CAR-R08, NAV-R06 via show.py
+  - decisions.md of 07-manual-cardio (D02, D09, D12, D15, D18, D19, D25, D26, D28)
+  - contracts/session-api.md at fitos-docs dcfffa0 (POST /sessions/cardio, cardio
+    summary, errors, limits, draft kind)
+  - 'fitos-web at 93fbb0c: EntrenoHero, DraftBanner, DraftSheet, StartFree, StartRoutine,
+    sessions/api.ts and types.ts, entreno/sesiones/nueva/page.tsx, shell/destinations.ts,
+    exercises/format.ts, routines/api.ts, next.config.ts, contracts.lock, tests nav.test.tsx,
+    routines-api.test.ts, session-api.test.ts, ses.test.tsx, design-gates and car.test.tsx
+    (concept test)'
+  - docs/design/concepts/07/concept-02.html (form, loading, error, saved) in fitos-web
+  evidence:
+  - 'Coverage: 7 assigned cases map to 7 test_links (CAR-003 in cardio-client, CAR-044
+    and CAR-045 in cardio-form, NAV-021/023/026/028 in entreno-entry) and to 7 verification_parts,
+    one automated test each, no manual points. Names comply with D26: files tests/car.test.tsx
+    and tests/nav.test.tsx, snake-case titles (a_member_logs_a_5_km_run_by_hand, the_manual_form_saves_a_session,
+    the_manual_form_shows_exact_messages_in_spanish, the_hero_opens_the_cardio_logger,
+    the_empty_state_offers_cardio). The modified NAV-021 and NAV-023 keep the existing
+    names the_hero_starts_a_free_session and the_empty_state_offers_a_free_session,
+    which exist at nav.test.tsx lines 45 and 77. The new names do not yet exist, so
+    no collision.'
+  - 'Contract: POST /api/sessions/cardio body {name?, started_at?, entries[{exercise_id,duration_s,distance_km?,avg_hr?,notes?}]},
+    201 {session,summary{kind,duration_s,distance_km,entries,pace_s_per_km}} and the
+    error mapping of decision 8 (invalid_entry fields[].field, invalid_name, invalid_started_at,
+    unknown_exercise/exercise_archived/wrong_kind) match session-api dcfffa0. Pace
+    read from the response (D19), D15 respected (no draft touched, started_at omitted
+    by default, 30 day window and no end in the future validated client side and server
+    side). Limits of decision 7 equal D12/contract (60-86400 s, 0.01-1000 km with
+    2 decimals, 30-250 bpm, notes 500, name 1-80). 1800 s / 5.2 km = 346.15 gives
+    346 s/km = 5:46 as in CAR-044.'
+  - 'Contract pin: contracts.lock at 93fbb0c holds session-api 0d58d41 (sha 070d9263);
+    the only test pinning it is tests/routines-api.test.ts (also pins routines-api
+    and history-api 877ed14), which the plan lists and repins only for session-api.
+    The request pins dcfffa07/5a2c0b23 for session-api, matching the planned a_member_logs_a_5_km_run_by_hand
+    check. history-api and progress-api are left to T12/T06 (decision 12d) and do
+    not affect T10 tests.'
+  - 'Paths: every file in the plan exists or is a plausible new file under app/sessions
+    and app/app/entreno/cardio. EntrenoHero, DraftBanner, DraftSheet, StartFree, StartRoutine
+    (only consumers of Draft/loggerRoute, no use in Hoy), types.ts and api.ts (call()
+    hardcodes the /api/sessions/draft prefix, so logCardio needs a small refactor
+    within api.ts, which is in paths) are covered. Route /app/entreno/cardio resolves
+    to the Entreno tab through tabForPath prefix matching; no next.config or proxy
+    route list to update. contracts/ and contracts.lock are intentionally left to
+    the helper. The test files that read sessions.css (ses.test.tsx: no hex, no rgb,
+    no fixed width in session-* rules) are in entreno-entry tests, so the new CSS
+    is checked against them.'
+  - 'Persisted data: changes_data false in all three phases is correct. The web adds
+    no localStorage, cookies or stored formats; Draft.kind optional reads as strength
+    when absent, which existing hero tests cover. No data_changes found. Limit of
+    the inspection: only the web code at 93fbb0c and the concept; backend persistence
+    is outside this repo and belongs to T01 to T05.'
+  - 'Consistency plan.md and plan.yaml: the three phases and their goals/paths/tests
+    match the Phase sections; test_links and verification_parts agree; plan.md decision
+    5 interpretation of CAR-044 is carried in the yaml description. Observation, not
+    a finding: decision 5 declares that Notas is a textarea exempt from the numeric
+    keypad; CAR-044 literally lists Notas among the numeric fields, but a keypad cannot
+    apply to a textarea and this does not contradict the contract or any decision.'
+  - 'Declared local deviations, judged acceptable (observations): Decision 2 (Cronómetro
+    is a placeholder and the logger opens in Manual until T11; D18 default of Cronómetro
+    arrives in T11); Decision 6 (Fecha y hora format DD/MM/AAAA HH:mm, browser timezone
+    for an edited value); Decision 5 (no maxLength on name and notes so 81 and 501
+    character messages are reachable); 12b («Ver en Historial» to /app/entreno?segmento=sesiones
+    because /app/entreno/sesiones has no page; verified, segment.ts only knows rutinas
+    and sesiones).'
+  - 'Observations for the implementer, none blocking: (1) with the default Fecha y
+    hora untouched the field shows the current time but the server stores start =
+    now minus duration (D15/CAR-003); concept-02 itself shows 10:00 for a 30 min run
+    saved at 10:30, so the plan could recompute or label the default as the end; (2)
+    a numeric inputmode keypad on iOS has no ''/'' or '':'' so typing an edited Fecha
+    y hora is awkward, a consequence of the literal CAR-044 wording; (3) the saved
+    card shows Pulsaciones medias only when sent while D25 prefers Sin registro for
+    missing figures; concept-02 shows the row only with a value, so this is consistent
+    with the concept; (4) decision 8 sends 401 to the generic connection alert, which
+    is the existing draft-call behavior; (5) NAV-026 asserts the bottom bar on the
+    cardio page: the test must render the page inside Shell or assert that FocusedFlow
+    is not rendered, since the page itself has no bar; (6) the sesiones/nueva logger
+    with a cardio draft is T11 and out of scope, as declared in the scope boundary.'
+  conclusion: The plan covers all seven assigned cases and the three requirements
+    with exact test names and files, pins the correct session-api revision, declares
+    no persisted-data change (none found), has sufficient paths and consistent plan.md
+    and plan.yaml. No findings contradict the contract or decisions; the declared
+    local deviations (Notas textarea, Manual default until T11, date format, no maxLength,
+    Historial link) are recorded as observations.
+phase_reviews:
+  cardio-client:
+    fingerprint: 54220c3caa3a30666cded53ae1b37641ba20503335286f9b8ab4250f9dd02f4a
+    review: *id001
+  cardio-form:
+    fingerprint: 3b9668156086e184c57ce225c813ab5940919a12ab236530fb8a3f0b3142819f
+    review: *id001
+  entreno-entry:
+    fingerprint: eb3c49e469de9f6ce8c334086a87ec2b8bb61a3cdb4df702c907c5c6ee1bdacd
+    review: *id001
+markdown_sha256: 82fab47c711e7684c6b97050487bbcb7364bce735603b407b8a75f0dae3d3612
+completed_phases:
+- cardio-client
+- cardio-form
+- entreno-entry
+plan_check:
+  tested: 4e3ab8ee5769a6e646ca05924096fc4d8b4ec5a4
+  markdown_sha256: 82fab47c711e7684c6b97050487bbcb7364bce735603b407b8a75f0dae3d3612
+  review:
+    examined:
+    - reviewed plan.md artifact (decisions 1-13, three phase sections) and the plan
+      phases/paths/tests/test_links/verification_parts in request.json
+    - 'git diff 93fbb0c..4e3ab8ee in the T10 fitos-web worktree: app/sessions/{api,types,cardio-form,CardioLogger,CardioManualForm,CardioStopwatch,DraftBanner,DraftSheet,EntrenoHero,StartFree,StartRoutine,sessions.css},
+      app/app/entreno/cardio/page.tsx, contracts.lock, tests/car.test.tsx, tests/nav.test.tsx,
+      tests/routines-api.test.ts'
+    - changed_paths list of the request and suite_attempts (default suite complete,
+      junit report recorded)
+    evidence:
+    - 'cardio-client: types.ts adds Draft.kind, CardioBody/Result/Summary; api.ts
+      logCardio posts to /api/sessions/cardio via call() base param with CSRF and
+      no draft endpoint; cardio-form.ts has cardioRoute, decimal-comma parsing, validateCardio,
+      buildCardioBody, formatPace, serverCardioErrors. a_member_logs_a_5_km_run_by_hand
+      checks URL, POST, body without name/started_at, 201 summary (5 km, 360 s/km)
+      and session-api revision dcfffa07/sha 5a2c0b23 from contracts.lock; routines-api.test.ts
+      repinned for session-api only. tests/progress-api.test.ts untouched, consistent
+      with decision 12d.'
+    - 'cardio-form: CardioLogger (Modo de registro group, opens in Manual), CardioManualForm
+      (all text inputs with inputmode, no type=number, Notas textarea, no maxLength,
+      messages in role=alert with aria-describedby, saving/error/saved states, Reintentar
+      keeps fields, Registrar otro reset, Ver en Historial to /app/entreno?segmento=sesiones),
+      CardioStopwatch placeholder, route page without FocusedFlow, css with tokens
+      only. the_manual_form_saves_a_session covers Correr/30 min/5,2/150/note, keypad
+      and no-stepper assertions, one request 1800 s/5.2/150, summary 30 min, 5,20
+      km, 5:46 min/km, 150 ppm and no draft calls. the_manual_form_shows_exact_messages_in_spanish
+      covers the six exact messages (81-char name, duration 0, 1000,5 and 5,123, 251
+      bpm, 501 notes, future start, 30-day window), nothing sent, server invalid_entry
+      mapping, connection alert with kept fields and retry, and a strength draft held
+      with no draft call.'
+    - 'entreno-entry: EntrenoHero adds the Registrar cardio link in both branches
+      after Entreno libre; DraftCard shows ''Sesión de cardio en curso'' and Continuar
+      to cardioRoute for kind=cardio; DraftSheet, StartFree and StartRoutine use draftRoute.
+      nav.test.tsx updates the two NAV-021/NAV-023 tests (order and href) and adds
+      the_hero_opens_the_cardio_logger (no start/startFree/discard on tap, page rendered
+      inside Shell with bottom navigation present, cardio draft hero shows only Continuar
+      sesión, sheet Continuar pushes /app/entreno/cardio) and the_empty_state_offers_cardio.'
+    - 'Out-of-plan paths: only contracts.lock, contracts/session-api.md and docs/plans/07-manual-cardio/T10/plan.{md,yaml},
+      which the plan declares helper-managed. No other file changed.'
+    - 'Observations, not findings: (a) the default-untouched Fecha y hora path (started_at
+      omitted) is proven only at client level by a_member_logs_a_5_km_run_by_hand,
+      not through the form; (b) UNAVAILABLE_MESSAGE (unknown_exercise/exercise_archived/wrong_kind),
+      the empty/failed catalog states and Registrar otro reset are implemented per
+      decisions 5, 8 and 9 but not asserted by any of the seven required tests, which
+      do not require them; (c) the ''works with a draft held'' proof in CAR-045 is
+      that the form never calls sessions.draft/start/startFree/discard while a draft
+      is mocked, which matches decision 11.'
+    conclusion: The tested changes implement every phase of the reviewed plan and
+      each of the seven test_links demonstrates the behavior the plan states for its
+      case (CAR-003, CAR-044, CAR-045, NAV-021, NAV-023, NAV-026, NAV-028). No missing
+      or incomplete work, no undeclared paths and no tests that fail to demonstrate
+      their stated assertions were found; the recorded observations are non-blocking.
+tested: 4e3ab8ee5769a6e646ca05924096fc4d8b4ec5a4
+configuration_specs_sha: 87b9a06063caf59841b7bfd63f33712449dc5fc1
+local_attempts:
+- attempt: 03338c5666dd4929
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 4e3ab8ee5769a6e646ca05924096fc4d8b4ec5a4
+    contracts:
+      contracts:
+        session-api:
+          path: session-api.md
+          revision: dcfffa07b3365754cdd1ec7ed395f97c7be007fc
+          sha256: 5a2c0b23e8212a4979a9e586e217a45e6d922ca18439c34efc7e23b287ac5955
+      points:
+        CAR-003/task-part: 14490cd9820078d519429291d1e92be7509571c52f66c0db7f519cb89bb50f33
+        CAR-044/task-part: f5d9114a31e0059cabc67cd18b4c8b03081dd4e7329113d8b56c432c88e736e6
+        CAR-045/task-part: 38864c570b79db4116bb3dd86c571e0ea33531490cc95abb004af31f0c4f80e5
+        NAV-021/task-part: 004610a18e02e79803fae77d216dfce0dac11ef5739c3d2ae036217c1546d8ba
+        NAV-023/task-part: 8408d8b2bdfec9e69c23c43cd953350894c6e1a299fb1c4860ee0345f606f43c
+        NAV-026/task-part: fef089e822063c9c4b1117563227ab7543cbb5db6b2e5a880b733c32e7aebbcc
+        NAV-028/task-part: 0f12494dbb2c3835d50792b9b06b7587df78d5804b494e484a2a8a8e39857cae
+        TASK/phase-cardio-client: 2d04a942eedc93ec5b3b8a571b5a6683cb89b920c15f65125af3b1a4579e2c32
+        TASK/phase-cardio-form: 8e3459cee0425fe8088675cd11d98d26054ac67c32ea7097f7ecfe6b5e3a5e55
+        TASK/phase-entreno-entry: 78d165eed28df58113321f61e70dc64d8c5a14d11cd7a2ee269946b96d994b6a
+    environment: {}
+  reports:
+    junit-0.xml: 8ade3889bd746026d1b6ec3dffe7c488fc3dc31061b3b179ec3adb260e75a2b2
+  log: 8e962ffc3a7bb465601ffbc7b5fc250e7d6e0bd1ec5e08f2dfb4185124aff093
+  specs_sha: 87b9a06063caf59841b7bfd63f33712449dc5fc1
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-07-manual-cardio-T10-fitos-web/47197fc8f6bb4d9fa8e77abac1663297c7c44187f10ae258cd6d058ed8d3116b/03338c5666dd4929

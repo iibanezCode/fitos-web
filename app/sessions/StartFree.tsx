@@ -3,7 +3,7 @@ import {useRef, useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {sessions, sessionMessage, SessionConflictError} from './api';
 import {DraftSheet} from './DraftSheet';
-import {loggerRoute} from './StartRoutine';
+import {draftRoute, loggerRoute} from './StartRoutine';
 import type {Draft} from './types';
 import './sessions.css';
 export function StartFree({primary = false}: {primary?: boolean}) {
@@ -27,6 +27,6 @@ export function StartFree({primary = false}: {primary?: boolean}) {
  return <>
   <button ref={trigger} type="button" className={primary ? 'session-start' : 'session-free'} disabled={busy} onClick={() => void run()}>{busy && !sheet ? 'Empezando…' : 'Entreno libre'}</button>
   {!sheet && error && <div role="alert"><p>{error}</p><button type="button" onClick={() => void run()}>Reintentar</button></div>}
-  {sheet && <DraftSheet draft={draft} restoreFocusTo={trigger.current} busy={busy} error={error} onContinue={() => router.push(loggerRoute)} onDiscard={() => void run(true)} onClose={() => {setSheet(false); setError('');}}/>}
+  {sheet && <DraftSheet draft={draft} restoreFocusTo={trigger.current} busy={busy} error={error} onContinue={() => router.push(draftRoute(draft))} onDiscard={() => void run(true)} onClose={() => {setSheet(false); setError('');}}/>}
  </>;
 }
