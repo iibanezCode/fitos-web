@@ -1,0 +1,166 @@
+schema: 1
+phases:
+- id: recipes
+  goal: The recipe editor explains that Open Food Facts copies cannot be ingredients
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/RecipeEditor.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  - tests/rec-recipes.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_copy_cannot_be_a_recipe_ingredient
+- id: attribution
+  goal: Ajustes > Datos y privacidad shows the Open Food Facts attribution with its
+    links
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/account/DataPrivacy.tsx
+  - app/account/account.css
+  - tests/privacy.test.tsx
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  - tests/privacy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: ajustes_shows_the_attribution
+- id: responsive
+  goal: Responsive hardening of the OFF screens (wrapping, 44 px targets, dialog scroll)
+    fixed by an automated stylesheet audit
+  review_depends_on:
+  - recipes
+  - attribution
+  changes_data: false
+  paths:
+  - app/nutrition/nutrition.css
+  - app/account/account.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_screens_work_at_every_width_and_theme
+verification_parts:
+- case: OFF-031
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_copy_cannot_be_a_recipe_ingredient
+- case: OFF-039
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: ajustes_shows_the_attribution
+- case: OFF-037
+  mode: automated
+  description: Automated half of the manual point (stylesheet audit of the rules that
+    prevent overflow and small targets); the visual review at 390, 768 and 1280 px
+    stays manual for deliver
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_screens_work_at_every_width_and_theme
+repo: fitos-web
+task: T07
+proposal: 10de-open-food-facts
+revision: 5701ae96337c6111fb7ff60770868fd07790a5bd
+base: 21aa1f7e3a8e4af1828f9a2e9317f2a9cc748ed2
+agreement: 91eba10ded6c2d3274cd45bf32b812f967cf5cf0ee166b53b69870b52b3e7a25
+task_definition:
+  id: T07
+  repo: fitos-web
+  title: Attribution in Ajustes, recipe editor rule and the responsive review
+  priority: 3
+  depends_on:
+  - T06
+  cases:
+  - OFF-039
+  - OFF-031
+  - OFF-037
+review: {}
+state: planned
+dependencies:
+  T06:
+    repo: fitos-web
+    commit: 36c475e38287fb23767f5b969629d63c18a5fbc7
+    tested: a08aabe009fec7d96ff4265172c76007ed9097fa
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phases recipes, attribution, responsive)
+  - propose.yaml points for OFF-031 (web, automated), OFF-039 (web, automated) and
+    OFF-037 (web, manual, no tests)
+  - decisions.md D12, D13, D17, D18
+  - contracts nutrition-api.md and food-search-api.md at 4fa861d (recipes 422 invalid_ingredients,
+    OFF copies not ingredients)
+  - 'fitos-web at 21aa1f7: RecipeEditor.tsx, recipePreview.ts (eligibleFood), api.ts
+    (NutritionError fields parsing), DataPrivacy.tsx, tests/privacy.test.tsx, FoodAttribution.tsx,
+    account.css, nutrition.css, tests/off.test.tsx'
+  - fitos-backend recipes.py (invalid_ingredients returns fields ['ingredients'])
+  - DSDD model 4.7.1, 4.7.2, 4.7.4 and roles.md
+  evidence:
+  - 'Case coverage: OFF-031 -> a_copy_cannot_be_a_recipe_ingredient, OFF-039 -> ajustes_shows_the_attribution,
+    OFF-037 -> the_search_screens_work_at_every_width_and_theme; each has a verification_part
+    with an automated link and each case is in the task definition. OFF-037 is manual
+    in propose.yaml, and the plan adds its own automated stylesheet-audit half as
+    4.7.2 requires, leaving the visual review at 390/768/1280 px for deliver.'
+  - 'Names: classname tests/off.test.tsx with the title in snake case, as D18 requires;
+    the first two equal the web points in propose.yaml; the OFF-037 name equals its
+    title in snake case. tests/off.test.tsx at base has no test with these three names,
+    so they are new, and test_links per phase point to the same tests.'
+  - 'Code vs plan: RecipeEditor already filters with eligibleFood (source===''manual'')
+    so copies are never offered; the explanatory note is the missing piece and is
+    feasible by keeping whether the raw list had source ''off'' entries (setFoods
+    currently receives only the filtered list). The 422 path: api.ts reads fields
+    from the body and the backend returns fields [''ingredients''], so save() goes
+    to step ingredientes with ''Revisa los campos marcados'', as the plan says.'
+  - 'Ajustes: DataPrivacy.tsx has four aria-disabled rows; privacy.test.tsx asserts
+    exactly 1 link (back, href /app/ajustes). The plan correctly adds a separate card
+    with two links and updates only the link count (1 to 3) and how the back link
+    is identified, keeping the 4-row assertions. OFF_ATTRIBUTION exists in FoodAttribution.tsx.
+    Fits OFF-R09 and D13 (ACC not otherwise modified).'
+  - 'review_depends_on: recipes [] and attribution [] touch disjoint source files
+    (RecipeEditor/nutrition.css vs DataPrivacy/account.css) and share only tests/off.test.tsx;
+    responsive depends on both because it edits nutrition.css and account.css and
+    audits their rules. Consistent with plan.md.'
+  - 'Persisted data: all phases changes_data false; paths are UI, CSS and tests only,
+    no migrations or storage writes. No data_changes found (inspected only the listed
+    paths and plan text, not a semantic scan of the whole repo).'
+  - 'Frozen scope: T09 design concepts, T08 HTTPS, backend and DESIGN.md are explicitly
+    out; nothing in the plan goes beyond OFF-031/037/039, R07/R08 (widths and themes)/R09.'
+  - Existing CSS at base has no overflow-wrap in nutrition.css and no max-height on
+    .nutrition-dialog, so the hardening in the responsive phase is real work. The
+    base also has legitimate min-width:44px, width:1px and media-query min-width/max-width
+    values; the audit test must allow these when asserting 'no fixed pixel widths
+    other than max-width' (implementation detail, not a plan defect).
+  conclusion: The plan covers the assigned cases and requirements within the frozen
+    scope, with correct test names, phase dependencies and no persisted-data change.
+    Approved with no findings.
+phase_reviews:
+  recipes:
+    fingerprint: 40946ac4d83e84e58f805962c4ab47382d0add8ee93e07cfa0faccdc038c2f1d
+    review: *id001
+  attribution:
+    fingerprint: d6c5f0f7c1ad368ed65c6363c10b9c6ee77d743ab163f57b86be829ef2ed5f35
+    review: *id001
+  responsive:
+    fingerprint: f4db5db09a999f5ad73f6ac83abeee1fba7b7c2ed462f7983f5448497996343e
+    review: *id001
+markdown_sha256: 0ec04f3627a5ad73199c1ef0ccdba4a3de86cf989bfe4dfd1440949d938d24f7
+completed_phases: []
