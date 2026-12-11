@@ -7,11 +7,16 @@ import { routines, RoutineError } from "../app/routines/api";
 import { ExerciseSheet } from "../app/routines/ExerciseSheet";
 import { ExercisePicker } from "../app/routines/ExercisePicker";
 import { RoutineEditor } from "../app/routines/RoutineEditor";
+import { RoutineList } from "../app/routines/RoutineList";
+import { ExerciseLibrary } from "../app/exercises/ExerciseLibrary";
+import { ExerciseDetail } from "../app/exercises/ExerciseDetail";
+import type { ExerciseDetailData, LibraryExercise } from "../app/routines/types";
 import { sessions } from "../app/sessions/api";
 import { SessionLogger } from "../app/sessions/SessionLogger";
 import type { Draft } from "../app/sessions/types";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/app/entreno/rutinas/r/editar", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn() }) }));
+const nav = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/app/entreno/rutinas/r/editar", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: nav.push }) }));
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); cleanup(); });
 
 const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
@@ -194,4 +199,181 @@ test("the_same_sheet_works_in_the_session_logger", async () => {
   await waitFor(() => expect(save.mock.calls.at(-1)![1].map((e) => e.exercise_id)).toEqual(["a", "c1"]));
   expect(save.mock.calls.at(-1)![1][0].sets[0]).toEqual({ weight_kg: 55, reps: 8, completed: false });
   expect(screen.getByText("Remo Pendlay")).toBeTruthy();
+});
+
+const own = (id: string, name: string, extra: Partial<LibraryExercise> = {}): LibraryExercise => ({ id, slug: null, name, kind: "strength", custom: true, archived: false, muscle_group: null, equipment: null, last_performed_at: null, ...extra });
+const catalog = (id: string, name: string): LibraryExercise => ({ id, slug: name.toLowerCase(), name, kind: "strength", custom: false, archived: false, muscle_group: null, equipment: null, last_performed_at: null });
+const detailOf = (base: LibraryExercise, over: Partial<ExerciseDetailData> = {}): ExerciseDetailData => ({ ...base, used: false, routines: 0, summary: { sessions: 0, sets: 0, last: null, best: null }, ...over });
+const used = (base: LibraryExercise) => detailOf(base, { used: true, routines: 2, summary: { sessions: 2, sets: 4, last: { performed_at: "2026-12-08", sets: [{ weight_kg: 60, reps: 5 }, { weight_kg: 62.5, reps: 5 }] }, best: { weight_kg: 62.5, reps: 5, date: "2026-12-08", session_id: "s9" } } });
+
+test("the_exercise_library_client_calls_the_exercise_routes", async () => {
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ items: [own("c1", "Remo Pendlay")] })))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ items: [] })))
+    .mockResolvedValueOnce(new Response(JSON.stringify(detailOf(own("c1", "Remo Pendlay")))))
+    .mockResolvedValueOnce(new Response(JSON.stringify(own("c1", "Remo nuevo"))))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ outcome: "archived", exercise: own("c1", "Remo nuevo", { archived: true }) })))
+    .mockResolvedValueOnce(new Response(JSON.stringify(own("c1", "Remo nuevo"))))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: "duplicate_name", existing: { id: "e1", name: "X" } } }), { status: 409 }));
+  vi.stubGlobal("fetch", fetcher);
+  expect((await routines.library({ q: "remo", source: "mine" }))[0].id).toBe("c1");
+  expect(fetcher.mock.calls[0][0]).toBe("/api/exercises/library?q=remo&source=mine");
+  await routines.library({ archived: true });
+  expect(fetcher.mock.calls[1][0]).toBe("/api/exercises/library?archived=true");
+  await routines.exerciseDetail("c1");
+  expect(fetcher.mock.calls[2][0]).toBe("/api/exercises/c1");
+  await routines.updateExercise("c1", { name: "Remo nuevo" });
+  expect(fetcher.mock.calls[3][1].method).toBe("PUT");
+  expect(JSON.parse(fetcher.mock.calls[3][1].body)).toEqual({ kind: "strength", name: "Remo nuevo" });
+  expect((await routines.deleteExercise("c1")).outcome).toBe("archived");
+  expect(fetcher.mock.calls[4][1].method).toBe("DELETE");
+  await routines.restoreExercise("c1");
+  expect(fetcher.mock.calls[5][0]).toBe("/api/exercises/c1/restore");
+  expect(fetcher.mock.calls[5][1].method).toBe("POST");
+  await expect(routines.updateExercise("c1", { name: "X" })).rejects.toMatchObject({ code: "duplicate_name", status: 409, details: { existing: { id: "e1" } } });
+});
+
+test("the_library_is_reached_from_rutinas_and_filters_by_owner", async () => {
+  vi.spyOn(routines, "list").mockResolvedValue([]);
+  const entry = render(<RoutineList />);
+  const link = await screen.findByRole("link", { name: "Biblioteca de ejercicios" });
+  expect(link.getAttribute("href")).toBe("/app/entreno/ejercicios");
+  entry.unmount();
+  const lib = vi.spyOn(routines, "library").mockImplementation(async (o = {}) => {
+    const all = [catalog("k1", "Remo con barra"), own("c1", "Remo Pendlay", { last_performed_at: "2026-12-08T10:00:00Z" }), own("c2", "Hip thrust a una pierna"), catalog("k2", "Sentadilla")];
+    if (o.archived) return [own("c3", "Press landmine", { archived: true })];
+    return all.filter((e) => (o.source !== "mine" || e.custom) && (!o.q || e.name.toLowerCase().includes(o.q)));
+  });
+  render(<ExerciseLibrary />);
+  await screen.findByText("Remo con barra");
+  expect(screen.getAllByText("Propio")).toHaveLength(2);
+  expect(screen.getAllByText("Catálogo")).toHaveLength(2);
+  fireEvent.change(screen.getByLabelText("Buscar en la biblioteca"), { target: { value: "remo" } });
+  await waitFor(() => expect(lib).toHaveBeenLastCalledWith({ q: "remo", source: "all", archived: false }));
+  await waitFor(() => expect(screen.queryByText("Sentadilla")).toBeNull());
+  expect(screen.getByText("Remo con barra")).toBeTruthy();
+  expect(screen.getByText("Remo Pendlay")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Buscar en la biblioteca"), { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Mis ejercicios" }));
+  await waitFor(() => expect(lib).toHaveBeenLastCalledWith({ q: "", source: "mine", archived: false }));
+  await waitFor(() => expect(screen.queryByText("Sentadilla")).toBeNull());
+  await screen.findByText("Hip thrust a una pierna");
+  expect(screen.getAllByRole("listitem").map((row) => row.querySelector("h2")!.textContent)).toEqual(["Remo Pendlay", "Hip thrust a una pierna"]);
+  expect(screen.queryByText("Catálogo")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Archivados" }));
+  await screen.findByText("Press landmine");
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  expect(screen.getByRole("button", { name: "Restaurar" })).toBeTruthy();
+});
+
+test("the_library_explains_the_empty_cases", async () => {
+  vi.spyOn(routines, "library").mockResolvedValue([]);
+  render(<ExerciseLibrary />);
+  fireEvent.click(screen.getByRole("button", { name: "Mis ejercicios" }));
+  expect(await screen.findByText("Aún no tienes ejercicios propios")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Crear ejercicio" })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Buscar en la biblioteca"), { target: { value: "zzz" } });
+  expect(await screen.findByText("Sin resultados")).toBeTruthy();
+  expect(screen.getByText(/Ningún ejercicio coincide con «zzz»/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Crear «zzz»" }));
+  const sheet = await screen.findByRole("dialog", { name: "Crear ejercicio" });
+  expect((within(sheet).getByLabelText("Nombre") as HTMLInputElement).value).toBe("zzz");
+  expect(within(sheet).getByRole("button", { name: "Crear ejercicio" })).toBeTruthy();
+});
+
+test("the_detail_page_shows_the_summary_and_the_last_mark", async () => {
+  const get = vi.spyOn(routines, "exerciseDetail").mockResolvedValueOnce(used(own("c1", "Remo Pendlay", { muscle_group: "back", equipment: "barbell" })));
+  const first = render(<ExerciseDetail id="c1" />);
+  expect(await screen.findByRole("heading", { name: "Remo Pendlay" })).toBeTruthy();
+  expect(get).toHaveBeenCalledWith("c1");
+  const figures = () => Object.fromEntries([...document.querySelectorAll(".exercise-figures > div")].map((d) => [d.querySelector("dt")!.textContent, d.querySelector("dd")!.textContent]));
+  expect(figures()).toEqual({ "Rutinas que lo usan": "2", Sesiones: "2", "Series completadas": "4", "Última vez": "08/12/2026" });
+  expect(document.body.textContent).toContain("60 kg × 5 · 62,5 kg × 5");
+  expect(document.body.textContent).toContain("62,5 kg × 5 · 08/12/2026");
+  expect(screen.getByRole("link", { name: "Ver sesión" }).getAttribute("href")).toBe("/app/entreno/sesiones/s9");
+  expect(document.body.textContent).toContain("Espalda · Barra · Fuerza");
+  first.unmount();
+  get.mockResolvedValueOnce(detailOf(own("c2", "Hip thrust a una pierna")));
+  render(<ExerciseDetail id="c2" />);
+  await screen.findByRole("heading", { name: "Hip thrust a una pierna" });
+  expect(Object.values(figures())).toEqual(["Sin registro", "Sin registro", "Sin registro", "Sin registro"]);
+  expect(screen.getAllByText("Sin registro").length).toBeGreaterThanOrEqual(6);
+  expect(document.querySelector(".exercise-detail")!.textContent).not.toMatch(/(^|[^\d,.])0([^\d,.]|$)/);
+});
+
+test("renaming_warns_that_past_sessions_show_the_new_name", async () => {
+  vi.spyOn(routines, "exerciseDetail").mockResolvedValue(used(own("c1", "Remo Pendlay")));
+  const update = vi.spyOn(routines, "updateExercise").mockResolvedValue(own("c1", "Remo Pendlay 2"));
+  render(<ExerciseDetail id="c1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Editar" }));
+  const sheet = await screen.findByRole("dialog", { name: "Editar ejercicio" });
+  expect(within(sheet).getByText(/se verá el nuevo en tus rutinas, en el historial y en las sesiones pasadas/)).toBeTruthy();
+  expect(update).not.toHaveBeenCalled();
+  fireEvent.change(within(sheet).getByLabelText("Nombre"), { target: { value: "Remo Pendlay 2" } });
+  fireEvent.click(within(sheet).getByRole("button", { name: "Guardar cambios" }));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Editar ejercicio" })).toBeNull());
+  expect(update).toHaveBeenCalledExactlyOnceWith("c1", { name: "Remo Pendlay 2" });
+  expect(screen.getByRole("heading", { name: "Remo Pendlay 2" })).toBeTruthy();
+  expect(document.body.textContent).toContain("62,5 kg × 5");
+});
+
+test("deleting_asks_for_confirmation_and_states_the_consequence", async () => {
+  nav.push.mockClear();
+  const get = vi.spyOn(routines, "exerciseDetail").mockResolvedValueOnce(used(own("c1", "Remo Pendlay")));
+  const remove = vi.spyOn(routines, "deleteExercise").mockResolvedValueOnce({ outcome: "archived", exercise: own("c1", "Remo Pendlay", { archived: true }) });
+  const first = render(<ExerciseDetail id="c1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Eliminar" }));
+  const dialog = await screen.findByRole("alertdialog");
+  expect(dialog.textContent).toContain("se archiva");
+  expect(dialog.textContent).toContain("seguirá en tus rutinas y sesiones");
+  expect(remove).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(remove).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
+  fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Archivar ejercicio" }));
+  await screen.findByRole("button", { name: "Restaurar" });
+  expect(remove).toHaveBeenCalledTimes(1);
+  expect(screen.getAllByText("Archivado").length).toBeGreaterThan(0);
+  first.unmount();
+  get.mockResolvedValueOnce(detailOf(own("c2", "Hip thrust a una pierna")));
+  remove.mockResolvedValueOnce({ outcome: "deleted", exercise: null });
+  render(<ExerciseDetail id="c2" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Eliminar" }));
+  const unused = await screen.findByRole("alertdialog");
+  expect(unused.textContent).toContain("se elimina para siempre");
+  expect(remove).toHaveBeenCalledTimes(1);
+  fireEvent.click(within(unused).getByRole("button", { name: "Eliminar para siempre" }));
+  await waitFor(() => expect(remove).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(nav.push).toHaveBeenCalledWith("/app/entreno/ejercicios"));
+});
+
+test("the_routine_editor_keeps_an_archived_exercise", async () => {
+  const routine = { id: "r", name: "Fuerza", notes: "", exercises: [{ exercise_id: "a", name: "Press banca", custom: false, archived: false, target_sets: 3, target_reps: 10 }, { exercise_id: "z", name: "Press landmine", custom: true, archived: true, target_sets: 3, target_reps: 8 }] };
+  vi.spyOn(routines, "get").mockResolvedValue(routine);
+  const update = vi.spyOn(routines, "update").mockResolvedValue({ ...routine });
+  vi.spyOn(routines, "exercises").mockResolvedValue([{ id: "a", slug: "bench", name: "Press banca", custom: false }, { id: "z", slug: null, name: "Press landmine", custom: true, archived: true }, { id: "k", slug: "k", name: "Press militar", custom: false }]);
+  render(<RoutineEditor id="r" />);
+  await screen.findByLabelText("Nombre de la rutina");
+  expect(screen.getByText("Archivado")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Subir ejercicio Press landmine" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continuar a objetivos" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Continuar a revisar" }));
+  expect(screen.getByText("Archivado")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+  await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+  expect(update.mock.calls[0][1].exercises.map((e) => e.exercise_id)).toEqual(["z", "a"]);
+  fireEvent.click(await screen.findByRole("button", { name: "Seguir editando" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Añadir ejercicio" }));
+  await screen.findByRole("button", { name: "Press militar" });
+  expect(within(screen.getByRole("dialog", { name: "Añadir ejercicio" })).queryByText("Press landmine")).toBeNull();
+});
+
+test("the_exercise_screens_declare_the_three_width_layout", () => {
+  const css = readFileSync("app/exercises/exercises.css", "utf8") + readFileSync("app/routines/routines.css", "utf8");
+  expect(css).toContain("@media (min-width: 768px)");
+  expect(css).toContain("@media (min-width: 1280px)");
+  expect(css).toMatch(/@media \(max-width: 767px\) \{ \.exercise-sheet \{ max-height: 100dvh;/);
+  expect(css).toContain("env(safe-area-inset-bottom)");
+  expect(readFileSync("app/exercises/exercises.css", "utf8")).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(/i);
 });

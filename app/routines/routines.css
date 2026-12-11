@@ -37,3 +37,5 @@
 .exercise-sheet { position: fixed; inset: 0; z-index: 120; box-sizing: border-box; overflow: auto; padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom)); background: var(--surface-raised); color: var(--text-primary); }
 .exercise-sheet select { min-height: 44px; width: 100%; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: .5rem; padding: .75rem; background: var(--surface-card); color: var(--text-primary); font: inherit; }
 @media (min-width: 768px) { .exercise-sheet { inset: 10dvh max(2rem, calc((100vw - 32rem) / 2)) auto; max-height: 80dvh; border: 2px solid var(--border-strong); border-radius: var(--radius-xl); } }
+.routines .routine-library-link { background: transparent; border: 1px solid var(--border-strong); border-radius: .75rem; color: var(--action-text); text-decoration: none; }
+@media (max-width: 767px) { .exercise-sheet { max-height: 100dvh; overscroll-behavior: contain; } }

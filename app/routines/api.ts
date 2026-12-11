@@ -1,4 +1,4 @@
-import type {Exercise, ExerciseInput, Routine, RoutineInput, RoutineSummary} from './types';
+import type {Exercise, ExerciseDetailData, ExerciseInput, LibraryExercise, LibrarySource, Routine, RoutineInput, RoutineSummary} from './types';
 export const ARCHIVED_MESSAGE='Esta rutina está archivada. Restáurala para editarla o empezarla.';
 export class RoutineError extends Error {constructor(public code:string, public status=0, public details:Record<string,unknown>={}){super(code);}}
 async function call<T>(path:string,method='GET',data?:unknown):Promise<T> {
@@ -21,6 +21,14 @@ function unwrap(body:Routine|{routine:Routine}|undefined):Routine {return body &
 export const routines={
  exercises:(q='')=>call<Exercise[]>('exercises?q='+encodeURIComponent(q)),
  createExercise:(input:ExerciseInput)=>call<Exercise>('exercises','POST',{kind:'strength',...input}),
+ library:async(o:{q?:string;source?:LibrarySource;archived?:boolean}={})=>{
+  const p=new URLSearchParams();if(o.q)p.set('q',o.q);if(o.source==='mine')p.set('source','mine');if(o.archived)p.set('archived','true');
+  const qs=p.toString();return (await call<{items:LibraryExercise[]}>('exercises/library'+(qs?'?'+qs:''))).items;
+ },
+ exerciseDetail:(id:string)=>call<ExerciseDetailData>('exercises/'+encodeURIComponent(id)),
+ updateExercise:(id:string,input:ExerciseInput)=>call<LibraryExercise>('exercises/'+encodeURIComponent(id),'PUT',{kind:'strength',...input}),
+ deleteExercise:(id:string)=>call<{outcome:'deleted'|'archived';exercise:LibraryExercise|null}>('exercises/'+encodeURIComponent(id),'DELETE'),
+ restoreExercise:(id:string)=>call<LibraryExercise>('exercises/'+encodeURIComponent(id)+'/restore','POST'),
  list:(archived=false)=>call<RoutineSummary[]>(archived?'routines?archived=true':'routines'),
  get:async(id:string)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id))),
  create:async(data:RoutineInput)=>unwrap(await call<Routine|{routine:Routine}>('routines','POST',data)),

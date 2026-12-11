@@ -1,6 +1,10 @@
 export type Exercise = {id:string; slug?:string|null; name:string; custom?:boolean; archived?:boolean};
 export type ExerciseInput = {name:string; muscle_group?:string; equipment?:string};
-export type RoutineItem = {exercise_id:string; name?:string; target_sets:number; target_reps:number; notes?:string};
+export type LibraryExercise = Exercise & {kind?:string; muscle_group?:string|null; equipment?:string|null; last_performed_at?:string|null};
+export type ExerciseSummary = {sessions:number; sets:number; last:{performed_at:string; sets:{weight_kg:number; reps:number}[]}|null; best:{weight_kg:number; reps:number; date:string; session_id:string}|null};
+export type ExerciseDetailData = LibraryExercise & {used:boolean; routines:number; summary:ExerciseSummary};
+export type LibrarySource = 'all'|'mine';
+export type RoutineItem = {exercise_id:string; name?:string; custom?:boolean; archived?:boolean; target_sets:number; target_reps:number; notes?:string};
 export type RoutineInput = {name:string; notes?:string; exercises:RoutineItem[]};
 export type Routine = RoutineInput & {id?:string; archived?:boolean};
 export type RoutineSummary = {id:string; name:string; exercise_count:number; last_performed_at:string|null};
