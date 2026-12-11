@@ -8,6 +8,10 @@ import { NotificationsPage } from "../app/community/NotificationsPage";
 import { TopBar } from "../app/shell/TopBar";
 import { Comunidad } from "../app/community/Comunidad";
 import { community } from "../app/community/api";
+import { PublicProfile } from "../app/community/PublicProfile";
+import PublicProfilePage, { metadata as publicMetadata } from "../app/u/[handle]/page";
+import nextConfig from "../next.config";
+import { existsSync, readdirSync } from "node:fs";
 
 const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
   JSDOM: new (html: string, options: { runScripts: string }) => { window: Window & typeof globalThis };
@@ -162,15 +166,17 @@ type Vis = "private" | "friends" | "public";
 type World = {
   profile: Record<string, unknown>; friends: { handle: string; since: string; profile: Record<string, unknown> }[];
   incoming: { id: string; from: { handle: string }; created_at: string }[]; outgoing: { id: string; to: { handle: string }; created_at: string }[];
+  blocks: { handle: string; created_at: string }[]; signedIn: boolean; profiles: Record<string, [number, Record<string, unknown>]>;
   fail: Record<string, [number, Record<string, unknown>]>; calls: { method: string; url: string; body: unknown }[]; preview: (as: string) => unknown; profileFail?: boolean; gone?: Set<string>;
 };
 const ownProfile = (over: Record<string, unknown> = {}) => ({ handle: "ana", display_name: "Ana", initials: "A", bio: null, visibility: { display_name: "private", bio: "private", streak: "private", weekly_sessions: "private" }, handle_changed_at: null, handle_available_from: null, public_profile_enabled: false, ...over });
 const world = (over: Partial<World> = {}): World => {
-  const w: World = { profile: ownProfile(), friends: [], incoming: [], outgoing: [], fail: {}, calls: [], preview: () => ({ as: "friend", visible: false, profile: null }), ...over };
+  const w: World = { profile: ownProfile(), friends: [], incoming: [], outgoing: [], blocks: [], signedIn: true, profiles: {}, fail: {}, calls: [], preview: () => ({ as: "friend", visible: false, profile: null }), ...over };
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     w.calls.push({ method, url, body });
+    if (url === "/api/auth/me") return w.signedIn ? reply({ id: "m1", email: "ana@fitos.local", display_name: "Ana", onboarded: true }) : reply({ error: { code: "unauthenticated" } }, 401);
     const key = `${method} ${url.replace("/api/community", "")}`;
     const failure = w.fail[key];
     if (failure) return reply({ error: failure[1] }, failure[0]);
@@ -180,6 +186,12 @@ const world = (over: Partial<World> = {}): World => {
     if (key === "PUT /profile") { const b = body as { bio?: string; visibility?: Record<string, Vis> }; w.profile = { ...w.profile, ...(b.bio !== undefined ? { bio: b.bio.trim() || null } : {}), visibility: { ...(w.profile.visibility as object), ...(b.visibility ?? {}) } }; return reply(w.profile); }
     if (key === "PUT /handle") { w.profile = { ...w.profile, handle: (body as { handle: string }).handle }; return reply(w.profile); }
     if (key.startsWith("GET /profile/preview?as=")) return reply(w.preview(key.slice(-"friend".length).replace("public", "public")));
+    if (key === "GET /blocks") return reply({ items: w.blocks });
+    const block = key.match(/^(PUT|DELETE) \/blocks\/(.+)$/);
+    if (block) { w.blocks = block[1] === "PUT" ? [{ handle: block[2], created_at: "2026-12-11T10:00:00Z" }, ...w.blocks] : w.blocks.filter(b => b.handle !== block[2]); if (block[1] === "PUT") w.friends = w.friends.filter(f => f.handle !== block[2]); return none(); }
+    if (key === "POST /reports") return reply({ id: "rep1" }, 201);
+    const lookup = key.match(/^GET \/profiles\/(.+)$/);
+    if (lookup) { const r = w.profiles[lookup[1]]; return r ? reply(r[1], r[0]) : reply({ error: { code: "not_found" } }, 404); }
     if (key === "GET /friends") return reply({ items: w.friends });
     if (key === "GET /friend-requests") return reply({ incoming: w.incoming, outgoing: w.outgoing });
     if (key === "POST /friend-requests") { const r = { id: "r-new", status: "pending", to: { handle: (body as { handle: string }).handle }, created_at: "2026-12-11T10:00:00Z" }; w.outgoing = [r, ...w.outgoing]; return reply(r, 201); }
@@ -405,4 +417,162 @@ test("a_friend_is_removed_for_both", async () => {
   await waitFor(() => expect(screen.getByText("Aún no tienes amigos")).toBeTruthy());
   expect(w.calls.find(c => c.method === "DELETE")).toMatchObject({ url: "/api/community/friends/bea" });
   expect(w.calls.some(c => c.url.includes("notifications"))).toBe(false);
+});
+
+const cris = { handle: "cris", since: "2026-11-02T10:00:00Z", profile: {} };
+const ana = (over: Record<string, unknown> = {}) => ({ handle: "ana", relation: "none", display_name: "Ana", initials: "A", streak_weeks: 4, ...over });
+
+test("a_friend_sees_the_friends_fields", async () => {
+  expect(readFileSync("contracts/community-api.md", "utf8")).toContain("GET /community/profiles/{handle}");
+  const w = world({ profiles: { ana: [200, ana({ relation: "friend", sessions_this_week: 2 })] } });
+  const seen = await community.profileOf("ana");
+  expect(w.calls[0]).toMatchObject({ method: "GET", url: "/api/community/profiles/ana" });
+  expect(seen).toEqual({ handle: "ana", relation: "friend", display_name: "Ana", initials: "A", streak_weeks: 4, sessions_this_week: 2 });
+  expect("bio" in seen).toBe(false);
+  for (const bad of [ana({ bio: null }), ana({ weight_kg: 70 }), ana({ relation: "stranger" }), ana({ streak_weeks: -1 })]) {
+    vi.stubGlobal("fetch", vi.fn(() => reply(bad)));
+    await expect(community.profileOf("ana")).rejects.toMatchObject({ code: "unexpected_error" });
+  }
+});
+
+test("the_blocked_list_lets_the_member_unblock", async () => {
+  const w = world({ blocks: [{ handle: "bea", created_at: "2026-12-02T10:00:00Z" }, { handle: "cris", created_at: "2026-12-01T10:00:00Z" }], friends: [cris] });
+  mount();
+  const list = within((await screen.findByText("Miembros bloqueados")).closest("section")!);
+  expect(await list.findByText("@bea")).toBeTruthy();
+  expect(list.getByText("@cris")).toBeTruthy();
+  expect(list.getByText(/Desbloquear a alguien no restablece la amistad/)).toBeTruthy();
+  expect(list.queryByText(/motivo|raz[oó]n|acoso|spam/i)).toBeNull();
+  fireEvent.click(list.getByRole("button", { name: "Desbloquear a @bea" }));
+  await waitFor(() => expect(list.queryByText("@bea")).toBeNull());
+  expect(list.getByText("@cris")).toBeTruthy();
+  expect(writes(w, "DELETE", "/blocks/bea")).toHaveLength(1);
+  fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @cris" }));
+  fireEvent.click(screen.getByRole("button", { name: "Bloquear @cris" }));
+  expect(within(screen.getByRole("dialog")).getByText(/Dejaréis de ser amigos, se cancelarán las solicitudes pendientes/)).toBeTruthy();
+});
+
+test("the_block_sheet_explains_its_consequences", async () => {
+  const w = world({ friends: [bea] });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
+  fireEvent.click(screen.getByRole("button", { name: "Bloquear @bea" }));
+  const sheet = within(screen.getByRole("dialog", { name: "Bloquear a @bea" }));
+  expect(sheet.getByText(/Dejaréis de ser amigos, se cancelarán las solicitudes pendientes y ninguno verá el perfil del otro/)).toBeTruthy();
+  expect(sheet.getByText(/Puedes deshacerlo desde Miembros bloqueados/)).toBeTruthy();
+  expect(sheet.getByText(/@bea no recibirá ningún aviso/)).toBeTruthy();
+  expect(writes(w, "PUT", "/blocks/bea")).toHaveLength(0);
+  fireEvent.click(sheet.getByRole("button", { name: "Cancelar" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(writes(w, "PUT", "/blocks/bea")).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: "Bloquear @bea" }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Bloquear" }));
+  expect(await screen.findByText("Aún no tienes amigos")).toBeTruthy();
+  expect(writes(w, "PUT", "/blocks/bea")).toHaveLength(1);
+  expect(await screen.findByText("@bea")).toBeTruthy();
+});
+
+test("a_report_is_filed", async () => {
+  expect(readFileSync("contracts/community-api.md", "utf8")).toContain("POST /community/reports");
+  const w = world({ friends: [bea] });
+  const r = await community.report({ handle: "bea", reason: "harassment", note: "Mensajes ofensivos" });
+  expect(w.calls[0]).toMatchObject({ method: "POST", url: "/api/community/reports", body: { handle: "bea", reason: "harassment", note: "Mensajes ofensivos" } });
+  expect(r).toEqual({ id: "rep1" });
+  vi.stubGlobal("fetch", vi.fn(() => reply({ id: "rep1", state: "open" }, 201)));
+  await expect(community.report({ handle: "bea", reason: "spam" })).rejects.toMatchObject({ code: "unexpected_error" });
+  world({ friends: [bea] });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
+  fireEvent.click(screen.getByRole("button", { name: "Reportar @bea" }));
+  fireEvent.change(screen.getByLabelText("Nota del reporte"), { target: { value: "Mensajes ofensivos" } });
+  fireEvent.click(screen.getByRole("button", { name: "Enviar reporte" }));
+  const done = await screen.findByText("Hemos recibido tu reporte.");
+  expect(done).toBeTruthy();
+  expect(screen.getByRole("dialog").textContent).not.toMatch(/resuelto|revisado|acci[oó]n tomada|abierto/i);
+});
+
+test("the_report_sheet_collects_a_reason_and_confirms_generically", async () => {
+  const w = world({ friends: [bea] });
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
+  fireEvent.click(screen.getByRole("button", { name: "Reportar @bea" }));
+  const sheet = within(screen.getByRole("dialog", { name: "Reportar a @bea" }));
+  const select = sheet.getByLabelText("Motivo del reporte") as HTMLSelectElement;
+  expect([...select.options].map(o => o.value)).toEqual(["harassment", "impersonation", "inappropriate_content", "spam", "other"]);
+  fireEvent.change(select, { target: { value: "spam" } });
+  const note = sheet.getByLabelText("Nota del reporte") as HTMLTextAreaElement;
+  expect(note.maxLength).toBe(500);
+  fireEvent.change(note, { target: { value: "x".repeat(501) } });
+  expect(note.value).toHaveLength(500);
+  expect(sheet.getByText("500 de 500 caracteres")).toBeTruthy();
+  fireEvent.change(note, { target: { value: "x".repeat(120) } });
+  w.fail["POST /reports"] = [409, { code: "report_open", id: "r0" }];
+  fireEvent.click(sheet.getByRole("button", { name: "Enviar reporte" }));
+  expect(await sheet.findByText(/Ya tienes un reporte abierto/)).toBeTruthy();
+  w.fail["POST /reports"] = [429, { code: "rate_limited", scope: "daily", retry_after_s: 3600 }];
+  fireEvent.click(sheet.getByRole("button", { name: "Enviar reporte" }));
+  expect(await sheet.findByText(/límite de reportes de hoy/)).toBeTruthy();
+  delete w.fail["POST /reports"];
+  fireEvent.click(sheet.getByRole("button", { name: "Enviar reporte" }));
+  expect(await sheet.findByText("Hemos recibido tu reporte.")).toBeTruthy();
+  const sent = w.calls.filter(c => c.method === "POST" && c.url === "/api/community/reports").pop()!;
+  expect(sent.body).toEqual({ handle: "bea", reason: "spam", note: "x".repeat(120) });
+});
+
+test("the_public_page_shows_the_projection", async () => {
+  const w = world({ profiles: { ana: [200, ana()] } });
+  render(<PublicProfile handle="ana" />);
+  expect(await screen.findByRole("heading", { name: "Ana" })).toBeTruthy();
+  expect(screen.getByText("4 semanas de racha")).toBeTruthy();
+  expect(screen.getByText("A")).toBeTruthy();
+  expect(document.body.textContent).not.toMatch(/peso|cintura|calor[ií]as|medidas|sesiones esta semana/i);
+  expect(await screen.findByRole("button", { name: "Añadir amigo" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Bloquear" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Reportar" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Añadir amigo" }));
+  expect(await screen.findByText("Solicitud enviada a @ana")).toBeTruthy();
+  expect(w.calls.some(c => c.method === "POST" && c.url === "/api/community/friend-requests")).toBe(true);
+  cleanup();
+  world({ profiles: { ana: [200, ana()] }, signedIn: false });
+  render(<PublicProfile handle="ana" />);
+  expect(await screen.findByText(/Inicia sesión para enviarle una solicitud/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Añadir amigo" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Bloquear" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Reportar" })).toBeNull();
+});
+
+test("every_unavailable_profile_shows_the_same_page", async () => {
+  const pages: string[] = [];
+  for (const handle of ["nadie", "privado", "bloqueado"]) {
+    world({ profiles: {} });
+    const { container } = render(<PublicProfile handle={handle} />);
+    expect(await screen.findByRole("heading", { name: "Este perfil no está disponible" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Volver al inicio" })).toBeTruthy();
+    pages.push(container.innerHTML);
+    cleanup();
+  }
+  expect(new Set(pages).size).toBe(1);
+  expect(pages[0]).not.toMatch(/nadie|privado|bloqueado|no existe|bloque/i);
+});
+
+test("the_public_page_is_noindex", async () => {
+  expect(publicMetadata.robots).toEqual({ index: false, follow: false });
+  const element = await PublicProfilePage({ params: Promise.resolve({ handle: "ana" }) });
+  expect((element.props as { handle: string }).handle).toBe("ana");
+  const rules = await nextConfig.headers!();
+  expect(rules).toEqual([{ source: "/u/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }]);
+  const files = readdirSync("app");
+  expect(files.filter(f => /^(sitemap|robots)\./.test(f))).toEqual([]);
+  expect(existsSync("public/sitemap.xml")).toBe(false);
+});
+
+test("comunidad_works_at_every_width_and_theme", () => {
+  const css = readFileSync("app/community/community.css", "utf8");
+  expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\(/i);
+  expect(css).toMatch(/@media \(min-width: 768px\)/);
+  expect(css).toMatch(/\.community-screen button \{[^}]*min-height: 44px/);
+  for (const sel of ["button", "input", "select", "textarea", "a"]) expect(css).toMatch(new RegExp(`${sel}:focus-visible[^{]*\\{[^}]*outline`));
+  for (const m of css.matchAll(/(?<!max-)(?<![\w-])width:\s*(\d+)px/g)) expect(Number(m[1])).toBeLessThanOrEqual(390);
+  for (const m of css.matchAll(/(?<![\w-])min-width:\s*(\d+)px(?!\))/g)) expect(Number(m[1])).toBeLessThanOrEqual(390);
+  expect(css).toMatch(/\.community-public main \{[^}]*min-width: 0/);
 });

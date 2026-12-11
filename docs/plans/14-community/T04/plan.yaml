@@ -1,0 +1,387 @@
+regression:
+- NAV-R01
+- SYS-003
+phases:
+- id: client
+  goal: Client for profile lookup, blocks and reports over the pinned community-api
+    contract.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/community/api.ts
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_sees_the_friends_fields
+- id: blocks
+  goal: Blocked list with unblock and the block confirmation sheet, reachable from
+    friend rows.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/community/Blocked.tsx
+  - app/community/BlockSheet.tsx
+  - app/community/Friends.tsx
+  - app/community/Comunidad.tsx
+  - app/community/messages.ts
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_blocked_list_lets_the_member_unblock
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+- id: report
+  goal: Report sheet with five reasons, 500 character note and generic confirmation.
+  review_depends_on:
+  - client
+  - blocks
+  changes_data: false
+  paths:
+  - app/community/ReportSheet.tsx
+  - app/community/Friends.tsx
+  - app/community/messages.ts
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_report_is_filed
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- id: public
+  goal: 'Public page /u/[handle] outside the shell: projection, safe not-found, noindex
+    metadata and header.'
+  review_depends_on:
+  - client
+  - blocks
+  - report
+  changes_data: false
+  paths:
+  - app/u/[handle]/page.tsx
+  - app/community/PublicProfile.tsx
+  - app/community/community.css
+  - next.config.ts
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_public_page_shows_the_projection
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: every_unavailable_profile_shows_the_same_page
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_public_page_is_noindex
+- id: widths
+  goal: Responsive and theme review of Comunidad and the public page, checked by a
+    static stylesheet test; manual widths belong to delivery.
+  review_depends_on:
+  - blocks
+  - report
+  - public
+  changes_data: false
+  paths:
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+verification_parts:
+- case: COM-012
+  mode: automated
+  description: 'Consumer of the profile lookup contract: GET /community/profiles/{handle}
+    as a friend returns relation friend, display_name, initials, streak_weeks and
+    sessions_this_week with no bio key; the client validates it and rejects a body
+    with a hidden field set to null or extra health keys.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_sees_the_friends_fields
+- case: COM-041
+  mode: automated
+  description: Blocked list shows bea and cris, removing bea leaves cris, no reason
+    is shown, and block asks for confirmation naming friends and requests.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_blocked_list_lets_the_member_unblock
+- case: COM-042
+  mode: automated
+  description: 'Consumer of the report contract: POST /community/reports with handle,
+    reason harassment and note returns 201 {id} only; the UI shows only that the report
+    was received.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_report_is_filed
+- case: COM-069
+  mode: automated
+  description: The block sheet from a friend row states the consequences, nothing
+    is sent until confirmed.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+- case: COM-070
+  mode: automated
+  description: Report sheet offers five reasons, note capped at 500, generic confirmation,
+    own messages for report_open and rate_limited.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- case: COM-071
+  mode: automated
+  description: /u/ana projection with name, initials, streak, no bio; actions for
+    signed-in, invitation for anonymous.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_public_page_shows_the_projection
+- case: COM-072
+  mode: automated
+  description: 404 for unknown, hidden and blocked all render the same page.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: every_unavailable_profile_shows_the_same_page
+- case: COM-073
+  mode: automated
+  description: Page metadata robots noindex nofollow, X-Robots-Tag header for /u/,
+    no sitemap.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_public_page_is_noindex
+- case: COM-076
+  mode: automated
+  description: 'Technical check supporting the manual case (the manual verification
+    itself belongs to delivery): static stylesheet test, tokens only, narrow-width
+    rules, focus ring, no fixed widths over 390; the manual widths and zoom review
+    is delivery.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+schema: 1
+repo: fitos-web
+task: T04
+proposal: 14-community
+revision: b764aa05442737da532b74483e800c556fd23414
+base: a2051847b5a397e6f6f954d871f6f13556951324
+agreement: 91823758f61a8ec38e9deeae7a20238296cfdb6e028c3a4d61f9d46d6764fdb0
+task_definition:
+  id: T04
+  repo: fitos-web
+  title: Blocks, reports, the public page and the width review
+  depends_on:
+  - T03
+  cases:
+  - COM-012
+  - COM-041
+  - COM-069
+  - COM-070
+  - COM-042
+  - COM-071
+  - COM-072
+  - COM-073
+  - COM-076
+review:
+  reason: Record the decisions of the three findings of 14-community
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected: []
+  decisions:
+  - finding: fitos-backend-T01-Fc55fc8d89ef144f087b63f61a35b508d
+    decision: adapt
+  - finding: fitos-backend-T02-Fd2762ec4a72c463099117c7097e1bf95
+    decision: adapt
+  - finding: fitos-backend-T02-F7267248187554173b3f7ebd4d3ebc345
+    decision: adapt
+state: implemented
+dependencies:
+  T03:
+    repo: fitos-web
+    commit: 3bf38068bd8ba6aa0533ebe5b4c928b015a179d4
+    tested: f631cea84399fa6872a0a9eb94cef1ef9222cef3
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md of the request (phases client, blocks, report, public, widths)
+  - propose.yaml points for the nine cases (fitos-docs b764aa05) and show.py output
+  - contracts/community-api.md (profile projection, Blocks, Reports, rate limits)
+  - 'fitos-web at 3bf38068: app/community/{api,Friends,Comunidad}.tsx, community.css,
+    next.config.ts, app/layout.tsx, app/auth/LoginForm.tsx, tests/com.test.tsx test
+    names, route tree (no app/u, no middleware, sitemap or robots)'
+  - request findings and decisions (three adapt decisions)
+  evidence:
+  - 'Test names in plan test_links match propose.yaml points for COM-012 (a_friend_sees_the_friends_fields),
+    COM-041, COM-042 (a_report_is_filed), COM-069, COM-070, COM-071, COM-072, COM-073,
+    all classname tests/com.test.tsx repo fitos-web; COM-076 comunidad_works_at_every_width_and_theme
+    is a supporting technical check for a manual case (tests: [] in propose), explicitly
+    declared as not standing for the manual verification.'
+  - 'Contract matches the plan: profile body keys, hidden fields absent not null,
+    404 not_found uniform, 429 rate_limited retry_after_s; blocks PUT/DELETE 204,
+    404 on unblock, GET {items:[{handle,created_at}]}; reports reason enum of five
+    values, note max 500, 201 {id}, 409 report_open, 429 rate_limited, 422 invalid_report.
+    The three decided findings (invalid_handle reason, COM-029/034/035 reassignment,
+    per-IP limit) concern backend or T03/T07 and do not alter T04.'
+  - 'Code check: T03 Friends.tsx has the Más menu with Quitar amigo (extension point
+    for Bloquear and Reportar), CommunityError and strict validators exist in api.ts,
+    call() adds X-CSRF-Token on writes, safeReturn only accepts /app/ paths (matches
+    decision 4 on the login link), root layout imports styles.css so tokens reach
+    /u/, no middleware or proxy guards /u, no sitemap or robots file exists, next.config.ts
+    has no headers() yet (plan adds it).'
+  - Existing community.css uses only tokens, widths above 390 only as max-width (720,
+    1100, 480), min-height 44px on buttons and inputs, a min-width 768px media rule
+    and focus-visible outlines, so the planned static test is satisfiable.
+  - 'review_depends_on: blocks and report depend on client; report depends on blocks
+    (shared Friends.tsx, messages.ts, community.css); public depends on client, blocks,
+    report (reuses BlockSheet, ReportSheet, profileOf); widths depends on blocks,
+    report, public (community.css). No missing ordering found.'
+  - 'Persisted data: plan uses no localStorage, cookies, indexedDB or migrations;
+    block, report and lookup are server calls; changes_data false in all phases is
+    consistent. No data change found.'
+  conclusion: 'The plan covers the assigned cases and the five requested phases against
+    the pinned contract and the T03 code; test names, dependencies and the no-persisted-data
+    claim hold. Non-blocking observation: for relation none the public page shows
+    Añadir amigo but the plan does not specify the request flow or its error states
+    (handle_required, rate_limits); COM-071 only requires the action to be visible,
+    so this is left to implementation.'
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: 5e4fffd41f3bdd21d69ef17ebd5d3cb17ceff4fbc5942425545ab8a0ccc9eed7
+    review: *id001
+  blocks:
+    fingerprint: 2e77d343560b2584e9b17693eec790d3bf243781c49f32a6280817da9ebff4c4
+    review: *id001
+  report:
+    fingerprint: 4685c75da803cb98089d71ca0c0f1ba15bc4a23bba0cc3c9e57c327a3c6f51cd
+    review: *id001
+  public:
+    fingerprint: a291c7725d85685fff70d57105335851e59b2b99d69a007e8d1c7a0b4953409f
+    review: *id001
+  widths:
+    fingerprint: 6a4f725f7c6c9585fdcb9ea2be4765ceb275369d793dbad3f55b7adbf7d5c5c7
+    review: *id001
+markdown_sha256: 231e23ac2bd77fcd0d7282f8d2f6c0409dafd807f428c1f21bef57a433c3ee7d
+completed_phases:
+- client
+- blocks
+- report
+- public
+- widths
+plan_check:
+  tested: d51926d8e1be7ad4b665290523ffd78a2e7988cc
+  markdown_sha256: 231e23ac2bd77fcd0d7282f8d2f6c0409dafd807f428c1f21bef57a433c3ee7d
+  review:
+    examined:
+    - reviewed plan.md phases client, blocks, report, public, widths
+    - changed paths and suite attempts
+    - app/community/{api,messages,Friends,Comunidad,Blocked,BlockSheet,ReportSheet,PublicProfile}.tsx,
+      app/u/[handle]/page.tsx, next.config.ts, community.css, tests/com.test.tsx
+    evidence:
+    - 'client: api.ts adds strict lookup validator (unknown keys, null fields and
+      bad relation rejected), blocks, block, unblock, report ({id} only) and profileOf;
+      test a_friend_sees_the_friends_fields'
+    - 'blocks: Blocked list, BlockSheet from friend rows; tests the_blocked_list_lets_the_member_unblock
+      and the_block_sheet_explains_its_consequences'
+    - 'report: ReportSheet with five reasons, 500 cap, generic confirmation, report_open
+      and rate_limited messages; tests a_report_is_filed and the_report_sheet_collects_a_reason_and_confirms_generically'
+    - 'public: /u/[handle] server page with robots noindex metadata, X-Robots-Tag
+      header in next.config.ts, PublicProfile with identical safe not-found; three
+      tests'
+    - 'widths: static stylesheet test; manual widths left to delivery as planned'
+    - full vitest 61 files 374 tests pass, tsc exit 0, next build exit 0
+    conclusion: All planned phases and the nine linked tests are implemented; no missing
+      work found. Manual width, theme and zoom verification (COM-076) remains for
+      delivery.
+tested: d51926d8e1be7ad4b665290523ffd78a2e7988cc
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: 6555754c5a144e4c
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: d51926d8e1be7ad4b665290523ffd78a2e7988cc
+    contracts:
+      contracts:
+        community-api:
+          path: community-api.md
+          revision: b7232ea4ce8cbaa01fe524c0de6c1bfadca58f94
+          sha256: f5af0f9429e409bc318c94137a99de3ec066818693aa276ed223e81909df5765
+      points:
+        COM-012/task-part: d3b2d8d55ada4e0b23bcb7bb336593b03fc27abf5507ffbf8101203636ca292e
+        COM-041/task-part: a27642b57a3161aff2720d7064efd988f5d1594bdc355fabe1a13ae1500d87eb
+        COM-042/task-part: eb7c34241e7b4db7a448a6e1dad4402bbee2ab4bea1a967cabd62edef314e3ae
+        COM-069/task-part: a111a3b611411f38457b8470f6a7bc4f528618732c21b1adec5b47931d5d4f65
+        COM-070/task-part: acf0ed0b7aa9b33aff595d4ed22e46a9fe705cfbf2f1dd759d52efc6897b562a
+        COM-071/task-part: 3d11b107d1de6f321eb5f5df7905ebc6b5bc6ae3b53920af990bfa0843b845c0
+        COM-072/task-part: a760d39ee05b77695a47a13d3ce1e8477ed89a23927254cfa2cc57852b9df37b
+        COM-073/task-part: 97681102b7d26754573227a811d9c1add293e7d075000d1a380de9a1874f9b4a
+        COM-076/task-part: 631fbf1dd1557ea32a8854723f973895b386e83e13f4f57a6e795b27decad048
+        TASK/phase-client: bfa4a50f5b416d899e736fe06c0353d47836e90e47fb835daff2b8bf6aa518a7
+        TASK/phase-blocks: beba9fe064473d9b83c17d273ea39fadcb43f30d154115817edfac8b58fd13c1
+        TASK/phase-report: 616b27c8cb86c030d5903fcae3dd94f6e65c9dd73964558ee2f2cc8a76acc25f
+        TASK/phase-public: 2798a56aaee1af86c4fb93ba5a755cea27081eb2b625770084e57eabfd46318e
+        TASK/phase-widths: 8e19913989f902385f1f54bb4ddb331903fa960e77e30041892cd50674adaed6
+    environment: {}
+  reports:
+    junit-0.xml: 373629b918bc640c10da6e7b7610481cade286840cece0398f8a6405553eec77
+  log: 23222d7ae303af2fd8dcb60ade88d5ea2c7a2a3ad16c853c722ca28a097d2d4c
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-14-community-T04-fitos-web/e19fcf007ea90df445f1135df6fc8ef47a75ad28bcc319a299d6310bbf0242d2/6555754c5a144e4c
