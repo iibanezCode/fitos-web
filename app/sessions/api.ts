@@ -41,8 +41,9 @@ async function draftCall(method: string, data?: unknown): Promise<Draft> {
 export const sessions = {
  draft: async () => unwrap(await call('')),
  start: (routineId: string) => draftCall('POST', {routine_id: routineId}),
- save: (baseVersion: number, exercises: DraftExercise[], startedAt: string) => draftCall('PUT', {
-  base_version: baseVersion, started_at: startedAt,
+ startFree: (name?: string) => draftCall('POST', name === undefined ? {} : {name}),
+ save: (baseVersion: number, exercises: DraftExercise[], startedAt: string, name?: string) => draftCall('PUT', {
+  base_version: baseVersion, started_at: startedAt, ...(name !== undefined ? {name} : {}),
   exercises: exercises.map(({exercise_id, notes, sets}) => ({exercise_id, ...(notes !== undefined ? {notes} : {}), sets: sets.map(({weight_kg, reps, completed}) => ({weight_kg: weight_kg ?? null, reps, completed}))}))
  }),
  discard: async () => {await call('', 'DELETE');},
@@ -73,6 +74,7 @@ export function sessionMessage(error: unknown): string {
   if (error.code === 'routine_archived') return ARCHIVED_MESSAGE;
   if (error.code === 'csrf_failed') return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';
   if (error.status === 404) return 'Rutina no encontrada';
+  if (error.code === 'invalid_name') return 'El nombre debe tener de 1 a 80 caracteres.';
   if (error.status === 422) return 'Revisa las series completadas';
   if (error.code === 'network_error') return 'Comprueba tu conexión e inténtalo de nuevo.';
  }

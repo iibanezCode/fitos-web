@@ -1,0 +1,413 @@
+regression:
+- SYS-003
+phases:
+- id: client
+  goal: Sync the session-api and routines-api copies and extend the web clients and
+    types for free drafts, rename and saving a session as a routine.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/session-api.md
+  - contracts/routines-api.md
+  - contracts/history-api.md
+  - contracts.lock
+  - app/sessions/types.ts
+  - app/sessions/api.ts
+  - app/routines/api.ts
+  - tests/routines-api.test.ts
+  - tests/ses.test.tsx
+  tests:
+  - tests/ses.test.tsx
+  - tests/session-api.test.ts
+  - tests/routines-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: a_member_starts_a_free_session
+- id: hero
+  goal: Entreno hero with Empezar plus Entreno libre, the continue-only hero with
+    a draft, the empty state, and the existing-draft sheet.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/sessions/StartFree.tsx
+  - app/sessions/EntrenoHero.tsx
+  - app/sessions/DraftBanner.tsx
+  - app/sessions/DraftSheet.tsx
+  - app/sessions/sessions.css
+  - app/app/entreno/page.tsx
+  - tests/nav.test.tsx
+  - tests/ses.test.tsx
+  tests:
+  - tests/nav.test.tsx
+  - tests/ses.test.tsx
+  - tests/draft-start.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_starts_a_free_session
+- id: logger
+  goal: Free session logger - editable name, empty state, repeated flag, resume after
+    reload and confirmed discard.
+  review_depends_on:
+  - client
+  - hero
+  changes_data: false
+  paths:
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/logger-state.ts
+  - app/sessions/useDraftSave.ts
+  - app/sessions/DiscardSession.tsx
+  - app/sessions/sessions.css
+  - tests/ses.test.tsx
+  tests:
+  - tests/ses.test.tsx
+  - tests/session-logger.test.tsx
+  - tests/session-conflict.test.tsx
+  - tests/ses.test.ts
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_empty_logger_invites_to_add_the_first_exercise
+- id: summary
+  goal: Finish summary of a free session with Guardar como rutina.
+  review_depends_on:
+  - client
+  - logger
+  changes_data: false
+  paths:
+  - app/sessions/FinishSummary.tsx
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/sessions.css
+  - tests/rtn.test.tsx
+  tests:
+  - tests/rtn.test.tsx
+  - tests/ses.test.ts
+  - tests/trp.test.tsx
+  - tests/session-logger.test.tsx
+  - tests/session-conflict.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_finish_summary_offers_guardar_como_rutina
+verification_parts:
+- case: NAV-021
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_starts_a_free_session
+- case: NAV-022
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: with_a_draft_the_hero_offers_only_to_continue
+- case: NAV-023
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_empty_state_offers_a_free_session
+- case: SES-019
+  mode: automated
+  description: Consumer side of the shared session-api contract point (producer test
+    lives in fitos-backend, T05).
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: a_member_starts_a_free_session
+- case: SES-035
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_empty_logger_invites_to_add_the_first_exercise
+- case: SES-036
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_member_renames_the_free_session_from_the_logger
+- case: SES-037
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_same_exercise_twice_is_flagged
+- case: SES-038
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: a_free_draft_resumes_after_reloading
+- case: SES-039
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_web_asks_what_to_do_with_an_existing_draft
+- case: SES-040
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: discarding_a_free_session_asks_for_confirmation
+- case: SES-041
+  mode: automated
+  description: Supplementary automated evidence of a manual case (the three widths
+    in light and dark stay open for delivery). The test checks that the logger route
+    sits in the focused flow that hides the bottom bar, and that the new styles use
+    only semantic tokens, no hex colors and no fixed widths that would clip at 390
+    px.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_free_session_screens_follow_the_shell_patterns
+- case: RTN-020
+  mode: automated
+  description: Consumer side of the shared routines-api contract point (producer test
+    lives in fitos-backend, T06).
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: a_free_session_is_saved_as_a_routine
+- case: RTN-025
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_finish_summary_offers_guardar_como_rutina
+schema: 1
+repo: fitos-web
+task: T11
+proposal: 04-03-exercises-free-session
+revision: 6ef03ce3d832fb5ec54d3f40488e6dde7c06b018
+base: 9c98f999cd646b7af311f1c758c017911cdf62f1
+agreement: ea78b7f22020ac2d4a83ac3e7dba265bebe8baae5c3f4873c1165a8ed8703708
+task_definition:
+  id: T11
+  repo: fitos-web
+  title: Free session in Entreno and the logger, and Guardar como rutina in the finish
+    summary
+  depends_on:
+  - T10
+  cases:
+  - NAV-021
+  - NAV-022
+  - NAV-023
+  - SES-019
+  - SES-035
+  - SES-036
+  - SES-037
+  - SES-038
+  - SES-039
+  - SES-040
+  - SES-041
+  - RTN-020
+  - RTN-025
+review:
+  reason: Link the decision adapt to the blocking finding of EXC-008
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected:
+  - task: T02
+    repo: fitos-backend
+    reason: EXC-008 example data corrected
+    source: declared
+  - task: T03
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T04
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T05
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  - task: T06
+    repo: fitos-backend
+    reason: depends on T02, whose case EXC-008 example data was corrected
+    source: declared
+  decisions:
+  - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
+    decision: adapt
+state: implemented
+dependencies:
+  T10:
+    repo: fitos-web
+    commit: 623e24e06a9e0af3670f2635b46ad348d540d90a
+    tested: bdfb28ef699080b0f1952d7a494e8e5a6083b070
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md of T11 (phases client, hero, logger, summary, verification_parts,
+    regression)
+  - request.json (pinned revisions, frozen contract hashes, case list, verify_phases)
+  - case titles of the 13 assigned cases via show.py
+  - pinned worktree 656adfa tests/routines-api.test.ts, contracts.lock and other tests
+    that read contracts or lock
+  evidence:
+  - 'git show 656adfa:tests/routines-api.test.ts: test the_routines_contract_is_vendored_at_the_proposal_revision
+    hardcodes sha256 and revision of routines-api.md (a85c1340 / 9835081) and session-api.md
+    (4e6dd115 / e9a82058) and compares them with contracts/ and contracts.lock. Syncing
+    these copies to frozen 877ed14 (routines-api a89c839c, session-api f583c988 per
+    request) breaks it unless the constants are updated, so listing the file in client
+    paths and tests is needed and correct.'
+  - 'git grep of old hashes/revisions in tests and app: only routines-api.test.ts
+    pins them; tests/progress-api.test.ts uses toContain(''revision: e9a82058...'')
+    on the whole lock, which still holds because progress-api.md keeps that revision;
+    no test pins history-api.md or exercises-api.md hashes, so the optional history-api
+    sync is safe.'
+  - contracts.lock currently has exercises-api at 877ed14 already (T10); routines-api
+    and session-api are stale as the plan states; the request pins the four contracts
+    at 877ed14 and plan phase client lists session-api, routines-api, history-api
+    and lock.
+  - 'Case coverage: each of NAV-021/022/023, SES-019, SES-035..041, RTN-020, RTN-025
+    has exactly one verification_part with the snake_case title as test name; classnames
+    tests/nav.test.tsx, tests/ses.test.tsx, tests/rtn.test.tsx match the phase paths
+    and tests lists (nav and ses in hero/logger, rtn in summary). SES-041 is manual-supplemented
+    by an automated test, declared as such.'
+  - Phase ordering and review_depends_on are consistent (hero depends on client, logger
+    on client+hero because of the resume test, summary on client+logger). All phases
+    changes_data false, consistent with a web client with no local persistence; the
+    plan states no migration, storage or cookie change.
+  - 'Risk with existing tests is addressed: ses.test.ts, session-api, session-logger,
+    session-conflict, trp, draft-start, nav.test.tsx are listed in phase tests; the
+    save signature keeps the three-argument call for routine drafts.'
+  conclusion: The plan covers the reviewed scope. The added tests/routines-api.test.ts
+    in the client phase paths resolves the vendored-hash test risk; no new findings.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: 536f3e5396a5cee092410eaa8faed61ee277f9226809655bb08cd39de62b404a
+    review: *id001
+  hero:
+    fingerprint: 3ed0b9f18e029a7047baccb257bb816bb5e1b8fc7c968fc3656390a77656974f
+    review: *id001
+  logger:
+    fingerprint: c30b348f1a889b1494140caac14c8112ccf3a7a890ec5b0bc55cb372a5c0d3fe
+    review: *id001
+  summary:
+    fingerprint: 63b1e0b65b2efc3d1401cb122fe7a8b96c225a4a030ecd8152ae214c7fbb70c5
+    review: *id001
+markdown_sha256: 8380672ad5e52454e5e4354350f7b4e4713cf6b29eb8fdf1884ec0193d9837db
+completed_phases:
+- client
+- hero
+- logger
+- summary
+plan_check:
+  tested: 00ecf4b9200cd65182aea82108be69bbd8dadb93
+  markdown_sha256: 8380672ad5e52454e5e4354350f7b4e4713cf6b29eb8fdf1884ec0193d9837db
+  review:
+    examined:
+    - reviewed plan.md and plan.yaml (phases client, hero, logger, summary)
+    - git diff of the tested commit 00ecf4b against base 9c98f99 (22 changed paths)
+    - tests/nav.test.tsx, tests/ses.test.tsx, tests/rtn.test.tsx, tests/routines-api.test.ts
+    - local suite attempt 646ce0b70e254b36 (default suite, complete, junit report)
+    evidence:
+    - 'client: contracts.lock, session-api and routines-api synced to 877ed14; sessions.startFree,
+      save with optional fourth name parameter, routines.fromSession, invalid_name
+      messages; test a_member_starts_a_free_session; routines-api.test.ts constants
+      updated to the synced hashes. history-api copy was not synced by the helper
+      (no T11 point references it) and stays stale as declared in the plan.'
+    - 'hero: EntrenoHero, StartFree, DraftCard in DraftBanner and Entreno page; tests
+      the_hero_starts_a_free_session, with_a_draft_the_hero_offers_only_to_continue,
+      the_empty_state_offers_a_free_session in nav.test.tsx; DraftSheet needed no
+      change (planned only if copy required it).'
+    - 'logger: editable free name via rename action, empty state, Repetido flag, Terminar
+      disabled when empty, DiscardSession with confirmation, name sent in save only
+      for free drafts; tests for SES-035 to SES-040 and the SES-041 supplement in
+      ses.test.tsx; existing session-logger, session-conflict, ses.test.ts, trp, draft-start
+      tests unchanged and passing.'
+    - 'summary: FinishSummary with Guardar como rutina for free sessions only, session.id
+      with draft.id fallback, Reintentar, single save; tests the_finish_summary_offers_guardar_como_rutina
+      and a_free_session_is_saved_as_a_routine in rtn.test.tsx.'
+    - full vitest suite 64 files, 397 tests passed; tsc --noEmit and next build exit
+      0 in the task worktree.
+    conclusion: 'All reviewed phases are implemented and each assigned case has its
+      linked automated test; SES-041 keeps manual validation for delivery. Known limits:
+      history-api web copy stays stale, and the discard action is offered for free
+      drafts only as planned.'
+tested: 00ecf4b9200cd65182aea82108be69bbd8dadb93
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: 646ce0b70e254b36
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 00ecf4b9200cd65182aea82108be69bbd8dadb93
+    contracts:
+      contracts:
+        session-api:
+          path: session-api.md
+          revision: 877ed140cb5cca1624d38586fec707a289180a89
+          sha256: f583c988a94be468706f8e9879af27486e22b64a674e2c8100b62f8588c2723d
+        routines-api:
+          path: routines-api.md
+          revision: 877ed140cb5cca1624d38586fec707a289180a89
+          sha256: a89c839cc1b17d080d7c7241583df803924925deaeb9bc807bedfa6e23f81ab8
+      points:
+        NAV-021/task-part: f9f7a6ff867bfda8e8539a7533591c9b0e77d00d6bb68a16b77d84480cb7ecb0
+        NAV-022/task-part: 8d1b5bf06e22dcd844647fad547a327f6e0d7fe3d4349c415b53a8bbdde66767
+        NAV-023/task-part: 4c350dcb4ea4895afb90538c44f7cff0d0c8bd9ded4e1acc09f3a1706a186c7a
+        SES-019/task-part: 899a336f4918bb38f5d2d29b0c9604719dca12cec22eaad87a81e08d62d19ef0
+        SES-035/task-part: 2147450640a858079eaaa2b01b6c16ee44e484c8b996b6f8d4d57016fbd96c3a
+        SES-036/task-part: 11915f99d6c9c904980026180ec0f5ecd9a052e21acb86e26df74151cc493f77
+        SES-037/task-part: 7e3cd7fcb59463b029e27d4c27f1b2db4b972e3ca0c71e9f2b2e8fcd4a9fc625
+        SES-038/task-part: 9c5bee09ad74ba1045e1546e0ca2609e4a79895b671f77436fb656752f9670ad
+        SES-039/task-part: 1ea909665f8b1035f4167e22d46de72d31f73fb397495a2dfae29cdeb89f802b
+        SES-040/task-part: d4c8f817b17c19cceb400fc570c51739c9d07964d0c8fe0173665959997f113d
+        SES-041/task-part: b1eb9c68705d0207c586165d2c680ade5241bbd802e5d79939efefaa3f8e6401
+        RTN-020/task-part: 0b3a080af6d91b3eb5e3c5427cf940904df975fce25b0ff40ab50dd72656410a
+        RTN-025/task-part: 1f213940e342eebfc7a459cf8aae8b48dedbc8efbfc1ff018fd3cf4a4c6c5980
+        TASK/phase-client: 7b4d5083f0c4bc7cb53fa3554f42b2529e9b4bddca324b103a50e066409d20f5
+        TASK/phase-hero: caa6356717f475833cb75186d40532845011cbddd1c2aa2d213106267909b98c
+        TASK/phase-logger: b7e4948c3637b9746dadebd5dadc52b274d5cba2bec2f17e328526ce12ec78d8
+        TASK/phase-summary: def3f20cb8d7ca5ae5c7194c71da22e71bd273d281322665136652d5bb18e8e0
+    environment: {}
+  reports:
+    junit-0.xml: 6dadcc3d0384014664bf8944c2ad189ed0171e7962b364c79f9d707313474d8b
+  log: 24f3d3604a2ae8d11c5874ad73ff3cf3cb51cb0291ed91fda70e4997fc3de330
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-04-03-exercises-free-session-T11-fitos-web/b366323c5d3111a7fdc2251babaae52b4f3cde89abaed3e0ff95c4ac10c2d0e6/646ce0b70e254b36

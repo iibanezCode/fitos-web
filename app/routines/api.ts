@@ -38,6 +38,7 @@ export const routines={
  archive:async(id:string)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id)+'/archive','POST')),
  restore:async(id:string)=>unwrap(await call<Routine|{routine:Routine}>('routines/'+encodeURIComponent(id)+'/restore','POST')),
  remove:(id:string)=>call<void>('routines/'+encodeURIComponent(id),'DELETE'),
+ fromSession:async(sessionId:string,name?:string)=>unwrap(await call<Routine|{routine:Routine}>('sessions/'+encodeURIComponent(sessionId)+'/routine','POST',name===undefined?undefined:{name})),
 };
 export async function resolveNames(routine:Routine):Promise<Routine>{
  if(routine.exercises.every(item=>item.name))return routine;
@@ -47,6 +48,7 @@ export async function resolveNames(routine:Routine):Promise<Routine>{
 export function routineMessage(error:unknown):string {
  if(error instanceof RoutineError){
   if(error.status===401)return 'Tu sesión ha caducado';
+  if(error.code==='invalid_name')return 'El nombre debe tener de 1 a 255 caracteres.';
   if(error.status===404)return 'Rutina no encontrada';
   if(error.code==='routine_archived')return ARCHIVED_MESSAGE;
   if(error.code==='csrf_failed')return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';

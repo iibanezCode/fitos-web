@@ -13,7 +13,7 @@ export function useDraftSave(initial: Draft) {
   if (!dirty || state.conflict || error || pending.current) return;
   const sent = state.local;
   pending.current = true; setSaving(true);
-  sessions.save(state.saved.version, sent.exercises, state.saved.started_at).then(resolveDraftNames).then(draft => {
+  sessions.save(state.saved.version, sent.exercises, state.saved.started_at, ...(sent.free ? [sent.routine_name ?? ''] : [])).then(resolveDraftNames).then(draft => {
    if (mounted.current) dispatch({type: 'saved', sent, draft});
   }, e => {
    if (!mounted.current) return;
