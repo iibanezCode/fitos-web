@@ -1,0 +1,227 @@
+schema: 1
+phases:
+- id: contracts
+  goal: Vendor nutrition-api and food-search-api at the agreement revisions and repin
+    the tests
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/nutrition-api.md
+  - contracts/food-search-api.md
+  - contracts.lock
+  - tests/nutrition-api.test.ts
+  - tests/off.test.tsx
+  tests:
+  - tests/nutrition-api.test.ts
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nutrition-api.test.ts
+    name: the_target_routes_and_the_day_target_follow_the_contract
+  - repo: fitos-web
+    suite: default
+    classname: tests/nutrition-api.test.ts
+    name: the_recipe_routes_and_food_deletion_follow_the_contract
+verification_parts:
+- case: OFF-039
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: ajustes_shows_the_attribution
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_is_found_by_its_barcode
+- case: OFF-031
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_copy_cannot_be_a_recipe_ingredient
+- case: OFF-037
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_screens_work_at_every_width_and_theme
+regression:
+- OFF-R07
+- OFF-R08
+- OFF-R09
+repo: fitos-web
+task: T10
+proposal: 10de-open-food-facts
+revision: 8134da48d4f491a2df97a4fe9fde6a05a758cac0
+base: b4dfc6a4872109eef82d7b7529dafba0e87400a2
+agreement: 19feab07dadda50c6d1c5f5f4c13cdd4fd2aec03871938a824c6ffff1b145525
+task_definition:
+  id: T10
+  repo: fitos-web
+  title: Pin nutrition-api and food-search-api after the review
+  priority: 0
+  depends_on:
+  - T09
+  addresses:
+  - T07
+  cases:
+  - OFF-039
+  - OFF-031
+  - OFF-037
+review:
+  reason: Restore the OFF-039 food-search-api contract point, the T10 case lists and
+    the adapt decision lost in a stale resume
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T07
+    repo: fitos-web
+    reason: OFF-039 gains a food-search-api contract point; the implemented task stays
+      as it is
+    source: declared
+  - task: T09
+    repo: fitos-web
+    reason: depends on T07, whose case verification changes
+    source: declared
+  - task: T10
+    repo: fitos-backend
+    reason: its task case list covers every case of the task it addresses; no behavior
+      or test change
+    source: declared
+  - task: T10
+    repo: fitos-web
+    reason: its case OFF-039 gains the food-search-api contract point that lets it
+      sync the contract
+    source: declared
+  decisions:
+  - finding: fitos-backend-T04-Fea1737765ee0460ba2bf9f8a03d5d850
+    decision: adapt
+  - finding: fitos-web-T10-F79b63127d4c24f2693af6846960424fe
+    decision: adapt
+state: implemented
+dependencies:
+  T09:
+    repo: fitos-web
+    commit: e6f2aa2b107bceecb5faa7fc50ea01180ab9f6ed
+    tested: 170a55c6c2f6b44aa768a934f2da631ffb942fe9
+independent_review: &id001
+  examined:
+  - plan.yaml phase contracts (paths, tests, test_links)
+  - plan.md shared context and phase section
+  - request.json inputs, contracts, decisions, findings
+  - 'fitos-web at b4dfc6a: contracts.lock, tests/, app/'
+  - fitos-docs contracts at 4fa861d and 99667fe
+  evidence:
+  - 'git grep at b4dfc6a for 337f60c|4fa861d|99667fe|414cfa5|contracts.lock in tests/app/scripts:
+    revision pins of the two affected contracts exist only at tests/nutrition-api.test.ts:18
+    and :48 (337f60c, nutrition-api) and tests/off.test.tsx:17 (4fa861d, food-search-api).
+    Other contracts.lock readers (ai-api, com, progress-api, routines-api) pin other
+    contracts and are unaffected. No test pins their sha256 or reads contracts/nutrition-api.md
+    or food-search-api.md text. The plan repins exactly these three assertions.'
+  - Lock at b4dfc6a has nutrition-api 337f60c and food-search-api 4fa861d. Note that
+    4fa861d is both the old food-search revision and the new nutrition-api revision,
+    so the off.test.tsx assertion must move to 99667fe; the plan states this explicitly.
+  - sha256 of git show 4fa861d:contracts/nutrition-api.md = f2e5b454...468c and of
+    99667fe:contracts/food-search-api.md = 7125d79e...ed5b, both equal to request.json
+    contracts.
+  - 'Contract diffs: nutrition-api 337f60c to 4fa861d adds brand, barcode, source
+    off in food responses and the OFF-copies section; food-search-api 4fa861d to 99667fe
+    is a one-line text change putting the 503 body in the error envelope. app/nutrition/off.ts:23
+    already reads retry_after_s from inner (error envelope) or outer, so no code change
+    is needed, matching the plan''s no-behavior-change claim.'
+  - 'Case assignment: OFF-039 maps to ajustes_shows_the_attribution and a_product_is_found_by_its_barcode
+    (tests/off.test.tsx:400 and :16); OFF-031 to a_copy_cannot_be_a_recipe_ingredient
+    (:369); OFF-037 to the_search_screens_work_at_every_width_and_theme (:408). All
+    four tests exist at b4dfc6a. The two tests/nutrition-api.test.ts tests (lines
+    16 and 46) exist and are the phase test_links. All task cases are covered and
+    regression OFF-R07/R08/R09 is listed.'
+  - 'Limit: the contract-pinning assertion for food-search-api sits in a_product_is_found_by_its_barcode
+    (OFF-039); OFF-031''s own test does not assert the nutrition-api revision, the
+    pin lives in nutrition-api.test.ts which is linked via test_links. Acceptable.'
+  - 'Persisted data: phase changes_data false; touched paths are contract markdown,
+    contracts.lock and two test files; the web app stores nothing new and no DB or
+    storage schema is touched. Inspection covered app/ and tests/ greps for these
+    contracts only.'
+  conclusion: 'The contracts phase covers the scope: vendor both contracts via the
+    helper sync, repin all three revision-fixing assertions, existing automated tests
+    for OFF-039, OFF-031 and OFF-037. No undeclared data changes.'
+phase_reviews:
+  contracts:
+    fingerprint: cc244e012916654ae5780fe503715da37b56942bfcf743ac9935070299e371b4
+    review: *id001
+markdown_sha256: a942dc082e234566113f8a4663de2864be6ec44bd1e1fd974d96d4db0eab77ba
+completed_phases:
+- contracts
+plan_check:
+  tested: 47a9f6dfec9b815270b65bf1a09db6c2c0d0e776
+  markdown_sha256: a942dc082e234566113f8a4663de2864be6ec44bd1e1fd974d96d4db0eab77ba
+  review:
+    examined:
+    - reviewed plan.md
+    - git diff b4dfc6a..47a9f6d
+    - contracts.lock
+    - tests/nutrition-api.test.ts
+    - tests/off.test.tsx
+    - suite attempt 920fa46c5edb441e junit-0.xml
+    evidence:
+    - Changed paths are exactly the planned contracts, contracts.lock and the two
+      test files plus plan docs.
+    - 'Lock: nutrition-api 4fa861d6 / f2e5b454, food-search-api 99667fe7 / 7125d79e,
+      matching the suite attempt contract pins.'
+    - Both nutrition-api.test.ts assertions repinned to 4fa861d6 and the off.test.tsx
+      barcode test to 99667fe7; the four case tests exist and passed in the attempt
+      (vitest 397/397).
+    conclusion: The change matches the plan phase and tests; no missing work and no
+      behavior change.
+tested: 47a9f6dfec9b815270b65bf1a09db6c2c0d0e776
+configuration_specs_sha: 8134da48d4f491a2df97a4fe9fde6a05a758cac0
+local_attempts:
+- attempt: 920fa46c5edb441e
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 47a9f6dfec9b815270b65bf1a09db6c2c0d0e776
+    contracts:
+      contracts:
+        nutrition-api:
+          path: nutrition-api.md
+          revision: 4fa861d6146c2bf0a74ab11de914810007ccd8c4
+          sha256: f2e5b4549a894d75efa1b778f80af089ad7c5677570d54ec2e62283a637b468c
+        food-search-api:
+          path: food-search-api.md
+          revision: 99667fe7d3fbfd96edda34ead32a620b61773b9a
+          sha256: 7125d79eab36711c4f55e0dac325090b5c6ac8939ffe2f5cf70bf9023a68ed5b
+      points:
+        OFF-039/task-part: e6daf387dfd6233b4cfc6316940145a4df386509349193977cd88a3f90a319cf
+        OFF-031/task-part: 435475d44e8635fd58798b3faf02530423d9059578470166fbec301731963b05
+        OFF-037/task-part: 032ce528b7f2048a64441d61831b9e7b3d6922c8632772440804f1816ed39ae2
+        TASK/phase-contracts: 38c12b6c58a962697200d6952af96384c31e35d77c0da0e84081d09ec34a88f8
+    environment: {}
+  reports:
+    junit-0.xml: 116785f91593d06758340c0f85f756dded62303bbdfc12c5697e94225e667e9d
+  log: 55c47143693d6453d4c684e3335fc7f5e435136c30c23b1be4cdbafd990f0074
+  specs_sha: 8134da48d4f491a2df97a4fe9fde6a05a758cac0
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T10-fitos-web/21a2518e47209ca63e39164518f2fd0b323e990682b54ee71a96942c8d73c1b5/920fa46c5edb441e

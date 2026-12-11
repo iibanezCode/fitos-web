@@ -15,7 +15,7 @@ test('mutations_send_the_csrf_token_and_map_error_codes_and_fields',async()=>{
 });
 test('the_target_routes_and_the_day_target_follow_the_contract',async()=>{
  Object.defineProperty(document,'cookie',{configurable:true,value:'fitos_csrf=token%20value'});
- expect(readFileSync('contracts.lock','utf8')).toContain('337f60cb16b590fdd7a644cfbc320054ed57c01e');
+ expect(readFileSync('contracts.lock','utf8')).toContain('4fa861d6146c2bf0a74ab11de914810007ccd8c4');
  const target={id:'t',kcal:2400,protein:160,carbs:240,fat:80,fiber:30,source:'self',effective_from:'2026-12-09',effective_to:null,coherence_warning:false},remaining={kcal:720,protein:40,carbs:70,fat:33,fiber:null};
  const fetcher=vi.fn()
   .mockResolvedValueOnce(new Response(JSON.stringify({target})))
@@ -45,7 +45,7 @@ test('the_target_routes_and_the_day_target_follow_the_contract',async()=>{
 });
 test('the_recipe_routes_and_food_deletion_follow_the_contract',async()=>{
  Object.defineProperty(document,'cookie',{configurable:true,value:'fitos_csrf=token%20value'});
- expect(readFileSync('contracts.lock','utf8')).toContain('337f60cb16b590fdd7a644cfbc320054ed57c01e');
+ expect(readFileSync('contracts.lock','utf8')).toContain('4fa861d6146c2bf0a74ab11de914810007ccd8c4');
  const per={kcal:217,protein:10.3,carbs:31.2,fat:4.3,fiber:null,fiber_partial:false};
  const batch={kcal:434,protein:20.6,carbs:62.4,fat:8.6,fiber:null,fiber_partial:false};
  const detail={id:'r',name:'Gachas',servings:2,ingredients:[{food_id:'f',name:'Avena',quantity:80,unit:'g',nutrients:{kcal:296,protein:10.4,carbs:48,fat:5.6,fiber:null,fiber_partial:false}}],batch,per_serving:per};
