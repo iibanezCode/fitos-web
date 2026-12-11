@@ -1,0 +1,186 @@
+schema: 1
+phases:
+- id: verify
+  goal: Re-run the existing scan and concept tests against the current agreement;
+    no code change
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_camera_always_stops
+verification_parts:
+- case: OFF-040
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_camera_reads_a_code_after_an_explicit_tap
+- case: OFF-041
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: only_the_digits_of_the_code_are_sent
+- case: OFF-042
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_read_with_a_wrong_check_digit_is_ignored
+- case: OFF-043
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_camera_always_stops
+- case: OFF-046
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_denied_camera_falls_back_to_typing
+- case: OFF-047
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unsupported_browser_or_page_falls_back_to_typing
+- case: OFF-048
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: desktop_offers_only_the_typed_code
+- case: OFF-049
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unreadable_code_is_explained_without_blocking
+- case: OFF-044
+  mode: automated
+  description: Automated half of the manual point (plain HTTP explains and typing
+    works); the real phone read stays manual for deliver.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: over_plain_http_the_page_explains_that_the_camera_is_not_available
+- case: OFF-051
+  mode: automated
+  description: Supplementary to the manual review of the product owner; the test checks
+    the manifest entry and the drawn states of the search concept.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_screens_have_an_accepted_concept
+- case: OFF-052
+  mode: automated
+  description: Supplementary to the manual review of the product owner; the test checks
+    the manifest entry and the drawn states of the scan concept.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_scan_screens_have_an_accepted_concept
+regression:
+- OFF-R10
+- OFF-R11
+- OFF-R13
+repo: fitos-web
+task: T12
+proposal: 10de-open-food-facts
+revision: 1e6d270dda1204437fec51ad1a856e5417995ac7
+base: b55a1028f1971bd6792e9b7e57c42509e4f6b935
+agreement: 3daa6f7240b5ad3cc7741dd370a02a8c287daf6102d07d48a0f9e2dd35b98726
+task_definition:
+  id: T12
+  repo: fitos-web
+  title: Attest the scan and design concepts after the agreement change
+  priority: 0
+  depends_on:
+  - T11
+  addresses:
+  - T06
+  - T09
+  cases:
+  - OFF-040
+  - OFF-041
+  - OFF-042
+  - OFF-043
+  - OFF-046
+  - OFF-047
+  - OFF-048
+  - OFF-049
+  - OFF-044
+  - OFF-051
+  - OFF-052
+review:
+  reason: Adapt T06 and T09 web and T08 infra for delivery; no behavior change
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T12
+    repo: fitos-infra
+    reason: new task adapting T08 to the changed agreement, re-attesting OFF-050 with
+      no behavior change
+    source: declared
+  - task: T12
+    repo: fitos-web
+    reason: new task adapting T06 and T09 to the changed agreement, re-attesting their
+      cases with the linked tests and the manual concept reviews, no behavior change
+    source: declared
+  decisions:
+  - finding: fitos-backend-T04-Fea1737765ee0460ba2bf9f8a03d5d850
+    decision: adapt
+  - finding: fitos-web-T10-F79b63127d4c24f2693af6846960424fe
+    decision: adapt
+state: planned
+dependencies:
+  T11:
+    repo: fitos-web
+    commit: 294b82f7b2a5d899d14d35f223a7c54eaa6bd706
+    tested: 34afbd6174911398309ebe67cb619914faa40120
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phase verify, verification_parts, regression, task_definition)
+  - request.json (cases, contracts, dependency T11, review and decisions)
+  - propose.yaml of 10de-open-food-facts (test names for OFF-040..049; OFF-044, 051,
+    052 parts)
+  - tests/off.test.tsx at base b55a1028 in fitos-web
+  evidence:
+  - 'git show b55a1028:tests/off.test.tsx | grep: each of the 11 test names appears
+    exactly once (the 3 supplementary tests at lines 341, 450 and 459).'
+  - 'grep in propose.yaml: the 8 automated names match the plan parts by repo, suite
+    (default) and classname (tests/off.test.tsx). The 3 supplementary names are absent
+    from propose.yaml, as plan.md states.'
+  - The case set in plan.yaml equals request.json cases (11); regression OFF-R10,
+    R11 and R13 are the parent rules of those cases.
+  - The phase has paths and tests limited to tests/off.test.tsx and changes_data false;
+    plan.md says nothing is edited, with no contract change and no persisted data.
+    Application code was not inspected, only test file names and the plan.
+  conclusion: The plan covers the T12 web scope (T06 scan and T09 design concepts)
+    with existing automated tests that exist and match propose.yaml, or are declared
+    supplementary. No undeclared persisted-data changes. No findings.
+  data_changes: []
+phase_reviews:
+  verify:
+    fingerprint: 69128ec1a153021ebe9f66d1a3af9cdd2ecb30651d95fe5f543ff9dbe1209605
+    review: *id001
+markdown_sha256: 5e8662e405ffc92cbca18c7621451c9e5a154b1fe1e211bb0021950415d16ffd
+completed_phases: []
