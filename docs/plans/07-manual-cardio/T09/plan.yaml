@@ -207,7 +207,7 @@ task_definition:
   - RTN-032
   - RTN-034
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T08:
     repo: fitos-web
@@ -269,4 +269,121 @@ phase_reviews:
     fingerprint: 27a9e379b1d35ee2881a38ae099a45b97dc1b93b55992f3f8432737ced561f19
     review: *id001
 markdown_sha256: 69e1dddb1649c1c667b5d4787dcd0234d29cd5e3b81adacd216ddfdeae498225
-completed_phases: []
+completed_phases:
+- kind-client
+- exercise-ui
+- routine-ui
+plan_check:
+  tested: cda74f7f7a47525852c2531155891b69787a34c9
+  markdown_sha256: 69e1dddb1649c1c667b5d4787dcd0234d29cd5e3b81adacd216ddfdeae498225
+  review:
+    examined:
+    - request.json inputs (base, tested, plan phases, test_links, verification_parts,
+      changed_paths, suite_attempts) and the reviewed plan.md (decisions 1-22)
+    - git diff base..tested of app/routines/{types,api,editor-state,ExerciseSheet,ExercisePicker,RoutineEditor,RoutineList,RoutineDetail,ArchivedRoutines,routines.css},
+      app/exercises/{format,ExerciseLibrary,ExerciseDetail}
+    - tests/exc.test.tsx and tests/rtn.test.tsx additions, tests/routines-api.test.ts
+      repin, tests/progress-api.test.ts pins vs contracts.lock at tested, routines.css
+      and exercises.css breakpoints
+    evidence:
+    - 'kind-client: api.ts adds &kind=cardio only for cardio and kind in library();
+      types.ts has kinds, cardio item fields, CardioSummary union; editor-state.ts
+      has kind, cardio payload (minutes->seconds, km), cardioProblem/serverProblem
+      with the three plan messages, loaded 90 s kept until edited (itemSeconds); format.ts
+      has formatDuration/formatKm/formatTarget/kindLabel; wrong_kind and kind_not_editable
+      messages present. a_member_creates_a_custom_cardio_exercise asserts POST body,
+      kind=cardio and strength URLs, library kind and update with kind; a_member_creates_a_cardio_routine
+      asserts the 1800 s/5 km, 600 s body, read-back with kind, and the unchanged
+      strength payload.'
+    - 'contract repin: tests/routines-api.test.ts pins routines-api 9363ee2/50ef150e
+      matching contracts.lock; tests/progress-api.test.ts pins progress-api e9a8205/5d5754f9
+      which is unchanged in the lock, so it correctly needed no edit.'
+    - 'exercise-ui: ExerciseSheet has the Tipo radios (Fuerza default, Cardio hides
+      group/equipment), fixed Cardio for the cardio picker and edit, duplicate_name
+      across kinds via exerciseDetail with the no-use-button text; ExercisePicker
+      has kind prop, cardio title/help, notice and closes the sheet without selecting
+      on kind mismatch; library has Tipo filter and kind per row; ExerciseDetail has
+      the cardio figures, Ultima sesion card, Sin registro and empty copy. the_creation_sheet_offers_the_kind
+      covers strength picker (radios, Cardio hides fields, created/not selected/notice),
+      cardio picker fixed, duplicate Remo fuerza vs cardio picker, and SessionLogger
+      sheet offering both kinds. each_picker_keeps_to_the_kind_of_its_context covers
+      routine editor strength and cardio, strength logger (Propio marks) and ExercisePicker
+      kind=cardio. the_library_filters_by_kind_and_shows_the_cardio_detail covers
+      kind=cardio request, rows with kind, kind-less exercise as Fuerza, Correr detail
+      figures, 40 min . Sin registro, no Mejor serie, zero-session copy.'
+    - 'routine-ui: RoutineEditor has Tipo de rutina radios disabled once items exist
+      with the hint, locked text when editing, single-screen cardio with the two target
+      fields, cardio picker, save from step 1, no Repetido flag in cardio; RoutineList/ArchivedRoutines
+      show kind badge with the ''N ejercicios'' text unchanged; RoutineDetail shows
+      kind badge and formatTarget per item. Tests the_editor_asks_for_the_kind_and_the_targets
+      (radios, disabled after first item, no-target message, range and decimals messages,
+      exact payload, server invalid_target on item index 1, untouched 90 s posted
+      as 90), rutinas_shows_the_kind_of_each_routine (badges incl. kind-less as Fuerza,
+      archived, 30 min . 5,00 km / 10 min / 1 min 30 s, same actions) and the_cardio_routine_screens_work_at_three_widths
+      (768/1280 breakpoints, mobile limits, no hex/rgb colors, inputMode decimal)
+      exist.'
+    - 'suite_attempts: one complete attempt for the tested candidate with junit report;
+      changed_paths all inside the plan phase paths plus helper-synced contracts and
+      plan files. Not run by this assessor (read-only).'
+    conclusion: 'Implementation matches all reviewed phases and the named tests cover
+      what the plan states. Declared gaps are excluded: cardio logger context of EXC-044
+      until T11, EntrenoHero, Empezar of a cardio routine and the manual RTN-034.
+      Minor non-blocking notes: tests/routine-list.test.tsx and tests/routine-editor.test.tsx
+      listed in phase paths were not modified (kind assertions live in rtn.test.tsx);
+      the library listing assertion in EXC-038 uses a mocked response rather than
+      the server filter, which is acceptable for the web side of the contract.'
+tested: cda74f7f7a47525852c2531155891b69787a34c9
+configuration_specs_sha: 87b9a06063caf59841b7bfd63f33712449dc5fc1
+local_attempts:
+- attempt: f51a47163d664551
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: cda74f7f7a47525852c2531155891b69787a34c9
+    contracts:
+      contracts:
+        exercises-api:
+          path: exercises-api.md
+          revision: 6b570b4fc92d8661498dd4d2b141208f7a9c8a89
+          sha256: 2547b761a42e195484bd60ed315853c114c6539cd4c30935145fe46d54c491c5
+        routines-api:
+          path: routines-api.md
+          revision: 9363ee2301ab1efa220ed3f993ae0f1c0f5cd658
+          sha256: 50ef150ed7836e7364461d3a3565183a0723dab0b6c2e3d02291d3e31bd59765
+      points:
+        EXC-038/task-part: 02fb52f1369e81de06d64db23c4090bec6a82fbf1053396190019d95b1060cf9
+        EXC-043/task-part: a58578d3cc80246a61cb13495241805015157e159905f248d0580891d1be7a35
+        EXC-044/task-part: be97c9f5ff04c1e322193fb60437028ef99812518906e44a5cd17a8f6008f112
+        EXC-045/task-part: 236b9140f03a9e2144b459f736abdf767eb13727097e31d301dbc30c23abbf23
+        RTN-026/task-part: cfa3a887d350ea26d9eb64021445ac3816b2ab64ae072f1333240762f6971073
+        RTN-031/task-part: 2edc521c3d64c2ee247899ca298b822385ea359f343867d2cb026e20f5f78df4
+        RTN-032/task-part: 8ce95c6334d2adafcfe724c4ea4d355a1e8e5028493fbec0a06a1110e4885f60
+        RTN-034/task-part: 6ee9e043d6b9fca4b89ca2082f64b75c7435d62afea695ea85c87fc32605795b
+        TASK/phase-kind-client: 4c6aef6a700e32e299d0809d9739614cb4908165e0adb49b0aefcf2fe0fa6951
+        TASK/phase-exercise-ui: c8e8e2f40cb3ad04e3f2503d434f5bf5409c3ab03d299de010c866e27b1ac60a
+        TASK/phase-routine-ui: 8023147cee54a8d2bc91c9985d627d4c482d79f602ab8fa027b51c7797522210
+    environment: {}
+  reports:
+    junit-0.xml: 607070acdc0c917a757c86a93d5ffb23e0721bf62216e82f4463513aa7dfff31
+  log: 2ad7fe48e33150d54281ca7721df83cda1d8238c34555fe4e224046daf6f00af
+  specs_sha: 87b9a06063caf59841b7bfd63f33712449dc5fc1
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-07-manual-cardio-T09-fitos-web/e75b7aa9f064227f4d4a570cbb254ce401e67d53364af36fdca10ae50f42b750/f51a47163d664551
