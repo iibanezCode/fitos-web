@@ -102,7 +102,7 @@ review:
     decision: adapt
   - finding: fitos-web-T10-F79b63127d4c24f2693af6846960424fe
     decision: adapt
-state: implementing
+state: implemented
 dependencies:
   T09:
     repo: fitos-web
@@ -154,4 +154,74 @@ phase_reviews:
     fingerprint: cc244e012916654ae5780fe503715da37b56942bfcf743ac9935070299e371b4
     review: *id001
 markdown_sha256: a942dc082e234566113f8a4663de2864be6ec44bd1e1fd974d96d4db0eab77ba
-completed_phases: []
+completed_phases:
+- contracts
+plan_check:
+  tested: 47a9f6dfec9b815270b65bf1a09db6c2c0d0e776
+  markdown_sha256: a942dc082e234566113f8a4663de2864be6ec44bd1e1fd974d96d4db0eab77ba
+  review:
+    examined:
+    - reviewed plan.md
+    - git diff b4dfc6a..47a9f6d
+    - contracts.lock
+    - tests/nutrition-api.test.ts
+    - tests/off.test.tsx
+    - suite attempt 920fa46c5edb441e junit-0.xml
+    evidence:
+    - Changed paths are exactly the planned contracts, contracts.lock and the two
+      test files plus plan docs.
+    - 'Lock: nutrition-api 4fa861d6 / f2e5b454, food-search-api 99667fe7 / 7125d79e,
+      matching the suite attempt contract pins.'
+    - Both nutrition-api.test.ts assertions repinned to 4fa861d6 and the off.test.tsx
+      barcode test to 99667fe7; the four case tests exist and passed in the attempt
+      (vitest 397/397).
+    conclusion: The change matches the plan phase and tests; no missing work and no
+      behavior change.
+tested: 47a9f6dfec9b815270b65bf1a09db6c2c0d0e776
+configuration_specs_sha: 8134da48d4f491a2df97a4fe9fde6a05a758cac0
+local_attempts:
+- attempt: 920fa46c5edb441e
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 47a9f6dfec9b815270b65bf1a09db6c2c0d0e776
+    contracts:
+      contracts:
+        nutrition-api:
+          path: nutrition-api.md
+          revision: 4fa861d6146c2bf0a74ab11de914810007ccd8c4
+          sha256: f2e5b4549a894d75efa1b778f80af089ad7c5677570d54ec2e62283a637b468c
+        food-search-api:
+          path: food-search-api.md
+          revision: 99667fe7d3fbfd96edda34ead32a620b61773b9a
+          sha256: 7125d79eab36711c4f55e0dac325090b5c6ac8939ffe2f5cf70bf9023a68ed5b
+      points:
+        OFF-039/task-part: e6daf387dfd6233b4cfc6316940145a4df386509349193977cd88a3f90a319cf
+        OFF-031/task-part: 435475d44e8635fd58798b3faf02530423d9059578470166fbec301731963b05
+        OFF-037/task-part: 032ce528b7f2048a64441d61831b9e7b3d6922c8632772440804f1816ed39ae2
+        TASK/phase-contracts: 38c12b6c58a962697200d6952af96384c31e35d77c0da0e84081d09ec34a88f8
+    environment: {}
+  reports:
+    junit-0.xml: 116785f91593d06758340c0f85f756dded62303bbdfc12c5697e94225e667e9d
+  log: 55c47143693d6453d4c684e3335fc7f5e435136c30c23b1be4cdbafd990f0074
+  specs_sha: 8134da48d4f491a2df97a4fe9fde6a05a758cac0
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T10-fitos-web/21a2518e47209ca63e39164518f2fd0b323e990682b54ee71a96942c8d73c1b5/920fa46c5edb441e
