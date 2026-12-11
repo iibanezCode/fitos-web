@@ -290,7 +290,7 @@ task_definition:
   - TRP-029
   - TRP-034
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T11:
     repo: fitos-web
@@ -385,4 +385,113 @@ phase_reviews:
     fingerprint: 2bef315febcd1c6509ecc01885868219d625951fc1dfbe0fc1e0ee6e0ff2829b
     review: *id001
 markdown_sha256: e93cd2de561fe4e8f94d1918b4c961e153790507b8bdc06317ce129a4bc9a732
-completed_phases: []
+completed_phases:
+- history-cardio-model
+- history-cardio-ui
+- today-cardio
+- cardio-progress-block
+- strength-figures-with-cardio
+plan_check:
+  tested: f572d8820157a652f6a612c01277fc5321df0b10
+  markdown_sha256: e93cd2de561fe4e8f94d1918b4c961e153790507b8bdc06317ce129a4bc9a732
+  review:
+    examined:
+    - roles.md assess_plan section and request.json (plan phases, test_links, changed_paths,
+      suite_attempts)
+    - plan.md decisions 1 to 13 and the five phases
+    - show.py output for HIS-013, HIS-018..022, NAV-029, TRP-028..030, TRP-032..034
+    - git diff 5db8e96..f572d88 of app/, tests/, contracts.lock and contracts/ in
+      the fitos-web worktree
+    - tests/his.test.tsx, tests/nav.test.tsx, tests/trp.test.tsx, tests/progress-api.test.ts,
+      tests/routines-api.test.ts
+    - app/history/{types,format,SessionHistory,SessionDetail,ConfirmDelete,history.css},
+      app/hoy/Hoy.tsx, app/progress/{api,types,cardio-format,CardioProgress,BarChart,training.css},
+      progreso/page.tsx
+    evidence:
+    - 'npx vitest run on his, trp, nav, progress-api and routines-api: 5 files, 48
+      tests passed; npx tsc --noEmit reported no errors'
+    - 'Every test_link name exists verbatim (his: 6, nav: 1, trp: 6 including the
+      strength-figures phase pair) and asserts the case content: cardio row figures
+      32 min / 5,00 km / 6:24 min/km with no series or kg; row without distance has
+      no km/zero and detail says Sin distancia; detail entries text with Sin registro
+      for missing parts; confirmation text, no fetch before confirming, DELETE after;
+      Hoy rows with Cardio, 32 min, 5,00 km and no empty-state; Cardio block summary,
+      12 bars, table rows with Sin registro; empty state with Registrar cardio, no
+      svg, table or zero'
+    - 'Contracts pinned: contracts.lock and both pin tests carry history-api 2a1b092
+      / sha bbb72c67... and progress-api 3d1b7c3 / sha 98fc09ea...; the model matches
+      the contract fields (kind, nullable sets/volume, distance_km, pace_s_per_km,
+      entries, today kind/distance_km, /progress/cardio shape)'
+    - 'Source implements decisions 1 to 13: formatter reuse and alias, optional kind,
+      cardio row/detail, cardio ConfirmDelete wording, Hoy line, self-contained CardioProgress
+      after WeeklyVolume, strict kind in progress.today with test lines, no change
+      to strength figures, structural width tests for HIS-022 and TRP-034, concept
+      acceptance left out'
+    - 'Minor, non-blocking: TRP-028/TRP-029 and TRP-030 rely on mocked or stubbed
+      responses by design (decision 8, backend cases); HIS-022 and TRP-034 are manual
+      and covered only structurally, as the plan declares'
+    conclusion: The tested changes cover every phase and case of the reviewed plan
+      with real, non-trivial linked tests and no contradictions with the plan or the
+      contracts; no findings.
+tested: f572d8820157a652f6a612c01277fc5321df0b10
+configuration_specs_sha: 87b9a06063caf59841b7bfd63f33712449dc5fc1
+local_attempts:
+- attempt: 98b7a6cc8aac4998
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: f572d8820157a652f6a612c01277fc5321df0b10
+    contracts:
+      contracts:
+        history-api:
+          path: history-api.md
+          revision: 2a1b0928c45809de9ffe3207060304ffecc4f0b5
+          sha256: bbb72c675b598753e9e7b79068345378d3a710e6008041964755a87295c2667b
+        progress-api:
+          path: progress-api.md
+          revision: 3d1b7c30353b9948412d4f70759cd91ebdf96f38
+          sha256: 98fc09ea473fe1b69f3900dba37ebead0e797faeafca77a6335dd07214da7b48
+      points:
+        HIS-013/task-part: b4d0f3b9f47d7e25081f7904197f0e3fc019760f8ce835516b5dd51a1ea8001e
+        HIS-018/task-part: 6c1ee4088ea91e5528b441f97173246a54e705c9e3b576248f2007f04bedd14e
+        HIS-019/task-part: 21076c2e9cdc24f44d8e4c195361fa0d902a7a47250c0c540c1a6fe5e7583c4b
+        HIS-020/task-part: b458bd94fd5b69831fefd12e1e43c2886b71d10fab6f4c9d75b0fd628ff85f1a
+        HIS-021/task-part: 067611fd4c9eb33d895e826005866acb73a6dc7811aa191b57561cccdeb6cab6
+        HIS-022/task-part: 11968867a5b5eaeee4f93cf06960db50589aa0368a080600d8859b74a8713086
+        NAV-029/task-part: ed30ae00bbb2330c07a2c22ab3d263c63c6436c62c5230e16a3134dfc7f07c99
+        TRP-028/task-part: 80a4f080c59c9322ef974856bed7880bc84f0e3ce02bb5000140d20262f064ee
+        TRP-029/task-part: 126077ff1b3d932ee1d839a16346d6c800466ed96ce41512a751adcf67a4ce6c
+        TRP-030/task-part: 36a6e3ca3b8a8bb52351b8a821e817f2ad2bc29077ab46a946fb8da241a01967
+        TRP-032/task-part: a2e16716771ca495b77b16c7bb80d6076d4642463cd1aee068e353221c046ba4
+        TRP-033/task-part: efb9aa0477f85e955c59d79a33ff4b76a001144ea96a32b410ee23187b842e49
+        TRP-034/task-part: 0c09b6695052a35120f60a7c9fd129bf338cdc1569db7687c335b8a3b1bf3ad5
+        TASK/phase-history-cardio-model: a3d5f9badfbecd7bece5272f5829ffde00964085d074787fbbb65663dff7f55e
+        TASK/phase-history-cardio-ui: 9b0ebad16bd9351d2b4e4bd1fe44d8c209f51f67958a5a2438236ff0296bcf62
+        TASK/phase-today-cardio: df4fed913c7d53caf119ec5933995af824b3738f22bc62c32a189bb754727d1b
+        TASK/phase-cardio-progress-block: 13db61daf05ab2a605f517b2b3c8dadd3afa3abd001a1c13a608428e6eb24e15
+        TASK/phase-strength-figures-with-cardio: 2a646b98416c7df7b9e00d2e18dfa7850c52c78d7ea6ad2c20ebfceb90ae58c8
+    environment: {}
+  reports:
+    junit-0.xml: 461786ded6538dc2fe4a489889f8f5150c1b197a0ebe731b052c667d881e4f94
+  log: c51a53991ab2845b9ad4cd6ff7845a7ae6d82048a9ecabf076bbc953f79dab7e
+  specs_sha: 87b9a06063caf59841b7bfd63f33712449dc5fc1
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-07-manual-cardio-T12-fitos-web/17e164f559964315c04cdc59faf67b50a5020788ab0b42ca414611ef15591764/98b7a6cc8aac4998
