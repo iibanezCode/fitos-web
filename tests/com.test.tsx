@@ -146,7 +146,7 @@ test("the_notifications_page_groups_by_type", async () => {
 });
 
 test("a_request_notifies_the_recipient", async () => {
-  expect(readFileSync("contracts.lock", "utf8")).toContain("revision: b7232ea4ce8cbaa01fe524c0de6c1bfadca58f94");
+  expect(readFileSync("contracts.lock", "utf8")).toContain("revision: 608fd4bfc594214484440f3a3d10935a9ca8d157");
   expect(readFileSync("contracts/community-api.md", "utf8")).toContain("friend_request_received");
   const received = note("n1", "friend_request_received", "ana", false, "2026-12-09T18:20:00Z", { request_id: "r1" });
   const fetcher = server({ unread: 1, items: [received] });

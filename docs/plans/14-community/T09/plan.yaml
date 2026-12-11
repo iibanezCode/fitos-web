@@ -1,0 +1,526 @@
+schema: 1
+phases:
+- id: contracts
+  goal: Vendor community-api at 608fd4b and repin the revision assertion
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/community-api.md
+  - contracts.lock
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_request_notifies_the_recipient
+verification_parts:
+- case: NAV-018
+  mode: automated
+  description: Top bar with one Comunidad link beside Asistente and one bell link
+    with its count; title Comunidad; no second entry in sidebar, rail, bottom bar
+    or Hoy; four tabs unchanged.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_top_bar_opens_comunidad_and_the_bell
+- case: NAV-019
+  mode: automated
+  description: Hoy renders no social card or link to /app/comunidad with friends and
+    a pending request available.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_carries_no_social_card
+- case: NAV-020
+  mode: automated
+  description: Task contribution only; the manual check at 390, 768 and 1280 px in
+    light and dark stays open for delivery. The test checks 44 px targets, accessible
+    names and the stylesheet rules that keep labels from overflowing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_top_bar_fits_at_every_width
+- case: COM-057
+  mode: automated
+  description: Bell with 0, 3 and 120 unread shows no badge, 3 and 99+, accessible
+    name and no per-type badge.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_bell_shows_one_unread_count
+- case: COM-058
+  mode: automated
+  description: Page lists notifications under Social newest first, unread marked,
+    mark-all clears the bell, empty state.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_notifications_page_groups_by_type
+- case: COM-053
+  mode: automated
+  description: Consumer side of the shared contract point. A friend_request_received
+    notification of the contract shape is accepted by the client and shown as an unread
+    request from @ana.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_request_notifies_the_recipient
+- case: COM-006
+  mode: automated
+  description: Consumer side of the profile contract. The client sends PUT /community/profile
+    with the bio and the two visibility keys, accepts the contract profile and rejects
+    a malformed one, and the next GET returns the same values.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_profile_and_its_visibility_are_saved
+- case: COM-024
+  mode: automated
+  description: Consumer side of the request contract. POST /community/friend-requests
+    with the handle, the 201 body is validated, and the outgoing list shows the handle
+    only.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_request_is_sent_by_handle
+- case: COM-028
+  mode: automated
+  description: Accepting an incoming request posts accept, shows the new friend and
+    removes the request from both lists.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_request_is_accepted_and_both_become_friends
+- case: COM-030
+  mode: automated
+  description: Cancelling an outgoing request sends DELETE and removes it; a 404 on
+    a later accept is shown with the neutral message and refreshes the lists.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_sender_cancels_a_request
+- case: COM-034
+  mode: automated
+  description: Removing a friend sends DELETE /community/friends/{handle} after confirmation
+    and the friend leaves the list; a 404 is treated as already removed.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_is_removed_for_both
+- case: COM-062
+  mode: automated
+  description: Loading, empty (@ana, chip Privado, Aún no tienes amigos with the add
+    form), error with Reintentar and saved states.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_shows_loading_empty_error_and_saved_states
+- case: COM-063
+  mode: automated
+  description: invalid_handle with reason length, format and reserved (read from error.reason),
+    handle_taken, handle_change_too_soon and rate_limited each show their own message;
+    the first-handle help text.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_handle_form_explains_each_failure
+- case: COM-064
+  mode: automated
+  description: Visibility selects save on change with Guardado next to the field;
+    Público is disabled with the explanation while the flag is off and no copy promises
+    it.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: visibility_controls_save_and_explain_the_gate
+- case: COM-065
+  mode: automated
+  description: Each answer to the add form (201, 404, 409 request_exists, already_friends,
+    handle_required, 422 self_request, 429 rate_limited) has its own message, with
+    no search or suggestions.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: adding_a_friend_explains_each_answer
+- case: COM-066
+  mode: automated
+  description: Incoming requests offer Aceptar and Rechazar, outgoing ones Cancelar
+    solicitud, both labelled by direction and showing only the handle; accepting moves
+    the handle to the friend list.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: requests_show_their_direction
+- case: COM-067
+  mode: automated
+  description: Preview as friend shows display name, initials and no bio; as visitor
+    shows Nadie ve nada todavía with an enable action; the text says it is exactly
+    what that viewer sees.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_preview_shows_what_others_see
+- case: COM-068
+  mode: automated
+  description: Quitar amigo opens a sheet saying both stop being friends and that
+    the friend is not told; nothing is sent until Quitar amigo is confirmed; Cancelar
+    sends nothing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: removing_a_friend_asks_for_confirmation
+- case: COM-012
+  mode: automated
+  description: 'Consumer of the profile lookup contract: GET /community/profiles/{handle}
+    as a friend returns relation friend, display_name, initials, streak_weeks and
+    sessions_this_week with no bio key; the client validates it and rejects a body
+    with a hidden field set to null or extra health keys.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_sees_the_friends_fields
+- case: COM-041
+  mode: automated
+  description: Blocked list shows bea and cris, removing bea leaves cris, no reason
+    is shown, and block asks for confirmation naming friends and requests.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_blocked_list_lets_the_member_unblock
+- case: COM-069
+  mode: automated
+  description: The block sheet from a friend row states the consequences, nothing
+    is sent until confirmed.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+- case: COM-070
+  mode: automated
+  description: Report sheet offers five reasons, note capped at 500, generic confirmation,
+    own messages for report_open and rate_limited.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- case: COM-042
+  mode: automated
+  description: 'Consumer of the report contract: POST /community/reports with handle,
+    reason harassment and note returns 201 {id} only; the UI shows only that the report
+    was received.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_report_is_filed
+- case: COM-071
+  mode: automated
+  description: /u/ana projection with name, initials, streak, no bio; actions for
+    signed-in, invitation for anonymous.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_public_page_shows_the_projection
+- case: COM-072
+  mode: automated
+  description: 404 for unknown, hidden and blocked all render the same page.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: every_unavailable_profile_shows_the_same_page
+- case: COM-073
+  mode: automated
+  description: Page metadata robots noindex nofollow, X-Robots-Tag header for /u/,
+    no sitemap.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_public_page_is_noindex
+- case: COM-076
+  mode: automated
+  description: 'Technical check supporting the manual case (the manual verification
+    itself belongs to delivery): static stylesheet test, tokens only, narrow-width
+    rules, focus ring, no fixed widths over 390; the manual widths and zoom review
+    is delivery.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+regression:
+- NAV-R01
+- SYS-003
+repo: fitos-web
+task: T09
+proposal: 14-community
+revision: c245a9edd12214d28065ea72b532d4d864467cfc
+base: 8190f7946f0de48cb3a0b8a98e63a3e456fd884b
+agreement: 86e8c14667f30914dbf1d41be3dfb0f4574b6855db9e931821a4e5a452509c13
+task_definition:
+  id: T09
+  repo: fitos-web
+  title: Pin community-api after reporting is allowed with a block
+  priority: 0
+  depends_on:
+  - T04
+  addresses:
+  - T02
+  - T03
+  - T04
+  cases:
+  - NAV-018
+  - NAV-019
+  - NAV-020
+  - COM-057
+  - COM-058
+  - COM-053
+  - COM-006
+  - COM-024
+  - COM-028
+  - COM-030
+  - COM-034
+  - COM-062
+  - COM-063
+  - COM-064
+  - COM-065
+  - COM-066
+  - COM-067
+  - COM-068
+  - COM-012
+  - COM-041
+  - COM-069
+  - COM-070
+  - COM-042
+  - COM-071
+  - COM-072
+  - COM-073
+  - COM-076
+review:
+  reason: 'Product owner decision D35: reporting allowed with a block; audit retention
+    belongs to propose 15'
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T01
+    repo: fitos-backend
+    reason: its contract point COM-006 pins the community-api revision, which changes
+    source: declared
+  - task: T02
+    repo: fitos-backend
+    reason: its contract point COM-024 pins the community-api revision, which changes
+    source: declared
+  - task: T03
+    repo: fitos-backend
+    reason: its contract point COM-012 pins the community-api revision, which changes
+    source: declared
+  - task: T04
+    repo: fitos-backend
+    reason: its contract point COM-053 pins the community-api revision, which changes
+    source: declared
+  - task: T05
+    repo: fitos-backend
+    reason: its contract point COM-042 pins the community-api revision, whose report
+      route now states that a block does not prevent reporting
+    source: declared
+  - task: T07
+    repo: fitos-backend
+    reason: its contract point COM-006 pins the community-api revision, which changes
+    source: declared
+  - task: T02
+    repo: fitos-web
+    reason: its contract point COM-053 pins the community-api revision, which changes
+    source: declared
+  - task: T03
+    repo: fitos-web
+    reason: its contract points COM-006 and COM-024 pin the community-api revision,
+      which changes
+    source: declared
+  - task: T04
+    repo: fitos-web
+    reason: its contract points COM-012 and COM-042 pin the community-api revision,
+      which changes
+    source: declared
+  - task: T06
+    repo: fitos-backend
+    reason: depends on T05, whose case verification and contract revision change
+    source: declared
+  - task: T08
+    repo: fitos-backend
+    reason: depends on T02, whose contract revision changes
+    source: declared
+  - task: T09
+    repo: fitos-backend
+    reason: new task that adapts T01, T02, T03, T04, T05 and T07 to the new community-api
+      revision
+    source: declared
+  - task: T09
+    repo: fitos-web
+    reason: new task that adapts T02, T03 and T04 to the new community-api revision
+    source: declared
+  decisions:
+  - finding: fitos-backend-T01-Fc55fc8d89ef144f087b63f61a35b508d
+    decision: adapt
+  - finding: fitos-backend-T02-Fd2762ec4a72c463099117c7097e1bf95
+    decision: adapt
+  - finding: fitos-backend-T02-F7267248187554173b3f7ebd4d3ebc345
+    decision: adapt
+state: implemented
+dependencies:
+  T04:
+    repo: fitos-web
+    commit: c501c27b046013b603f984ccd9bc12ce22ffec58
+    tested: d51926d8e1be7ad4b665290523ffd78a2e7988cc
+independent_review: &id001
+  examined:
+  - plan.yaml
+  - plan.md
+  - request.json (task, cases, contracts, review, pinned)
+  - fitos-web at base 8190f79 (tests/com.test.tsx, tests/nav.test.ts, contracts.lock,
+    contracts/community-api.md)
+  - fitos-docs diff b7232ea..608fd4b of contracts/community-api.md
+  evidence:
+  - git show 608fd4b:contracts/community-api.md has sha256 17eea5a2...df4fe8, equal
+    to request.contracts.community-api.sha256; the base copy and lock pin b7232ea4
+    with sha f5af0f94, which equals the b7232ea copy, so the vendored file is a clean
+    older revision.
+  - 'The diff changes 4 lines of text only (D35: report allowed with a block, audit
+    retention moved to propose 15); no route, field or error code the web client consumes
+    changes, so no app code changes is consistent.'
+  - 'git grep of b7232ea|608fd4b at base: the only code/test occurrences are contracts.lock:31
+    and tests/com.test.tsx:149 (inside a_request_notifies_the_recipient); the other
+    hits are historical docs/plans. Other assertions on community-api.md only check
+    strings (friend_request_received, PUT /community/profile, GET /community/profiles/{handle},
+    POST /community/reports), which remain in 608fd4b.'
+  - 'All 27 test names in verification_parts exist exactly once at base, in the stated
+    files: 23 in tests/com.test.tsx and 3 in tests/nav.test.ts (the_top_bar_opens_comunidad_and_the_bell,
+    hoy_carries_no_social_card, the_top_bar_fits_at_every_width), plus a_request_notifies_the_recipient
+    once; classnames match.'
+  - 'Phase contracts: paths (contracts/community-api.md, contracts.lock, tests/com.test.tsx)
+    cover the three changed files; test_links points to the repinned test; changes_data
+    false is right (markdown, lock and an assertion, no persisted data); the 27 cases
+    of verification_parts equal task.cases and cases in the request; contracts key
+    pinned to 608fd4b and verify_phases is [contracts]; dependency T04 matches pinned.'
+  conclusion: The plan covers the reviewed scope. Single phase is coherent with the
+    unique revision pin and the contract delta; no missing tests, paths or data changes
+    found.
+  data_changes: []
+phase_reviews:
+  contracts:
+    fingerprint: bcaa7f47b49416a44b23baab850c94bcfae582287a9d39f01f0b92fd8a40f67a
+    review: *id001
+markdown_sha256: d98bef7a3fdcd63f12cd5cf12c2fb497df1c406f8dfc4f292f09982fc03cc356
+completed_phases:
+- contracts
+plan_check:
+  tested: c3df1840fdb5b1e21ea72d547f70a7cb4fe0be53
+  markdown_sha256: d98bef7a3fdcd63f12cd5cf12c2fb497df1c406f8dfc4f292f09982fc03cc356
+  review:
+    examined:
+    - reviewed plan.md
+    - git diff of tested c3df184 against base 8190f79 (changed_paths)
+    - contracts.lock
+    - tests/com.test.tsx
+    - suite attempt junit
+    evidence:
+    - Changed paths are exactly contracts/community-api.md, contracts.lock, tests/com.test.tsx
+      plus plan docs.
+    - contracts.lock community-api at 608fd4bf (sha 17eea5a2) via helper sync; line
+      149 of com.test.tsx repinned to the same revision.
+    - Full vitest 397/397 passed, tsc and next build exit 0 in the task worktree.
+    conclusion: The change matches the contracts phase and its tests; no missing work
+      and no behavior change.
+tested: c3df1840fdb5b1e21ea72d547f70a7cb4fe0be53
+configuration_specs_sha: f5fe6ff1a0b2a5b7f4d4dd002f5918adde619095
+local_attempts:
+- attempt: 9e022da38afb4134
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: c3df1840fdb5b1e21ea72d547f70a7cb4fe0be53
+    contracts:
+      contracts:
+        community-api:
+          path: community-api.md
+          revision: 608fd4bfc594214484440f3a3d10935a9ca8d157
+          sha256: 17eea5a2410941a5f2133016cbf31ec34f389da1c040847bad82c0c971df4fe8
+      points:
+        NAV-018/task-part: fbb25300c6c3d561feedcf7bea634e7b0badb0804eb73ec844254fbde0c6eab9
+        NAV-019/task-part: 30198fb0dc10820a4ba19f1e06396bf630c78badb4dada3551d15b85dd9f3b7c
+        NAV-020/task-part: b50c5891ba9ffd724fc82001345200f634c9adfe3e83f3d0c8f661707dc763fc
+        COM-057/task-part: 7bd35497ee003ceff593bf8ec5d5e528a13c3924e0c6ec57ffc8be014a6dd064
+        COM-058/task-part: b39b23a3ab56e5bdddf026f5fa9aed98cfdbbb2191ba14f10c3adb1f43a03f2a
+        COM-053/task-part: fc324ffa9e4f8c880ba516cd986d9f27dffa557d5f9692db569333a9d1054196
+        COM-006/task-part: 118eeeedf01cd07d0711def6f6273d962269e6fce7c340dae80743e1a16c4a28
+        COM-024/task-part: f5ff5ba645352d23509907b902555245027026b772860e7f39231bc9d4c5f9fe
+        COM-028/task-part: 5eeed4ecf1d63103debf2fcf08804217e0df8b61a45af976b9cf44da63b2aedb
+        COM-030/task-part: f08156fe29da00282aa6c1c6c3fac80595806016ae8b9d33ff77b71e64ce4db6
+        COM-034/task-part: be988ea7f130acb2f58d32457badb7421705d81ec748787022e46749e4c45a49
+        COM-062/task-part: e73bbdd31a68dfd21d97b6574251f06f05b0276a5cb1caa813ca458b7fa478ce
+        COM-063/task-part: 8df24db7bea5654ce95d4b6d89d237d76941014fd9c7e2ae092ae768426e5586
+        COM-064/task-part: 843070f06b7167bc3f46362d0642ae0938a3ec4945ed448e09a3f65a2af1f21c
+        COM-065/task-part: db9d225ebe76d4d4fef84efce2635482b96cf7e8df6f76a107ed7cc22949ddcd
+        COM-066/task-part: fe8277a4333b4c39207da0df3bdfcf2660d15bc0445ec0450d1e6b575af59d9a
+        COM-067/task-part: ccf782b53af98ab59f0ff8bd89085ddfa88ec2560d417ca0dd75e86b58df74f6
+        COM-068/task-part: 5ec49ae853cee7612e1c80b9e685a0b6e60db45d4c1af765368a43a24b1b3c5f
+        COM-012/task-part: a5e9e606845e37fd1b47ebef7c41edf5de0bb1a8febf8350b43d6946776ea71f
+        COM-041/task-part: f0729c7c120c870f485ee02b6a1c12232ed105d5b9b10cd90301abcd81b86779
+        COM-069/task-part: 3455953e744206fd7f104dc1d5c288488cb6e3467ea83128d12c6ce767b2a781
+        COM-070/task-part: 6ebc5f89a2183ab0daeaa67f8c84766c5d902786c659237afabe12ec41d0e403
+        COM-042/task-part: 8b796aabf3d5b9e690b7131d8078fe03fec8a23ba321c75b0e2d68dbc92e55fa
+        COM-071/task-part: f34a770622cbaf8a22c50fa960c4dbe9274bcb1350f12bafeda32f7b4c305b77
+        COM-072/task-part: 33d4c70344a9b7f5237b989477e4610629c672c04ef39dad68ab9926ac47481d
+        COM-073/task-part: 49e3b0a9276c8a92f82f1b96776087e42ccc2e1275b6585f9a413d2f6389da0d
+        COM-076/task-part: 7d7f121d6ef5661bd982051fcd04ee05fe8599ffded137e4c85eb369e525fce0
+        TASK/phase-contracts: 0890609f64dce9974e25a67a4ac230ff6146deb05b9c1da3502a04af8a1596b2
+    environment: {}
+  reports:
+    junit-0.xml: 0f4d3f53983fd458cb696df5951fef4dec4ae3c5f553d6c31d6c077bc2430793
+  log: 2f601a270372ba7c526ae56049ecf66be107fd30e876f50c2bddb6755a106f5e
+  specs_sha: f5fe6ff1a0b2a5b7f4d4dd002f5918adde619095
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-14-community-T09-fitos-web/0a32c2f9780ef46087f6e92dc0504306ecf91627b31fa35f535cec5aea24221e/9e022da38afb4134
