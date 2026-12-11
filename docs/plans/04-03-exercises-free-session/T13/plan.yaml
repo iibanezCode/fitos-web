@@ -193,7 +193,7 @@ review:
   decisions:
   - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
     decision: adapt
-state: implementing
+state: implemented
 dependencies:
   T12:
     repo: fitos-web
@@ -244,4 +244,86 @@ phase_reviews:
     fingerprint: 58ad519ab2d66038400e8f5c26efad8b80ffde8a46c577c98bbae998b5a21a74
     review: *id001
 markdown_sha256: 2d285a9479f5d8439b16bdb24b2798e4355c5d1884dd0b5f4ca5d7be37b62449
-completed_phases: []
+completed_phases:
+- contracts
+plan_check:
+  tested: 374d23cbf694e33ba107da811fbfe8daddca6f29
+  markdown_sha256: 2d285a9479f5d8439b16bdb24b2798e4355c5d1884dd0b5f4ca5d7be37b62449
+  review:
+    examined:
+    - reviewed plan.md
+    - git diff d159cb4..374d23c (contracts.lock, contracts/session-api.md, tests/routines-api.test.ts)
+    - local suite run
+    evidence:
+    - Changed paths are exactly the planned contracts/session-api.md, contracts.lock
+      (helper-synced) and tests/routines-api.test.ts.
+    - session-api.md sha256 070d9263... and lock revision 0d58d41 match the plan;
+      the vendoring test changes only the session-api entry and keeps routines-api
+      and history-api.
+    - vitest 397/397 on rerun (one earlier local run showed 1 transient failure not
+      reproduced), tsc and next build exit 0; no behavior or data change.
+    conclusion: The change matches the plan phase and its test link; the other 13
+      task parts are covered by existing unchanged tests that pass.
+tested: 374d23cbf694e33ba107da811fbfe8daddca6f29
+configuration_specs_sha: b4c50df14444dee00ef7567c5eaf124e0f191336
+local_attempts:
+- attempt: cbc9b20d38fe4a06
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 374d23cbf694e33ba107da811fbfe8daddca6f29
+    contracts:
+      contracts:
+        session-api:
+          path: session-api.md
+          revision: 0d58d41773dfa20d6985034888ef7d8e6ee5b23e
+          sha256: 070d9263059a33ba58c356a4e67bd902b15c32cd4712138847e3e1d464ddc69f
+        history-api:
+          path: history-api.md
+          revision: 877ed140cb5cca1624d38586fec707a289180a89
+          sha256: b1264b28832c319fd0ab70a454d4840eb575a4f2591ae66ad318306c6d683688
+        routines-api:
+          path: routines-api.md
+          revision: 877ed140cb5cca1624d38586fec707a289180a89
+          sha256: a89c839cc1b17d080d7c7241583df803924925deaeb9bc807bedfa6e23f81ab8
+      points:
+        NAV-021/task-part: 9a9b82316b3091d24a9e1e913cd1d2de217d312121bd65ccbf5acdde6ae302cf
+        NAV-022/task-part: 6d0ff136391ff8244ae357def8de1d2071184bb59e73255f6ea31f73d7f1e669
+        NAV-023/task-part: 34c500a65fd3d66669c86b465ea8525e57dde825872e43251c7d4785d08b72a1
+        SES-019/task-part: a5caa8b13403dd67c2dcdb45719cb215bbef4c5c4c39dbcbe514f47aa7cf8028
+        SES-035/task-part: 7d0f6c1135b798e62e38ee7f69ead6d954d7c45014d0056e73757e7f9e0368bd
+        SES-036/task-part: 0cd8fd48248377f68923ffe92bba6fe486c5e629c3fd46e1e60980d882b94fe6
+        SES-037/task-part: 19046813cba7c975d0a370d92115ef7704c047eed2787f6b65060ed7f59e8586
+        SES-038/task-part: 22093fc94ed76a4a2e803b04a219e5af6ec82520b5d4545686f349475c031f02
+        SES-039/task-part: 5b04a619da9ff8fe32f2aa06a191e37ae49e1a4fa9c022518a8d5aad2f7652d9
+        SES-040/task-part: ef69a6427b2020fe3fbc114b595fbc415d52f8c2a02a9832d2fe3bc193b499fb
+        SES-041/task-part: d60d2dbed14b71cc2f03f41a11e6ae908e25b5e21d8f4cb94feb85584000d2c5
+        RTN-020/task-part: 2cf227b2b4b7d130aff6aff53722557c727ec4ca639a9cf19f3fdf636af54fcf
+        RTN-025/task-part: c6587fbb0a93ad8421914f5c6e6275b79cfdfdde3633e8ac0d521d54d89d2f96
+        SES-032/task-part: b279476ac087f227b8d8b332326d865e422162fc52cd8fb9c7af80027221f9fe
+        TASK/phase-contracts: df3c140a8743b13198bd25255442f0bc2392266512ff67a18416f0e6dc707880
+    environment: {}
+  reports:
+    junit-0.xml: 8c8b0dd51d7656426aabcc64353b8380231b0978fa7c04532be871306c9b7179
+  log: e313b181fe18d315b4e24d727e335bbe63b2d90c4f2f17a3ab868898eddce479
+  specs_sha: b4c50df14444dee00ef7567c5eaf124e0f191336
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-04-03-exercises-free-session-T13-fitos-web/6df54422df39ed1e1aafe35b57bd1f0bbfcea112d8e8ccdede46ee44f71fe2bd/cbc9b20d38fe4a06
