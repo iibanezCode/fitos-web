@@ -109,7 +109,12 @@ test('the_editor_asks_for_the_kind_and_the_targets',async()=>{
   for(const name of ['Correr','Caminar']){fireEvent.click(screen.getByRole('button',{name:'Añadir ejercicio de cardio'}));fireEvent.click(await screen.findByRole('button',{name}));}
   fireEvent.change(screen.getAllByLabelText('Duración objetivo (min)')[0],{target:{value:'30'}});fireEvent.change(screen.getAllByLabelText('Duración objetivo (min)')[1],{target:{value:'10'}});
   fireEvent.click(screen.getByRole('button',{name:'Guardar rutina'}));
-  expect(await screen.findByText('La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.')).toBeTruthy();
+  const message='La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.';
+  await screen.findByText(message);
+  const cards=screen.getAllByRole('listitem');
+  expect(within(cards[0]).queryByText(message)).toBeNull();
+  expect(within(cards[1]).getByText(message)).toBeTruthy();
+  expect(cards[1].textContent).toContain('Caminar');
   cleanup();
  const loaded={...cardioRoutine,exercises:[{...cardioRoutine.exercises[0],target_duration_s:90,target_distance_km:null}]};
  vi.spyOn(routines,'get').mockResolvedValue(loaded);
@@ -144,8 +149,13 @@ test('rutinas_shows_the_kind_of_each_routine',async()=>{
  expect(get).toHaveBeenCalledWith('r9');
 });
 test('the_cardio_routine_screens_work_at_three_widths',()=>{
- const css=readFileSync('app/routines/routines.css','utf8');
+ const css=readFileSync('app/routines/routines.css','utf8'),exercisesCss=readFileSync('app/exercises/exercises.css','utf8');
  expect(css).toContain('@media (min-width: 768px)');
+ expect(exercisesCss).toContain('@media (min-width: 1280px)');
+ expect(exercisesCss).toContain('@media (min-width: 768px)');
+ expect(exercisesCss).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
+ expect(css).toMatch(/\.exercise-picker \{[^}]*height: 100dvh/);
+ expect(css).toMatch(/@media \(max-width: 767px\) \{ \.exercise-picker \{ overscroll-behavior: contain;/);
  expect(css).toMatch(/@media \(max-width: 767px\) \{ \.exercise-sheet \{ max-height: 100dvh;/);
  expect(css).toContain('.routine-editor { max-width: 48rem; }');
  expect(css).toContain('env(safe-area-inset-bottom)');
