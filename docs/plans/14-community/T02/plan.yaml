@@ -1,0 +1,261 @@
+regression:
+- NAV-R01
+- SYS-003
+phases:
+- id: client
+  goal: Vendor community-api and add the strictly validated notifications client.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/community-api.md
+  - contracts.lock
+  - app/community/notifications.ts
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_request_notifies_the_recipient
+- id: bell
+  goal: Comunidad button and bell with one unread count in the top bar, polled count,
+    Hoy unchanged.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/community/UnreadCount.tsx
+  - app/community/Bell.tsx
+  - app/shell/TopBar.tsx
+  - app/shell/Shell.tsx
+  - app/shell/destinations.ts
+  - app/shell/shell.css
+  - tests/nav.test.ts
+  - tests/com.test.tsx
+  tests:
+  - tests/nav.test.ts
+  - tests/com.test.tsx
+  - tests/shell.test.tsx
+  - tests/hoy.test.tsx
+  - tests/ai-assistant.test.tsx
+  - tests/focused-flow.test.tsx
+  - tests/session-detail.test.tsx
+  - tests/session-logger.test.tsx
+  - tests/session.test.tsx
+  - tests/tab-memory.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_top_bar_opens_comunidad_and_the_bell
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_bell_shows_one_unread_count
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_top_bar_fits_at_every_width
+- id: page
+  goal: The /app/notificaciones page grouped by type with mark-all-read and its states.
+  review_depends_on:
+  - client
+  - bell
+  changes_data: false
+  paths:
+  - app/app/notificaciones/page.tsx
+  - app/community/NotificationsPage.tsx
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_notifications_page_groups_by_type
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_request_notifies_the_recipient
+verification_parts:
+- case: NAV-018
+  mode: automated
+  description: Top bar with one Comunidad link beside Asistente and one bell link
+    with its count; title Comunidad; no second entry in sidebar, rail, bottom bar
+    or Hoy; four tabs unchanged.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_top_bar_opens_comunidad_and_the_bell
+- case: NAV-019
+  mode: automated
+  description: Hoy renders no social card or link to /app/comunidad with friends and
+    a pending request available.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_carries_no_social_card
+- case: NAV-020
+  mode: automated
+  description: Task contribution only; the manual check at 390, 768 and 1280 px in
+    light and dark stays open for delivery. The test checks 44 px targets, accessible
+    names and the stylesheet rules that keep labels from overflowing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_top_bar_fits_at_every_width
+- case: COM-057
+  mode: automated
+  description: Bell with 0, 3 and 120 unread shows no badge, 3 and 99+, accessible
+    name and no per-type badge.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_bell_shows_one_unread_count
+- case: COM-058
+  mode: automated
+  description: Page lists notifications under Social newest first, unread marked,
+    mark-all clears the bell, empty state.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_notifications_page_groups_by_type
+- case: COM-053
+  mode: automated
+  description: Consumer side of the shared contract point. A friend_request_received
+    notification of the contract shape is accepted by the client and shown as an unread
+    request from @ana.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_request_notifies_the_recipient
+schema: 1
+repo: fitos-web
+task: T02
+proposal: 14-community
+revision: b764aa05442737da532b74483e800c556fd23414
+base: 928f71deb1be04cb0d5ad6b60b274eefa7455e57
+agreement: 4a71909a36bf60f6c9255a9ab491311d93156ebad8ac51a553cb85f3b5c8f173
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: Top bar entry, bell and notifications page
+  depends_on:
+  - T01
+  cases:
+  - NAV-018
+  - NAV-019
+  - NAV-020
+  - COM-057
+  - COM-058
+  - COM-053
+review:
+  reason: Record the decisions of the three findings of 14-community
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected: []
+  decisions:
+  - finding: fitos-backend-T01-Fc55fc8d89ef144f087b63f61a35b508d
+    decision: adapt
+  - finding: fitos-backend-T02-Fd2762ec4a72c463099117c7097e1bf95
+    decision: adapt
+  - finding: fitos-backend-T02-F7267248187554173b3f7ebd4d3ebc345
+    decision: adapt
+state: planned
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 8d9cf69442159e0fc096872c63c57cedc00db27a
+    tested: 6f44706f7dc85287f69c8959d6ad676e9cfa8fda
+independent_review: &id001
+  examined:
+  - plan.yaml phases client, bell, page (paths, tests, test_links, review_depends_on,
+    changes_data) and plan.md shared context and per-phase sections
+  - propose 14-community task T02 fitos-web and cases NAV-018, NAV-019, NAV-020, COM-057,
+    COM-058, COM-053 in delta_NAV.md, delta_COM.md and propose.yaml (points and test
+    links)
+  - contracts/community-api.md Notifications section and Handles/rate limit text;
+    decisions D10, D13, D16, D30
+  - 'fitos-web at 928f71d: app/shell/TopBar.tsx, Shell.tsx, destinations.ts, shell.css,
+    useTabMemory.ts, tab-memory.ts, Rail.tsx, app/app/layout.tsx, ProfileProvider.tsx,
+    app/assistant/api.ts, contracts.lock'
+  - 'existing tests: tests/ai-assistant.test.tsx (TopBar and CSS assertions), shell.test.tsx,
+    nav.test.ts, com.test.tsx, hoy.test.tsx, focused-flow, session*, tab-memory, contract-lock
+    tests, vitest.config.ts and tests/setup.ts'
+  evidence:
+  - 'Test names: the_top_bar_opens_comunidad_and_the_bell, hoy_carries_no_social_card,
+    the_bell_shows_one_unread_count, the_notifications_page_groups_by_type, a_request_notifies_the_recipient
+    and the_top_bar_fits_at_every_width match the snake-case titles required by D13;
+    the first five and their classnames (tests/nav.test.ts for NAV, tests/com.test.tsx
+    for COM) are identical to the test links in propose.yaml. None of the names exists
+    at the base commit (git grep), so there are no collisions.'
+  - 'NAV-020 is manual with tests: [] in propose.yaml; the plan adds the automated
+    part the_top_bar_fits_at_every_width as a technical contribution only, labels
+    it as such and keeps the manual case open for delivery. This test link is not
+    declared in propose.yaml, which is acceptable because the proposal is unchanged
+    (proposal_changed false) and the helper requires the link.'
+  - COM-053 is Backend plus Web participants in propose.yaml with the web test a_request_notifies_the_recipient;
+    the plan places it in client (contract lock plus validator accepts friend_request_received
+    with payload {request_id, handle}) and extends it in page (render of '@ana te
+    ha enviado una solicitud de amistad.' unread), so the case is covered by one test
+    name in both phases.
+  - 'Contract: GET /notifications?limit&cursor, GET /notifications/unread-count and
+    POST /notifications/read {ids}|{all:true} under /api, item shape {id,type,group,created_at,read,payload},
+    response {items,next_cursor,unread_count}; the plan''s client, ''Cargar más'',
+    unknown-type fallback and all-or-nothing mark-all match. The notification routes
+    live at /notifications, not /community/notifications, and plan.md says so. CSRF
+    header pattern matches app/assistant/api.ts (fitos_csrf cookie, X-CSRF-Token,
+    no-store).'
+  - 'Regression on pinned tests: tests/ai-assistant.test.tsx renders <TopBar> alone
+    and asserts fetch is never called and exact CSS line ''.top-bar > span, .top-bar
+    .profile-entry, .focused-top-bar { display: none; }'' plus no display:none on
+    .assistant-entry; plan decisions 3 and 3a (context default null, no fetch without
+    provider, label hiding by clip class, line kept literal) satisfy both. Shell-mounting
+    tests (shell, focused-flow, session-detail, session-logger, session, tab-memory)
+    have no fetch stubs; the provider swallows fetch errors and clears the interval
+    and focus listener, and all of them are listed in phase bell tests. tests/nav.test.ts
+    already mocks ProfileProvider without clear, which the plan says to extend; Hoy
+    does not mount Shell so tests/hoy.test.tsx is unaffected.'
+  - Shell remounts on route change (comment in tab-memory.ts), so UnreadCountProvider
+    refetches on each navigation; the page shares the provider through Shell, so sync()
+    after mark-all clears the bell as COM-058 requires. /app/comunidad and /app/notificaciones
+    are not tabs, so tab-memory (in-memory Map) is not affected; /app/comunidad does
+    not exist until T03 (same sprint 14b), which the plan declares.
+  - 'Phase dependencies: bell depends on client, page depends on client and bell;
+    paths per phase contain every file the described work edits (UnreadCount, Bell,
+    TopBar, Shell, destinations, shell.css in bell; page.tsx, NotificationsPage, community.css
+    in page; contracts and notifications.ts in client). contracts.lock gets a new
+    community-api.md entry with revision b7232ea4 and sha f5af0f94 as pinned in the
+    request; existing lock tests key by file name so they are not affected.'
+  - 'Persisted data: no localStorage, sessionStorage, cookies or migrations are written;
+    the only new persisted artifacts are repo files (contract copy and lock entry),
+    which the plan declares. All phases changes_data false is consistent. Limits:
+    I checked the plan text and pinned code, not the future implementation; jsdom
+    cannot prove real 390/768/1280 px layout, which stays with the manual NAV-020.'
+  conclusion: The plan covers NAV-018, NAV-019, NAV-020 (technical contribution, manual
+    still open), COM-057, COM-058 and COM-053 with exact test names and correct files
+    and dependencies, preserves the pinned TopBar/CSS and Shell tests, and declares
+    no persisted data change. No blocking findings. One non-blocking question concerns
+    whether the profile being hidden from 768 px is acceptable for the manual NAV-020
+    check.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: d35aff5e7b59e8132066a933f84f7bead26f4ef212c9abbf07eb5d9f493d6eb0
+    review: *id001
+  bell:
+    fingerprint: 3107367921b3f2d0a0b90f00ff7162b2bb986842e66c5c8faf23f529dcdd877d
+    review: *id001
+  page:
+    fingerprint: 23299bad4ebbb87d956e8023ade54696cd32d456660dbc389c8a9a1c8bbec851
+    review: *id001
+markdown_sha256: 58226e84b75ed7ff4d36cde734a721024e55aa9a57f0c66fd5dc5948e0b3ad71
+completed_phases: []
