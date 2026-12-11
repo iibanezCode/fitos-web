@@ -168,7 +168,7 @@ task_definition:
   - OFF-049
   - OFF-044
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T05:
     repo: fitos-web
@@ -235,4 +235,82 @@ phase_reviews:
     fingerprint: 5b69cb12a26f08d480b6e9ce20a6adc0e0a15a1cc0be56745022a4df53cfe422
     review: *id001
 markdown_sha256: 946d78c01631c4776ed9ca3f61e741e391941243020d15805c4ac1440073ec8f
-completed_phases: []
+completed_phases:
+- support
+- sheet
+- flow
+plan_check:
+  tested: a08aabe009fec7d96ff4265172c76007ed9097fa
+  markdown_sha256: 946d78c01631c4776ed9ca3f61e741e391941243020d15805c4ac1440073ec8f
+  review:
+    examined:
+    - plan.md y plan.yaml revisados
+    - commit probado a08aabe (scan.ts, ScanSheet.tsx, OffSearch.tsx, nutrition.css,
+      tests/off.test.tsx)
+    - intentos de suite local
+    evidence:
+    - 'support: scan.ts define validGtin (8, 12, 13 dígitos, GS1) y scanSupport tolerante
+      a matchMedia, isSecureContext, BarcodeDetector, mediaDevices y enumerateDevices
+      ausentes; test a_check_digit_is_validated_for_ean_13_ean_8_and_upc_a'
+    - 'sheet: ScanSheet.tsx pide la cámara al montar, bucle de detect sobre el vídeo
+      cada 250 ms, ignora lecturas con dígito inválido, aviso a los 20 s con campo
+      escrito y Cerrar, stop() único en lectura, cierre, desmontaje y llegada tardía
+      de getUserMedia; tests a_read_with_a_wrong_check_digit_is_ignored y an_unreadable_code_is_explained_without_blocking'
+    - 'flow: OffSearch.tsx ofrece Escanear código solo con soporte ok, muestra una
+      línea con el motivo si no, enfoca el campo tras permiso denegado, abre el detalle
+      tras una lectura y reutiliza open en el reintento; tests the_camera_reads_a_code_after_an_explicit_tap,
+      only_the_digits_of_the_code_are_sent, the_camera_always_stops, a_denied_camera_falls_back_to_typing,
+      an_unsupported_browser_or_page_falls_back_to_typing, desktop_offers_only_the_typed_code
+      y over_plain_http_the_page_explains_that_the_camera_is_not_available'
+    - suite completa 341/341, tsc --noEmit y next build con salida 0 en el worktree
+    conclusion: 'Todas las fases del plan tienen su código y sus tests enlazados;
+      no falta trabajo de las fases revisadas. Límite: es una evaluación del agente
+      sobre el diff, sin hardware real (OFF-040 manual y OFF-044 quedan para deliver).'
+tested: a08aabe009fec7d96ff4265172c76007ed9097fa
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: c04352f31f5a4520
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: a08aabe009fec7d96ff4265172c76007ed9097fa
+    contracts:
+      contracts: {}
+      points:
+        OFF-040/task-part: eeb327d9abafea276c79e843a56927c8f879f7b6bae70668897504fa27278368
+        OFF-041/task-part: b4074368e202d4bd16588f9503f66da708282a53883956766f079aa014c59e1c
+        OFF-042/task-part: 61a2f2164a54dc239d98c4ac512af3113b570ebde68e17036ef7541a36591932
+        OFF-043/task-part: 2eb2dd143db48d5b87d173c2946b97d6cd897a79d01b2ac94fbc68e64fcace18
+        OFF-044/task-part: 9174f62701380f44befcb42391e994483a3a1a21cb45b9c77b1b2d3b825e0333
+        OFF-046/task-part: 336ce616e7662e18c34138f33fa7684f42cebcd91a12634bb61b39d1cf193ca0
+        OFF-047/task-part: 2f631d485716a857d767d254a4af6266dad50f08014a8227f30981b28fdf6b0a
+        OFF-048/task-part: 79941dfccfc6f966090190764fad5e156bcffa9f08b37c3fb4067e1f437e7227
+        OFF-049/task-part: e271725257675a4de9a43cd21fa907912908a115150268741e5a5875edaa0abd
+        TASK/phase-support: 8b7ceac792710657269f38cb8924e8d404f16e2937680c1cd479659ea295448f
+        TASK/phase-sheet: ca062367e74e4ad19b8782514008511345c12eff69f79ae33e641c682de48275
+        TASK/phase-flow: 72a4a75ac9b716571f8a366c3ef3becb66c0e5332fecb7b43e11cd8d8bce2686
+    environment: {}
+  reports:
+    junit-0.xml: 128b22c9f9e72296c0e4fee428d46539da50eaa45265af7f72d6c9498a87db8d
+  log: 12f18ede0b66e1219d140084cd72181afc82cbb7f131f5073189302b0dc86580
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T06-fitos-web/3ee55be71f54212814890489a31edbec3e3fa261a46a11cd46e7d3a089ccc2d4/c04352f31f5a4520
