@@ -1,0 +1,254 @@
+schema: 1
+phases:
+- id: client
+  goal: Vendor food-search-api and add the typed, strictly validated Open Food Facts
+    client
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/food-search-api.md
+  - contracts.lock
+  - app/nutrition/off.ts
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_is_found_by_its_barcode
+- id: tabs
+  goal: Mis alimentos and Open Food Facts tabs inside the search mode of Añadir alimento
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/AddFood.tsx
+  - app/nutrition/OffSearch.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  - tests/nut-foods.test.tsx
+  - tests/nut-entries.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_add_food_screen_offers_mis_alimentos_and_open_food_facts
+- id: search
+  goal: Explicit name or brand search with loading, results, load more and empty state
+  review_depends_on:
+  - client
+  - tabs
+  changes_data: false
+  paths:
+  - app/nutrition/AddFood.tsx
+  - app/nutrition/OffSearch.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_shows_loading_and_then_its_results
+- id: code-and-states
+  goal: Typed barcode lookup and the unavailable and not found states
+  review_depends_on:
+  - client
+  - tabs
+  - search
+  changes_data: false
+  paths:
+  - app/nutrition/OffSearch.tsx
+  - app/nutrition/OffProductDetail.tsx
+  - app/nutrition/AddFood.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unavailable_service_is_never_an_empty_search
+verification_parts:
+- case: OFF-032
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_add_food_screen_offers_mis_alimentos_and_open_food_facts
+- case: OFF-033
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_shows_loading_and_then_its_results
+- case: OFF-015
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_search_returns_products_in_the_service_order
+- case: OFF-019
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_search_with_no_products_is_empty_and_not_unavailable
+- case: OFF-021
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unavailable_service_is_never_an_empty_search
+- case: OFF-018
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_query_shorter_than_2_or_longer_than_100_characters_is_rejected
+- case: OFF-010
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_product_is_found_by_its_barcode
+- case: OFF-013
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_malformed_barcode_is_rejected_without_calling_the_service
+- case: OFF-012
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: an_unknown_code_is_not_found_and_not_cached
+- case: OFF-036
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_code_that_is_not_found_offers_a_manual_food
+- case: OFF-045
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: a_typed_code_is_cleaned_of_spaces_and_hyphens
+- case: OFF-035
+  mode: automated
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: more_results_are_appended
+regression:
+- NUT-010
+- NUT-018
+- NUT-022
+repo: fitos-web
+task: T03
+proposal: 10de-open-food-facts
+revision: 5701ae96337c6111fb7ff60770868fd07790a5bd
+base: 86eac35a861613713cb2fb7589d2e65877445455
+agreement: de2ec080c20d3bc34b26d10eec7da5bfcae209c1ee28633030ca6b72fe624c1d
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: 'Open Food Facts tab: search, typed code and the unavailable and not found
+    states'
+  priority: 7
+  cases:
+  - OFF-032
+  - OFF-033
+  - OFF-015
+  - OFF-019
+  - OFF-021
+  - OFF-018
+  - OFF-010
+  - OFF-013
+  - OFF-012
+  - OFF-036
+  - OFF-045
+  - OFF-035
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md de T03 (fases client, tabs, search, code-and-states)
+  - show.py T03/fitos-web y spec-delta delta_OFF.md (OFF-010,012,013,015,018,019,021,032,033,035,036,045)
+  - 'propose.yaml: puntos web de los 12 casos y contrato food-search-api'
+  - contracts/food-search-api.md (rev 4fa861d6)
+  - 'fitos-web@86eac35: AddFood.tsx, FoodSearch.tsx, api.ts, contracts.lock, vitest.config.ts,
+    tests/setup.ts, tests de contratos'
+  - 'fitos-backend develop: app/off/client.py (forma del 503)'
+  evidence:
+  - Los 12 nombres de test de verification_parts coinciden exactamente con los de
+    propose.yaml (repo fitos-web, suite default, classname tests/off.test.tsx); el
+    punto con contrato (OFF-010 a_product_is_found_by_its_barcode, OFF-015 a_search_returns_products_in_the_service_order)
+    corresponde a food-search-api y queda cubierto en client y search.
+  - 'Cobertura por fase: OFF-010 en client; OFF-032 en tabs; OFF-033,015,019,018,035
+    en search; OFF-045,013,012,036,021 en code-and-states. Cada test descrito exige
+    solo rutas de su fase y de sus dependencias (review_depends_on): OffSearch esqueleto
+    en tabs, lógica de búsqueda en search, off.ts en client; tests/off.test.tsx figura
+    en las cuatro fases.'
+  - 'Contrato: campos de producto, página (page_size 20, has_more page*20<total),
+    rango de código 8/12/13/14, query 2-100, 503 {code,reason,retry_after_s} y 404
+    product_not_found coinciden con el plan. La nota del plan sobre el 503 en sobre
+    es correcta: ApiError(503,''off_unavailable'',reason,retry_after_s) en fitos-backend
+    develop usa el sobre estándar; el cliente lee ambas formas. Las cifras de fixtures
+    (372/13,5/58,7/7/10, 40 g, 45 productos 20+20+5) son coherentes con el contrato
+    y OFF-035.'
+  - 'Código base: AddFood.tsx tiene modos search/manual/quick/quantity con nav ''Modo
+    de registro'' y botón ''Crear alimento manual'' siempre visible; FoodSearch con
+    debounce 250 ms y sin cambios; api.ts valida nutrients de alimentos propios (justifica
+    off.ts separado); contracts.lock tiene entradas por fichero y tests/nutrition-api.test.ts
+    exige la revisión 337f60cb de nutrition-api, así que no tocar esa entrada (decisión
+    del plan) es correcto; vendorizar food-search-api solo añade una entrada. FoodSearch/AddFood/AddFood
+    con acción del asistente se mantienen vía regresión citada (nut-foods, nut-entries,
+    ai-actions, design-gates).'
+  - 'Datos persistidos: el plan solo añade lecturas GET (credentials same-origin,
+    no-store, sin CSRF), sin localStorage, cookies, migraciones ni escrituras; changes_data
+    false en todas las fases es coherente. data_review.candidates está vacío.'
+  - 'Observaciones no bloqueantes: (a) la fila de resultados con ''Ver producto''
+    y OffProductDetail se completa en code-and-states aunque la fila nace en search;
+    no afecta a ningún test de search. (b) El contrato describe el 503 plano mientras
+    el backend lo emite en sobre; el plan lo tolera. (c) El contrato nutrition-api
+    de propose (4fa861d) no se vendoriza en T03 y el plan lo justifica por pertenecer
+    a T05/T07.'
+  conclusion: El plan cubre los 12 casos asignados con las fases correctas, respeta
+    el contrato food-search-api y los nombres de test de propose.yaml, tiene paths
+    y review_depends_on coherentes y no introduce cambios de datos persistidos. El
+    código base citado corresponde al commit base. Sin hallazgos.
+phase_reviews:
+  client:
+    fingerprint: 37e3e72ff436c0a53ed5f1be45eb15e10beb0c747f2afca50a338f35073ed446
+    review: *id001
+  tabs:
+    fingerprint: 1d66343e20483bbcb30dc773da105a65ac325e7d8cad76aa85c3424f04858edb
+    review: *id001
+  search:
+    fingerprint: 60b03348bf35701afb59847658e0328a7189389c14322a1d2b7af5ffaecf5984
+    review: *id001
+  code-and-states:
+    fingerprint: 2294818a4184c305d5765f2d0684182b3ebd6f7c3d21fe9f5ad9875d554e8b72
+    review: *id001
+markdown_sha256: 1687ee19f1717823d1ca2bd86be2f3c7ce2bc36d7e77719f434c221903d9ec2f
+completed_phases: []
