@@ -1,0 +1,136 @@
+schema: 1
+regression:
+- OFF-R13
+phases:
+- id: search-concept
+  goal: Draw the search concept (search, code, detail, copy form, Ajustes attribution).
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/10de/concept-01.html
+  - docs/design/concepts/10de/manifest.json
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_screens_have_an_accepted_concept
+- id: scan-concept
+  goal: Draw the scan concept (sheet scanning and unreadable, permission pending,
+    unsupported and denied notes, typed field, result states).
+  review_depends_on:
+  - search-concept
+  changes_data: false
+  paths:
+  - docs/design/concepts/10de/concept-02.html
+  - docs/design/concepts/10de/manifest.json
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_scan_screens_have_an_accepted_concept
+verification_parts:
+- case: OFF-051
+  mode: automated
+  description: Supplementary to the manual review of the product owner. The test checks
+    the manifest entry and that every state and surface of the search concept is drawn.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_screens_have_an_accepted_concept
+- case: OFF-052
+  mode: automated
+  description: Supplementary to the manual review of the product owner. The test checks
+    the manifest entry and that every state and surface of the scan concept is drawn.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_scan_screens_have_an_accepted_concept
+repo: fitos-web
+task: T09
+proposal: 10de-open-food-facts
+revision: 5701ae96337c6111fb7ff60770868fd07790a5bd
+base: 838fb1c941973ab330f9af250ddda5cee8433b3f
+agreement: 4486a77aa7d9351367083386ef0fc0ec1a20a7726d8b61cb120ab7154e7eff1a
+task_definition:
+  id: T09
+  repo: fitos-web
+  title: Design concepts for the search and the scan
+  priority: 1
+  depends_on:
+  - T07
+  cases:
+  - OFF-051
+  - OFF-052
+review: {}
+state: planned
+dependencies:
+  T07:
+    repo: fitos-web
+    commit: 2cadd69b153c7b4c0453d616b87eff73b8b725a5
+    tested: f37b011c8504ac2640f0d6302659464a3cfecf1b
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md inmutables (fases search-concept y scan-concept, test_links,
+    verification_parts)
+  - 'propose 10de: T09, D17, D18, OFF-R13, OFF-051, OFF-052'
+  - 'codigo fijado fitos-web 838fb1c: app/nutrition/OffSearch.tsx, OffProductDetail.tsx,
+    OffCopyForm.tsx, FoodAttribution.tsx, AddFood.tsx, ScanSheet.tsx, scan.ts, app/account/DataPrivacy.tsx'
+  - tests/off.test.tsx existente y patron docs/design/concepts/04-03 con tests/exc.test.tsx;
+    DESIGN.md de fitos-docs
+  evidence:
+  - Nombres de test the_search_screens_have_an_accepted_concept y the_scan_screens_have_an_accepted_concept
+    cumplen D18 (classname tests/off.test.tsx, titulo en snake case, un caso un test)
+    y no colisionan con los 30+ tests existentes en off.test.tsx.
+  - Rutas docs/design/concepts/10de/concept-01.html, concept-02.html y manifest.json
+    son nuevas; el patron 04-03 (manifest con viewports 390/1280, temas, estados,
+    copy es, deviations con DESIGN.md y PENDIENTE, sin 'aceptado por') coincide con
+    lo que el plan exige al test.
+  - 'Literales citados verificados en el codigo: Buscando en Open Food Facts…, No
+    se ha podido consultar..., Open Food Facts no esta disponible ahora..., Puedes
+    reintentar en {wait} s, No hemos encontrado ese codigo, Sin resultados y su ayuda,
+    Escribe entre 2 y 100 caracteres, Escribe 8, 12, 13 o 14 digitos, Datos incompletos:
+    falta, Los datos no cuadran, Esa copia ya no existe (AddFood), Copia guardada
+    / Anadir al dia / Ver mi copia (AddFood offStep saved), Datos de Open Food Facts
+    (ODbL), Ver en Open Food Facts, Guardar y anadir al dia, Corregir y guardar, Completar
+    y guardar, Guardar copia, errores del formulario de copia, tarjeta de Ajustes
+    con enlaces Open Food Facts y Licencia ODbL.'
+  - 'scanReasons (desktop, insecure, browser, camera, denied, missing, failed, unreadable)
+    coinciden con scan.ts; el plan reproduce el comportamiento real: la hoja role=dialog
+    solo con camara abierta (scanning, unreadable a 20 s), denied/missing/failed cierran
+    la hoja y dejan la nota con el campo Codigo de barras, unsupported no ofrece el
+    boton y muestra la razon.'
+  - 'OFF-052 exige permission, scanning, unreadable, unsupported, denied con campo
+    escrito: todos cubiertos; permission no existe en el codigo y queda dibujado como
+    aviso previo registrado como desviacion PENDIENTE (tambien hace de empty de OFF-R13).
+    Desviaciones de dibujo (hoja en linea, paneles separados, cuenta atras congelada,
+    FoodDetail y paso de cantidad sin dibujar) quedan declaradas en deviations del
+    manifest.'
+  - Dependencia de fases correcta (scan-concept tras search-concept por manifest.json
+    y off.test.tsx compartidos); cada test comprueba solo su concepto, de modo que
+    la fase 1 pasa sola. DESIGN.md generatedConcepts y la aceptacion manual quedan
+    para entrega y fitos-docs, igual que 04-03/10bc, y el plan lo declara explicitamente.
+  - 'Contratos food-search-api y nutrition-api: no hay cambios de API en esta tarea;
+    el finding abierto de fitos-backend T04 (copia local del contrato) no afecta a
+    conceptos de diseno.'
+  conclusion: 'Las dos fases cubren OFF-051 y OFF-052 (OFF-R13) en lo automatizable:
+    casos, estados, rutas, nombres de test y desviaciones coinciden con el codigo
+    fijado y la propose; la parte manual (aceptacion y generatedConcepts) queda correctamente
+    diferida. Sin hallazgos que impidan el cumplimiento.'
+  data_changes: []
+phase_reviews:
+  search-concept:
+    fingerprint: 24c2bd3c7e62948e1fd16b7c5c4ea59e143dcbcc1b8994b93e5c9ae9b9492985
+    review: *id001
+  scan-concept:
+    fingerprint: 4913f55d9acf765fb80547bba94d90aafd2e152fa28bc8819f1d3384ad7e4960
+    review: *id001
+markdown_sha256: 018e2616ebd358e5d0537aeeb78bbc850b3a6bc37e29b1e0479d36be187398b3
+completed_phases: []
