@@ -1,6 +1,10 @@
 import { createElement } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { Hoy } from "../app/hoy/Hoy";
+import { progress } from "../app/progress/api";
+import { history } from "../app/history/api";
+import { bodyApi } from "../app/progress/body-api";
 import { EntrenoHero } from "../app/sessions/EntrenoHero";
 import { sessions } from "../app/sessions/api";
 import { Shell } from "../app/shell/Shell";
@@ -150,5 +154,28 @@ test("with_a_cardio_draft_the_hero_offers_only_to_continue", async () => {
   expect(screen.queryByRole("button", { name: "Entreno libre" })).toBeNull();
   expect(screen.queryByRole("link", { name: "Registrar cardio" })).toBeNull();
   expect(screen.queryByRole("button", { name: /Empezar rutina/ })).toBeNull();
+  expect(list).not.toHaveBeenCalled();
+});
+
+test("hoy_lists_a_cardio_session", async () => {
+  vi.spyOn(progress, "week").mockResolvedValue({ week_start: "2026-12-07", week_end: "2026-12-13", sessions: 2, volume_kg: 1000 });
+  vi.spyOn(progress, "training").mockRejectedValue(new Error("offline"));
+  vi.spyOn(bodyApi, "summary").mockRejectedValue(new Error("offline"));
+  vi.spyOn(progress, "today").mockResolvedValue([
+    { id: "s1", started_at: "2026-12-11T07:00:00Z", routine_name: "Torso A", kind: "strength", duration_s: 3600, distance_km: null },
+    { id: "c1", started_at: "2026-12-11T09:00:00Z", routine_name: "Cardio 11 dic", kind: "cardio", duration_s: 1920, distance_km: 5 },
+  ]);
+  const list = vi.spyOn(history, "list");
+  render(createElement(Hoy));
+  const day = await screen.findByRole("region", { name: "Sesiones de hoy" });
+  const rows = await within(day).findAllByRole("listitem");
+  expect(rows).toHaveLength(2);
+  expect(within(rows[1]).getByText("Cardio 11 dic")).toBeTruthy();
+  expect(within(rows[1]).getByText("Cardio")).toBeTruthy();
+  expect(within(rows[1]).getByText("32 min")).toBeTruthy();
+  expect(within(rows[1]).getByText("5,00 km")).toBeTruthy();
+  expect(within(rows[0]).getByText("Torso A")).toBeTruthy();
+  expect(screen.queryByText("Empieza a entrenar")).toBeNull();
+  expect(screen.queryByRole("link", { name: "Crear tu primera rutina" })).toBeNull();
   expect(list).not.toHaveBeenCalled();
 });

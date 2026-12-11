@@ -21,3 +21,4 @@
  .training-records{grid-template-columns:1fr}
  .training-facts>div{flex-direction:column}
 }
+.training-card .training-explain a{margin-top:var(--space-sm)}

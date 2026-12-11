@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
 test('the_client_calls_the_progress_routes',async()=>{
- const fetcher=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({week_start:'2026-12-07',week_end:'2026-12-13',sessions:2,volume_kg:125}))).mockResolvedValueOnce(new Response(JSON.stringify([{id:'a',started_at:'2026-12-08T10:00:00Z',routine_name:'Fuerza',duration_s:90}])));vi.stubGlobal('fetch',fetcher);
+ const fetcher=vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({week_start:'2026-12-07',week_end:'2026-12-13',sessions:2,volume_kg:125}))).mockResolvedValueOnce(new Response(JSON.stringify([{id:'a',started_at:'2026-12-08T10:00:00Z',routine_name:'Fuerza',kind:'strength',duration_s:90,distance_km:null}])));vi.stubGlobal('fetch',fetcher);
  expect((await progress.week()).sessions).toBe(2);expect((await progress.today())[0].id).toBe('a');
  expect(fetcher.mock.calls.map(call=>call[0])).toEqual(['/api/progress/week','/api/sessions/today']);
  expect(fetcher.mock.calls[0][1]).toMatchObject({credentials:'same-origin',cache:'no-store'});
@@ -21,6 +21,8 @@ test('progress_rejects_failed_and_malformed_responses',async()=>{
  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({sessions:1})));await expect(progress.week()).rejects.toMatchObject({code:'unexpected_error'});
  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({items:[]})));await expect(progress.today()).rejects.toMatchObject({code:'unexpected_error'});
  fetcher.mockResolvedValueOnce(new Response(JSON.stringify([{id:'a'}])));await expect(progress.today()).rejects.toMatchObject({code:'unexpected_error'});
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify([{id:'a',started_at:'x',routine_name:null,duration_s:1,distance_km:null}])));await expect(progress.today()).rejects.toMatchObject({code:'unexpected_error'});
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify([{id:'a',started_at:'x',routine_name:null,kind:'swim',duration_s:1,distance_km:null}])));await expect(progress.today()).rejects.toMatchObject({code:'unexpected_error'});
 });
 test('progress_formats_local_dates_without_browser_shift',()=>{
  expect(formatRange('2026-12-07','2026-12-13')).toContain('7 dic');
@@ -67,9 +69,9 @@ test('the_client_calls_the_measurement_routes',async()=>{
  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({...summary,trend_window_days:10})));await expect(bodyApi.summary()).rejects.toMatchObject({code:'unexpected_error'});
  fetcher.mockRejectedValueOnce(new Error('offline'));await expect(bodyApi.summary()).rejects.toMatchObject({code:'network_error'});
  const lock=readFileSync('contracts.lock','utf8');
- expect(lock).toContain('revision: e9a82058be9ffd982cc8f31cb0157705c31c3c7d');
- expect(createHash('sha256').update(readFileSync('contracts/progress-api.md')).digest('hex')).toBe('5d5754f942a654d72a2dd17ad2a0794b44c291ddd0c0615063526ef141a1d4af');
- expect(lock).toContain('sha256: 5d5754f942a654d72a2dd17ad2a0794b44c291ddd0c0615063526ef141a1d4af');
+ expect(lock).toContain('revision: 3d1b7c30353b9948412d4f70759cd91ebdf96f38');
+ expect(createHash('sha256').update(readFileSync('contracts/progress-api.md')).digest('hex')).toBe('98fc09ea473fe1b69f3900dba37ebead0e797faeafca77a6335dd07214da7b48');
+ expect(lock).toContain('sha256: 98fc09ea473fe1b69f3900dba37ebead0e797faeafca77a6335dd07214da7b48');
 });
 test('the_training_progress_clients_validate_records_exercises_and_volume',async()=>{
  const records={exercises:[{exercise_id:'e1',name:'Sentadilla',weight_kg:100,reps:8,date:'2026-12-01'}],best_session:{session_id:'s1',routine_name:null,volume_kg:10500,date:'2026-12-02'},longest_streak_weeks:4};

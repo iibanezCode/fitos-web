@@ -59,16 +59,23 @@ import {readFileSync} from 'node:fs';
 import Page from '../app/app/progreso/page';
 import {sessions} from '../app/sessions/api';
 import {SessionLogger} from '../app/sessions/SessionLogger';
+import {createHash} from 'node:crypto';
+import {WeekProgress} from '../app/progress/WeekProgress';
+import type {CardioProgress as CardioData} from '../app/progress/types';
+const mondays=Array.from({length:12},(_,i)=>new Date(Date.UTC(2026,8,21+7*i)).toISOString().slice(0,10));
+const emptyCardio:CardioData={weeks:mondays.map(week_start=>({week_start,sessions:0,duration_s:null,distance_km:null})),sessions:0,duration_s:null,distance_km:null};
+const cardioWeeks=(over:Record<number,Partial<CardioData['weeks'][number]>>):CardioData['weeks']=>emptyCardio.weeks.map((w,i)=>({...w,...(over[i]??{})}));
 const entrenoWeek={week_start:'2026-12-07',week_end:'2026-12-13',sessions:2,volume_kg:5200};
 const recordsData={exercises:[{exercise_id:'sq',name:'Sentadilla',weight_kg:100,reps:8,date:'2026-12-01'},{exercise_id:'pr',name:'Press banca',weight_kg:80,reps:5,date:'2026-11-24'}],best_session:{session_id:'s1',routine_name:'Pierna',volume_kg:10500,date:'2026-12-02'},longest_streak_weeks:4};
 const pointsOf=(name:string,list:[string,number,number,number][])=>({exercise_id:name==='Sentadilla'?'sq':'pr',name,points:list.map(([date,top_weight_kg,top_reps,volume_kg],i)=>({session_id:'p'+i,date,top_weight_kg,top_reps,volume_kg}))});
 const weeksOf=(volumes:number[])=>volumes.map((volume_kg,i)=>({week_start:`2026-${i<4?'09':i<8?'10':'11'}-${String(7+(i%4)*7).padStart(2,'0')}`,sessions:volume_kg>0?2:0,volume_kg}));
-function stubEntreno(opts:{exercises?:{exercise_id:string;name:string}[];detail?:(id:string)=>unknown;volume?:{week_start:string;sessions:number;volume_kg:number}[]}={}){
+function stubEntreno(opts:{exercises?:{exercise_id:string;name:string}[];detail?:(id:string)=>unknown;volume?:{week_start:string;sessions:number;volume_kg:number}[];cardio?:CardioData}={}){
  vi.spyOn(progress,'week').mockResolvedValue(entrenoWeek);vi.spyOn(progress,'target').mockResolvedValue({sessions_per_week:3,next:null});vi.spyOn(history,'list').mockResolvedValue({items:[],next_cursor:null});
  vi.spyOn(progress,'records').mockResolvedValue(recordsData);
  vi.spyOn(progress,'exercises').mockResolvedValue(opts.exercises??[{exercise_id:'pr',name:'Press banca'},{exercise_id:'sq',name:'Sentadilla'}]);
  const detail=vi.spyOn(progress,'exercise').mockImplementation(async id=>(opts.detail??((x:string)=>x==='sq'?pointsOf('Sentadilla',[['2026-11-10',90,10,2700],['2026-11-24',95,8,3000],['2026-12-01',100,8,3200]]):pointsOf('Press banca',[['2026-11-12',70,8,1680],['2026-12-03',75,6,1800]])))(id) as never);
  vi.spyOn(progress,'volume').mockResolvedValue(opts.volume??weeksOf([0,3000,4000,0,5200,6000,0,7000,8000,9000,10500,9500]));
+ vi.spyOn(progress,'cardio').mockResolvedValue(opts.cardio??emptyCardio);
  return detail;
 }
 test('the_entreno_segment_shows_records_progression_and_volume',async()=>{
@@ -149,4 +156,65 @@ test('finishing_reports_the_records_it_beats',async()=>{
  finish.mockResolvedValue({session:{id:'s'},summary:{duration_s:60,sets:2,volume_kg:831.5,new_records:[]}});
  render(<SessionLogger/>);fireEvent.click(await screen.findByRole('button',{name:'Terminar sesión'}));
  await screen.findByText('Sesión guardada');expect(screen.queryByRole('region',{name:'Récords batidos'})).toBeNull();expect(screen.queryByText('Récords batidos')).toBeNull();
+});
+
+test('progreso_does_not_switch_the_volume_for_a_mostly_cardio_range',async()=>{
+ const cardio:CardioData={weeks:cardioWeeks({4:{sessions:2,duration_s:3600,distance_km:8},5:{sessions:3,duration_s:5400,distance_km:null},6:{sessions:2,duration_s:3000,distance_km:10},7:{sessions:3,duration_s:4000,distance_km:12}}),sessions:10,duration_s:16000,distance_km:30};
+ const volume=weeksOf([0,0,0,0,0,0,0,0,0,2000,3000,0]).map(w=>({...w,sessions:w.volume_kg>0?1:0}));
+ stubEntreno({volume,cardio});
+ render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));
+ const vol=await screen.findByRole('region',{name:'Volumen semanal'});
+ const bars=await within(vol).findByRole('img',{name:/volumen semanal/i});expect(bars.getAttribute('aria-label')).toBe('Gráfica del volumen semanal en kg');
+ const text=vol.textContent!;expect(text).not.toMatch(/cardio|duración|distancia|km\b/i);expect(text).toMatch(/Volumen/);
+ const progression=await screen.findByRole('region',{name:'Progresión por ejercicio'});const select=await within(progression).findByLabelText('Ejercicio') as HTMLSelectElement;
+ expect([...select.options].map(o=>o.textContent)).toEqual(['Press banca','Sentadilla']);expect(progression.textContent).not.toMatch(/cardio|Correr/i);
+ const block=await screen.findByRole('region',{name:'Cardio'});expect(await within(block).findByText(/Últimas 12 semanas: 10 sesiones/)).toBeTruthy();
+ expect(screen.getByRole('region',{name:'Récords'}).textContent).not.toMatch(/cardio/i);
+});
+test('the_week_summary_counts_cardio_sessions',async()=>{
+ vi.spyOn(progress,'training').mockResolvedValue(training({sessions:2,volume_kg:1000,active_days:2}));
+ const summary=render(<WeekSummary/>);const region=await screen.findByRole('region',{name:'Resumen semanal'});
+ expect(within(region).getByText('Sesiones').nextElementSibling?.textContent).toBe('2');expect(within(region).getByText('Días activos').nextElementSibling?.textContent).toBe('2');expect(within(region).getByText('Volumen').nextElementSibling?.textContent).toBe('1000 kg');expect(within(region).getByText(/Objetivo: 3 sesiones por semana/)).toBeTruthy();
+ summary.unmount();vi.spyOn(progress,'week').mockResolvedValue({week_start:'2026-12-07',week_end:'2026-12-13',sessions:2,volume_kg:1000});vi.spyOn(progress,'target').mockResolvedValue({sessions_per_week:3,next:null});
+ render(<WeekProgress/>);const week=await screen.findByRole('region',{name:'Entreno'});
+ expect(await within(week).findByText('1000 kg')).toBeTruthy();expect(within(week).getByText('Sesiones').nextElementSibling?.textContent).toBe('2');expect(within(week).getByText(/Objetivo: 3 sesiones por semana/)).toBeTruthy();
+});
+test('the_cardio_figures_cover_twelve_weeks',async()=>{
+ const body:CardioData={weeks:cardioWeeks({10:{sessions:2,duration_s:3600,distance_km:8},11:{sessions:1,duration_s:2700,distance_km:null}}),sessions:3,duration_s:6300,distance_km:8};
+ const fetcher=vi.fn().mockResolvedValue(json(body));vi.stubGlobal('fetch',fetcher);
+ const data=await progress.cardio();
+ expect(fetcher.mock.calls[0][0]).toBe('/api/progress/cardio');expect(fetcher.mock.calls[0][1]).toMatchObject({credentials:'same-origin',cache:'no-store'});
+ expect(data.weeks).toHaveLength(12);expect(data.weeks.map(w=>w.week_start)).toEqual([...data.weeks.map(w=>w.week_start)].sort());
+ expect(data.weeks[10]).toEqual({week_start:body.weeks[10].week_start,sessions:2,duration_s:3600,distance_km:8});expect(data.weeks[11]).toMatchObject({sessions:1,duration_s:2700,distance_km:null});expect(data.weeks[0]).toMatchObject({sessions:0,duration_s:null,distance_km:null});
+ expect([data.sessions,data.duration_s,data.distance_km]).toEqual([3,6300,8]);
+ fetcher.mockResolvedValueOnce(json({...body,weeks:[{week_start:'2026-12-07',sessions:'1',duration_s:null,distance_km:null}]}));await expect(progress.cardio()).rejects.toMatchObject({code:'unexpected_error'});
+ const lock=readFileSync('contracts.lock','utf8'),sha='98fc09ea473fe1b69f3900dba37ebead0e797faeafca77a6335dd07214da7b48';
+ expect(createHash('sha256').update(readFileSync('contracts/progress-api.md')).digest('hex')).toBe(sha);
+ expect(lock).toContain('progress-api.md:\n    revision: 3d1b7c30353b9948412d4f70759cd91ebdf96f38\n    sha256: '+sha);
+});
+test('the_cardio_block_draws_bars_with_a_summary_and_a_table',async()=>{
+ stubEntreno({cardio:{weeks:cardioWeeks({7:{sessions:1,duration_s:2700,distance_km:null},9:{sessions:2,duration_s:3600,distance_km:8}}),sessions:3,duration_s:6300,distance_km:8}});
+ render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));
+ const block=await screen.findByRole('region',{name:'Cardio'});
+ const bars=await within(block).findByRole('img',{name:'Duración de cardio por semana, últimas 12 semanas'});expect(bars.querySelectorAll('rect')).toHaveLength(12);
+ expect(document.getElementById(bars.getAttribute('aria-describedby')!)!.textContent).toBe('Últimas 12 semanas: 3 sesiones, 1 h 45 min y 8,00 km');
+ const table=block.querySelector('table')!;expect([...table.querySelectorAll('th')].map(th=>th.textContent)).toEqual(['Semana','Sesiones','Duración','Distancia']);
+ const rows=[...table.querySelectorAll('tbody tr')].map(tr=>[...tr.querySelectorAll('td')].map(td=>td.textContent));expect(rows).toHaveLength(2);
+ expect(rows[0].slice(1)).toEqual(['2','1 h','8,00 km']);expect(rows[1].slice(1)).toEqual(['1','45 min','Sin registro']);
+ expect(within(block).getByText('Cardio por semana')).toBeTruthy();expect(block.textContent).not.toMatch(/récord(?!s)|progresión/i);
+});
+test('the_cardio_block_explains_itself_without_cardio',async()=>{
+ stubEntreno();render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));
+ const block=await screen.findByRole('region',{name:'Cardio'});expect(await within(block).findByText('Aún no has registrado cardio')).toBeTruthy();
+ expect(within(block).getByRole('link',{name:'Registrar cardio'}).getAttribute('href')).toBe('/app/entreno/cardio');
+ expect(block.querySelector('svg')).toBeNull();expect(block.querySelector('table')).toBeNull();expect(block.textContent).not.toMatch(/\b0\b/);
+});
+test('the_cardio_block_works_at_three_widths',async()=>{
+ stubEntreno({cardio:{weeks:cardioWeeks({11:{sessions:1,duration_s:2700,distance_km:null}}),sessions:1,duration_s:2700,distance_km:null}});
+ render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));const block=await screen.findByRole('region',{name:'Cardio'});
+ expect(await within(block).findByRole('img')).toBeTruthy();expect(block.querySelector('svg')!.getAttribute('viewBox')).toBeTruthy();expect(block.querySelector('details.body-data')).not.toBeNull();
+ const css=['app/progress/training.css','app/progress/body.css'].map(file=>readFileSync(file,'utf8')).join('\n');
+ expect(css).toMatch(/\.body-chart\{[^}]*width:100%[^}]*height:auto/);expect(css).toMatch(/@media\s*\(max-width:\s*767px\)/);expect(css).toMatch(/\.body-data thead\{display:none\}/);
+ expect(css).toMatch(/\.training-card :is\(button,a\)\{[^}]*min-height:44px/);expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+ expect(readFileSync('app/progress/CardioProgress.tsx','utf8')).not.toMatch(/style=|#[0-9a-f]{3,8}\b/i);
 });
