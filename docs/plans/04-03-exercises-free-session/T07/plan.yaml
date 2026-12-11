@@ -88,7 +88,7 @@ review:
   decisions:
   - finding: fitos-backend-T02-Ff3668f933f6e402ba2c4f9046f1f7390
     decision: adapt
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -151,4 +151,69 @@ phase_reviews:
     fingerprint: 13eacb038126ea231e88eab897ce4326403b49ef2810e8c8c3edfaea936fc626
     review: *id001
 markdown_sha256: a1ba4d9c5c676c8494b156593232f88c6c2a31db51134e92d7183e05747e6f12
-completed_phases: []
+completed_phases:
+- gate-test
+- concepts
+plan_check:
+  tested: ff00c68cf9c4d550fb288b53c32c0179f44c0be9
+  markdown_sha256: a1ba4d9c5c676c8494b156593232f88c6c2a31db51134e92d7183e05747e6f12
+  review:
+    examined:
+    - Reviewed plan.md phases concepts and gate-test
+    - git show --stat of tested commit ff00c68
+    - docs/design/concepts/04-03 manifest and three concept files
+    - tests/exc.test.tsx
+    - local suite attempt for the commit
+    evidence:
+    - 'The commit changes only the five declared paths: manifest.json, concept-01..03.html
+      and tests/exc.test.tsx.'
+    - The manifest lists three concepts (crear-ejercicio, biblioteca, ficha-ejercicio)
+      at 390 and 1280, light and dark, states empty, loading, error, saved, copy es,
+      each with a DESIGN.md deviation and PENDIENTE de aceptación; DESIGN.md is not
+      edited.
+    - tests/exc.test.tsx holds the single test the_exercise_concepts_meet_the_design_gates
+      with the planned gate checks and per-surface copy checks; vitest full run showed
+      61 files, 357 tests passed, tsc exit 0 and next build exit 0.
+    conclusion: Both phases are implemented within declared paths and the linked test
+      passes. Visual rendering in a browser at both viewports was not checked; manual
+      acceptance and the DESIGN.md entry remain for delivery.
+    data_changes: []
+tested: ff00c68cf9c4d550fb288b53c32c0179f44c0be9
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: d4e89a40d8bc4b00
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: ff00c68cf9c4d550fb288b53c32c0179f44c0be9
+    contracts:
+      contracts: {}
+      points:
+        NAV-025/task-part: a06ef51ded3637e6c50a43ebe12784321d3feec22530086ff40b0dba58516d60
+        TASK/phase-gate-test: 2186635c0e8921612319ee3e36c2fffed8a9738d2390dd52e97428007dc2f868
+        TASK/phase-concepts: 70f7b56b3e1074867c4f328e35074f03c198e770678439459f49c297a825ae88
+    environment: {}
+  reports:
+    junit-0.xml: 524df50c0a431921923421231eb64f9c797f1f81fc75e7fd43f3208bcd80dc24
+  log: 1065b580eb19b902abfd9434b9886876a52781bc32da6628baa9a811e8679d6d
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-04-03-exercises-free-session-T07-fitos-web/3df35b9d4a40360e293878cb382c78e5bc833812aa8671894107b0f3013012db/d4e89a40d8bc4b00
