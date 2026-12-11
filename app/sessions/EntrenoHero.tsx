@@ -6,6 +6,7 @@ import {routines} from '../routines/api';
 import type {RoutineSummary} from '../routines/types';
 import {StartRoutine} from './StartRoutine';
 import {StartFree} from './StartFree';
+import {cardioRoute} from './cardio-form';
 import {DraftCard} from './DraftBanner';
 import type {Draft} from './types';
 import './sessions.css';
@@ -28,10 +29,10 @@ export function EntrenoHero() {
  return <section className="sessions session-hero" aria-label="Empezar a entrenar">
   {latest ? <>
    <h2>Tu rutina más reciente: {latest.name}</h2><p>{latest.exercise_count} ejercicios · {latest.last_performed_at ? 'Última sesión ' + new Date(latest.last_performed_at).toLocaleDateString('es-ES') : 'Sin realizar'}</p>
-   <div className="session-hero-actions"><StartRoutine id={latest.id} name={latest.name}/><StartFree/></div>
+   <div className="session-hero-actions"><StartRoutine id={latest.id} name={latest.name}/><StartFree/><Link className="session-free" href={cardioRoute}>Registrar cardio</Link></div>
   </> : <>
    <h2>Empieza a entrenar</h2><p>{items ? 'Aún no tienes rutinas. Crea una o apunta lo que hagas hoy sin rutina.' : 'Apunta lo que hagas hoy sin rutina.'}</p>
-   <div className="session-hero-actions">{items && <Link className="routine-primary" href="/app/entreno/rutinas/nueva">Crear rutina</Link>}<StartFree primary/></div>
+   <div className="session-hero-actions">{items && <Link className="routine-primary" href="/app/entreno/rutinas/nueva">Crear rutina</Link>}<StartFree primary/><Link className="session-free" href={cardioRoute}>Registrar cardio</Link></div>
   </>}
  </section>;
 }
