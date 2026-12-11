@@ -391,7 +391,7 @@ review:
     decision: adapt
   - finding: fitos-backend-T02-F7267248187554173b3f7ebd4d3ebc345
     decision: adapt
-state: implementing
+state: implemented
 dependencies:
   T04:
     repo: fitos-web
@@ -436,4 +436,91 @@ phase_reviews:
     fingerprint: bcaa7f47b49416a44b23baab850c94bcfae582287a9d39f01f0b92fd8a40f67a
     review: *id001
 markdown_sha256: d98bef7a3fdcd63f12cd5cf12c2fb497df1c406f8dfc4f292f09982fc03cc356
-completed_phases: []
+completed_phases:
+- contracts
+plan_check:
+  tested: c3df1840fdb5b1e21ea72d547f70a7cb4fe0be53
+  markdown_sha256: d98bef7a3fdcd63f12cd5cf12c2fb497df1c406f8dfc4f292f09982fc03cc356
+  review:
+    examined:
+    - reviewed plan.md
+    - git diff of tested c3df184 against base 8190f79 (changed_paths)
+    - contracts.lock
+    - tests/com.test.tsx
+    - suite attempt junit
+    evidence:
+    - Changed paths are exactly contracts/community-api.md, contracts.lock, tests/com.test.tsx
+      plus plan docs.
+    - contracts.lock community-api at 608fd4bf (sha 17eea5a2) via helper sync; line
+      149 of com.test.tsx repinned to the same revision.
+    - Full vitest 397/397 passed, tsc and next build exit 0 in the task worktree.
+    conclusion: The change matches the contracts phase and its tests; no missing work
+      and no behavior change.
+tested: c3df1840fdb5b1e21ea72d547f70a7cb4fe0be53
+configuration_specs_sha: f5fe6ff1a0b2a5b7f4d4dd002f5918adde619095
+local_attempts:
+- attempt: 9e022da38afb4134
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: c3df1840fdb5b1e21ea72d547f70a7cb4fe0be53
+    contracts:
+      contracts:
+        community-api:
+          path: community-api.md
+          revision: 608fd4bfc594214484440f3a3d10935a9ca8d157
+          sha256: 17eea5a2410941a5f2133016cbf31ec34f389da1c040847bad82c0c971df4fe8
+      points:
+        NAV-018/task-part: fbb25300c6c3d561feedcf7bea634e7b0badb0804eb73ec844254fbde0c6eab9
+        NAV-019/task-part: 30198fb0dc10820a4ba19f1e06396bf630c78badb4dada3551d15b85dd9f3b7c
+        NAV-020/task-part: b50c5891ba9ffd724fc82001345200f634c9adfe3e83f3d0c8f661707dc763fc
+        COM-057/task-part: 7bd35497ee003ceff593bf8ec5d5e528a13c3924e0c6ec57ffc8be014a6dd064
+        COM-058/task-part: b39b23a3ab56e5bdddf026f5fa9aed98cfdbbb2191ba14f10c3adb1f43a03f2a
+        COM-053/task-part: fc324ffa9e4f8c880ba516cd986d9f27dffa557d5f9692db569333a9d1054196
+        COM-006/task-part: 118eeeedf01cd07d0711def6f6273d962269e6fce7c340dae80743e1a16c4a28
+        COM-024/task-part: f5ff5ba645352d23509907b902555245027026b772860e7f39231bc9d4c5f9fe
+        COM-028/task-part: 5eeed4ecf1d63103debf2fcf08804217e0df8b61a45af976b9cf44da63b2aedb
+        COM-030/task-part: f08156fe29da00282aa6c1c6c3fac80595806016ae8b9d33ff77b71e64ce4db6
+        COM-034/task-part: be988ea7f130acb2f58d32457badb7421705d81ec748787022e46749e4c45a49
+        COM-062/task-part: e73bbdd31a68dfd21d97b6574251f06f05b0276a5cb1caa813ca458b7fa478ce
+        COM-063/task-part: 8df24db7bea5654ce95d4b6d89d237d76941014fd9c7e2ae092ae768426e5586
+        COM-064/task-part: 843070f06b7167bc3f46362d0642ae0938a3ec4945ed448e09a3f65a2af1f21c
+        COM-065/task-part: db9d225ebe76d4d4fef84efce2635482b96cf7e8df6f76a107ed7cc22949ddcd
+        COM-066/task-part: fe8277a4333b4c39207da0df3bdfcf2660d15bc0445ec0450d1e6b575af59d9a
+        COM-067/task-part: ccf782b53af98ab59f0ff8bd89085ddfa88ec2560d417ca0dd75e86b58df74f6
+        COM-068/task-part: 5ec49ae853cee7612e1c80b9e685a0b6e60db45d4c1af765368a43a24b1b3c5f
+        COM-012/task-part: a5e9e606845e37fd1b47ebef7c41edf5de0bb1a8febf8350b43d6946776ea71f
+        COM-041/task-part: f0729c7c120c870f485ee02b6a1c12232ed105d5b9b10cd90301abcd81b86779
+        COM-069/task-part: 3455953e744206fd7f104dc1d5c288488cb6e3467ea83128d12c6ce767b2a781
+        COM-070/task-part: 6ebc5f89a2183ab0daeaa67f8c84766c5d902786c659237afabe12ec41d0e403
+        COM-042/task-part: 8b796aabf3d5b9e690b7131d8078fe03fec8a23ba321c75b0e2d68dbc92e55fa
+        COM-071/task-part: f34a770622cbaf8a22c50fa960c4dbe9274bcb1350f12bafeda32f7b4c305b77
+        COM-072/task-part: 33d4c70344a9b7f5237b989477e4610629c672c04ef39dad68ab9926ac47481d
+        COM-073/task-part: 49e3b0a9276c8a92f82f1b96776087e42ccc2e1275b6585f9a413d2f6389da0d
+        COM-076/task-part: 7d7f121d6ef5661bd982051fcd04ee05fe8599ffded137e4c85eb369e525fce0
+        TASK/phase-contracts: 0890609f64dce9974e25a67a4ac230ff6146deb05b9c1da3502a04af8a1596b2
+    environment: {}
+  reports:
+    junit-0.xml: 0f4d3f53983fd458cb696df5951fef4dec4ae3c5f553d6c31d6c077bc2430793
+  log: 2f601a270372ba7c526ae56049ecf66be107fd30e876f50c2bddb6755a106f5e
+  specs_sha: f5fe6ff1a0b2a5b7f4d4dd002f5918adde619095
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-14-community-T09-fitos-web/0a32c2f9780ef46087f6e92dc0504306ecf91627b31fa35f535cec5aea24221e/9e022da38afb4134
