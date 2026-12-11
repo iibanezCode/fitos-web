@@ -70,7 +70,7 @@ task_definition:
   - OFF-051
   - OFF-052
 review: {}
-state: planned
+state: implementing
 dependencies:
   T07:
     repo: fitos-web
