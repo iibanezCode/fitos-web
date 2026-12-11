@@ -5,7 +5,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { createElement } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { routines } from "../app/routines/api";
-import { sessions } from "../app/sessions/api";
+import { sessions, SessionError } from "../app/sessions/api";
 import { CardioManualForm } from "../app/sessions/CardioManualForm";
 import { formatPace } from "../app/sessions/cardio-form";
 
@@ -129,10 +129,13 @@ test("the_manual_form_saves_a_session", async () => {
   expect(screen.getByLabelText("Distancia (km)").getAttribute("inputmode")).toBe("decimal");
   expect(screen.getByLabelText("Fecha y hora")).toHaveProperty("value", "11/12/2026 10:30");
   expect(document.querySelector("input[type=number]")).toBeNull();
+  type("Fecha y hora", "11/12/2026 10:00");
   fireEvent.click(screen.getByRole("button", { name: "Guardar cardio" }));
   expect(await screen.findByRole("heading", { name: "Cardio guardado" })).toBeTruthy();
   expect(log).toHaveBeenCalledTimes(1);
-  expect(log).toHaveBeenCalledWith({ entries: [{ exercise_id: "run", duration_s: 1800, distance_km: 5.2, avg_hr: 150, notes: "Rodaje suave" }] });
+  expect(log.mock.calls[0][0].started_at).toBe(new Date(2026, 11, 11, 10, 0).toISOString());
+  expect(log.mock.calls[0][0].entries).toEqual([{ exercise_id: "run", duration_s: 1800, distance_km: 5.2, avg_hr: 150, notes: "Rodaje suave" }]);
+  expect(log.mock.calls[0][0]).not.toHaveProperty("name");
   for (const text of ["30 min", "5,20 km", "5:46 min/km", "150 ppm"]) expect(screen.getByText(text)).toBeTruthy();
   expect(screen.getByRole("link", { name: "Ver en Historial" }).getAttribute("href")).toBe("/app/entreno?segmento=sesiones");
   for (const spy of draft) expect(spy).not.toHaveBeenCalled();
@@ -140,13 +143,19 @@ test("the_manual_form_saves_a_session", async () => {
 
 test("the_manual_form_shows_exact_messages_in_spanish", async () => {
   const draft = await openForm();
+  (draft[0] as unknown as { mockResolvedValue: (value: unknown) => void }).mockResolvedValue({ id: "d9", version: 1, started_at: "2026-12-11T10:00:00Z", routine_id: "r1", routine_name: "Torso A", exercises: [] });
   const log = vi.spyOn(sessions, "logCardio").mockResolvedValue(saved);
   type("Nombre de la sesión", "n".repeat(81));
   type("Duración, horas", "0"); type("Duración, minutos", "0"); type("Distancia (km)", "1000,5"); type("Pulsaciones medias (ppm)", "251");
   type("Notas", "x".repeat(501)); type("Fecha y hora", "11/12/2027 10:30");
   fireEvent.click(screen.getByRole("button", { name: "Guardar cardio" }));
   const messages = ["El nombre debe tener entre 1 y 80 caracteres.", "La duración debe ser de entre 1 minuto y 24 horas.", "La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.", "Las pulsaciones medias deben ser un número entero entre 30 y 250.", "Las notas admiten hasta 500 caracteres.", "La sesión no puede terminar en el futuro ni haber empezado hace más de 30 días."];
-  for (const text of messages) expect(await screen.findAllByText(text)).toHaveLength(1);
+  const fields = ["Nombre de la sesión", "Duración, horas", "Distancia (km)", "Pulsaciones medias (ppm)", "Notas", "Fecha y hora"];
+  for (const [i, text] of messages.entries()) {
+    const message = (await screen.findAllByText(text))[0];
+    expect(message.getAttribute("role")).toBe("alert");
+    expect(screen.getByLabelText(fields[i]).getAttribute("aria-describedby")).toBe(message.id);
+  }
   expect(screen.getByLabelText("Distancia (km)").getAttribute("aria-invalid")).toBe("true");
   expect(screen.getByLabelText("Nombre de la sesión").hasAttribute("maxlength")).toBe(false);
   expect(screen.getByLabelText("Notas").hasAttribute("maxlength")).toBe(false);
@@ -156,5 +165,16 @@ test("the_manual_form_shows_exact_messages_in_spanish", async () => {
   expect(screen.getByText(messages[5])).toBeTruthy();
   expect(log).not.toHaveBeenCalled();
   for (const spy of draft) expect(spy).not.toHaveBeenCalled();
-  await waitFor(() => expect(screen.getByRole("button", { name: "Guardar cardio" })).toHaveProperty("disabled", false));
+  type("Fecha y hora", "11/12/2026 10:00"); type("Duración, minutos", "30"); type("Pulsaciones medias (ppm)", "150"); type("Notas", "ok"); type("Nombre de la sesión", "");
+  log.mockRejectedValueOnce(new SessionError("invalid_entry", 422, { fields: [{ field: "distance_km", code: "range" }] } as never));
+  fireEvent.click(screen.getByRole("button", { name: "Guardar cardio" }));
+  expect((await screen.findAllByText(messages[2])).length).toBe(1);
+  log.mockRejectedValueOnce(new SessionError("network_error"));
+  fireEvent.click(screen.getByRole("button", { name: "Guardar cardio" }));
+  expect(await screen.findByText("No se ha podido guardar")).toBeTruthy();
+  expect(screen.getByText("Hubo un problema de conexión. Tus datos siguen aquí.")).toBeTruthy();
+  expect(screen.getByLabelText("Distancia (km)")).toHaveProperty("value", "5,12");
+  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+  expect(await screen.findByRole("heading", { name: "Cardio guardado" })).toBeTruthy();
+  expect(log).toHaveBeenCalledTimes(3);
 });

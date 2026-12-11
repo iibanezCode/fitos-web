@@ -56,7 +56,7 @@ export function buildCardioBody(values: CardioValues): CardioBody {
  };
 }
 export function formatPace(seconds: number | null | undefined): string | null {
- return typeof seconds === 'number' && Number.isFinite(seconds) ? Math.floor(seconds / 60) + ':' + pad(Math.round(seconds) % 60) + ' min/km' : null;
+ return typeof seconds === 'number' && Number.isFinite(seconds) ? (() => {const total = Math.round(seconds); return Math.floor(total / 60) + ':' + pad(total % 60) + ' min/km';})() : null;
 }
 const FIELD_OF: Record<string, CardioField> = {duration_s: 'duration', distance_km: 'distance', avg_hr: 'hr', notes: 'notes'};
 const MESSAGE_OF: Record<CardioField, string> = {duration: DURATION_MESSAGE, distance: DISTANCE_MESSAGE, hr: HEART_RATE_MESSAGE, notes: NOTES_MESSAGE, when: WHEN_MESSAGE, name: NAME_MESSAGE};

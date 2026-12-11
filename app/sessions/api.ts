@@ -75,6 +75,7 @@ export function sessionMessage(error: unknown): string {
   if (error.code === 'routine_archived') return ARCHIVED_MESSAGE;
   if (error.code === 'csrf_failed') return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';
   if (error.status === 404) return 'Rutina no encontrada';
+  if (error.code === 'invalid_entry' || error.code === 'no_entries' || error.code === 'invalid_started_at') return 'Revisa los datos del cardio.';
   if (error.code === 'invalid_name') return 'El nombre debe tener de 1 a 80 caracteres.';
   if (error.status === 422) return 'Revisa las series completadas';
   if (error.code === 'network_error') return 'Comprueba tu conexión e inténtalo de nuevo.';
