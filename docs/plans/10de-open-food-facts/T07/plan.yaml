@@ -95,7 +95,7 @@ task_definition:
   - OFF-031
   - OFF-037
 review: {}
-state: planned
+state: implementing
 dependencies:
   T06:
     repo: fitos-web
