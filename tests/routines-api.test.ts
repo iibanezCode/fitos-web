@@ -29,7 +29,7 @@ test('routine_lifecycle_calls_use_the_contract_routes_with_csrf',async()=>{
 });
 test('the_routines_contract_is_vendored_at_the_proposal_revision',()=>{
  const lock=readFileSync('contracts.lock','utf8');
- for(const [file,sha,revision] of [['routines-api.md','a89c839cc1b17d080d7c7241583df803924925deaeb9bc807bedfa6e23f81ab8','877ed140cb5cca1624d38586fec707a289180a89'],['session-api.md','f583c988a94be468706f8e9879af27486e22b64a674e2c8100b62f8588c2723d','877ed140cb5cca1624d38586fec707a289180a89']]){
+ for(const [file,sha,revision] of [['routines-api.md','a89c839cc1b17d080d7c7241583df803924925deaeb9bc807bedfa6e23f81ab8','877ed140cb5cca1624d38586fec707a289180a89'],['session-api.md','f583c988a94be468706f8e9879af27486e22b64a674e2c8100b62f8588c2723d','877ed140cb5cca1624d38586fec707a289180a89'],['history-api.md','b1264b28832c319fd0ab70a454d4840eb575a4f2591ae66ad318306c6d683688','877ed140cb5cca1624d38586fec707a289180a89']]){
   expect(createHash('sha256').update(readFileSync('contracts/'+file)).digest('hex')).toBe(sha);
   expect(lock).toContain(file+':\n    revision: '+revision+'\n    sha256: '+sha);
  }
