@@ -14,7 +14,7 @@ const typeCode=(text:string)=>{const field=screen.getByLabelText('Código de bar
 beforeEach(()=>{fetcher.mockReset();vi.stubGlobal('fetch',fetcher);vi.spyOn(nutrition,'meals').mockResolvedValue([{id:'m',name:'Desayuno',position:1}]);vi.spyOn(nutrition,'foods').mockResolvedValue([]);});
 afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();vi.restoreAllMocks();});
 test('a_product_is_found_by_its_barcode',async()=>{
- expect(readFileSync('contracts.lock','utf8')).toContain('4fa861d6146c2bf0a74ab11de914810007ccd8c4');
+ expect(readFileSync('contracts.lock','utf8')).toContain('99667fe7d3fbfd96edda34ead32a620b61773b9a');
  fetcher.mockResolvedValueOnce(json({...avena,cached:false})).mockResolvedValueOnce(json({...avena}));
  const found=await off.product('8410000001013');
  expect(fetcher.mock.calls[0][0]).toBe('/api/nutrition/off/products/8410000001013');
