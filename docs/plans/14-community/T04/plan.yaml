@@ -233,7 +233,7 @@ review:
     decision: adapt
   - finding: fitos-backend-T02-F7267248187554173b3f7ebd4d3ebc345
     decision: adapt
-state: implementing
+state: implemented
 dependencies:
   T03:
     repo: fitos-web
@@ -300,4 +300,88 @@ phase_reviews:
     fingerprint: 6a4f725f7c6c9585fdcb9ea2be4765ceb275369d793dbad3f55b7adbf7d5c5c7
     review: *id001
 markdown_sha256: 231e23ac2bd77fcd0d7282f8d2f6c0409dafd807f428c1f21bef57a433c3ee7d
-completed_phases: []
+completed_phases:
+- client
+- blocks
+- report
+- public
+- widths
+plan_check:
+  tested: d51926d8e1be7ad4b665290523ffd78a2e7988cc
+  markdown_sha256: 231e23ac2bd77fcd0d7282f8d2f6c0409dafd807f428c1f21bef57a433c3ee7d
+  review:
+    examined:
+    - reviewed plan.md phases client, blocks, report, public, widths
+    - changed paths and suite attempts
+    - app/community/{api,messages,Friends,Comunidad,Blocked,BlockSheet,ReportSheet,PublicProfile}.tsx,
+      app/u/[handle]/page.tsx, next.config.ts, community.css, tests/com.test.tsx
+    evidence:
+    - 'client: api.ts adds strict lookup validator (unknown keys, null fields and
+      bad relation rejected), blocks, block, unblock, report ({id} only) and profileOf;
+      test a_friend_sees_the_friends_fields'
+    - 'blocks: Blocked list, BlockSheet from friend rows; tests the_blocked_list_lets_the_member_unblock
+      and the_block_sheet_explains_its_consequences'
+    - 'report: ReportSheet with five reasons, 500 cap, generic confirmation, report_open
+      and rate_limited messages; tests a_report_is_filed and the_report_sheet_collects_a_reason_and_confirms_generically'
+    - 'public: /u/[handle] server page with robots noindex metadata, X-Robots-Tag
+      header in next.config.ts, PublicProfile with identical safe not-found; three
+      tests'
+    - 'widths: static stylesheet test; manual widths left to delivery as planned'
+    - full vitest 61 files 374 tests pass, tsc exit 0, next build exit 0
+    conclusion: All planned phases and the nine linked tests are implemented; no missing
+      work found. Manual width, theme and zoom verification (COM-076) remains for
+      delivery.
+tested: d51926d8e1be7ad4b665290523ffd78a2e7988cc
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: 6555754c5a144e4c
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: d51926d8e1be7ad4b665290523ffd78a2e7988cc
+    contracts:
+      contracts:
+        community-api:
+          path: community-api.md
+          revision: b7232ea4ce8cbaa01fe524c0de6c1bfadca58f94
+          sha256: f5af0f9429e409bc318c94137a99de3ec066818693aa276ed223e81909df5765
+      points:
+        COM-012/task-part: d3b2d8d55ada4e0b23bcb7bb336593b03fc27abf5507ffbf8101203636ca292e
+        COM-041/task-part: a27642b57a3161aff2720d7064efd988f5d1594bdc355fabe1a13ae1500d87eb
+        COM-042/task-part: eb7c34241e7b4db7a448a6e1dad4402bbee2ab4bea1a967cabd62edef314e3ae
+        COM-069/task-part: a111a3b611411f38457b8470f6a7bc4f528618732c21b1adec5b47931d5d4f65
+        COM-070/task-part: acf0ed0b7aa9b33aff595d4ed22e46a9fe705cfbf2f1dd759d52efc6897b562a
+        COM-071/task-part: 3d11b107d1de6f321eb5f5df7905ebc6b5bc6ae3b53920af990bfa0843b845c0
+        COM-072/task-part: a760d39ee05b77695a47a13d3ce1e8477ed89a23927254cfa2cc57852b9df37b
+        COM-073/task-part: 97681102b7d26754573227a811d9c1add293e7d075000d1a380de9a1874f9b4a
+        COM-076/task-part: 631fbf1dd1557ea32a8854723f973895b386e83e13f4f57a6e795b27decad048
+        TASK/phase-client: bfa4a50f5b416d899e736fe06c0353d47836e90e47fb835daff2b8bf6aa518a7
+        TASK/phase-blocks: beba9fe064473d9b83c17d273ea39fadcb43f30d154115817edfac8b58fd13c1
+        TASK/phase-report: 616b27c8cb86c030d5903fcae3dd94f6e65c9dd73964558ee2f2cc8a76acc25f
+        TASK/phase-public: 2798a56aaee1af86c4fb93ba5a755cea27081eb2b625770084e57eabfd46318e
+        TASK/phase-widths: 8e19913989f902385f1f54bb4ddb331903fa960e77e30041892cd50674adaed6
+    environment: {}
+  reports:
+    junit-0.xml: 373629b918bc640c10da6e7b7610481cade286840cece0398f8a6405553eec77
+  log: 23222d7ae303af2fd8dcb60ade88d5ea2c7a2a3ad16c853c722ca28a097d2d4c
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-14-community-T04-fitos-web/e19fcf007ea90df445f1135df6fc8ef47a75ad28bcc319a299d6310bbf0242d2/6555754c5a144e4c
