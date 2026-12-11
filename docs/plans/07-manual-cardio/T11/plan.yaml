@@ -1,0 +1,394 @@
+regression:
+- SYS-003
+phases:
+- id: cardio-draft-client
+  goal: Cardio draft types, the session client calls for the cardio draft, the timer
+    and the cardio finish, and the pure state helpers (reducer, server-derived clock).
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/sessions/types.ts
+  - app/sessions/api.ts
+  - app/sessions/cardio-state.ts
+  - tests/car.test.tsx
+  - tests/routines-api.test.ts
+  tests:
+  - tests/car.test.tsx
+  - tests/routines-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_member_starts_a_free_cardio_draft
+- id: cardio-logger-core
+  goal: Cronometro as the default mode, loading and resuming the cardio draft, the
+    first activity with the cardio picker, the draft_exists sheet, start, pause and
+    resume with server marks, Siguiente entrada and FocusedFlow once a draft is loaded.
+  review_depends_on:
+  - cardio-draft-client
+  changes_data: false
+  paths:
+  - app/sessions/useCardioDraft.ts
+  - app/sessions/CardioStopwatch.tsx
+  - app/sessions/CardioEntry.tsx
+  - app/sessions/CardioLogger.tsx
+  - app/sessions/DraftSheet.tsx
+  - app/sessions/sessions.css
+  - tests/car.test.tsx
+  tests:
+  - tests/car.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: registrar_cardio_opens_the_logger_without_creating_a_draft
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_stopwatch_starts_pauses_and_resumes
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_running_stopwatch_survives_closing_the_tab
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: siguiente_entrada_adds_an_entry
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_web_asks_what_to_do_with_an_existing_draft
+- id: cardio-editing
+  goal: Autosave of distance, heart rate, notes and name, the failed-save retry, the
+    version conflict with the read-only unsaved list and the routine targets.
+  review_depends_on:
+  - cardio-draft-client
+  - cardio-logger-core
+  changes_data: false
+  paths:
+  - app/sessions/useCardioDraft.ts
+  - app/sessions/CardioEntry.tsx
+  - app/sessions/CardioStopwatch.tsx
+  - app/sessions/cardio-state.ts
+  - app/sessions/sessions.css
+  - tests/car.test.tsx
+  tests:
+  - tests/car.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_draft_is_saved_as_the_member_types
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_failed_save_keeps_the_values_and_offers_a_retry
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_version_conflict_keeps_the_input_and_offers_the_latest
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_cardio_routine_shows_its_targets_in_the_logger
+- id: cardio-finish
+  goal: Terminar with the review step and the duration adjustment, the Cardio guardado
+    summary and the confirmed discard.
+  review_depends_on:
+  - cardio-draft-client
+  - cardio-logger-core
+  - cardio-editing
+  changes_data: false
+  paths:
+  - app/sessions/CardioFinish.tsx
+  - app/sessions/CardioStopwatch.tsx
+  - app/sessions/useCardioDraft.ts
+  - app/sessions/DiscardSession.tsx
+  - app/sessions/sessions.css
+  - tests/car.test.tsx
+  - tests/ses.test.tsx
+  tests:
+  - tests/car.test.tsx
+  - tests/ses.test.tsx
+  - tests/session-logger.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: terminar_lets_the_member_adjust_the_duration_and_shows_the_summary
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: discarding_a_cardio_session_asks_for_confirmation
+- id: cardio-entry-points
+  goal: Starting a cardio routine opens the cardio logger, the hero with a cardio
+    draft, the T10 tests adapted to the Cronometro default and FocusedFlow, and the
+    width and theme rules of the cardio screens.
+  review_depends_on:
+  - cardio-logger-core
+  - cardio-finish
+  changes_data: false
+  paths:
+  - app/sessions/StartRoutine.tsx
+  - app/sessions/StartFree.tsx
+  - app/sessions/sessions.css
+  - tests/car.test.tsx
+  - tests/nav.test.tsx
+  - tests/rtn.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/focused-flow.test.tsx
+  tests:
+  - tests/car.test.tsx
+  - tests/nav.test.tsx
+  - tests/rtn.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/focused-flow.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: with_a_cardio_draft_the_hero_offers_only_to_continue
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: starting_a_cardio_routine_opens_the_cardio_logger
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_screens_work_at_three_widths
+verification_parts:
+- case: CAR-014
+  mode: automated
+  description: Web side of the session-api contract point. The client starts a free
+    cardio draft with POST /api/sessions/draft {kind cardio}, reads the 201 draft
+    (kind cardio, routine_id null, free true, name Cardio 11 dic, no entries, no exercises,
+    version 1, server_now) and the test pins the synced session-api revision.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_member_starts_a_free_cardio_draft
+- case: CAR-032
+  mode: automated
+  description: Registrar cardio opens the logger on Cronometro with the cardio picker
+    and no request; choosing Correr starts the free draft and adds the entry, and
+    the logger shows Cardio 11 dic, 00:00:00, Iniciar, Distancia, Pulsaciones medias,
+    Notas and Terminar disabled.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: registrar_cardio_opens_the_logger_without_creating_a_draft
+- case: CAR-033
+  mode: automated
+  description: Iniciar, Pausar and Reanudar each send one POST /sessions/draft/timer
+    with the saved version; the time counts from server marks under fake timers, the
+    paused state shows En pausa and the saved duration; the action and label derive
+    from duration_s null or not (an idle entry with duration_s 0 sends resume).
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_stopwatch_starts_pauses_and_resumes
+- case: CAR-034
+  mode: automated
+  description: A draft with an entry running since 10:00:00 and server_now 10:05:00
+    renders 00:05:00 and keeps counting from the server marks (not from a client start);
+    the hero shows Continuar sesion.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_running_stopwatch_survives_closing_the_tab
+- case: CAR-035
+  mode: automated
+  description: Typing 5,2, 150 and a note autosaves one PUT after the input settles,
+    shows Guardado and a reloaded logger shows the same values.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_draft_is_saved_as_the_member_types
+- case: CAR-036
+  mode: automated
+  description: A failing save keeps the typed values, says No se ha podido guardar
+    and Reintentar saves them.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_failed_save_keeps_the_values_and_offers_a_retry
+- case: CAR-037
+  mode: automated
+  description: A 409 version_conflict keeps the unsaved input as a read-only list,
+    disables Terminar and Cargar la ultima version loads the latest draft.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_version_conflict_keeps_the_input_and_offers_the_latest
+- case: CAR-038
+  mode: automated
+  description: Siguiente entrada pauses the running Correr entry, adds Caminar from
+    the cardio-only picker and starts it, in three saved-version requests.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: siguiente_entrada_adds_an_entry
+- case: CAR-039
+  mode: automated
+  description: Terminar opens the review in hours and minutes, the duration changes
+    to 29 minutes, saving sends the adjusted duration and the summary shows Cardio
+    guardado, 29 min, 5,00 km and 5:48 min/km.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: terminar_lets_the_member_adjust_the_duration_and_shows_the_summary
+- case: CAR-040
+  mode: automated
+  description: A draft from the routine Rodaje suave shows Objetivo 30 min 5,00 km
+    and Objetivo 10 min and a member can finish without meeting them.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: a_cardio_routine_shows_its_targets_in_the_logger
+- case: CAR-041
+  mode: automated
+  description: Descartar sesion asks for confirmation that the draft and its time
+    are lost; only Confirmar descarte discards and returns to Entreno.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: discarding_a_cardio_session_asks_for_confirmation
+- case: CAR-042
+  mode: automated
+  description: Choosing Correr while a draft exists on the server (409 draft_exists)
+    raises the sheet with Continuar, Descartar y empezar and Cancelar; the discard
+    asks for confirmation and then starts the cardio draft; Manual stays usable and
+    never touches the draft.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_web_asks_what_to_do_with_an_existing_draft
+- case: CAR-043
+  mode: automated
+  description: Supplementary to the manual point (widths, themes, zoom), which stays
+    open for delivery. The test checks that the editor renders FocusedFlow, the css
+    uses only semantic tokens, no fixed widths, 44 px targets and the 768 px breakpoint.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_screens_work_at_three_widths
+- case: NAV-027
+  mode: automated
+  description: With a cardio draft the hero shows Sesion de cardio en curso and only
+    Continuar sesion to the cardio logger, no Entreno libre and no Registrar cardio.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: with_a_cardio_draft_the_hero_offers_only_to_continue
+- case: RTN-033
+  mode: automated
+  description: Empezar on a cardio routine makes one POST of the routine and opens
+    the cardio logger with its entries and targets.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: starting_a_cardio_routine_opens_the_cardio_logger
+schema: 1
+repo: fitos-web
+task: T11
+proposal: 07-manual-cardio
+revision: 3a3402c5fa7651fd828ba70b405a61a0ba70cd61
+base: f0423b429128d5d7e180919e943d181ef5274c07
+agreement: 693691546bea5ad442f9f0df38eb3153a9c1676402751e7d6f70ed33a04fb94b
+task_definition:
+  id: T11
+  repo: fitos-web
+  title: Cardio stopwatch logger with autosave, conflict, next entry, finish and the
+    cardio routine start
+  depends_on:
+  - T10
+  cases:
+  - CAR-014
+  - CAR-032
+  - CAR-033
+  - CAR-034
+  - CAR-035
+  - CAR-036
+  - CAR-037
+  - CAR-038
+  - CAR-039
+  - CAR-040
+  - CAR-041
+  - CAR-042
+  - CAR-043
+  - NAV-027
+  - RTN-033
+review: {}
+state: planned
+dependencies:
+  T10:
+    repo: fitos-web
+    commit: 4fed13b121c9eca35cfa04a2b7a3cc57c60e9324
+    tested: 4e3ab8ee5769a6e646ca05924096fc4d8b4ec5a4
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (immutable artifacts)
+  - the 15 assigned cases and CAR-R03/CAR-R07 literal
+  - decisions.md D02-D28
+  - contracts/session-api.md and contracts.lock at f0423b4
+  - app/sessions/* (CardioLogger, CardioStopwatch placeholder, DraftSheet, StartRoutine,
+    StartFree, EntrenoHero, DiscardSession, api, types, cardio-form)
+  - app/routines/ExercisePicker.tsx
+  - tests car/nav/rtn/routines-api
+  - backend app/workouts/cardio.py (timer, PUT timer_running, finish)
+  - plan of T10 and request findings
+  evidence:
+  - 'Test names compared with each case title in snake case: 15 of 15 match; nav.test.tsx
+    and rtn.test.tsx exist and have no clashing names.'
+  - Timer rules in plan decision 7 (start if duration_s null, resume otherwise, pause
+    if running, version per action, PUT forbids changing the list while running) match
+    the contract and cardio.timer(); the 3-request Siguiente entrada flow is valid.
+  - CAR-014 pin of session-api revision dcfffa0 and sha256 matches contracts.lock;
+    contract already vendored by T10, so no hand edit is needed.
+  - ExercisePicker already accepts kind=cardio; draftRoute, cardioRoute, DraftSheet
+    cardio copy and the hero card already exist, consistent with the plan scope for
+    NAV-027 and RTN-033.
+  - CAR-043 is Manual; the plan keeps it open for delivery and adds an automated supplementary
+    test, as T08 did for NAV-030. FocusedFlow only with a loaded draft matches T10
+    and NAV-026.
+  - Backend start_from_routine already handles cardio routines, so RTN-033 does not
+    hit the T03 finding. Open findings from earlier tasks are non-blocking and out
+    of T11 scope.
+  conclusion: 'The plan covers the reviewed scope (5 phases, 15 cases) with no gaps
+    found. Notes only: CAR-034 says 05:00 while the plan shows 00:05:00 (HH:MM:SS,
+    declared in decision 5; a substring check still matches), and session-logger.test.tsx
+    is a regression test listed in cardio-finish tests without being in its paths.'
+  data_changes: []
+phase_reviews:
+  cardio-draft-client:
+    fingerprint: 2687cbacc414ff874bf938327b3c4f805b4c0830efa6ab48216e252d8dd6ee2d
+    review: *id001
+  cardio-logger-core:
+    fingerprint: fa1f9be10c44eb670952733f19c512696022a16d2ff646a957b749f2a3b0068a
+    review: *id001
+  cardio-editing:
+    fingerprint: 233ae893005fe1fe0655184e158b070fc2b5671b301893bc23981c490d17f61a
+    review: *id001
+  cardio-finish:
+    fingerprint: 51c4b8a296190b1a2af78d701e660a2556645e503b47ff363682ec9d2ee670c2
+    review: *id001
+  cardio-entry-points:
+    fingerprint: 8c3c1dc4419dcbdeff18939c4d6eca6a762431d2075e967f370dd35caa52375b
+    review: *id001
+markdown_sha256: b081c49443a6be7b8c215d893214192c1c791235c6ae5474ffe0b9230f07a598
+completed_phases: []
