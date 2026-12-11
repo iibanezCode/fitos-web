@@ -37,8 +37,8 @@ function checkConcepts(ids: string[], surfaces: Record<string, string[]>) {
     expect(item.states).toEqual(states);
     expect(item.copy).toBe("es");
     expect(item.deviations.every((entry) => entry.includes("DESIGN.md"))).toBe(true);
-    expect(item.deviations.some((entry) => entry.includes("PENDIENTE de aceptación del product owner"))).toBe(true);
-    expect(item.deviations.some((entry) => /(^|\W)aceptado por/i.test(entry))).toBe(false);
+    expect(item.deviations.some((entry) => /aceptado por Igor el 2026-12-11/.test(entry))).toBe(true);
+    expect(item.deviations.some((entry) => entry.includes("PENDIENTE"))).toBe(false);
     const html = readFileSync(root + item.file, "utf8");
     expect(html).toContain('lang="es"');
     expect(html).toContain("../../../../app/design/tokens.css");
