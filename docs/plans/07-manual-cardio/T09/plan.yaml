@@ -1,0 +1,272 @@
+regression:
+- SYS-003
+phases:
+- id: kind-client
+  goal: Teach the shared web client, types, editor state and formatters about exercise
+    and routine kinds and cardio targets.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/routines/types.ts
+  - app/routines/api.ts
+  - app/routines/editor-state.ts
+  - app/exercises/format.ts
+  - tests/exc.test.tsx
+  - tests/rtn.test.tsx
+  - tests/routines-api.test.ts
+  - tests/progress-api.test.ts
+  tests:
+  - tests/exc.test.tsx
+  - tests/rtn.test.tsx
+  - tests/routines-api.test.ts
+  - tests/progress-api.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: a_member_creates_a_custom_cardio_exercise
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: a_member_creates_a_cardio_routine
+- id: exercise-ui
+  goal: Creation sheet with the kind, pickers bound to the kind of their context,
+    library kind filter and cardio detail.
+  review_depends_on:
+  - kind-client
+  changes_data: false
+  paths:
+  - app/routines/ExerciseSheet.tsx
+  - app/routines/ExercisePicker.tsx
+  - app/routines/routines.css
+  - app/exercises/ExerciseLibrary.tsx
+  - app/exercises/ExerciseDetail.tsx
+  - app/exercises/exercises.css
+  - tests/exc.test.tsx
+  tests:
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_creation_sheet_offers_the_kind
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: each_picker_keeps_to_the_kind_of_its_context
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_library_filters_by_kind_and_shows_the_cardio_detail
+- id: routine-ui
+  goal: Kind choice and cardio targets in the routine editor, kind in the routine
+    list and the detail with targets.
+  review_depends_on:
+  - kind-client
+  - exercise-ui
+  changes_data: false
+  paths:
+  - app/routines/RoutineEditor.tsx
+  - app/routines/RoutineList.tsx
+  - app/routines/RoutineDetail.tsx
+  - app/routines/ArchivedRoutines.tsx
+  - app/routines/routines.css
+  - tests/rtn.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/routine-list.test.tsx
+  tests:
+  - tests/rtn.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/routine-list.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_editor_asks_for_the_kind_and_the_targets
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: rutinas_shows_the_kind_of_each_routine
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_cardio_routine_screens_work_at_three_widths
+verification_parts:
+- case: EXC-038
+  mode: automated
+  description: Web side of the exercises-api contract point. The client posts kind
+    cardio with no muscle group or equipment, the 201 exercise is offered by the cardio
+    picker request (kind=cardio) and listed by the library, and never by the strength
+    picker request.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: a_member_creates_a_custom_cardio_exercise
+- case: EXC-043
+  mode: automated
+  description: The sheet opened from the strength picker offers Fuerza and Cardio
+    and Cardio hides muscle group and equipment; from the cardio picker it opens with
+    Cardio fixed; saving adds the exercise to the routine being edited when its kind
+    matches the context; the test asserts the chosen outcome for Cardio created from
+    the strength picker (exercise created, sheet closed, not added, notice shown)
+    and the duplicate_name path across kinds (see decision 17). It also asserts that
+    the sheet opened from the strength session logger (SessionLogger picker, no kind
+    prop) offers Fuerza and Cardio like the strength picker.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_creation_sheet_offers_the_kind
+- case: EXC-044
+  mode: automated
+  description: Picker searches remo in the strength and cardio routine editor and
+    the strength logger; each lists only its kind with the own exercises marked Propio.
+    Partial by construction - the cardio logger does not exist until T10/T11, so its
+    context is NOT covered here (only ExercisePicker kind=cardio, the component it
+    will use, is asserted); the cardio logger context is left to T10/T11 and reported
+    as a known gap.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: each_picker_keeps_to_the_kind_of_its_context
+- case: EXC-045
+  mode: automated
+  description: Library filters by Cardio (request kind=cardio, rows show the kind)
+    and the Correr detail shows sessions, duration and distance, Sin registro for
+    missing values and no best set.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_library_filters_by_kind_and_shows_the_cardio_detail
+- case: RTN-026
+  mode: automated
+  description: Web side of the routines-api contract point. The client posts kind
+    cardio with items carrying target_duration_s and target_distance_km (1800 s and
+    5 km, 600 s) and no sets or reps, and reads a cardio routine with kind and targets
+    back.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: a_member_creates_a_cardio_routine
+- case: RTN-031
+  mode: automated
+  description: Crear rutina asks Fuerza or Cardio first; the cardio editor shows the
+    two target fields per item and the cardio picker, shows the message of an item
+    with no target, saves and the saved routine is a cardio one; a loaded routine
+    with a 90 s target keeps 90 s when saved untouched.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_editor_asks_for_the_kind_and_the_targets
+- case: RTN-032
+  mode: automated
+  description: Rutinas rows show Fuerza or Cardio (a summary without kind reads as
+    Fuerza) and the cardio detail shows 30 min · 5,00 km and 10 min, and 1 min 30
+    s for a 90 s target, with the same actions as any routine.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: rutinas_shows_the_kind_of_each_routine
+- case: RTN-034
+  mode: automated
+  description: Supplementary automated evidence of the manual case, which stays for
+    delivery. The stylesheet declares the 768 and 1280 breakpoints, the mobile sheet
+    and picker limits and only semantic tokens for the cardio editor, picker and detail.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_cardio_routine_screens_work_at_three_widths
+schema: 1
+repo: fitos-web
+task: T09
+proposal: 07-manual-cardio
+revision: 3a3402c5fa7651fd828ba70b405a61a0ba70cd61
+base: 56b23a5b57c34a2d273ede12ca3e0fb476c8150c
+agreement: 451bdd20845508018026fbcd13a9d014503668048d21fd906480ef046ae3e284
+task_definition:
+  id: T09
+  repo: fitos-web
+  title: 'Cardio exercises and cardio routines: creation sheet kind, pickers, library,
+    routine editor and list'
+  depends_on:
+  - T08
+  cases:
+  - EXC-038
+  - EXC-043
+  - EXC-044
+  - EXC-045
+  - RTN-026
+  - RTN-031
+  - RTN-032
+  - RTN-034
+review: {}
+state: planned
+dependencies:
+  T08:
+    repo: fitos-web
+    commit: 1db044fffec6da2b919b2e0f10821f6af4e650b2
+    tested: f6eb378ded064646e5f8578fa45b9d7a99e3c37a
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md (decisiones 1-22, fases kind-client, exercise-ui, routine-ui,
+    verification_parts)
+  - casos EXC-038, EXC-043, EXC-044, EXC-045, RTN-026, RTN-031, RTN-032, RTN-034 (show.py)
+    y propose.yaml/decisions.md (D04, D05, D09, D12, D14, D22, D25, D26, D28)
+  - contratos exercises-api (6b570b4) y routines-api (9363ee2)
+  - 'codigo web fijado en 56b23a5: routines/{types,api,editor-state,RoutineEditor,RoutineList,RoutineDetail,ArchivedRoutines,ExercisePicker,ExerciseSheet},
+    exercises/{ExerciseLibrary,ExerciseDetail,ExerciseDeleteDialog,format}, sessions/{StartRoutine,EntrenoHero,api},
+    contracts.lock y tests que fijan contratos'
+  - concept-05.html de docs/design/concepts/07
+  evidence:
+  - 'Cobertura: los 8 casos tienen una verificacion; los 7 automaticos tienen un test
+    unico con nombre igual al titulo en snake case y fichero tests/exc.test.tsx o
+    tests/rtn.test.tsx, como pide D26; RTN-034 es manual y lleva evidencia automatica
+    complementaria.'
+  - 'Puntos de contrato: EXC-038 y RTN-026 cubren exercises-api y routines-api (D28);
+    las URL y cuerpos de fuerza se mantienen (api.ts en 56b23a5 ya envia kind strength
+    por defecto; routines-api.test.ts aserta exercises?q= sin cambios).'
+  - 'Repin: solo contracts.lock y los tests que fijan revisiones (routines-api.test.ts
+    para routines/session/history y progress-api.test.ts) dependen de los contratos
+    sincronizados; ningun test fija exercises-api; ambos estan en las rutas de kind-client.'
+  - 'Superficies: solo SessionLogger comparte ExercisePicker/ExerciseSheet (decision
+    20), ExerciseDeleteDialog solo usa summary.sessions (presente en ambas formas
+    de summary), duplicar y archivar son del servidor (el servidor conserva kind),
+    los nombres de item llegan en la rutina de cardio (resolveNames no aplica), EntrenoHero
+    y StartRoutine quedan fuera por T10/T11 (declarado). ArchivedRoutines y routine-list.test.tsx
+    estan en rutas.'
+  - 'Datos persistidos: sin localStorage ni sessionStorage en routines/exercises/entreno;
+    el editor y la biblioteca no guardan estado; changes_data false es coherente.
+    No hay data_changes.'
+  - 'Consistencia interna: plan.md, fases y verification_parts coinciden en pruebas,
+    rutas y copys; los mensajes y etiquetas siguen concept-05 (Tipo de rutina, Duracion
+    objetivo (min), Distancia objetivo (km), mensajes de invalid_target, Elegir ejercicio
+    de cardio); rangos 60-86400 s y 0,01-1000 km con dos decimales conforme al contrato.'
+  - 'Observacion no bloqueante: la descripcion de RTN-031 dice ''the saved routine
+    is a cardio one''; conviene que el test tambien compruebe la insignia Cardio en
+    Rutinas (RTN-031 Then) ademas del cuerpo enviado; RTN-032 ya cubre la lista. Tambien
+    queda sin fijar la precision del campo de minutos para duraciones no enteras de
+    minuto (decision 21 solo da el caso 90 s).'
+  conclusion: El plan cubre los casos asignados y las superficies afectadas sin huecos
+    de alcance ni cambios de datos persistidos sin declarar; sin findings bloqueantes.
+    Las decisiones de producto de EXC-043, EXC-044 (logger de cardio), Empezar provisional
+    y RTN-034 se elevan como preguntas.
+  data_changes: []
+phase_reviews:
+  kind-client:
+    fingerprint: 336aa179efc26e8bf5e374d86d5f5cf791480fb48e1f7b6b208d1cc897d89d7e
+    review: *id001
+  exercise-ui:
+    fingerprint: a22276ff27597873c07102c19d0e21e98c5c964424589783098c0c55f3e8fd0c
+    review: *id001
+  routine-ui:
+    fingerprint: 27a9e379b1d35ee2881a38ae099a45b97dc1b93b55992f3f8432737ced561f19
+    review: *id001
+markdown_sha256: 69e1dddb1649c1c667b5d4787dcd0234d29cd5e3b81adacd216ddfdeae498225
+completed_phases: []
