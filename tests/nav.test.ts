@@ -5,12 +5,17 @@ import { SegmentedControl } from "../app/shell/SegmentedControl";
 import {afterEach,beforeEach,vi} from 'vitest';
 import {cleanup,render as mount,screen} from '@testing-library/react';
 import {Hoy} from '../app/hoy/Hoy';
-import {fireEvent,waitFor} from '@testing-library/react';
+import {fireEvent,waitFor,within} from '@testing-library/react';
+import {readFileSync} from 'node:fs';
+import {Shell} from '../app/shell/Shell';
+import {destinations,tabForPath,titleForPath} from '../app/shell/destinations';
 import {progress} from '../app/progress/api';
 import {history} from '../app/history/api';
 import {bodyApi} from '../app/progress/body-api';
 import type {BodySummary} from '../app/progress/body-types';
-vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{display_name:'Ana',timezone:'Europe/Madrid',units:'kg'}}),useUnits:()=> 'kg'}));
+const nav=vi.hoisted(()=>({path:'/app/hoy'}));
+vi.mock('next/navigation',()=>({usePathname:()=>nav.path,useRouter:()=>({push:vi.fn(),replace:vi.fn(),refresh:vi.fn()}),useSearchParams:()=>new URLSearchParams()}));
+vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{display_name:'Ana',timezone:'Europe/Madrid',units:'kg'},clear:vi.fn()}),useUnits:()=> 'kg'}));
 const body=(over:Partial<BodySummary>={}):BodySummary=>({from:'2026-09-12',to:'2026-12-10',count:0,latest:null,change_kg:null,trend:null,trend_window_days:null,waist_chart:false,delta_14d_kg:null,...over});
 beforeEach(()=>{vi.spyOn(progress,'training').mockRejectedValue(new Error('offline'));vi.spyOn(bodyApi,'summary').mockResolvedValue(body());});
 afterEach(()=>{vi.restoreAllMocks();cleanup();});
@@ -68,4 +73,48 @@ test('hoy_without_measurements_says_so',async()=>{
  cleanup();
  vi.spyOn(bodyApi,'summary').mockRejectedValue(new Error('offline'));mount(createElement(Hoy));
  expect(await screen.findByText('No disponible')).toBeTruthy();expect(screen.getByText('2 sesiones esta semana')).toBeTruthy();
+});
+
+const communityFetch=()=>vi.stubGlobal('fetch',vi.fn((url:string)=>Promise.resolve(new Response(JSON.stringify(url.endsWith('/unread-count')?{unread_count:2}:url.includes('friend')?{items:[{handle:'bea'}],incoming:[{id:'r1'}]}:{error:{code:'not_found'}}),{status:url.endsWith('/unread-count')?200:404}))));
+test('the_top_bar_opens_comunidad_and_the_bell',async()=>{
+ communityFetch();nav.path='/app/comunidad';
+ mount(createElement(Shell,null,'Contenido'));
+ const header=document.querySelector('header.top-bar') as HTMLElement;
+ const links=within(header).getAllByRole('link');
+ const names=links.map(l=>l.getAttribute('aria-label'));
+ expect(names.indexOf('Comunidad')).toBe(names.indexOf('Asistente')+1);
+ expect(within(header).getAllByRole('link',{name:'Comunidad'})).toHaveLength(1);
+ expect(within(header).getByRole('link',{name:'Comunidad'}).getAttribute('href')).toBe('/app/comunidad');
+ const bell=await within(header).findByRole('link',{name:'Notificaciones, 2 sin leer'});
+ expect(bell.getAttribute('href')).toBe('/app/notificaciones');expect(bell.textContent).toBe('2');
+ expect(header.querySelector('span')?.textContent).toBe('Comunidad');expect(titleForPath('/app/comunidad')).toBe('Comunidad');
+ for(const name of ['Navegación lateral','Navegación compacta','Navegación inferior']){
+  const tabs=within(screen.getByRole('navigation',{name}));
+  expect(tabs.queryByRole('link',{name:/Comunidad/})).toBeNull();
+  expect(tabs.getAllByRole('link').map(l=>l.textContent?.trim())).toEqual(['Hoy','Entreno','Progreso','Nutrición']);
+ }
+ expect(document.querySelectorAll('a[href="/app/comunidad"]')).toHaveLength(1);
+ expect(destinations).toHaveLength(4);expect(tabForPath('/app/comunidad')).toBeUndefined();
+ nav.path='/app/hoy';
+});
+test('hoy_carries_no_social_card',async()=>{
+ communityFetch();
+ vi.spyOn(progress,'week').mockResolvedValue({week_start:'2026-12-07',week_end:'2026-12-13',sessions:2,volume_kg:80});vi.spyOn(progress,'today').mockResolvedValue([]);vi.spyOn(history,'list').mockResolvedValue({items:[],next_cursor:null});
+ mount(createElement(Hoy));expect(await screen.findByText('2 sesiones esta semana')).toBeTruthy();
+ expect(document.querySelector('a[href="/app/comunidad"]')).toBeNull();
+ expect(document.body.textContent).not.toMatch(/amig|solicitud|Comunidad|perfil público/i);
+ expect((fetch as unknown as {mock:{calls:string[][]}}).mock.calls.filter(c=>String(c[0]).includes('/api/notifications')||String(c[0]).includes('/api/community'))).toHaveLength(0);
+ expect(screen.getByRole('heading',{name:'Progreso'})).toBeTruthy();
+ expect(readFileSync('app/hoy/Hoy.tsx','utf8')).not.toMatch(/comunidad|community/i);
+});
+test('the_top_bar_fits_at_every_width',()=>{
+ const css=readFileSync('app/shell/shell.css','utf8');
+ expect(css).toMatch(/\.top-bar a \{[^}]*width: 44px; height: 44px/);
+ expect(css).toMatch(/\.top-bar \.assistant-entry \{[^}]*min-width: 44px; height: 44px/);
+ expect(css).toMatch(/\(max-width: 479px\)[^}]*\.entry-label \{[^}]*clip-path/);
+ expect(css).not.toMatch(/\.entry-label \{[^}]*display:\s*none/);
+ expect(css).not.toMatch(/overflow-x:\s*scroll/);
+ mount(createElement(Shell,null,'x'));
+ const header=document.querySelector('header.top-bar') as HTMLElement;
+ for(const name of ['Asistente','Comunidad','Notificaciones','Perfil y ajustes'])expect(within(header).getByRole('link',{name}).getAttribute('aria-label')).toBe(name);
 });

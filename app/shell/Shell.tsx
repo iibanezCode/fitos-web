@@ -8,6 +8,7 @@ import { Sidebar } from "./Sidebar";
 import { Rail } from "./Rail";
 import { BottomBar } from "./BottomBar";
 import { TopBar } from "./TopBar";
+import { UnreadCountProvider } from "../community/UnreadCount";
 import { useTabMemory } from "./useTabMemory";
 import "./shell.css";
 
@@ -22,9 +23,9 @@ export function Shell({ children }: { children: ReactNode }) {
   async function logout() { if (loggingOut) return; setLoggingOut(true); setLogoutError(""); try { await auth.logout(); clear(); router.replace("/login"); router.refresh(); } catch (error) { setLogoutError(message(error)); setLoggingOut(false); } }
   const navigate = useTabMemory();
   const [focused, setFocused] = useState(false);
-  return <FocusedFlowContext.Provider value={setFocused}><div className={focused ? "shell focused" : "shell"}>
+  return <UnreadCountProvider><FocusedFlowContext.Provider value={setFocused}><div className={focused ? "shell focused" : "shell"}>
     <Sidebar pathname={pathname} navigate={navigate} /><Rail pathname={pathname} navigate={navigate} />
     <div className="shell-body"><TopBar pathname={pathname} focused={focused} /><main className="shell-content">{children}<div><button type="button" disabled={loggingOut} onClick={() => void logout()}>{loggingOut ? "Cerrando sesión…" : "Cerrar sesión"}</button><p role="alert">{logoutError}</p></div></main></div>
     {!focused && <BottomBar pathname={pathname} navigate={navigate} />}
-  </div></FocusedFlowContext.Provider>;
+  </div></FocusedFlowContext.Provider></UnreadCountProvider>;
 }

@@ -11,5 +11,5 @@ export function tabForPath(path: string) {
   return destinations.find((tab) => path === tab.href || path.startsWith(tab.href + "/"));
 }
 export function titleForPath(path: string) {
-  return path === "/app/ajustes" || path.startsWith("/app/ajustes/") ? "Ajustes" : path === "/app/asistente" || path.startsWith("/app/asistente/") ? "Asistente" : tabForPath(path)?.title ?? "FitOS";
+  return path === "/app/ajustes" || path.startsWith("/app/ajustes/") ? "Ajustes" : path === "/app/asistente" || path.startsWith("/app/asistente/") ? "Asistente" : path === "/app/comunidad" || path.startsWith("/app/comunidad/") ? "Comunidad" : path === "/app/notificaciones" ? "Notificaciones" : tabForPath(path)?.title ?? "FitOS";
 }
