@@ -22,7 +22,8 @@ const dayApi={day:async(date?:string):Promise<NutritionDay>=>{
 }};
 export function nutritionMessage(error:unknown){if(error instanceof NutritionError){if(error.status===401)return 'Tu sesión ha caducado';if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';}return 'No se ha podido cargar el día. Inténtalo de nuevo.';}
 export function targetMessage(error:unknown){if(error instanceof NutritionError){if(error.status===401)return 'Tu sesión ha caducado';if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';}return 'No se ha podido guardar el objetivo. Inténtalo de nuevo.';}
-const food=(value:unknown):value is Food=>nutrients(value)&&typeof value.id==='string'&&typeof value.name==='string'&&(value.basis==='g'||value.basis==='ml')&&(number(value.serving_size)||value.serving_size===null)&&typeof value.source==='string';
+const food=(value:unknown):value is Food=>nutrients(value)&&typeof value.id==='string'&&typeof value.name==='string'&&(value.basis==='g'||value.basis==='ml')&&(number(value.serving_size)||value.serving_size===null)&&typeof value.source==='string'&&(value.brand===undefined||value.brand===null||typeof value.brand==='string')&&(value.barcode===undefined||value.barcode===null||typeof value.barcode==='string');
+export const isFood=food;
 const label=(value:unknown):value is MealLabel=>record(value)&&typeof value.id==='string'&&typeof value.name==='string'&&number(value.position);
 const recipeUnit=(value:unknown):value is RecipeUnit=>value==='g'||value==='ml'||value==='serving';
 const recipeNutrients=(value:unknown):value is RecipeNutrients=>nutrients(value)&&typeof value.fiber_partial==='boolean';
@@ -45,6 +46,7 @@ async function call<T>(path:string,method:string,validate:(value:unknown)=>value
 const mutations={
  foods:(q='')=>call('/foods?q='+encodeURIComponent(q),'GET',foodList),
  createFood:(data:Omit<Food,'id'|'source'|'fiber'|'serving_size'>&{fiber?:number;serving_size?:number})=>call('/foods','POST',food,data),
+ updateFood:(id:string,data:Partial<Omit<Food,'id'|'source'|'brand'|'barcode'>>)=>call('/foods/'+encodeURIComponent(id),'PATCH',food,data),
  deleteFood:(id:string)=>call('/foods/'+encodeURIComponent(id),'DELETE',empty),
  recipes:()=>call('/recipes','GET',recipeList),
  recipe:(id:string)=>call('/recipes/'+encodeURIComponent(id),'GET',recipeDetail),
