@@ -30,3 +30,10 @@
 .routine-archived-link { margin-block: 1rem; text-decoration: none; }
 @media (min-width: 768px) { .routines .routine-actions > * { flex: 0 0 auto; } }
 @media (min-width: 768px) { .routine-editor { max-width: 48rem; } .exercise-picker { padding: 2rem max(2rem, calc((100vw - 48rem) / 2)); } }
+
+.picker-row { display: flex; align-items: center; gap: var(--space-md); }
+.picker-row button { flex: 1 1 auto; }
+.exercise-picker .picker-create { margin-block: var(--space-md); }
+.exercise-sheet { position: fixed; inset: 0; z-index: 120; box-sizing: border-box; overflow: auto; padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom)); background: var(--surface-raised); color: var(--text-primary); }
+.exercise-sheet select { min-height: 44px; width: 100%; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: .5rem; padding: .75rem; background: var(--surface-card); color: var(--text-primary); font: inherit; }
+@media (min-width: 768px) { .exercise-sheet { inset: 10dvh max(2rem, calc((100vw - 32rem) / 2)) auto; max-height: 80dvh; border: 2px solid var(--border-strong); border-radius: var(--radius-xl); } }
