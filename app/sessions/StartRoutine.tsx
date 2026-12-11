@@ -20,7 +20,7 @@ export function StartRoutine({id, name, disabled = false}: {id: string; name: st
     const current = await sessions.draft();
     if (current) {setDraft(current); setSheet(true); return;}
    }
-   await sessions.start(id); router.push(loggerRoute);
+   const started = await sessions.start(id); router.push(draftRoute(started));
   } catch (e) {
    if (e instanceof SessionConflictError && e.code !== 'routine_archived') {setDraft(e.draft); setSheet(true);}
    else {if (e instanceof SessionConflictError) setSheet(false); setError(sessionMessage(e));}

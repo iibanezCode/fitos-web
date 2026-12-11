@@ -1,9 +1,12 @@
 export type DraftSet = {weight_kg?: number | null; reps: number | null; completed: boolean; target_reps?: number | null};
 export type DraftExercise = {exercise_id: string; name?: string; notes?: string | null; sets: DraftSet[]};
-export type Draft = {id?: string; version: number; started_at: string; routine_id?: string | null; routine_name?: string; free?: boolean; kind?: 'strength' | 'cardio'; exercises: DraftExercise[]};
+export type CardioEntry = {exercise_id: string; slug?: string | null; name?: string; custom?: boolean; archived?: boolean; duration_s: number | null; distance_km: number | null; avg_hr: number | null; notes: string | null; target_duration_s: number | null; target_distance_km: number | null; running_since: string | null};
+export type Draft = {id?: string; version: number; started_at: string; routine_id?: string | null; routine_name?: string; free?: boolean; kind?: 'strength' | 'cardio'; server_now?: string; exercises: DraftExercise[]; entries?: CardioEntry[]};
+export type TimerAction = 'start' | 'pause' | 'resume';
 export type FinishBody = {base_version: number};
 export type NewRecord = {exercise_id: string; name: string; weight_kg: number; reps: number};
 export type FinishResult = {session: {id?: string} | unknown; summary: {duration_s: number; sets: number; volume_kg: number; new_records?: NewRecord[]}};
+export type CardioFinishResult = {session: {id?: string; name?: string; routine_name?: string; [key: string]: unknown}; summary: CardioSummary};
 export type LastTime = {sets: {weight_kg: number | null; reps: number}[]; performed_at: string};
 export type CardioEntryBody = {exercise_id: string; duration_s: number; distance_km?: number; avg_hr?: number; notes?: string};
 export type CardioBody = {name?: string; started_at?: string; entries: CardioEntryBody[]};

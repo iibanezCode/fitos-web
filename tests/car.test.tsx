@@ -3,9 +3,12 @@ import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import { afterEach, expect, test, vi } from "vitest";
 import { createElement } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { routines } from "../app/routines/api";
-import { sessions, SessionError } from "../app/sessions/api";
+import { sessions, SessionError, SessionConflictError } from "../app/sessions/api";
+import { CardioLogger } from "../app/sessions/CardioLogger";
+import { EntrenoHero } from "../app/sessions/EntrenoHero";
+import { FocusedFlowContext } from "../app/shell/Shell";
 import { CardioManualForm } from "../app/sessions/CardioManualForm";
 import { formatPace } from "../app/sessions/cardio-form";
 
@@ -82,8 +85,9 @@ test("the_cardio_screens_have_accepted_concepts", () => {
   }
 });
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/app/entreno/cardio", useSearchParams: () => new URLSearchParams() }));
-afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); cleanup(); });
+const nav = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: nav.push }), usePathname: () => "/app/entreno/cardio", useSearchParams: () => new URLSearchParams() }));
+afterEach(() => { nav.push.mockClear(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); cleanup(); });
 
 const catalog = [{ id: "run", name: "Correr", kind: "cardio" }, { id: "walk", name: "Caminar", kind: "cardio" }] as never;
 const saved = { session: { id: "s1", name: "Cardio 11 dic" }, summary: { kind: "cardio" as const, duration_s: 1800, distance_km: 5.2, entries: 1, pace_s_per_km: 346 } };
@@ -177,4 +181,320 @@ test("the_manual_form_shows_exact_messages_in_spanish", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
   expect(await screen.findByRole("heading", { name: "Cardio guardado" })).toBeTruthy();
   expect(log).toHaveBeenCalledTimes(3);
+});
+
+// ---- T11: cardio logger with a live stopwatch ----
+type Entry = { exercise_id: string; name: string; duration_s: number | null; distance_km: number | null; avg_hr: number | null; notes: string | null; target_duration_s: number | null; target_distance_km: number | null; running_since: string | null };
+const entry = (over: Partial<Entry> = {}): Entry => ({ exercise_id: "run", name: "Correr", duration_s: null, distance_km: null, avg_hr: null, notes: null, target_duration_s: null, target_distance_km: null, running_since: null, ...over });
+const draftOf = (over: Record<string, unknown> = {}) => ({ id: "d1", kind: "cardio" as const, version: 1, started_at: "2026-12-11T10:00:00Z", routine_id: null, routine_name: "Cardio 11 dic", free: true, server_now: "2026-12-11T10:00:00Z", exercises: [], entries: [] as Entry[], ...over }) as never;
+const cardioCatalog = [{ id: "run", name: "Correr", kind: "cardio", custom: false, archived: false }, { id: "walk", name: "Caminar", kind: "cardio", custom: false, archived: false }] as never;
+function clock() {
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+  vi.setSystemTime(new Date("2026-12-11T10:00:00Z"));
+}
+const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+async function openLogger(first: unknown) {
+  clock();
+  vi.spyOn(routines, "exercises").mockResolvedValue(cardioCatalog);
+  const get = vi.spyOn(sessions, "draft").mockResolvedValue(first as never);
+  const view = render(createElement(CardioLogger));
+  await advance(0);
+  return { get, view };
+}
+const lockText = () => readFileSync("contracts.lock", "utf8");
+const typeIn = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const card = (name: string) => within(screen.getByRole("group", { name }));
+
+test("a_member_starts_a_free_cardio_draft", async () => {
+  const body = { draft: { id: "d1", kind: "cardio", routine_id: null, routine_name: "Cardio 11 dic", free: true, started_at: "2026-12-11T10:00:00Z", version: 1, server_now: "2026-12-11T10:00:01Z", exercises: [], entries: [] } };
+  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 201 }));
+  vi.stubGlobal("fetch", fetcher);
+  const draft = await sessions.startCardio();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  const [url, options] = fetcher.mock.calls[0];
+  expect(url).toBe("/api/sessions/draft");
+  expect(options.method).toBe("POST");
+  expect(JSON.parse(options.body)).toEqual({ kind: "cardio" });
+  expect(draft).toMatchObject({ kind: "cardio", routine_id: null, free: true, routine_name: "Cardio 11 dic", version: 1, server_now: "2026-12-11T10:00:01Z", exercises: [], entries: [] });
+  const sha = createHash("sha256").update(readFileSync("contracts/session-api.md")).digest("hex");
+  expect(lockText()).toContain("session-api.md:\n    revision: dcfffa07b3365754cdd1ec7ed395f97c7be007fc\n    sha256: " + sha);
+  expect(readFileSync("contracts/session-api.md", "utf8")).toContain("POST /sessions/draft/timer");
+});
+
+test("registrar_cardio_opens_the_logger_without_creating_a_draft", async () => {
+  const start = vi.spyOn(sessions, "startCardio").mockResolvedValue(draftOf());
+  const startFree = vi.spyOn(sessions, "startFree"), discard = vi.spyOn(sessions, "discard");
+  const save = vi.spyOn(sessions, "saveCardio").mockResolvedValue(draftOf({ version: 2, entries: [entry()] }));
+  await openLogger(null);
+  expect(screen.getByRole("button", { name: "Cronómetro" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: "Manual" })).toBeTruthy();
+  expect(screen.getByText("Elige tu primera actividad")).toBeTruthy();
+  expect(start).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Elegir actividad" }));
+  await advance(250);
+  expect(routines.exercises).toHaveBeenCalledWith("", "cardio");
+  expect(start).not.toHaveBeenCalled();
+  await advance(0); fireEvent.click(screen.getByRole("button", { name: "Correr" }));
+  await advance(0);
+  expect(start).toHaveBeenCalledTimes(1);
+  expect(start).toHaveBeenCalledWith();
+  expect((screen.getByLabelText("Nombre de la sesión") as HTMLInputElement).value).toBe("Cardio 11 dic");
+  expect(screen.getByText("00:00:00")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Iniciar" })).toBeTruthy();
+  for (const label of ["Distancia (km)", "Pulsaciones medias (ppm)", "Notas"]) expect(screen.getByLabelText(label)).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Terminar sesión" }) as HTMLButtonElement).disabled).toBe(true);
+  await advance(600);
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(save.mock.calls[0][0]).toBe(1);
+  expect(save.mock.calls[0][1]).toMatchObject([{ exercise_id: "run" }]);
+  expect(startFree).not.toHaveBeenCalled(); expect(discard).not.toHaveBeenCalled();
+});
+
+test("the_stopwatch_starts_pauses_and_resumes", async () => {
+  const timer = vi.spyOn(sessions, "timer")
+    .mockResolvedValueOnce(draftOf({ version: 4, entries: [entry({ running_since: "2026-12-11T10:00:00Z" })] }))
+    .mockResolvedValueOnce(draftOf({ version: 5, server_now: "2026-12-11T10:01:05Z", entries: [entry({ duration_s: 65 })] }))
+    .mockResolvedValueOnce(draftOf({ version: 6, server_now: "2026-12-11T10:01:10Z", entries: [entry({ duration_s: 65, running_since: "2026-12-11T10:01:10Z" })] }));
+  await openLogger(draftOf({ version: 3, entries: [entry()] }));
+  fireEvent.click(screen.getByRole("button", { name: "Iniciar" }));
+  await advance(0);
+  expect(timer).toHaveBeenLastCalledWith(3, "start", 0);
+  expect(screen.getByText("En marcha")).toBeTruthy();
+  await advance(65000);
+  expect(screen.getByText("00:01:05")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Pausar" }));
+  await advance(0);
+  expect(timer).toHaveBeenLastCalledWith(4, "pause", 0);
+  expect(screen.getByText("En pausa")).toBeTruthy();
+  expect(screen.getByText("En pausa: 1 min 5 s guardados")).toBeTruthy();
+  await advance(30000);
+  expect(screen.getByText("00:01:05")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Reanudar" }));
+  await advance(0);
+  expect(timer).toHaveBeenLastCalledWith(5, "resume", 0);
+  expect(timer).toHaveBeenCalledTimes(3);
+  expect(screen.getByRole("button", { name: "Pausar" })).toBeTruthy();
+  await advance(5000);
+  expect(screen.getByText("00:01:10")).toBeTruthy();
+  cleanup();
+  const again = vi.spyOn(sessions, "timer").mockResolvedValue(draftOf({ version: 8, entries: [entry({ duration_s: 0, running_since: "2026-12-11T10:00:00Z" })] }));
+  again.mockClear();
+  vi.mocked(sessions.draft).mockResolvedValue(draftOf({ version: 7, entries: [entry({ duration_s: 0 })] }));
+  render(createElement(CardioLogger));
+  await advance(0);
+  fireEvent.click(screen.getByRole("button", { name: "Reanudar" }));
+  await advance(0);
+  expect(again).toHaveBeenCalledWith(7, "resume", 0);
+});
+
+test("a_running_stopwatch_survives_closing_the_tab", async () => {
+  const running = draftOf({ version: 3, server_now: "2026-12-11T10:05:00Z", entries: [entry({ running_since: "2026-12-11T10:00:00Z" })] });
+  clock();
+  vi.spyOn(sessions, "draft").mockResolvedValue(running);
+  vi.spyOn(routines, "list").mockResolvedValue([]);
+  const hero = render(createElement(EntrenoHero));
+  await advance(0);
+  expect(screen.getByRole("link", { name: "Continuar sesión" }).getAttribute("href")).toBe("/app/entreno/cardio");
+  hero.unmount();
+  vi.setSystemTime(new Date("2026-12-11T14:00:00Z"));
+  vi.spyOn(routines, "exercises").mockResolvedValue(cardioCatalog);
+  render(createElement(CardioLogger));
+  await advance(0);
+  expect(screen.getByText("00:05:00")).toBeTruthy();
+  expect(screen.getByText("En marcha")).toBeTruthy();
+  await advance(3000);
+  expect(screen.getByText("00:05:03")).toBeTruthy();
+});
+
+test("the_cardio_draft_is_saved_as_the_member_types", async () => {
+  const save = vi.spyOn(sessions, "saveCardio").mockImplementation(async (version, entries) => draftOf({ version: version + 1, entries: entries.map(e => entry({ ...e })) }));
+  await openLogger(draftOf({ version: 2, entries: [entry({ duration_s: 600 })] }));
+  expect(screen.getByText("Guardado")).toBeTruthy();
+  typeIn("Distancia (km)", "5,2"); typeIn("Pulsaciones medias (ppm)", "150"); typeIn("Notas", "Rodaje suave");
+  expect(screen.getByText("Guardando tus cambios…")).toBeTruthy();
+  expect(save).not.toHaveBeenCalled();
+  await advance(600);
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(save.mock.calls[0][0]).toBe(2);
+  expect(save.mock.calls[0][1]).toMatchObject([{ exercise_id: "run", duration_s: 600, distance_km: 5.2, avg_hr: 150, notes: "Rodaje suave" }]);
+  expect(screen.getByText("Guardado")).toBeTruthy();
+  cleanup();
+  const saved = await save.mock.results[0].value;
+  vi.mocked(sessions.draft).mockResolvedValue(saved);
+  render(createElement(CardioLogger));
+  await advance(0);
+  expect((screen.getByLabelText("Distancia (km)") as HTMLInputElement).value).toBe("5,2");
+  expect((screen.getByLabelText("Pulsaciones medias (ppm)") as HTMLInputElement).value).toBe("150");
+  expect((screen.getByLabelText("Notas") as HTMLTextAreaElement).value).toBe("Rodaje suave");
+});
+
+test("a_failed_save_keeps_the_values_and_offers_a_retry", async () => {
+  const save = vi.spyOn(sessions, "saveCardio").mockRejectedValueOnce(new SessionError("network_error"))
+    .mockImplementation(async (version, entries) => draftOf({ version: version + 1, entries: entries.map(e => entry({ ...e })) }));
+  await openLogger(draftOf({ version: 2, entries: [entry({ duration_s: 600 })] }));
+  typeIn("Distancia (km)", "5,2");
+  await advance(600);
+  expect(screen.getByText("No se ha podido guardar")).toBeTruthy();
+  expect((screen.getByLabelText("Distancia (km)") as HTMLInputElement).value).toBe("5,2");
+  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+  await advance(0);
+  expect(save).toHaveBeenCalledTimes(2);
+  expect(save.mock.calls[1][1]).toMatchObject([{ distance_km: 5.2 }]);
+  expect(screen.getByText("Guardado")).toBeTruthy();
+  expect((screen.getByLabelText("Distancia (km)") as HTMLInputElement).value).toBe("5,2");
+});
+
+test("a_version_conflict_keeps_the_input_and_offers_the_latest", async () => {
+  const latest = draftOf({ version: 5, entries: [entry({ duration_s: 1800, distance_km: 3 })] });
+  vi.spyOn(sessions, "saveCardio").mockRejectedValue(new SessionConflictError("version_conflict", latest));
+  const { get } = await openLogger(draftOf({ version: 2, entries: [entry({ duration_s: 1800 })] }));
+  typeIn("Distancia (km)", "5,2");
+  await advance(600);
+  expect(screen.getByText("Esta sesión cambió en otro dispositivo")).toBeTruthy();
+  const unsaved = within(screen.getByRole("region", { name: "Tu entrada sin guardar" }));
+  expect(unsaved.getByText(/Distancia: 5,20 km/)).toBeTruthy();
+  expect(unsaved.getByText(/Solo lectura/)).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Terminar sesión" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.getByRole("group", { name: "Correr" }).hasAttribute("disabled")).toBe(true);
+  get.mockResolvedValue(latest);
+  fireEvent.click(screen.getByRole("button", { name: "Cargar la última versión" }));
+  await advance(0);
+  expect(get).toHaveBeenCalledTimes(2);
+  expect(screen.queryByText("Esta sesión cambió en otro dispositivo")).toBeNull();
+  expect((screen.getByLabelText("Distancia (km)") as HTMLInputElement).value).toBe("3");
+  expect((screen.getByRole("button", { name: "Terminar sesión" }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+test("siguiente_entrada_adds_an_entry", async () => {
+  const timer = vi.spyOn(sessions, "timer")
+    .mockResolvedValueOnce(draftOf({ version: 4, entries: [entry({ duration_s: 30 })] }))
+    .mockResolvedValueOnce(draftOf({ version: 6, entries: [entry({ duration_s: 30 }), entry({ exercise_id: "walk", name: "Caminar", running_since: "2026-12-11T10:00:30Z" })] }));
+  const save = vi.spyOn(sessions, "saveCardio").mockResolvedValue(draftOf({ version: 5, entries: [entry({ duration_s: 30 }), entry({ exercise_id: "walk", name: "Caminar" })] }));
+  await openLogger(draftOf({ version: 3, server_now: "2026-12-11T10:00:30Z", entries: [entry({ running_since: "2026-12-11T10:00:00Z" })] }));
+  fireEvent.click(screen.getByRole("button", { name: "Siguiente entrada" }));
+  await advance(250);
+  expect(routines.exercises).toHaveBeenLastCalledWith("", "cardio");
+  await advance(0); fireEvent.click(screen.getByRole("button", { name: "Caminar" }));
+  await advance(0);
+  expect(timer.mock.calls).toEqual([[3, "pause", 0], [5, "start", 1]]);
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(save.mock.calls[0][0]).toBe(4);
+  expect(save.mock.calls[0][1]).toMatchObject([{ exercise_id: "run", duration_s: 30 }, { exercise_id: "walk" }]);
+  expect(card("Correr").getByText("En pausa")).toBeTruthy();
+  expect(card("Correr").getByText("00:00:30")).toBeTruthy();
+  expect(card("Caminar").getByText("En marcha")).toBeTruthy();
+});
+
+test("terminar_lets_the_member_adjust_the_duration_and_shows_the_summary", async () => {
+  const save = vi.spyOn(sessions, "saveCardio").mockResolvedValue(draftOf({ version: 5, entries: [entry({ duration_s: 1740, distance_km: 5, avg_hr: 148 })] }));
+  const finish = vi.spyOn(sessions, "finishCardio").mockResolvedValue({ session: { id: "d1", name: "Cardio 11 dic" }, summary: { kind: "cardio", duration_s: 1740, distance_km: 5, entries: 1, pace_s_per_km: 348 } });
+  await openLogger(draftOf({ version: 4, entries: [entry({ duration_s: 1800, distance_km: 5, avg_hr: 148 })] }));
+  fireEvent.click(screen.getByRole("button", { name: "Terminar sesión" }));
+  await advance(0);
+  expect(screen.getByText("Revisa antes de guardar")).toBeTruthy();
+  expect((screen.getByLabelText("Horas") as HTMLInputElement).value).toBe("0");
+  expect((screen.getByLabelText("Minutos") as HTMLInputElement).value).toBe("30");
+  expect(screen.getByText("5,00 km")).toBeTruthy();
+  expect(screen.getByText("148 ppm")).toBeTruthy();
+  typeIn("Minutos", "29");
+  fireEvent.click(screen.getByRole("button", { name: "Guardar sesión" }));
+  await advance(0);
+  expect(save.mock.calls[0][0]).toBe(4);
+  expect(save.mock.calls[0][1]).toMatchObject([{ exercise_id: "run", duration_s: 1740 }]);
+  expect(finish).toHaveBeenCalledWith(5);
+  expect(screen.getByRole("heading", { name: "Cardio guardado" })).toBeTruthy();
+  for (const text of ["29 min", "5,00 km", "5:48 min/km", "Sin récords en cardio"]) expect(screen.getByText(text)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Ver en Historial" }).getAttribute("href")).toBe("/app/entreno?segmento=sesiones");
+});
+
+test("a_cardio_routine_shows_its_targets_in_the_logger", async () => {
+  const save = vi.spyOn(sessions, "saveCardio").mockResolvedValue(draftOf({ version: 5 }));
+  const finish = vi.spyOn(sessions, "finishCardio").mockResolvedValue({ session: { id: "d1", routine_name: "Rodaje suave" }, summary: { kind: "cardio", duration_s: 600, distance_km: null, entries: 1, pace_s_per_km: null } });
+  await openLogger(draftOf({ version: 4, free: false, routine_id: "r1", routine_name: "Rodaje suave", entries: [
+    entry({ duration_s: 600, target_duration_s: 1800, target_distance_km: 5 }),
+    entry({ exercise_id: "walk", name: "Caminar", target_duration_s: 600 })] }));
+  expect(screen.getByText("Objetivo: 30 min · 5,00 km")).toBeTruthy();
+  expect(screen.getByText("Objetivo: 10 min")).toBeTruthy();
+  expect(screen.getByText("Rodaje suave")).toBeTruthy();
+  expect(screen.queryByLabelText("Nombre de la sesión")).toBeNull();
+  const end = screen.getByRole("button", { name: "Terminar sesión" }) as HTMLButtonElement;
+  expect(end.disabled).toBe(false);
+  fireEvent.click(end);
+  await advance(0);
+  expect(screen.getByText("Sin tiempo registrado: no se guardará.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Guardar sesión" }));
+  await advance(0);
+  expect(save.mock.calls[0][1]).toHaveLength(1);
+  expect(save.mock.calls[0][2]).toBeUndefined();
+  expect(finish).toHaveBeenCalledWith(5);
+});
+
+test("discarding_a_cardio_session_asks_for_confirmation", async () => {
+  const discard = vi.spyOn(sessions, "discard").mockResolvedValue(undefined);
+  await openLogger(draftOf({ version: 3, server_now: "2026-12-11T10:05:00Z", entries: [entry({ running_since: "2026-12-11T10:00:00Z" })] }));
+  fireEvent.click(screen.getByRole("button", { name: "Descartar sesión" }));
+  expect(screen.getByText(/Se perderá el borrador y su tiempo: 5 min/)).toBeTruthy();
+  expect(discard).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Seguir registrando" }));
+  expect(discard).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Descartar sesión" }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar descarte" }));
+  await advance(0);
+  expect(discard).toHaveBeenCalledTimes(1);
+  expect(nav.push).toHaveBeenCalledWith("/app/entreno");
+});
+
+test("the_web_asks_what_to_do_with_an_existing_draft", async () => {
+  const other = draftOf({ id: "d9", version: 7, entries: [entry({ duration_s: 600 })] });
+  const start = vi.spyOn(sessions, "startCardio").mockRejectedValueOnce(new SessionConflictError("draft_exists", other)).mockResolvedValue(draftOf({ version: 1 }));
+  const discard = vi.spyOn(sessions, "discard").mockResolvedValue(undefined);
+  vi.spyOn(sessions, "saveCardio").mockResolvedValue(draftOf({ version: 2, entries: [entry()] }));
+  await openLogger(null);
+  const pick = async () => { fireEvent.click(screen.getByRole("button", { name: "Elegir actividad" })); await advance(250); await advance(0); fireEvent.click(screen.getByRole("button", { name: "Correr" })); await advance(0); };
+  await pick();
+  expect(screen.getByText("Ya tienes una sesión en curso")).toBeTruthy();
+  for (const name of ["Continuar", "Descartar y empezar", "Cancelar"]) expect(screen.getByRole("button", { name })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  expect(discard).not.toHaveBeenCalled();
+  expect(screen.queryByText("Ya tienes una sesión en curso")).toBeNull();
+  start.mockRejectedValueOnce(new SessionConflictError("draft_exists", other));
+  await pick();
+  fireEvent.click(screen.getByRole("button", { name: "Descartar y empezar" }));
+  expect(discard).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar descarte y empezar" }));
+  await advance(0);
+  expect(discard).toHaveBeenCalledTimes(1);
+  expect(start).toHaveBeenCalledTimes(3);
+  expect(screen.getByRole("button", { name: "Iniciar" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Manual" }));
+  await advance(0);
+  expect(screen.getByRole("button", { name: "Guardar cardio" })).toBeTruthy();
+  expect(discard).toHaveBeenCalledTimes(1);
+  expect(start).toHaveBeenCalledTimes(3);
+});
+
+test("the_cardio_screens_work_at_three_widths", async () => {
+  const css = readFileSync("app/sessions/sessions.css", "utf8");
+  const rules = css.split("\n").filter(line => line.includes(".cardio-"));
+  expect(rules.length).toBeGreaterThan(20);
+  const text = rules.join("\n");
+  expect(text).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+  expect(text).not.toMatch(/rgba?\(/);
+  expect(text).not.toMatch(/(^|[;{\s])(min-|max-)?width:\s*\d+(px|rem|em)/);
+  expect(text).toContain("min-height: 44px");
+  expect(text).toContain("var(--");
+  expect(css).toContain("@media (min-width: 768px)");
+  const focused = vi.fn();
+  clock();
+  vi.spyOn(routines, "exercises").mockResolvedValue(cardioCatalog);
+  vi.spyOn(sessions, "draft").mockResolvedValue(null);
+  const empty = render(createElement(FocusedFlowContext.Provider, { value: focused }, createElement(CardioLogger)));
+  await advance(0);
+  expect(focused).not.toHaveBeenCalledWith(true);
+  empty.unmount();
+  vi.mocked(sessions.draft).mockResolvedValue(draftOf({ version: 2, entries: [entry({ duration_s: 60 })] }));
+  render(createElement(FocusedFlowContext.Provider, { value: focused }, createElement(CardioLogger)));
+  await advance(0);
+  expect(focused).toHaveBeenCalledWith(true);
+  expect(screen.getByRole("timer", { name: "Tiempo de Correr" })).toBeTruthy();
 });

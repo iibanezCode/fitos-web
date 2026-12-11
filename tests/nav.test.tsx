@@ -140,3 +140,15 @@ test("the_empty_state_offers_cardio", async () => {
   fireEvent.click(cardio);
   expect(start).not.toHaveBeenCalled();
 });
+
+test("with_a_cardio_draft_the_hero_offers_only_to_continue", async () => {
+  const list = vi.spyOn(routines, "list").mockResolvedValue(routineList);
+  vi.spyOn(sessions, "draft").mockResolvedValue({ ...cardioDraft, kind: "cardio", entries: [], server_now: "2026-12-11T10:00:00Z" });
+  render(createElement(EntrenoHero));
+  expect(await screen.findByRole("heading", { name: "Sesión de cardio en curso" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Continuar sesión" }).getAttribute("href")).toBe("/app/entreno/cardio");
+  expect(screen.queryByRole("button", { name: "Entreno libre" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Registrar cardio" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Empezar rutina/ })).toBeNull();
+  expect(list).not.toHaveBeenCalled();
+});

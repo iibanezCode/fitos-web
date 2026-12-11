@@ -11,14 +11,17 @@ import {RoutineDetail} from '../app/routines/RoutineDetail';
 import {ArchivedRoutines} from '../app/routines/ArchivedRoutines';
 import {payload,initialState} from '../app/routines/editor-state';
 import {SessionLogger} from '../app/sessions/SessionLogger';
+import {StartRoutine} from '../app/sessions/StartRoutine';
+import {CardioLogger} from '../app/sessions/CardioLogger';
 import type {Draft, FinishResult} from '../app/sessions/types';
-vi.mock('next/navigation',()=>({usePathname:()=>'/app/entreno/rutinas/nueva',useSearchParams:()=>new URLSearchParams(),useRouter:()=>({push:vi.fn()})}));
+const nav=vi.hoisted(()=>({push:vi.fn()}));
+vi.mock('next/navigation',()=>({usePathname:()=>'/app/entreno/rutinas/nueva',useSearchParams:()=>new URLSearchParams(),useRouter:()=>({push:nav.push})}));
 const set={weight_kg:80,reps:5,completed:true};
 const free: Draft={id:'s1',version:4,started_at:'2026-12-11T10:00:00Z',routine_id:null,routine_name:'Pecho y espalda',free:true,exercises:[{exercise_id:'bp',name:'Press banca',sets:[set,set]}]};
 const fromRoutine: Draft={version:4,started_at:'2026-12-11T10:00:00Z',routine_id:'r1',routine_name:'Torso A',exercises:free.exercises};
 const result=(id?:string): FinishResult=>({session:id?{id}:{},summary:{duration_s:2892,sets:2,volume_kg:800,new_records:[]}});
 const saved={id:'new1',name:'Pecho y espalda',notes:null,archived:false,exercises:[]};
-afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();cleanup();});
+afterEach(()=>{nav.push.mockClear();vi.restoreAllMocks();vi.unstubAllGlobals();cleanup();});
 async function finishWith(draft: Draft, finish: FinishResult) {
  vi.spyOn(sessions,'draft').mockResolvedValue(draft); vi.spyOn(sessions,'lastTime').mockResolvedValue(null); vi.spyOn(sessions,'finish').mockResolvedValue(finish);
  render(<SessionLogger/>); await screen.findByRole('heading',{name:'Registrar sesión'});
@@ -163,4 +166,22 @@ test('the_cardio_routine_screens_work_at_three_widths',()=>{
  expect(css).toContain('.routine-kind');
  expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
  expect(readFileSync('app/routines/RoutineEditor.tsx','utf8')).toContain('inputMode="decimal"');
+});
+
+test('starting_a_cardio_routine_opens_the_cardio_logger',async()=>{
+ const entry=(over:object)=>({exercise_id:'run',name:'Correr',duration_s:null,distance_km:null,avg_hr:null,notes:null,target_duration_s:null,target_distance_km:null,running_since:null,...over});
+ const cardio={id:'c1',kind:'cardio' as const,version:1,started_at:'2026-12-11T10:00:00Z',routine_id:'rc',routine_name:'Rodaje suave',free:false,server_now:'2026-12-11T10:00:00Z',exercises:[],entries:[entry({target_duration_s:1800,target_distance_km:5}),entry({exercise_id:'walk',name:'Caminar',target_duration_s:600})]} as Draft;
+ const get=vi.spyOn(sessions,'draft').mockResolvedValue(null);
+ const start=vi.spyOn(sessions,'start').mockResolvedValue(cardio);
+ const startFree=vi.spyOn(sessions,'startFree');
+ render(<StartRoutine id='rc' name='Rodaje suave'/>);
+ fireEvent.click(screen.getByRole('button',{name:'Empezar rutina Rodaje suave'}));
+ await waitFor(()=>expect(nav.push).toHaveBeenCalledWith('/app/entreno/cardio'));
+ expect(start).toHaveBeenCalledTimes(1); expect(start).toHaveBeenCalledWith('rc'); expect(startFree).not.toHaveBeenCalled();
+ cleanup();
+ get.mockResolvedValue(cardio); vi.spyOn(routines,'exercises').mockResolvedValue([]);
+ render(<CardioLogger/>);
+ expect(await screen.findByText('Rodaje suave')).toBeTruthy();
+ expect(screen.getByText('Objetivo: 30 min · 5,00 km')).toBeTruthy(); expect(screen.getByText('Objetivo: 10 min')).toBeTruthy();
+ expect(screen.getByRole('group',{name:'Correr'})).toBeTruthy(); expect(screen.getByRole('group',{name:'Caminar'})).toBeTruthy();
 });
