@@ -1,0 +1,178 @@
+regression:
+- SYS-003
+phases:
+- id: gate-test
+  goal: Add the cardio concept design gate test.
+  review_depends_on:
+  - concepts
+  changes_data: false
+  paths:
+  - tests/car.test.tsx
+  tests:
+  - tests/car.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_screens_have_accepted_concepts
+- id: concepts
+  goal: Draw and register the six cardio concepts (logger, manual form, History, Progreso
+    block, routine editor and picker, Registrar cardio entry).
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/07/manifest.json
+  - docs/design/concepts/07/concept-01.html
+  - docs/design/concepts/07/concept-02.html
+  - docs/design/concepts/07/concept-03.html
+  - docs/design/concepts/07/concept-04.html
+  - docs/design/concepts/07/concept-05.html
+  - docs/design/concepts/07/concept-06.html
+  tests:
+  - tests/car.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_screens_have_accepted_concepts
+verification_parts:
+- case: NAV-030
+  mode: automated
+  description: Supplementary to the three manual points of NAV-030 (concept-logger,
+    concept-history-progress, concept-routines-entry), which stay open for delivery.
+    The test checks the six manifest entries (390 and 1280, light and dark, declared
+    states, Spanish copy, token stylesheets, no hex or functional colors, acceptance
+    pending) and the copy of every surface. Acceptance by the product owner and DESIGN.md
+    belong to fitos-docs.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_screens_have_accepted_concepts
+schema: 1
+repo: fitos-web
+task: T08
+proposal: 07-manual-cardio
+revision: 3a3402c5fa7651fd828ba70b405a61a0ba70cd61
+base: a0facb831d0d79e49f5c59a6f78fec6413ee4ede
+agreement: e52c02e042f7e0100e29bd5d20f22795e11049b69163d9669a5696cd4bfda598
+task_definition:
+  id: T08
+  repo: fitos-web
+  title: 'Design concepts: cardio logger and manual form, History and Progreso cardio,
+    routine editor and Registrar cardio entry'
+  cases:
+  - NAV-030
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phases gate-test and concepts, verification_parts, regression)
+  - NAV-030 and its three manual points (propose.yaml at 3a3402c)
+  - decisions D24, D26 and N-05 of 07-manual-cardio
+  - CAR-032..045, HIS, TRP and RTN delta copy cited by the plan
+  - 'pinned fitos-web a0facb8: tests/exc.test.tsx checkConcepts, docs/design/concepts/04-03
+    (manifest, concept-05) and 14/manifest.json, plans/04-03 T07/plan.yaml'
+  evidence:
+  - The six concepts map to the three manual points of NAV-030 and to the states D24
+    requires; conflict and paused apply only to the logger, which the plan declares
+    explicitly.
+  - The test name the_cardio_screens_have_accepted_concepts equals the NAV-030 title
+    in snake case with classname tests/car.test.tsx, as D26 requires; tests/car.test.tsx
+    does not exist at the pinned base.
+  - The plan mirrors the accepted T07 structure (gate-test reviewed after concepts,
+    supplementary automated verification part with the manual points left open) and
+    the exc.test.tsx gates (viewports, themes, tokens, no hex or functional colors,
+    one data-state panel per state, role=dialog with aria-label); the acceptance-agnostic
+    marker deliberately differs from exc's fixed accepted check, consistent with D24/N-05
+    (no acceptance claim, DESIGN.md not edited).
+  - 'Quoted copy is backed by the deltas: «Sin distancia» (HIS), «Aún no has registrado
+    cardio» and Registrar cardio (TRP), Fuerza and Cardio, Duración objetivo (min),
+    Distancia objetivo (km) (RTN), Siguiente entrada, En pausa, Reanudar, No se ha
+    podido guardar, Cardio guardado, 5:48 min/km, Objetivo: 30 min · 5,00 km, Descartar
+    y empezar, Continuar (CAR); logger hiding the bottom bar while keeping both landmarks
+    matches the pinned 04-03/concept-05 (.logger .bottom{display:none}).'
+  - Both phases declare changes_data false and only add docs/design/concepts/07 files
+    and tests/car.test.tsx; nothing persists data.
+  conclusion: 'The plan covers the reviewed scope (NAV-030 concept task, supplementary
+    automated evidence only) consistently with the proposal, decisions and pinned
+    code. Minor nit, not blocking: the per-surface key copy list for the test is left
+    to the implementer rather than enumerated; the existing exc.test.tsx surfaces
+    list is the model to follow.'
+  data_changes: []
+phase_reviews:
+  gate-test:
+    fingerprint: 25cc3f4290c4e3ad074a0366f2b8c473e8b6c4ddb998173429ed9cbe9f82b1b1
+    review: *id001
+  concepts:
+    fingerprint: f0a924b3c529f812eca8ae96cc66b86b36aa527fa7ebd08f7c2439618ac54c46
+    review: *id001
+markdown_sha256: 465f879994b549ea2d484ce932caf638e4be50f7521bd18f2d7c68781856b166
+completed_phases:
+- gate-test
+- concepts
+plan_check:
+  tested: f6eb378ded064646e5f8578fa45b9d7a99e3c37a
+  markdown_sha256: 465f879994b549ea2d484ce932caf638e4be50f7521bd18f2d7c68781856b166
+  review:
+    examined:
+    - 'commit f6eb378 (git show --stat): 8 files'
+    - reviewed plan.md phases concepts and gate-test
+    - docs/design/concepts/07/manifest.json and concept-01..06.html
+    - tests/car.test.tsx
+    - local suite attempt
+    evidence:
+    - The commit touches only the eight declared paths (manifest, six concepts, tests/car.test.tsx);
+      DESIGN.md is untouched.
+    - 'Manifest: six entries at 390 and 1280, light and dark, copy es, logger with
+      empty, running, paused, saved, error and conflict and the others with empty,
+      loading, error and saved; every entry carries a PENDIENTE de aceptación de Igor
+      deviation.'
+    - 'tests/car.test.tsx holds the single test the_cardio_screens_have_accepted_concepts:
+      checks gates, key copy per surface, one panel per state, state and theme switches,
+      no hex or functional colors; agnostic to the acceptance marker.'
+    - Full vitest 65 files and 398 tests passed, tsc exit 0, next build exit 0.
+    conclusion: 'Both phases are implemented within the declared paths and the linked
+      test passes. Not checked: rendering in a real browser at both viewports; manual
+      acceptance and DESIGN.md remain for delivery and fitos-docs.'
+    data_changes: []
+tested: f6eb378ded064646e5f8578fa45b9d7a99e3c37a
+configuration_specs_sha: 3a3402c5fa7651fd828ba70b405a61a0ba70cd61
+local_attempts:
+- attempt: ee1aadc5f053430b
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: f6eb378ded064646e5f8578fa45b9d7a99e3c37a
+    contracts:
+      contracts: {}
+      points:
+        NAV-030/task-part: 6b0df7ecad020da0d816093db205944bf85d4f54c0d9d26945a55f48a0f1a1e2
+        TASK/phase-gate-test: c0afd5bb3fc2f750dbdd08a5c90210024fabba0b8e0ff320657f692e99de13c3
+        TASK/phase-concepts: e79fa2631ab40fd1de36a6071f17f48bc6d45dc42b2b0c1ab080d5305407f87f
+    environment: {}
+  reports:
+    junit-0.xml: 45842c106b89c1f5cede2b6950e94006bfc4fc4e0f0162285761c96c198e4eb0
+  log: f080022aa34cb30e0222f402e76cf6feaba7e81b3f9f8c3cfdce75bfc377b74e
+  specs_sha: 3a3402c5fa7651fd828ba70b405a61a0ba70cd61
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-07-manual-cardio-T08-fitos-web/f807628c4bce7a9732af28f31a8c2a03787d134a906db45425c245ffba5a7275/ee1aadc5f053430b
