@@ -3,7 +3,7 @@ import {useLayoutEffect, useId, useRef, useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {sessions, sessionMessage} from './api';
 import './sessions.css';
-export function DiscardSession({completedSets, disabled}: {completedSets: number; disabled: boolean}) {
+export function DiscardSession({completedSets, disabled, lost}: {completedSets: number; disabled: boolean; lost?: string}) {
  const router = useRouter(), dialog = useRef<HTMLDialogElement>(null), trigger = useRef<HTMLButtonElement>(null), stay = useRef<HTMLButtonElement>(null), title = useId(), pending = useRef(false);
  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
  useLayoutEffect(() => {
@@ -24,7 +24,7 @@ export function DiscardSession({completedSets, disabled}: {completedSets: number
  return <>
   <button ref={trigger} type="button" disabled={disabled} onClick={() => setOpen(true)}>Descartar sesión</button>
   {open && <dialog ref={dialog} className="sessions draft-sheet" aria-modal="true" aria-labelledby={title} onCancel={e => {e.preventDefault(); close();}} onKeyDown={e => {if (e.key === 'Escape') {e.preventDefault(); close();}}}>
-   <h2 id={title}>¿Descartar esta sesión?</h2><p>Se perderá el borrador: {completedSets} {completedSets === 1 ? 'serie completada' : 'series completadas'}. No se puede deshacer.</p>
+   <h2 id={title}>¿Descartar esta sesión?</h2><p>{lost ?? `Se perderá el borrador: ${completedSets} ${completedSets === 1 ? 'serie completada' : 'series completadas'}. No se puede deshacer.`}</p>
    {error && <p role="alert">{error}</p>}
    <button disabled={busy} onClick={() => void confirm()}>Confirmar descarte</button><button ref={stay} disabled={busy} onClick={close}>Seguir registrando</button>
   </dialog>}

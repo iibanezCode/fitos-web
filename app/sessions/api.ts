@@ -1,5 +1,5 @@
 import {routines,ARCHIVED_MESSAGE} from '../routines/api';
-import type {CardioBody, CardioResult, Draft, DraftExercise, FinishResult, LastTime} from './types';
+import type {CardioBody, CardioEntry, CardioFinishResult, CardioResult, Draft, DraftExercise, FinishResult, LastTime, TimerAction} from './types';
 export class SessionError extends Error {
  constructor(public code: string, public status = 0, public details: {exercise_index?: number; set_index?: number; reason?: string} = {}) {super(code);}
 }
@@ -46,6 +46,17 @@ export const sessions = {
   base_version: baseVersion, started_at: startedAt, ...(name !== undefined ? {name} : {}),
   exercises: exercises.map(({exercise_id, notes, sets}) => ({exercise_id, ...(notes !== undefined ? {notes} : {}), sets: sets.map(({weight_kg, reps, completed}) => ({weight_kg: weight_kg ?? null, reps, completed}))}))
  }),
+ startCardio: (name?: string) => draftCall('POST', {kind: 'cardio', ...(name === undefined ? {} : {name})}),
+ saveCardio: (baseVersion: number, entries: Pick<CardioEntry, 'exercise_id' | 'duration_s' | 'distance_km' | 'avg_hr' | 'notes'>[], name?: string) => draftCall('PUT', {
+  base_version: baseVersion, ...(name !== undefined ? {name} : {}),
+  entries: entries.map(e => ({exercise_id: e.exercise_id, ...(e.duration_s != null ? {duration_s: e.duration_s} : {}), ...(e.distance_km != null ? {distance_km: e.distance_km} : {}), ...(e.avg_hr != null ? {avg_hr: e.avg_hr} : {}), ...(e.notes ? {notes: e.notes} : {})}))
+ }),
+ timer: async (baseVersion: number, action: TimerAction, entryIndex: number): Promise<Draft> => {
+  const draft = unwrap(await call('/timer', 'POST', {base_version: baseVersion, action, entry_index: entryIndex}));
+  if (!draft) throw new SessionError('unexpected_error');
+  return draft;
+ },
+ finishCardio: async (baseVersion: number) => await call('/finish', 'POST', {base_version: baseVersion}) as CardioFinishResult,
  logCardio: async (body: CardioBody) => await call('', 'POST', body, '/api/sessions/cardio') as CardioResult,
  discard: async () => {await call('', 'DELETE');},
  finish: async (baseVersion: number) => await call('/finish', 'POST', {base_version: baseVersion}) as FinishResult,
@@ -74,6 +85,8 @@ export function sessionMessage(error: unknown): string {
   if (error.status === 401) return 'Tu sesión ha caducado';
   if (error.code === 'routine_archived') return ARCHIVED_MESSAGE;
   if (error.code === 'csrf_failed') return 'No se ha podido validar la solicitud. Recarga la página e inténtalo de nuevo.';
+  if (error.code === 'invalid_timer_action') return 'El cronómetro ya estaba en ese estado.';
+  if (error.code === 'timer_running') return 'Pausa el cronómetro antes de cambiar la sesión.';
   if (error.status === 404) return 'Rutina no encontrada';
   if (error.code === 'invalid_entry' || error.code === 'no_entries' || error.code === 'invalid_started_at') return 'Revisa los datos del cardio.';
   if (error.code === 'invalid_name') return 'El nombre debe tener de 1 a 80 caracteres.';
