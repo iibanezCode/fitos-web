@@ -1,0 +1,187 @@
+regression:
+- SYS-003
+phases:
+- id: gate-test
+  goal: Add the Comunidad design gate test with the exact identity fixed by the proposal.
+  review_depends_on:
+  - concepts
+  changes_data: false
+  paths:
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_concept_files_are_complete
+- id: concepts
+  goal: Draw and register the four Comunidad concepts (comunidad, amigos, notificaciones,
+    perfil-publico).
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/14/manifest.json
+  - docs/design/concepts/14/concept-01.html
+  - docs/design/concepts/14/concept-02.html
+  - docs/design/concepts/14/concept-03.html
+  - docs/design/concepts/14/concept-04.html
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_concept_files_are_complete
+verification_parts:
+- case: COM-074
+  mode: automated
+  description: The manifest lists the four Comunidad concepts at 390 and 1280, light
+    and dark, with the four states, Spanish copy, token stylesheets and no hex colors;
+    each concept exposes one panel per state and the review controls.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_concept_files_are_complete
+- case: COM-075
+  mode: automated
+  description: Supplementary to the manual acceptance, which stays open for delivery.
+    The same test checks that every surface COM-075 names is drawn. Acceptance by
+    the product owner and the DESIGN.md date belong to fitos-docs.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_concept_files_are_complete
+schema: 1
+repo: fitos-web
+task: T01
+proposal: 14-community
+revision: 39f99acd66da0c690c1a9c511103d0258babec98
+base: 8b391f4e9aa417fa33fe8cbb60b54c6846293bbe
+agreement: 2deed3775f9ad12a4357016ffebfe47af6970cdc6cf04f9155b8de9316e90516
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: 'Comunidad concept: states, 390 and 1280, light and dark'
+  cases:
+  - COM-074
+  - COM-075
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (hashes per request)
+  - propose.yaml and delta_COM.md for COM-074/COM-075 at 39f99acd
+  - delta_NAV.md top bar Comunidad requirement
+  - 'pinned fitos-web code at 8b391f4: tests/design-gates.test.ts, docs/design/concepts/12bc,
+    vitest.config.ts'
+  - inherited finding on invalid_handle reason (fitos-backend T01)
+  - SYS-003 regression case in fitos-docs specs
+  evidence:
+  - 'COM-074 (propose: automated, classname tests/com.test.tsx, name the_concept_files_are_complete)
+    matches the plan test_links and verification_parts exactly; both phases link the
+    same test.'
+  - COM-075 is manual with tests [] in the propose; the plan keeps it manual-acceptance,
+    adds only a supplementary automated part for the surfaces' copy and leaves DESIGN.md
+    generatedConcepts to fitos-docs, consistent with the case text.
+  - 'Pinned design-gates.test.ts: checkConcepts is non-exported and requires lateral/bottom
+    navigation, so the plan correctly puts a new tests/com.test.tsx instead of editing
+    it; 12bc is the layout precedent (manifest fields, tokens.css/scale.css links,
+    no hex, lang es, data-select-state/data-theme controls, deviations containing
+    DESIGN.md). Vitest include covers tests/**/*.test.tsx with jsdom.'
+  - 'Plan paths are new files only (docs/design/concepts/14/*, tests/com.test.tsx);
+    none exist at base. changes_data false is correct: no storage, migration or server
+    change. review_depends_on gate-test->concepts and concepts->[] is acyclic.'
+  - 'plan.yaml and plan.md agree: phase ids gate-test and concepts, same paths and
+    the same test; Markdown has a section per phase; task cases, base and revision
+    match the request.'
+  - Top bar Comunidad button deviation from DESIGN.md is recorded per concept as required
+    by delta_NAV (NAV-018); handle error reasons follow the known contract finding
+    (error.reason), which affects T03 only.
+  - Regression SYS-003 exists in fitos-docs specs; no application source is touched.
+  conclusion: 'The plan covers the reviewed scope (COM-074 automated, COM-075 supplementary)
+    with correct paths, test identity and dependencies. Minor note, not a finding:
+    concept-04 (perfil-publico) has no shell navigation, so the new test cannot reuse
+    the navigation assertion of checkConcepts for it; the implementer must special-case
+    it as plan decision 6 states.'
+  data_changes: []
+phase_reviews:
+  gate-test:
+    fingerprint: 5bbfe3e2b56829962706637f6e7decd83891aac8d91430ebfa405c7b4ee87d90
+    review: *id001
+  concepts:
+    fingerprint: 27c1e514a0f0f1e19df8358c8adc5f9a9fb4a20a2907de98baa86e44f9188578
+    review: *id001
+markdown_sha256: b7aab4d37ef21864b5a57e9e520db70bd87e653006d184f3fdde8aa2b7ef1358
+completed_phases:
+- gate-test
+- concepts
+plan_check:
+  tested: 6f44706f7dc85287f69c8959d6ad676e9cfa8fda
+  markdown_sha256: b7aab4d37ef21864b5a57e9e520db70bd87e653006d184f3fdde8aa2b7ef1358
+  review:
+    examined:
+    - Reviewed plan.md and phases concepts and gate-test
+    - Changed paths of tested commit 6f44706f (four concept HTML files, manifest.json,
+      tests/com.test.tsx)
+    - Suite attempt 566270bbb383405e and its JUnit report
+    evidence:
+    - The manifest lists four concepts (comunidad, amigos, notificaciones, perfil-publico)
+      at 390 and 1280, light and dark, states empty, loading, error, saved, copy es,
+      and each deviation list contains DESIGN.md and the PENDIENTE de aceptacion entry;
+      DESIGN.md is not edited.
+    - tests/com.test.tsx holds the single test the_concept_files_are_complete, which
+      checks manifest fields, token links, no hex or rgb colors, one panel per state
+      with distinct text, state and theme controls, shell labels and the COM-075 surfaces
+      by copy.
+    - 'JUnit report: 304 tests, 0 failures, 0 errors, including tests/com.test.tsx
+      the_concept_files_are_complete; only paths declared in the plan were changed
+      (plus plan docs).'
+    conclusion: Both phases are implemented within declared paths and the linked test
+      passes. COM-075 acceptance by the product owner and the DESIGN.md date remain
+      manual for delivery; visual rendering at both viewports was not checked in a
+      browser.
+    data_changes: []
+tested: 6f44706f7dc85287f69c8959d6ad676e9cfa8fda
+configuration_specs_sha: c3ef291fd7eb42302ca5dd6d8c5c2ff001c42ec2
+local_attempts:
+- attempt: 566270bbb383405e
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 6f44706f7dc85287f69c8959d6ad676e9cfa8fda
+    contracts:
+      contracts: {}
+      points:
+        COM-074/task-part: cd89ae7224cbae66bceeed5a19157d19222c1786457c370a5c9e166951ad951e
+        COM-075/task-part: dcbdb95378827aa87bad55d73219d896b6a52e3a4ed167b38bcee069625a4f37
+        TASK/phase-gate-test: 6f455f402c1040852a3f495a2ea2a50cd43700503a8bd9cb58b4213ad9713914
+        TASK/phase-concepts: fdb9918b405de7acf5514416c8d803a45d2fc18c4ffe3f748fa299e34e590ce5
+    environment: {}
+  reports:
+    junit-0.xml: e536cd95a4960cbeaca54fa00a08c0b3ff1326362522eabde2200f27eb130dfe
+  log: 0166da0c803f0eaab15311a539d42953440d4ef75356f6a1b6e558bf4804eff3
+  specs_sha: c3ef291fd7eb42302ca5dd6d8c5c2ff001c42ec2
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-14-community-T01-fitos-web/0b6a8fcbf7272fa62fe44584ed13c7ddf3271d201e3f80816fbb46a2b93fb6fc/566270bbb383405e
