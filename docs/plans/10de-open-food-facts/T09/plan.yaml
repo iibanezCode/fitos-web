@@ -70,7 +70,7 @@ task_definition:
   - OFF-051
   - OFF-052
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T07:
     repo: fitos-web
@@ -133,4 +133,72 @@ phase_reviews:
     fingerprint: 4913f55d9acf765fb80547bba94d90aafd2e152fa28bc8819f1d3384ad7e4960
     review: *id001
 markdown_sha256: 018e2616ebd358e5d0537aeeb78bbc850b3a6bc37e29b1e0479d36be187398b3
-completed_phases: []
+completed_phases:
+- search-concept
+- scan-concept
+plan_check:
+  tested: 170a55c6c2f6b44aa768a934f2da631ffb942fe9
+  markdown_sha256: 018e2616ebd358e5d0537aeeb78bbc850b3a6bc37e29b1e0479d36be187398b3
+  review:
+    examined:
+    - plan.md phases search-concept and scan-concept
+    - git show --stat 170a55c
+    - docs/design/concepts/10de manifest and both concepts
+    - tests/off.test.tsx new tests
+    - local suite attempt junit (365 tests)
+    evidence:
+    - 'Commit changes only declared paths: concept-01.html, concept-02.html, manifest.json,
+      tests/off.test.tsx (plan files are harness-owned).'
+    - Manifest lists busqueda-off (empty, loading, error, unavailable, saved) and
+      escaneo-codigo (permission, scanning, unreadable, unsupported, denied, loading,
+      error, unavailable, saved) at 390/1280, light/dark, es, with PENDIENTE deviations
+      and the planned deviations; DESIGN.md untouched.
+    - Tests the_search_screens_have_an_accepted_concept and the_scan_screens_have_an_accepted_concept
+      check per-panel literals from the plan (incl. four unsupported notes, three
+      denied notes) and pass; full vitest 365 passed 0 failed, tsc exit 0, next build
+      exit 0.
+    conclusion: Both phases are implemented within declared paths and their linked
+      tests pass. Visual rendering in a real browser at both widths was not checked;
+      manual acceptance and the DESIGN.md generatedConcepts entry remain for delivery
+      and fitos-docs.
+    data_changes: []
+tested: 170a55c6c2f6b44aa768a934f2da631ffb942fe9
+configuration_specs_sha: b764aa05442737da532b74483e800c556fd23414
+local_attempts:
+- attempt: fec23aaaa13e443d
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 170a55c6c2f6b44aa768a934f2da631ffb942fe9
+    contracts:
+      contracts: {}
+      points:
+        OFF-051/task-part: 40e8bd9a074f93edf367715e9bd2ecf5550dc26b15b19e42b2091d233171966a
+        OFF-052/task-part: 53fa1b0991509b43f9f900de7f1344d6e4961db7996a5e2a2823799d56ea8947
+        TASK/phase-search-concept: 86feffc4efb7964bf8fc1af29191901ba60cc9f0bd15123b4f6b1bdabb20be1f
+        TASK/phase-scan-concept: 1db8a12c67c7b460adfdf56beae67907d579913338a4f4fa8d619de53d5a4ce3
+    environment: {}
+  reports:
+    junit-0.xml: 7790c81dfdc2ddc6531e7814a4496fdd2715bcbdbf19b8d5aaeb14b70957a463
+  log: ac7c81271b7edecc3df38ea9a59d53996329961b9dd3c23e0fe36e40e08ca0f6
+  specs_sha: b764aa05442737da532b74483e800c556fd23414
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T09-fitos-web/359474e1974364598636e03be703b2078fcef1a871eff7efdf77c0c9a4aafead/fec23aaaa13e443d
