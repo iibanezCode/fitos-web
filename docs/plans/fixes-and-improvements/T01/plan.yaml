@@ -299,7 +299,7 @@ task_definition:
   - NAV-036
   - CAR-047
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -359,4 +359,124 @@ phase_reviews:
     fingerprint: a220bd84be449dc28d8e6f79323bea6e13db803df78a3c13cd974d8984f14946
     review: *id001
 markdown_sha256: 6d931d66505f78f6e433e6d90c77cd5802c3b9971ab65bc3ae498db416b35687
-completed_phases: []
+completed_phases:
+- shell-header
+- touch-targets
+- history-segment
+plan_check:
+  tested: aa3e8dadd5bdb82c024f8abdd9ac78f1d96a5115
+  markdown_sha256: 6d931d66505f78f6e433e6d90c77cd5802c3b9971ab65bc3ae498db416b35687
+  review:
+    examined:
+    - request.json (plan phases, test_links, verification_parts, tested commit, suite_attempts)
+      and reviewed plan.md decisions 1-11, phase sections, touch-target details and
+      fifth/sixth review resolutions
+    - git diff 7bd82e7 aa3e8da for app/ and tests/, plus git archive of the tested
+      commit extracted to scratchpad for grep of every <Link>/<a> under app/
+    - suite attempt c4724ab350a2432c junit-0.xml
+    - tests/nav.test.tsx, nav.test.ts, shell.test.tsx, car.test.tsx and the edited
+      rtn/rtn-lifecycle/routine-editor/privacy/ai-assistant tests
+    evidence:
+    - 'Suite attempt complete: JUnit reports 447 tests, 0 failures, 0 errors, 0 skipped;
+      every test_link (the_profile_lives_in_the_top_bar_only, nutrici_n_screens_link_back_to_nutrici_n,
+      entreno_screens_link_back_to_their_list, ajustes_and_the_top_bar_screens_link_back,
+      cerrar_sesi_n_is_a_styled_secondary_button, the_cardio_screen_keeps_one_back_link_while_focused,
+      the_top_bar_fits_at_every_width, the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes,
+      an_icon_rail_shows_the_four_tabs_from_768_to_1023, the_interactive_controls_reach_44_px,
+      ver_en_historial_opens_the_sesiones_segment) is present as a testcase with the
+      planned classname.'
+    - 'shell-header: backForPath table in destinations.ts matches decision 1 (Nutricion,
+      Entreno, Ejercicios, Rutina, Sesiones via segmentRoute, Ajustes, Hoy; null for
+      tab roots, sesiones/nueva, unknown); TopBar renders back-link with aria-label
+      Volver a X, has-back class, CircleUser/Sparkles/Users/Bell at size 24; Sidebar
+      and Rail no longer render the profile link; shell.css removes the 768/1024 profile
+      and title hiding, adds .focused-top-bar:not(.has-back) and .focused-top-bar.has-back
+      rules, .top-bar-actions a 44x44, .back-link 44 px, .logout-button/.logout-row;
+      Shell uses logout-button class; SettingsFrame, ArchivedRoutines, RoutineDetail,
+      RoutineEditor, RecipeDetail, SessionDetail, ExerciseLibrary, ExerciseDetail,
+      CardioLogger and CardioStopwatch lose the duplicated top links, .routine-back
+      and account-back CSS removed with no remaining users (grep). Tests assert exact
+      back names/hrefs, one header link in loading/start/error/stopwatch/manual/ended
+      cardio states with body links outside the header, no window.history.back call
+      on click, the 24 px svg widths, no profile/title hiding CSS, sidebar/rail absence,
+      logout class, 44 px rule and auth.logout call.'
+    - 'touch-targets: enumerated every <Link>/<a> under app/ (excluding auth/login/register
+      pages and TabLink/TopBar/Bell tab links). FinishSummary Ver rutina and SessionLogger
+      Volver a Entreno (header, ended, no-draft) are covered by .sessions a / .session-summary
+      a / .session-card a / .shell-content section > a in sessions.css and shell.css;
+      Ajustes hub and Iniciar sesion links by .account a (ajustes/layout.tsx wraps
+      in .account) plus .account-menu a; every Iniciar sesion error link sits in role=alert
+      and is covered by .shell-content [role=alert] a; progress-segments, week-progress
+      :is(a,button), training-card :is(button,a), body-card a, history a, routines
+      a (library, archived, Ver rutina), session-hero-actions a, draft-banner a, hoy-timeline
+      li a/.hoy-empty a/.hoy-tile/.hoy-tile-link, assistant-action-controls a, community-button/.community-public-header
+      a, nutrition rules (nutrition-day, nutrition-date incl. arrows, nutrition-recipes,
+      nutrition-recipe, nutrition-primary, nutrition-summary-link, nutrition-segments
+      a, nutrition-form a for QuickEntry, existing 44 px nutrition-attribution a),
+      .cardio-link already 44 px, segmented-control a. the_interactive_controls_reach_44_px
+      reads each rule and asserts min-height 44px and padding-inline var(--space-md)
+      for text links, no px width in history.css, and renders RoutineDetail asserting
+      Editar is a button in the same role=group row as Empezar and not a link; RoutineDetail
+      uses router.push to the editor and rtn/rtn-lifecycle tests assert the push target.'
+    - 'history-segment: segmentRoute added to segment.ts and used by SegmentedControl,
+      backForPath and cardio-form historyRoute; ver_en_historial_opens_the_sesiones_segment
+      checks the manual form and CardioSaved hrefs equal segmentRoute(''sesiones'')
+      and renders the Entreno page with segmento=sesiones, asserting Sesiones is current
+      and the new session heading is listed.'
+    conclusion: 'All three phases and decisions 1-11 are implemented in aa3e8da, every
+      planned test link exists and passed in the suite attempt, and the earlier assessor
+      concerns (inline links without 44 px rules, history.back assertion) are resolved.
+      No plan item is missing or untested. Limits: I read code and the JUnit report
+      only; I did not run tsc, lint or next build (the plan lists them as regression
+      steps but they are not part of the recorded suite), and two imports of Link
+      (CardioLogger.tsx, SettingsFrame.tsx) are now unused, which is cosmetic and
+      not a plan item. Measured 44 px width of NAV-036 is manual at deliver as the
+      plan states.'
+tested: aa3e8dadd5bdb82c024f8abdd9ac78f1d96a5115
+configuration_specs_sha: cbc794ad40cb65f2010228ad1a7147f4ccbebaa2
+local_attempts:
+- attempt: c4724ab350a2432c
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: aa3e8dadd5bdb82c024f8abdd9ac78f1d96a5115
+    contracts:
+      contracts: {}
+      points:
+        NAV-001/task-part: 6294e89f19eac3d11f22b3c3c6d9f6cd3f550e0d90416ac153dd1759b31ea217
+        NAV-020/task-part: 4ddd788243e1e276c2c07a41ff1712a63204d54510fb4c65d33e89a3c005ece5
+        NAV-031/task-part: 5f6665e86459067eccd18331aa4139eb46cf1bd2baa8f352a866413fecb874b1
+        NAV-032/task-part: e0279f291de887de4167083090bf73e1e7bfa5ab43d30c795b3a6f3d9ff0598c
+        NAV-033/task-part: a2cc332225b67f416b1323b1b18dc8eab7c082ae8afbf02abc665046db5e5521
+        NAV-034/task-part: e50e01af220eb24024aadc831bf07a0e74c215e33786e96a716c90b681fdea49
+        NAV-035/task-part: f6627db669a5a6a39e1152b834ed575baa068dfa7e9afdcc40ba4cec01d0de51
+        NAV-036/task-part: f5b88f0ef0e804da3cf8fca3a377de27aff797667a23b6ad6bb76752f195e330
+        CAR-047/task-part: c51c034d21547dd7bf8255e9109fe285e26f80e555cecbf5e1155844342578e8
+        TASK/phase-shell-header: 8310b18b03a95e07710b3d405a87e91863fe23f936fb0d13876c8bee0472bd72
+        TASK/phase-touch-targets: 7114643e353e901098894945e710eb8c4781badadd29eef3204eac6730699a85
+        TASK/phase-history-segment: bc0b1d7544a69b313fe7fa0478ab1a4ac548fccc09b1a46c2573f9fe738533a3
+    environment: {}
+  reports:
+    junit-0.xml: c13b97273192caac2233c22d848be50047197eaf9c7d53d12200bc94bfd8b7f5
+  log: ad6e8e392c1fe3ca25412386b2f7b5debd446e620dce31fecfb849b10c791c22
+  specs_sha: cbc794ad40cb65f2010228ad1a7147f4ccbebaa2
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T01-fitos-web/207d73da962d8fc8132db5960013f3c96e7f582c95101e5e564fa17041d3f900/c4724ab350a2432c
