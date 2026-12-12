@@ -1,0 +1,256 @@
+schema: 1
+phases:
+- id: logger-layout
+  goal: Free-session logger series row, finish bar and Descartar styling
+  review_depends_on:
+  - cardio-picker-create
+  changes_data: false
+  paths:
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/DiscardSession.tsx
+  - app/sessions/FinishSummary.tsx
+  - app/sessions/EntrenoHero.tsx
+  - app/sessions/sessions.css
+  - tests/ses.test.tsx
+  - tests/nav.test.tsx
+  tests:
+  - tests/ses.test.tsx
+  - tests/nav.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_free_session_layout_keeps_controls_clear_at_small_widths
+- id: cardio-logger
+  goal: Cardio logger bar, notices, digits, Descartar styling and the honest save
+    state
+  review_depends_on:
+  - logger-layout
+  - cardio-picker-create
+  changes_data: false
+  paths:
+  - app/sessions/CardioStopwatch.tsx
+  - app/sessions/CardioEntry.tsx
+  - app/sessions/CardioManualForm.tsx
+  - app/sessions/CardioFinish.tsx
+  - app/sessions/useCardioDraft.ts
+  - app/sessions/sessions.css
+  - tests/car.test.tsx
+  - tests/exc.test.tsx
+  - tests/nav.test.tsx
+  tests:
+  - tests/car.test.tsx
+  - tests/exc.test.tsx
+  - tests/nav.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_save_state_tells_the_truth
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_logger_keeps_clear_of_its_bar_and_notices
+- id: routine-lifecycle-layout
+  goal: Archivada spacing, uniform action buttons and Editar as a button
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/routines/RoutineDetail.tsx
+  - app/routines/routines.css
+  - tests/rtn-lifecycle.test.tsx
+  - tests/nav.test.tsx
+  tests:
+  - tests/rtn-lifecycle.test.tsx
+  - tests/nav.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_lifecycle_actions_keep_their_spacing_and_style
+- id: cardio-picker-create
+  goal: Crear ejercicio de cardio action in the cardio picker with the kind fixed
+  review_depends_on:
+  - routine-lifecycle-layout
+  changes_data: false
+  paths:
+  - app/routines/ExercisePicker.tsx
+  - app/routines/routines.css
+  - tests/rtn.test.tsx
+  - tests/exc.test.tsx
+  tests:
+  - tests/rtn.test.tsx
+  - tests/exc.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_cardio_picker_creates_an_exercise
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_cardio_picker_offers_the_create_action_at_small_widths
+verification_parts:
+- case: SES-041
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution reads
+    the logger markup and CSS.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.tsx
+    name: the_free_session_layout_keeps_controls_clear_at_small_widths
+- case: CAR-043
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution reads
+    the cardio markup and CSS.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_logger_keeps_clear_of_its_bar_and_notices
+- case: CAR-046
+  mode: automated
+  description: Failed save shows No guardado with Reintentar, never Guardado, and
+    Guardado after a successful retry.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_save_state_tells_the_truth
+- case: RTN-019
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution asserts
+    Editar is a button in the action group and the spacing and style CSS.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_lifecycle_actions_keep_their_spacing_and_style
+- case: RTN-034
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution asserts
+    the cardio picker offers Crear ejercicio de cardio.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_cardio_picker_offers_the_create_action_at_small_widths
+- case: RTN-035
+  mode: automated
+  description: Press Crear ejercicio de cardio, name Remo en el río, save; kind cardio
+    fixed, created as cardio, selected.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn.test.tsx
+    name: the_cardio_picker_creates_an_exercise
+regression:
+- SES-041
+- CAR-043
+- CAR-046
+- RTN-019
+- RTN-034
+- RTN-035
+repo: fitos-web
+task: T03
+proposal: fixes-and-improvements
+revision: 3d947bf0402e822ee014f45ca6811df3df1094a4
+base: 4ca7bb76ca74ee383d2a5e9f885c9c60fc3dc246
+agreement: 3eb29108e7fe7f7d9a5361931197b1875e4611fdeb5cb973e7c9287bda80889b
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: 'Training screens: logger layout and Descartar style, cardio logger states,
+    routine lists and the cardio picker'
+  depends_on:
+  - T02
+  cases:
+  - SES-041
+  - CAR-043
+  - CAR-046
+  - RTN-019
+  - RTN-034
+  - RTN-035
+review:
+  reason: Correct the snapshot of COM-079 to null when a block hides the profile
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T01
+    repo: fitos-backend
+    reason: The case COM-079 and its point change their expected snapshot, so the
+      plan of the task is rebuilt
+    source: declared
+  decisions: []
+state: planned
+dependencies:
+  T02:
+    repo: fitos-web
+    commit: b62d52e0a6346bce2b7df3fbc9f9bcad1eaf50f8
+    tested: 514973254bcd3ecc535a3032815f912291807bab
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md phases logger-layout, cardio-logger, routine-lifecycle-layout,
+    cardio-picker-create
+  - propose.yaml points for SES-041, CAR-043, CAR-046, RTN-019, RTN-034, RTN-035
+  - 'pinned code at 4ca7bb7: sessions.css, SessionLogger, DiscardSession, CardioStopwatch,
+    CardioEntry, useCardioDraft, RoutineDetail, routines.css, ExercisePicker, DecimalInput,
+    StartRoutine, EntrenoHero'
+  - existing tests ses, car, exc, nav, rtn, rtn-lifecycle, session-logger, session-conflict
+    (CSS-reading and text assertions)
+  evidence:
+  - 'Audit claims checked against pinned code and true: .session-finish button rule
+    colours every descendant button including the dialog inside the footer; .session-set
+    is 4 columns with a 1fr 1fr override at 600px and input[type=number] is dead because
+    DecimalNumberInput renders type=text; DecimalNumberInput renders its role=alert
+    span inside the label; hints live inside the sticky footer in SessionLogger and
+    CardioStopwatch; Editar is already a button and .routines button (0,1,1) overrides
+    every property of .session-start; ExercisePicker only offers Crear query for a
+    non matching query, and ExerciseSheet already takes kind cardio with fixedKind
+    and onCreated selects on matching kind.'
+  - 'Clauses covered: SES-041 (compact one-row bar, Descartar secondary, aligned label
+    row via 2.4em label row, widths 360/390 computed at about 77-80px per input with
+    overflow-wrap fallback); CAR-043 (hint and notices out of the bar, clock line-height/padding/wrap,
+    secondary Descartar and Confirmar descarte); CAR-046 (No guardado heading in the
+    single alert, Guardado never with error, persist clears error on success); RTN-019
+    (header and group margin classes, Editar kept as button); RTN-034/035 (always
+    visible Crear ejercicio de cardio before the search field, sheet fixed to cardio).'
+  - Test links for CAR-046 and RTN-035 match propose.yaml classname and name exactly;
+    manual cases have own automated contributions as required by 4.7.2 and each would
+    fail at the base (No guardado absent, hints inside footer, no routine-detail classes,
+    no cardio create button).
+  - 'Existing tests compatible: car.test line 343 getByText exact No se ha podido
+    guardar stays as its own paragraph; getByText Guardado is exact so No guardado
+    does not collide; exc/rtn tests use exact names Crear «query» so the new Crear
+    ejercicio de cardio button does not collide; car.test line 499 regex on .cardio-
+    lines accepts max-width:100%; ses.test line 119 only forbids px widths in hero/free
+    rules; nav.test selector lists unchanged.'
+  - 'review_depends_on graph is acyclic and sound: cardio-logger -> logger-layout,
+    cardio-picker-create; logger-layout -> cardio-picker-create; cardio-picker-create
+    -> routine-lifecycle-layout; shared sessions.css, routines.css and shared ExercisePicker
+    are ordered. Paths cover the sources and the existing tests that must change.'
+  - 'Persisted data: only React state and the draft save hook error flag change; no
+    storage key, payload or migration, so changes_data false is correct.'
+  - 'Non blocking observations, not findings: in a non free routine session the lone
+    Terminar button takes only one column of the 2-column grid at 600px or less; with
+    an invalid weight alert the Serie N span (align-self:end) sits beside the alert
+    row instead of the control row. Neither breaks an expected clause.'
+  conclusion: The plan covers every expected clause of the six cases with phases,
+    decisions and tests consistent with the pinned code; no blocking defects.
+  data_changes: []
+phase_reviews:
+  logger-layout:
+    fingerprint: 83d5f7e0abafb636491fd604f542e357e5895562ad128b169c5d9f775e0f8d95
+    review: *id001
+  cardio-logger:
+    fingerprint: 6eff62b4171a2c8e87aca2da28444d42c2c1d64163c412fa2838e64633ef49a8
+    review: *id001
+  routine-lifecycle-layout:
+    fingerprint: cb944ecea93bcc85a5a9486db5811758f5b5acc45848d88d99ad8f64faf7c708
+    review: *id001
+  cardio-picker-create:
+    fingerprint: cf1062bcfb9a9079460efcdc2d85525df0db52a87c34572f669b41af74df445b
+    review: *id001
+markdown_sha256: 3a8e47a79e28f47e12e166730de90ff01c09844fbb36b88ccb92024fef78ceb9
+completed_phases: []
