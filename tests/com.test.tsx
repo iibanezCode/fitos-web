@@ -472,6 +472,7 @@ function assertModal(dialog: HTMLElement, opener: HTMLElement, initial: string) 
 }
 
 test("the_block_sheet_explains_its_consequences", async () => {
+  expect(readFileSync("app/community/community.css", "utf8")).toMatch(/\.community-sheet h3 \{[^}]*overflow-wrap: anywhere/);
   const w = world({ friends: [bea] });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
@@ -520,6 +521,7 @@ test("a_report_is_filed", async () => {
 });
 
 test("the_report_sheet_collects_a_reason_and_confirms_generically", async () => {
+  expect(readFileSync("app/community/community.css", "utf8")).toMatch(/\.community-sheet h3 \{[^}]*overflow-wrap: anywhere/);
   const w = world({ friends: [bea] });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));

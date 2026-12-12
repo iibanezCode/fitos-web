@@ -3,6 +3,8 @@ import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/r
 import {WeekSummary} from '../app/progress/WeekSummary';
 import {progress,ProgressError} from '../app/progress/api';
 import {history} from '../app/history/api';
+import {LineChart} from '../app/progress/LineChart';
+import {BarChart} from '../app/progress/BarChart';
 const profile=vi.hoisted(()=>({status:'ready' as 'ready'|'loading'|'error',value:{timezone:'Europe/Madrid',units:'kg' as 'kg'|'lb'}}));
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:profile.status,profile:profile.value}),useUnits:()=>profile.value.units}));
 const training=(over:object={})=>({week_start:'2026-12-07',week_end:'2026-12-13',sessions:1,volume_kg:1250,active_days:1,target:{sessions_per_week:3,next:null},streak:{current_weeks:0,best_weeks:0},...over});
@@ -135,6 +137,12 @@ test('the_entreno_blocks_fail_and_retry_on_their_own',async()=>{
  fireEvent.click(within(records).getByRole('button',{name:'Reintentar'}));expect(await within(records).findByText('Sentadilla')).toBeTruthy();
 });
 test('entreno_in_progreso_works_at_three_widths',()=>{
+ for(const [name,chart,labels] of [['line',<LineChart points={[{date:'2026-11-01',value:15294.5},{date:'2026-12-01',value:15300}]} label="Progresión" describedBy="x" format={v=>v.toLocaleString('es-ES',{maximumFractionDigits:1})} connect/>,/\d{2}\.\d{3}/],['bar',<BarChart points={[{date:'2026-11-02',value:30589},{date:'2026-11-09',value:100}]} label="Volumen" describedBy="x" format={v=>v.toLocaleString('es-ES',{maximumFractionDigits:0})}/>,/30\.589/]] as const){
+  const {container}=render(chart);const axis=container.querySelector('.bar-chart-axis')!;
+  const shown=[...axis.querySelectorAll('span')].map(s=>s.textContent);expect(shown).toHaveLength(3);expect(shown.some(s=>labels.test(s!)),name).toBe(true);
+  expect([...axis.querySelectorAll('i.bar-chart-axis-size b')].map(b=>b.textContent),name).toEqual(shown);expect(container.querySelector('svg text'),name).toBeNull();cleanup();
+ }
+ const frame=readFileSync('app/progress/training.css','utf8');expect(frame).toMatch(/\.bar-chart\{[^}]*grid-template-columns:max-content minmax\(0,1fr\)/);expect(frame).toMatch(/\.bar-chart-axis-size\{[^}]*height:0[^}]*visibility:hidden/);
  const css=['app/progress/training.css','app/progress/body.css','app/progress/progress.css'].map(file=>readFileSync(file,'utf8')).join('\n');
  expect(css).not.toMatch(/(?<![-\w])(?:min-)?width:\s*(?:[4-9]\d{2}|\d{4,})px/);
  expect(css).toMatch(/\.body-chart\{[^}]*width:100%[^}]*height:auto/);
