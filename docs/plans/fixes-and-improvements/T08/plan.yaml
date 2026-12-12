@@ -1,0 +1,261 @@
+schema: 1
+phases:
+- id: regression-guards
+  goal: Pin the Comunidad row layout contract and the shared chart axis gutter in
+    tests, without changing product behaviour
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - tests/com.test.tsx
+  - tests/trp.test.tsx
+  tests:
+  - tests/com.test.tsx
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_row_layout_contract_is_pinned
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: chart_axis_gutter_contract_is_pinned
+verification_parts:
+- case: TRP-034
+  mode: automated
+  description: Manual case, validated at delivery. Unchanged; the automated contribution
+    of T04 and T06 keeps passing, and the chart axis gutter guard adds to it.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_works_at_three_widths
+- case: TRP-020
+  mode: automated
+  description: Manual case, validated at delivery. Unchanged; its automated contribution
+    keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: entreno_in_progreso_works_at_three_widths
+- case: COM-069
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+- case: COM-070
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- case: COM-080
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_row_keeps_its_handle_and_avatar
+- case: COM-076
+  mode: automated
+  description: Manual case, validated at delivery. Unchanged; the automated contribution
+    keeps passing and the row layout guard pins the same contract.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+- case: COM-081
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_member_sees_their_own_public_page_without_a_biography
+regression:
+- TRP-034
+- TRP-020
+- COM-069
+- COM-070
+- COM-080
+- COM-076
+- COM-081
+repo: fitos-web
+task: T08
+proposal: fixes-and-improvements
+revision: 1c2b7e2229128a050fcc97f3d78e2aed1210d3a5
+base: f7dc9bc2dfbd3c8859229c247029535b5380a384
+agreement: c609f9e1047adfe10e0d9523f57c38090fb4fdb3e8ac8fbf94e2191a5a970933
+task_definition:
+  id: T08
+  repo: fitos-web
+  title: 'Adapt T04 and T06: regression guards for the chart axis gutter and the Comunidad
+    row layout'
+  addresses:
+  - T04
+  - T06
+  depends_on:
+  - T07
+  cases:
+  - TRP-034
+  - TRP-020
+  - COM-069
+  - COM-070
+  - COM-080
+  - COM-076
+  - COM-081
+review:
+  reason: T08 adapts T04 and T06 so the delivery has current implementations
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T08
+    repo: fitos-web
+    reason: New task that addresses T04 and T06 with all their cases
+    source: declared
+  - task: T04
+    repo: fitos-web
+    reason: T08 replaces its stale agreement; T04 is implemented and not reopened
+    source: declared
+  - task: T06
+    repo: fitos-web
+    reason: T08 replaces its stale agreement; T06 is implemented and not reopened
+    source: declared
+  decisions: []
+state: implemented
+dependencies:
+  T07:
+    repo: fitos-web
+    commit: 50fcab0c3f0863a1b51f087b530f2f69e3009fd3
+    tested: a683cf2e4fff16edbb1eb4ca353e09ae44b95ad9
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phase regression-guards, verification_parts, regression,
+    task_definition, dependencies)
+  - propose.yaml task T08 and its cases TRP-034, TRP-020, COM-069, COM-070, COM-080,
+    COM-076, COM-081
+  - 'pinned code at f7dc9bc2: app/community/community.css, app/community/Requests.tsx,
+    app/progress/training.css, app/progress/ChartAxis.tsx, tests/com.test.tsx, tests/trp.test.tsx'
+  - prior plan docs/plans/fixes-and-improvements/T04/plan.yaml for the manual-case
+    verification_parts convention
+  evidence:
+  - 'community.css: .community-list .community-handle (line 73) has min-width:0, overflow-wrap:normal,
+    white-space:nowrap, overflow:hidden, text-overflow:ellipsis; .community-list .community-date
+    (79) has white-space:nowrap; .community-screen .community-list li.community-request
+    > div (78) has flex:1 1 12rem and min-width:min(12rem,100%); .community-avatar
+    (33) is inline-flex with align-items/justify-content center; .community-friend
+    .community-avatar (74) is flex with the same centring.'
+  - Requests.tsx renders li.community-request, strong.community-handle and span.community-date,
+    the class names the plan says the test checks.
+  - 'training.css: .bar-chart (25) grid-template-columns:max-content minmax(0,1fr);
+    .bar-chart-axis (26) position:relative, white-space:nowrap, text-align:right;
+    .bar-chart-axis span (27) position:absolute, right:0; .bar-chart-axis-size (28)
+    display:block, height:0, overflow:hidden, visibility:hidden. ChartAxis.tsx root
+    has aria-hidden=true, spans for each mark plus a hidden i.bar-chart-axis-size
+    with b per label, so the sizer-equals-spans check is feasible.'
+  - 'Existing tests found by name: the_cardio_block_works_at_three_widths and entreno_in_progreso_works_at_three_widths
+    (tests/trp.test.tsx); the_block_sheet_explains_its_consequences, the_report_sheet_collects_a_reason_and_confirms_generically,
+    a_friend_row_keeps_its_handle_and_avatar, comunidad_works_at_every_width_and_theme,
+    a_member_sees_their_own_public_page_without_a_biography (tests/com.test.tsx).
+    The two new test names do not exist yet, as expected.'
+  - Proposal T08 repo, title, addresses T04/T06, depends_on T07 and the seven cases
+    match task_definition; modes in verification_parts follow the T04 plan convention
+    (manual cases TRP-034, TRP-020, COM-076 get an automated contribution; manual
+    validation at delivery). plan paths and test_links are limited to the two test
+    files.
+  - Phase declares changes_data:false; no component, CSS, API, contract or persisted
+    data is touched by the plan, and data_review candidates are empty.
+  conclusion: 'The plan covers the reviewed scope: two additive regression tests with
+    no behaviour change, whose asserted declarations all hold in the pinned code,
+    and seven cases linked to existing test names. No undeclared persisted-data change
+    was found. Limit: I read the CSS and component source statically and did not run
+    the suite.'
+  data_changes: []
+phase_reviews:
+  regression-guards:
+    fingerprint: 79a4a33e8cdb52644a4830c7d51509aaac4b971a96b9c7e34dcdc26636e8ca25
+    review: *id001
+markdown_sha256: c0d7a752f62c249bd192b3cfce1b0fef3b30f1836082c7bde00195ae548b26fd
+completed_phases:
+- regression-guards
+plan_check:
+  tested: 476f1965d82089ee94505983b3de01009b44bc09
+  markdown_sha256: c0d7a752f62c249bd192b3cfce1b0fef3b30f1836082c7bde00195ae548b26fd
+  review:
+    examined:
+    - request.json and reviewed plan.md
+    - 'git diff f7dc9bc..476f196 (4 files: T08 plan docs, tests/com.test.tsx, tests/trp.test.tsx)'
+    - suite attempt dc88a713ebba445d junit-0.xml and suite.log
+    - community.css and training.css contract assertions in the new tests
+    evidence:
+    - The diff touches only the two planned test files plus plan docs; nothing under
+      app/ changed, matching changes_data:false.
+    - comunidad_row_layout_contract_is_pinned (tests/com.test.tsx) asserts the handle,
+      date, column and avatar CSS declarations and the Requests row class names; it
+      passed in junit.
+    - chart_axis_gutter_contract_is_pinned (tests/trp.test.tsx) asserts the bar-chart
+      grid, axis, marks and sizer declarations and that the ChartAxis sizer matches
+      the visible labels; it passed.
+    - 'The seven regression tests named in verification_parts exist and passed in
+      junit: the_cardio_block_works_at_three_widths, entreno_in_progreso_works_at_three_widths,
+      the_block_sheet_explains_its_consequences, the_report_sheet_collects_a_reason_and_confirms_generically,
+      a_friend_row_keeps_its_handle_and_avatar, comunidad_works_at_every_width_and_theme,
+      a_member_sees_their_own_public_page_without_a_biography.'
+    - 'Suite attempt is complete against candidate 476f196: 468 tests, 0 failures,
+      0 errors.'
+    conclusion: 'The phase is fully implemented and its tests are linked and passing;
+      no missing or incomplete work found. Limit: the guards read CSS as text, so
+      they pin declarations but do not prove rendered layout, which remains manual
+      validation at delivery.'
+tested: 476f1965d82089ee94505983b3de01009b44bc09
+configuration_specs_sha: 1c2b7e2229128a050fcc97f3d78e2aed1210d3a5
+local_attempts:
+- attempt: dc88a713ebba445d
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 476f1965d82089ee94505983b3de01009b44bc09
+    contracts:
+      contracts: {}
+      points:
+        TRP-034/task-part: e3f3f543b82e23af62f8ce90f71f1326f9f1e963378e97661cb77de416904e00
+        TRP-020/task-part: 960b413648413dd4db6ee867905cd902a1320d589ece7e1bd6f81f4fa08928c4
+        COM-069/task-part: 8a2a8138572f78aa5ac6c51420ba2db87e9c28cb3ab6463be518af0aa2c2812f
+        COM-070/task-part: 1c8c4ea56f6f7c67a0410c87ba9c824563e6be793c46f9211ec99e80e523025d
+        COM-080/task-part: a20bfee174737644e130d554f506bfb37cd94a9267a82e6e3d355b28ea9ec083
+        COM-076/task-part: d9dd7b080af792a0171416d2d73ac73874094b60de9e8d85a2c1ff652ab72dcf
+        COM-081/task-part: 5c58a86894bdd39615ee262fa6a21766b9404fdb4d7d8b2a5d6b7e88728a28fe
+        TASK/phase-regression-guards: 7055ae0114240ae8f19044b43cd6c645e7a5748c2b33b5cef1a7811c3d2affcb
+    environment: {}
+  reports:
+    junit-0.xml: 151f8d749741c05257f921fea24855d23f23a921d9b862c2c020755767f4bd92
+  log: 6e590f9836119a829f7f307a3205fc09ac76746cbd0a81fbd728a2c67be5cd6c
+  specs_sha: 1c2b7e2229128a050fcc97f3d78e2aed1210d3a5
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T08-fitos-web/44faea2a6d29afcaf4fc13cfeb432515a63ae56c7e0486de23969a95111eaac1/dc88a713ebba445d
