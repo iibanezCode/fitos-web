@@ -131,7 +131,7 @@ review:
     reason: T05 precedes T06 in the chain and is implemented and unchanged
     source: declared
   decisions: []
-state: planned
+state: implementing
 dependencies:
   T06:
     repo: fitos-web
