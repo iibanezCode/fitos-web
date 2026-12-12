@@ -83,7 +83,7 @@ review:
       plan of the task is rebuilt
     source: declared
   decisions: []
-state: implementing
+state: implemented
 dependencies:
   T04:
     repo: fitos-web
@@ -145,4 +145,78 @@ phase_reviews:
     fingerprint: 2b1009a9c7799f0d937a98cc90dc8392795b09b8b32a39d4fef4871dcda3327d
     review: *id001
 markdown_sha256: 35d35dab21fd696d36f6230f8f08082f68e6db3db951dda84b9e06b63dc74488
-completed_phases: []
+completed_phases:
+- manifest-07
+plan_check:
+  tested: e247c0680e814bd2ab0dd00b2469ca9a27bd80e4
+  markdown_sha256: 35d35dab21fd696d36f6230f8f08082f68e6db3db951dda84b9e06b63dc74488
+  review:
+    examined:
+    - git diff 86614e3..e247c06 (manifest.json of 07, tests/nav.test.ts, plan.md and
+      plan.yaml)
+    - reviewed plan.md decisions 1-6 and phase manifest-07
+    - junit-0.xml of suite attempt 8869e18387404f23
+    - request test_links and verification_parts for NAV-039, NAV-010, AUT-005
+    evidence:
+    - 'Manifest 07: the first deviation of concept-01..06 is now ''DESIGN.md generatedConcepts
+      registra este concepto (propose 07, aceptado por Igor el 2026-12-11).''; zero
+      occurrences of ''no registra'' remain; the other deviations are kept (12 lines
+      changed, 6 per side), matching decision 1 and scope (only the 07 manifest edited,
+      DESIGN.md untouched).'
+    - 'tests/nav.test.ts adds the_manifest_of_the_07_concepts_is_consistent, one non-parameterized
+      test: checks 04-03, 05, 08ab, 14 registration entry against the reference regex,
+      and for 07 six concepts, exactly one registration entry with ''propose 07'',
+      DESIGN.md once per entry, ending period, no sentence break before a capital,
+      no ''no registra''/''PENDIENTE'', other entries start ''DESIGN.md: ''. This
+      matches decision 2 and the sentence rule of decision 6.'
+    - 'junit-0.xml: 465 tests, 0 failures, 0 errors, 0 skipped; present and passing:
+      tests/nav.test.ts the_manifest_of_the_07_concepts_is_consistent (NAV-039 and
+      NAV-010 link), tests/verify.test.tsx expired_verification_offers_resend and
+      strict_mode_submits_a_verification_token_once (AUT-005 link), and tests/car.test.tsx
+      the_cardio_screens_have_accepted_concepts (still valid).'
+    - changed_paths are limited to the manifest, the test and the plan docs; no code
+      change for AUT-005, as the plan states.
+    conclusion: The tested commit covers all reviewed plan phases and linked tests;
+      NAV-010 and AUT-005 manual validation remains for delivery as planned. No missing
+      or incomplete work.
+    data_changes: []
+tested: e247c0680e814bd2ab0dd00b2469ca9a27bd80e4
+configuration_specs_sha: 3d947bf0402e822ee014f45ca6811df3df1094a4
+local_attempts:
+- attempt: 8869e18387404f23
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: e247c0680e814bd2ab0dd00b2469ca9a27bd80e4
+    contracts:
+      contracts: {}
+      points:
+        NAV-039/task-part: ea837f55518f6adf52edd0017193966344a50e08a3cb60ca240eafe7dcdeb061
+        NAV-010/task-part: f95923326cdba6fbc5b120fd9f5cfad6382076c4b50ebd58f9ae735989049705
+        AUT-005/task-part: 85e48ac602a825bf09ba81d5fe277f3d510017a0566718026d368b6096e5f0c6
+        TASK/phase-manifest-07: 4bd222a08af9763dbda9d1aedc52ec4613eaeccf7f4a0ae59ba61c9090539c5b
+    environment: {}
+  reports:
+    junit-0.xml: 3f370c4f4ba56d45a3738e5e7f161b45392c910f0ebe35e1199bed3df4417309
+  log: 17c1263d657e62b697effbfbf442239cdd1439fa9c6a460b7121d44412462a4b
+  specs_sha: 3d947bf0402e822ee014f45ca6811df3df1094a4
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T05-fitos-web/fb9680f24fbc157cd6ec091ea2632a9cff4f8687257b0bda149ff8cffb482c1a/8869e18387404f23
