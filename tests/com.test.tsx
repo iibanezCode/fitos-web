@@ -680,3 +680,20 @@ test("a_member_sees_their_own_public_page_without_a_biography", async () => {
   expect(screen.queryByText("No se ha podido cargar el perfil")).toBeNull();
   expect(screen.queryByRole("alert")).toBeNull();
 });
+
+test("comunidad_row_layout_contract_is_pinned", () => {
+  const css = readFileSync("app/community/community.css", "utf8");
+  const rule = (selector: string) => [...css.matchAll(new RegExp(`(?:^|\\n)${selector.replace(/[.>()]/g, "\\$&")} \\{([^}]*)\\}`, "g"))].map((m) => m[1]).join(" ");
+  const handle = rule(".community-list .community-handle");
+  for (const decl of ["min-width: 0", "overflow-wrap: normal", "white-space: nowrap", "overflow: hidden", "text-overflow: ellipsis"]) expect(handle).toContain(decl);
+  expect(rule(".community-list .community-date")).toContain("white-space: nowrap");
+  const column = rule(".community-screen .community-list li.community-request > div");
+  expect(column).toContain("flex: 1 1 12rem");
+  expect(column).toContain("min-width: min(12rem, 100%)");
+  expect(rule(".community-avatar")).toMatch(/display: inline-flex[^}]*align-items: center[^}]*justify-content: center/);
+  expect(rule(".community-friend .community-avatar")).toMatch(/display: flex[^}]*align-items: center[^}]*justify-content: center/);
+  const { container } = render(<Requests incoming={[{ id: "r9", handle: "rq_corto", created_at: "2026-12-12T10:00:00Z" }]} outgoing={[]} onChanged={() => {}} />);
+  expect(container.querySelector("li")!.classList.contains("community-request")).toBe(true);
+  expect(container.querySelector("li strong")!.className).toBe("community-handle");
+  expect(container.querySelector("li .community-date")).not.toBeNull();
+});

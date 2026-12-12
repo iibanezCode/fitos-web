@@ -5,6 +5,7 @@ import {progress,ProgressError} from '../app/progress/api';
 import {history} from '../app/history/api';
 import {LineChart} from '../app/progress/LineChart';
 import {BarChart} from '../app/progress/BarChart';
+import {ChartAxis} from '../app/progress/ChartAxis';
 const profile=vi.hoisted(()=>({status:'ready' as 'ready'|'loading'|'error',value:{timezone:'Europe/Madrid',units:'kg' as 'kg'|'lb'}}));
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:profile.status,profile:profile.value}),useUnits:()=>profile.value.units}));
 const training=(over:object={})=>({week_start:'2026-12-07',week_end:'2026-12-13',sessions:1,volume_kg:1250,active_days:1,target:{sessions_per_week:3,next:null},streak:{current_weeks:0,best_weeks:0},...over});
@@ -227,4 +228,16 @@ test('the_cardio_block_works_at_three_widths',async()=>{
  expect(css).toMatch(/\.body-chart\{[^}]*width:100%[^}]*height:auto/);expect(css).toMatch(/@media\s*\(max-width:\s*767px\)/);expect(css).toMatch(/\.body-data thead\{display:none\}/);
  expect(css).toMatch(/\.training-card :is\(button,a\)\{[^}]*min-height:44px/);expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
  expect(readFileSync('app/progress/CardioProgress.tsx','utf8')).not.toMatch(/style=|#[0-9a-f]{3,8}\b/i);
+});
+test('chart_axis_gutter_contract_is_pinned',()=>{
+ const css=readFileSync('app/progress/training.css','utf8');
+ const rule=(selector:string)=>css.match(new RegExp(selector.replace(/[.>()]/g,'\\$&')+'\\{([^}]*)\\}'))?.[1]??'';
+ expect(rule('.bar-chart')).toContain('grid-template-columns:max-content minmax(0,1fr)');
+ const axis=rule('.bar-chart-axis');for(const decl of ['position:relative','white-space:nowrap','text-align:right'])expect(axis).toContain(decl);
+ const marks=rule('.bar-chart-axis span');expect(marks).toContain('position:absolute');expect(marks).toContain('right:0');
+ const sizer=rule('.bar-chart-axis-size');for(const decl of ['display:block','height:0','overflow:hidden','visibility:hidden'])expect(sizer).toContain(decl);
+ const {container}=render(<ChartAxis marks={[{text:'1 h 40 min',top:'0%'},{text:'0',top:'100%'}]}/>);
+ const root=container.querySelector('.bar-chart-axis')!;expect(root.getAttribute('aria-hidden')).toBe('true');
+ const shown=[...root.querySelectorAll(':scope > span')].map(s=>s.textContent);expect(shown).toEqual(['1 h 40 min','0']);
+ expect([...root.querySelectorAll('i.bar-chart-axis-size b')].map(b=>b.textContent)).toEqual(shown);
 });
