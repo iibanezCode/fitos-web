@@ -120,7 +120,7 @@ function CardioEditor({initial, first}: {initial: Draft; first: Exercise | null}
    {draft.free ? <><label>Nombre de la sesión<input value={nameText} disabled={lock} aria-invalid={!nameValid} onChange={e => {setNameText(e.target.value); const t = e.target.value.trim(); if (t.length >= 1 && t.length <= 80) h.rename(t);}}/></label>{!nameValid && <p role="alert" className="cardio-error">El nombre debe tener entre 1 y 80 caracteres.</p>}</> : <p>{draft.routine_name || 'Sesión en curso'}</p>}
   </header>
   {state.conflict ? <div role="alert" className="session-conflict"><h3>Esta sesión cambió en otro dispositivo</h3><p>Tus cambios no se han guardado. Carga la última versión para continuar; el cronómetro seguirá donde está en el servidor.</p><button type="button" disabled={loadingLatest} onClick={() => void latest()}>Cargar la última versión</button></div>
-   : h.error ? <div role="alert"><p>No se ha podido guardar</p><p>Hubo un problema de conexión. Lo que has escrito sigue aquí.</p><button type="button" onClick={h.retry}>Reintentar</button></div>
+   : h.error ? <div role="alert" className="session-card"><h3>No guardado</h3><p>No se ha podido guardar</p><p>Hubo un problema de conexión. Lo que has escrito sigue aquí.</p><button type="button" onClick={h.retry}>Reintentar</button></div>
    : <p role="status">{h.dirty || h.saving ? 'Guardando tus cambios…' : 'Guardado'}</p>}
   {h.actionError && <p role="alert" className="cardio-error">{h.actionError}</p>}
   {state.unsaved.length > 0 && <section aria-label="Tu entrada sin guardar" className="session-card"><h3>Tu entrada sin guardar</h3><p>Solo lectura · No se ha aplicado a la sesión</p>
@@ -132,10 +132,10 @@ function CardioEditor({initial, first}: {initial: Draft; first: Exercise | null}
    {entries.length > 0 && <button type="button" ref={addButton} disabled={lock} onClick={() => setPicker('next')}>Siguiente entrada</button>}
    {entries.length > 1 && <p className="cardio-muted">Tiempo total: {formatClock(totalS)}</p>}
    <p className="cardio-muted">El tiempo se cuenta desde la marca del servidor: sigue corriendo si cierras la pestaña o cambias de dispositivo.</p>
+   {state.conflict && <p className="session-finish-hint">Carga la última versión para poder terminar.</p>}
    <footer className="session-finish">
-    <button type="button" disabled={lock || h.saving || !!h.error || !hasTime} onClick={() => void startReview()}>Terminar sesión</button>
+    <button type="button" className="session-finish-primary" disabled={lock || h.saving || !!h.error || !hasTime} onClick={() => void startReview()}>Terminar sesión</button>
     <DiscardSession completedSets={0} disabled={h.saving || h.busy} lost={`Se perderá el borrador y su tiempo: ${formatDuration(totalS)}. No se puede deshacer.`}/>
-    {state.conflict && <p>Carga la última versión para poder terminar.</p>}
    </footer></>}
   {picker && <ExercisePicker kind="cardio" onClose={() => setPicker(null)} onSelect={exercise => {if (picker === 'first') {setPicker(null); h.addEntry(newEntry(exercise));} else void nextEntry(exercise);}}/>}
  </section>;

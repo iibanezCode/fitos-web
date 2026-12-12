@@ -224,3 +224,21 @@ test('the_delete_confirm_button_text_is_legible_in_both_themes',()=>{
  }
  style.remove();document.documentElement.className='';
 });
+
+test('the_lifecycle_actions_keep_their_spacing_and_style',async()=>{
+ await detail(archived);
+ const header=screen.getByRole('heading',{level:1}).closest('header')!;
+ const group=screen.getByRole('group',{name:'Acciones de la rutina archivada'});
+ expect(header.className).toContain('routine-detail-header');expect(group.className).toContain('routine-detail-actions');
+ expect(header.contains(screen.getByText('Archivada'))).toBe(true);expect(header.contains(screen.getByRole('button',{name:'Restaurar'}))).toBe(false);expect(group.contains(screen.getByRole('button',{name:'Restaurar'}))).toBe(true);
+ cleanup();
+ await detail();
+ const edit=screen.getByRole('button',{name:'Editar'}),start=screen.getByRole('button',{name:/Empezar/});
+ expect(edit.tagName).toBe('BUTTON');expect(screen.queryByRole('link',{name:'Editar'})).toBeNull();
+ expect(edit.closest('[role="group"]')).toBe(start.closest('[role="group"]'));
+ expect(edit.className).toBe(screen.getByRole('button',{name:'Duplicar'}).className);
+ const css=readFileSync('app/routines/routines.css','utf8');
+ expect(css).toMatch(/\.routines \.routine-detail-header \{[^}]*margin-bottom: 1rem/);
+ expect(css).toMatch(/\.routines \.routine-detail-actions \{[^}]*margin-block: 1rem/);
+ expect(css).toMatch(/\.routines \.routine-detail-header \.routine-badge \{[^}]*margin-inline-end/);
+});

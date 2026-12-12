@@ -45,3 +45,6 @@
 .exercise-sheet fieldset { border: 0; padding: 0; margin: var(--space-md) 0; }
 .routine-card .routine-badge { margin-inline-end: var(--space-sm); }
 @media (max-width: 767px) { .exercise-picker { overscroll-behavior: contain; } }
+.routines .routine-detail-header { margin-bottom: 1rem; gap: .5rem 1rem; }
+.routines .routine-detail-actions { margin-block: 1rem; }
+.routines .routine-detail-header .routine-badge { margin-inline-end: var(--space-sm); }
