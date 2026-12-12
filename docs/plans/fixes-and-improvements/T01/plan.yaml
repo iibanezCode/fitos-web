@@ -1,0 +1,362 @@
+schema: 1
+phases:
+- id: shell-header
+  goal: Profile only in the top bar at every width, fixed back links from the top
+    bar, styled Cerrar sesión
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/shell/destinations.ts
+  - app/shell/TopBar.tsx
+  - app/shell/Sidebar.tsx
+  - app/shell/Rail.tsx
+  - app/shell/Shell.tsx
+  - app/shell/shell.css
+  - app/account/SettingsFrame.tsx
+  - app/account/account.css
+  - app/app/entreno/segment.ts
+  - app/shell/SegmentedControl.tsx
+  - app/exercises/ExerciseLibrary.tsx
+  - app/exercises/ExerciseDetail.tsx
+  - app/sessions/CardioLogger.tsx
+  - app/sessions/CardioStopwatch.tsx
+  - app/routines/ArchivedRoutines.tsx
+  - app/routines/RoutineDetail.tsx
+  - app/routines/RoutineEditor.tsx
+  - app/routines/routines.css
+  - app/history/SessionDetail.tsx
+  - app/nutrition/RecipeDetail.tsx
+  - app/community/Bell.tsx
+  - tests/rec-recipes.test.tsx
+  - tests/nav.test.tsx
+  - tests/shell.test.tsx
+  - tests/privacy.test.tsx
+  - tests/ai-assistant.test.tsx
+  - tests/rtn.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/routine-list.test.tsx
+  - tests/session-detail.test.tsx
+  - tests/session-history.test.tsx
+  - tests/exc.test.tsx
+  - tests/car.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/nav.test.ts
+  tests:
+  - tests/nav.test.tsx
+  - tests/shell.test.tsx
+  - tests/privacy.test.tsx
+  - tests/ai-assistant.test.tsx
+  - tests/rtn.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/routine-list.test.tsx
+  - tests/session-detail.test.tsx
+  - tests/session-history.test.tsx
+  - tests/exc.test.tsx
+  - tests/car.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/nav.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_profile_lives_in_the_top_bar_only
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: nutrici_n_screens_link_back_to_nutrici_n
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: entreno_screens_link_back_to_their_list
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: ajustes_and_the_top_bar_screens_link_back
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: cerrar_sesi_n_is_a_styled_secondary_button
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_cardio_screen_keeps_one_back_link_while_focused
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_top_bar_fits_at_every_width
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: an_icon_rail_shows_the_four_tabs_from_768_to_1023
+- id: touch-targets
+  goal: Cuerpo, Entreno, inline links and Editar reach 44 px, Editar is a button in
+    the action row
+  review_depends_on:
+  - shell-header
+  changes_data: false
+  paths:
+  - app/progress/progress.css
+  - app/progress/ProgressSegments.tsx
+  - app/progress/WeekProgress.tsx
+  - app/progress/body.css
+  - app/nutrition/DateStrip.tsx
+  - app/nutrition/Day.tsx
+  - app/nutrition/DaySummary.tsx
+  - app/nutrition/NutritionSegments.tsx
+  - app/nutrition/RecipeList.tsx
+  - app/nutrition/QuickEntry.tsx
+  - app/hoy/hoy.css
+  - app/assistant/assistant.css
+  - app/community/community.css
+  - app/sessions/DraftBanner.tsx
+  - app/sessions/FinishSummary.tsx
+  - app/nutrition/nutrition.css
+  - app/shell/shell.css
+  - app/shell/TopBar.tsx
+  - app/community/Bell.tsx
+  - tests/his.test.tsx
+  - tests/rtn.test.ts
+  - tests/off.test.tsx
+  - app/routines/RoutineDetail.tsx
+  - app/routines/RoutineList.tsx
+  - app/routines/ArchivedRoutines.tsx
+  - app/routines/routines.css
+  - app/sessions/sessions.css
+  - app/history/SessionDetail.tsx
+  - app/history/history.css
+  - app/account/account.css
+  - tests/nav.test.tsx
+  - tests/rtn.test.tsx
+  - tests/routine-a11y.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  tests:
+  - tests/nav.test.tsx
+  - tests/rtn.test.tsx
+  - tests/routine-a11y.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/rtn.test.ts
+  - tests/his.test.tsx
+  - tests/off.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_interactive_controls_reach_44_px
+- id: history-segment
+  goal: Ver en Historial opens the canonical Sesiones segment route from one shared
+    helper
+  review_depends_on:
+  - shell-header
+  changes_data: false
+  paths:
+  - app/sessions/cardio-form.ts
+  - app/sessions/CardioFinish.tsx
+  - app/sessions/CardioManualForm.tsx
+  - app/app/entreno/page.tsx
+  - app/history/SessionHistory.tsx
+  - app/history/api.ts
+  - tests/car.test.tsx
+  tests:
+  - tests/car.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: ver_en_historial_opens_the_sesiones_segment
+verification_parts:
+- case: NAV-001
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution asserts
+    the sidebar lists only the four tabs and the top bar profile opens Ajustes.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_profile_lives_in_the_top_bar_only
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes
+  - repo: fitos-web
+    suite: default
+    classname: tests/shell.test.tsx
+    name: an_icon_rail_shows_the_four_tabs_from_768_to_1023
+- case: NAV-020
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution asserts
+    the four top bar controls with accessible names and no profile CSS hiding at any
+    width.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_profile_lives_in_the_top_bar_only
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_top_bar_fits_at_every_width
+- case: NAV-031
+  mode: automated
+  description: One profile link in the top bar, none in sidebar or rail, four tabs
+    unchanged.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_profile_lives_in_the_top_bar_only
+- case: NAV-032
+  mode: automated
+  description: Every Nutrición screen shows the fixed back link to /app/nutricion.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: nutrici_n_screens_link_back_to_nutrici_n
+- case: NAV-033
+  mode: automated
+  description: Every Entreno screen shows its fixed back link to its list.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: entreno_screens_link_back_to_their_list
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_cardio_screen_keeps_one_back_link_while_focused
+- case: NAV-034
+  mode: automated
+  description: Ajustes screens link to Ajustes, top bar screens to Hoy, tab roots
+    and loggers show none.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: ajustes_and_the_top_bar_screens_link_back
+- case: NAV-035
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution asserts
+    the button class, the 44 px rule and that pressing it calls logout.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: cerrar_sesi_n_is_a_styled_secondary_button
+- case: NAV-036
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution asserts
+    the 44 px rules and Editar as a button in the action row.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_interactive_controls_reach_44_px
+- case: CAR-047
+  mode: automated
+  description: After saving by logger and manual form, Ver en Historial points to
+    the canonical Sesiones route and the Entreno page resolves that segment listing
+    the session.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: ver_en_historial_opens_the_sesiones_segment
+regression:
+- NAV-001
+- NAV-020
+- NAV-031
+- NAV-032
+- NAV-033
+- NAV-034
+- NAV-035
+- NAV-036
+- CAR-047
+repo: fitos-web
+task: T01
+proposal: fixes-and-improvements
+revision: cbc794ad40cb65f2010228ad1a7147f4ccbebaa2
+base: 7bd82e73bd49fe25e8aab4d21a616444ae587e33
+agreement: 206b93f1875a898d23ec033555a9ef70cc71270ed4283f713c7861ba3cbb6a49
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: 'Shell: profile in the top bar, back links, Cerrar sesión, touch targets
+    and Ver en Historial'
+  cases:
+  - NAV-001
+  - NAV-020
+  - NAV-031
+  - NAV-032
+  - NAV-033
+  - NAV-034
+  - NAV-035
+  - NAV-036
+  - CAR-047
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml phases shell-header, touch-targets, history-segment, verification_parts
+    and review_depends_on
+  - plan.md decisions 1-11, phase sections, touch-target/icon details and resolutions
+    of fifth and sixth review
+  - frozen cases NAV-001, NAV-020, NAV-031..NAV-036, CAR-047 via show.py
+  - 'pinned fitos-web code: TopBar, Shell, shell.css, destinations, CardioLogger/CardioStopwatch,
+    RoutineDetail, all <Link> sites, app/app page routes'
+  - existing tests asserting changed CSS, links and buttons at the pin
+  evidence:
+  - Every case has a verification_part with exact test links; existing names the_top_bar_fits_at_every_width
+    (tests/nav.test.ts:110), the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes
+    (shell.test.tsx:49) and an_icon_rail_shows_the_four_tabs_from_768_to_1023 (shell.test.tsx:55)
+    exist at the pin; new names are declared as created, not present at base.
+  - All plan paths exist at the pin (git cat-file -e on every app/ path and tests/
+    file checked).
+  - 'Existing assertions affected are covered by paths: shell.test.tsx:14,53 (Perfil
+    · Ajustes), nav.test.ts:112-113 (.top-bar a 44px), ai-assistant.test.tsx:118 (exact
+    hide rule), privacy, rtn-lifecycle 29/38/60/63/165/190/204 and rtn.test.ts:26/rtn.test.tsx:151
+    (Editar link and Rutinas back), car.test.tsx hrefs, his.test.tsx:64 (no width
+    px in history.css), off.test.tsx:415 (account attribution rule left untouched).
+    Tests mocking next/navigation useRouter already exist for RoutineDetail users,
+    so Editar as button with router.push is viable.'
+  - Duplicated in-screen back links in the pinned code (ExerciseLibrary, ExerciseDetail
+    crumbs, ArchivedRoutines, RoutineDetail, SettingsFrame, SessionDetail, RecipeDetail,
+    CardioLogger, CardioStopwatch header) are all in decision 9 and shell-header paths;
+    routine-back CSS users are exactly those four.
+  - 'Every secondary route in app/app/**/page.tsx is mapped in backForPath or deliberately
+    null (tab roots, sesiones/nueva). Cardio focused state: FocusedFlow is mounted
+    only in CardioEditor (CardioStopwatch:118) and the logger keeps the hidden stopwatch
+    in manual mode, as the plan states; has-back rule keeps sesiones/nueva at base
+    behaviour.'
+  - 'review_depends_on: touch-targets and history-segment depend on shell-header,
+    which owns the shared files (RoutineDetail, ArchivedRoutines, shell.css, TopBar,
+    Bell, segment.ts, car.test.tsx). Touch-target links are covered by ownership of
+    CSS in paths; icons 24 px (Bell.tsx size 20 and TopBar 18 at the pin) are in paths
+    and asserted.'
+  - 'data_changes: no storage key, migration or payload change in any phase; changes_data
+    false is consistent with the code read (navigation, CSS and component changes
+    only).'
+  conclusion: 'The plan covers the requested phases and the nine assigned cases, with
+    exact test links, correct dependencies, existing-test updates and no undeclared
+    persisted-data change. Minor non-blocking wording: decision 6 allows Editar as
+    button or styled link, while the touch-target details and tests fix it as a button;
+    the details prevail.'
+  data_changes: []
+phase_reviews:
+  shell-header:
+    fingerprint: 3f97307730776244c0fc1eb90d4e95abefc239e7e7ce8e7bcf99ed1677427570
+    review: *id001
+  touch-targets:
+    fingerprint: c6459d91358dd93cdde088f303eb0364511063fd4a547cef3597ad15199d349c
+    review: *id001
+  history-segment:
+    fingerprint: a220bd84be449dc28d8e6f79323bea6e13db803df78a3c13cd974d8984f14946
+    review: *id001
+markdown_sha256: 6d931d66505f78f6e433e6d90c77cd5802c3b9971ab65bc3ae498db416b35687
+completed_phases: []
