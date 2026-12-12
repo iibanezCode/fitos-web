@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {validate} from '../app/progress/MeasurementSheet';
 import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {Body} from '../app/progress/Body';
+import {formatWeight} from '../app/progress/body-format';
 import Page from '../app/app/progreso/page';
 import {ProgressSegments} from '../app/progress/ProgressSegments';
 import {resolveSegment} from '../app/progress/segment';
@@ -141,6 +142,7 @@ test('cuerpo_shows_the_figures_the_charts_and_the_history',async()=>{
  expect(chart.querySelectorAll('circle')).toHaveLength(6);expect(chart.querySelector('polyline')).not.toBeNull();
  expect(document.getElementById(chart.getAttribute('aria-describedby')!)!.textContent).toMatch(/6 registros.*media de 14 días/);
  const weight=screen.getByRole('region',{name:'Peso'});expect(within(weight).getByRole('table',{name:'Datos de la gráfica de peso'})).toBeTruthy();
+ expect(within(weight).getByText('80 kg')).toBeTruthy();expect(screen.queryByText('80,0 kg')).toBeNull();expect(formatWeight(80,'kg')).toBe('80 kg');
  const waist=screen.getByRole('region',{name:'Cintura'});expect(within(waist).getByRole('img',{name:'Gráfica de cintura en cm'}).querySelectorAll('circle')).toHaveLength(3);
  expect(within(waist).getByRole('table',{name:'Datos de la gráfica de cintura'})).toBeTruthy();
  const history=within(screen.getByRole('region',{name:'Historial'}));
