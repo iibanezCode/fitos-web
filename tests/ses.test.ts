@@ -46,7 +46,10 @@ test('add_set_copies_the_previous_set',async()=>{
  const groups=screen.getAllByRole('group',{name:/Serie \d de Press/}); expect(groups).toHaveLength(2);
  const second=groups[1]; const inputs=second.querySelectorAll('input');
  expect((inputs[0] as HTMLInputElement).value).toBe('40'); expect((inputs[0] as HTMLInputElement).inputMode).toBe('decimal'); expect((inputs[1] as HTMLInputElement).value).toBe('8'); expect((inputs[1] as HTMLInputElement).inputMode).toBe('numeric'); expect((inputs[2] as HTMLInputElement).checked).toBe(false);
- expect(inputs[0].getAttribute('step')).toBe('any'); expect(inputs[1].getAttribute('step')).toBe('1');
+ expect(inputs[0].getAttribute('type')).toBe('text'); expect(inputs[1].getAttribute('type')).toBe('text'); expect(inputs[1].getAttribute('pattern')).toBe('[0-9]*');
+ fireEvent.change(inputs[0],{target:{value:'52,5'}}); expect((inputs[0] as HTMLInputElement).value).toBe('52,5');
+ fireEvent.change(inputs[0],{target:{value:'5,2,1'}}); expect(screen.getAllByRole('alert').some(a=>a.textContent==='Escribe un número, por ejemplo 52,5')).toBe(true); expect(screen.getByRole('button',{name:'Terminar sesión'}).hasAttribute('disabled')).toBe(true);
+ fireEvent.change(inputs[0],{target:{value:'52,5'}});
  fireEvent.change(inputs[0],{target:{value:'0'}}); fireEvent.click(screen.getByRole('button',{name:'Añadir serie'}));
  const third=screen.getByRole('group',{name:'Serie 3 de Press'}); expect((third.querySelector('input') as HTMLInputElement).value).toBe('0');
 });
@@ -83,4 +86,23 @@ test('structural_edits_queue_behind_an_in_flight_save',async()=>{
  fireEvent.click(await screen.findByRole('button',{name:'Sentadilla'})); expect(save).toHaveBeenCalledTimes(1);
  await act(async()=>acknowledge({...two,version:3,exercises:[two.exercises[1],two.exercises[0]]}));
  await waitFor(()=>expect(save).toHaveBeenCalledTimes(2)); expect(save.mock.calls[1][0]).toBe(3); expect(save.mock.calls[1][1].map(e=>e.exercise_id)).toEqual(['b','c']); expect(save.mock.calls[1][2]).toBe(two.started_at);
+});
+
+test('an_invalid_weight_keeps_the_last_valid_value_and_blocks_terminar',async()=>{
+ const two:Draft={...draft,exercises:[...draft.exercises,{exercise_id:'b',name:'Remo',sets:[{weight_kg:30,reps:5,completed:false}]}]};
+ vi.spyOn(sessions,'draft').mockResolvedValue(two); vi.spyOn(sessions,'lastTime').mockResolvedValue(null);
+ const save=vi.spyOn(sessions,'save').mockImplementation(async(v,exercises)=>({...two,version:v+1,exercises}));
+ render(React.createElement(SessionLogger)); await screen.findByText('Remo');
+ const terminar=()=>screen.getByRole('button',{name:'Terminar sesión'}) as HTMLButtonElement;
+ const weight=screen.getAllByLabelText('Peso, kg')[0];
+ fireEvent.change(weight,{target:{value:'52,5'}}); await waitFor(()=>expect(save.mock.lastCall?.[1][0].sets[0].weight_kg).toBe(52.5));
+ fireEvent.change(weight,{target:{value:'5,2,1'}}); expect(screen.getAllByRole('alert').some(a=>a.textContent==='Escribe un número, por ejemplo 52,5')).toBe(true);
+ await act(async()=>{await new Promise(r=>setTimeout(r,50));}); expect(terminar().disabled).toBe(true);
+ expect(save.mock.calls.every(call=>call[1][0].sets[0].weight_kg===52.5)).toBe(true);
+ fireEvent.click(screen.getAllByRole('button',{name:'Añadir serie'})[0]);
+ expect((screen.getAllByRole('group',{name:/Serie 2 de Press/})[0].querySelector('input') as HTMLInputElement).value).toBe('52,5');
+ fireEvent.click(screen.getByRole('button',{name:'Bajar ejercicio Press'}));
+ expect(terminar().disabled).toBe(true);
+ fireEvent.click(screen.getByRole('button',{name:'Quitar ejercicio Press'}));
+ await waitFor(()=>expect(terminar().disabled).toBe(false));
 });

@@ -65,7 +65,7 @@ test('a_target_needs_positive_kcal_and_non_negative_macros', async () => {
   fill({ kcal: '0', 'Proteína': '-5', Grasa: '80' });
   fireEvent.click(screen.getByRole('button', { name: 'Guardar objetivo' }));
   expect(screen.getByLabelText('kcal').getAttribute('aria-invalid')).toBe('true');
-  expect(screen.getByLabelText('Proteína').getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByLabelText(/^Proteína/).getAttribute('aria-invalid')).toBe('true');
   expect(screen.getByLabelText('Carbohidratos').getAttribute('aria-invalid')).toBe('true');
   expect(screen.getByLabelText('Grasa').getAttribute('aria-invalid')).toBe('false');
   expect(fetcher.mock.calls.every(call => call[1]?.method !== 'PUT')).toBe(true);

@@ -18,6 +18,9 @@ import Library from "../app/app/entreno/ejercicios/page";
 import { CardioLogger } from "../app/sessions/CardioLogger";
 import { RoutineDetail } from "../app/routines/RoutineDetail";
 import { auth } from "../app/auth/api";
+import { RoutineEditor } from "../app/routines/RoutineEditor";
+import { ArchivedRoutines } from "../app/routines/ArchivedRoutines";
+import { exerciseCount } from "../app/shared/plural";
 
 const nav = vi.hoisted(() => ({ path: "/app/entreno", push: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push }), useSearchParams: () => new URLSearchParams() }));
@@ -355,4 +358,64 @@ test("the_interactive_controls_reach_44_px", async () => {
   const edit = await screen.findByRole("button", { name: "Editar" });
   expect(edit.closest('[role="group"]')).toBe(screen.getByRole("button", { name: /Empezar/ }).closest('[role="group"]'));
   expect(screen.queryByRole("link", { name: "Editar" })).toBeNull();
+});
+
+test("the_date_of_hoy_reads_in_spanish", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-11T10:00:00Z"));
+  try {
+    vi.spyOn(progress, "week").mockResolvedValue({ week_start: "2026-12-07", week_end: "2026-12-13", sessions: 0, volume_kg: 0 });
+    vi.spyOn(progress, "training").mockRejectedValue(new Error("offline"));
+    vi.spyOn(bodyApi, "summary").mockRejectedValue(new Error("offline"));
+    vi.spyOn(progress, "today").mockResolvedValue([]);
+    vi.spyOn(history, "list").mockResolvedValue({ items: [], next_cursor: null } as never);
+    render(createElement(Hoy));
+    const line = document.querySelector(".hoy-header p:first-child") as HTMLElement;
+    expect(line.textContent).toBe("Viernes, 11 de diciembre de 2026");
+    const css = readFileSync("app/hoy/hoy.css", "utf8");
+    expect(css).not.toMatch(/text-transform\s*:\s*capitalize/);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("counts_agree_in_number", async () => {
+  expect(exerciseCount(1)).toBe("1 ejercicio");
+  expect(exerciseCount(2)).toBe("2 ejercicios");
+  const one = [{ id: "r1", name: "Torso A", exercise_count: 1, last_performed_at: null }];
+  const two = [{ id: "r2", name: "Pierna", exercise_count: 2, last_performed_at: null }];
+  vi.spyOn(sessions, "draft").mockResolvedValue(null);
+  const list = vi.spyOn(routines, "list").mockResolvedValue(one);
+  const hero = render(createElement(EntrenoHero));
+  expect(await screen.findByText(/^1 ejercicio ·/)).toBeTruthy();
+  hero.unmount();
+  list.mockResolvedValue(two);
+  const heroTwo = render(createElement(EntrenoHero));
+  expect(await screen.findByText(/^2 ejercicios ·/)).toBeTruthy();
+  heroTwo.unmount();
+  list.mockResolvedValue([...one, ...two]);
+  const lists = render(createElement(RoutineList));
+  await screen.findByText("Torso A");
+  expect(screen.getByText(/^1 ejercicio ·/)).toBeTruthy();
+  expect(screen.getByText(/^2 ejercicios ·/)).toBeTruthy();
+  lists.unmount();
+  list.mockResolvedValue([...one, ...two]);
+  render(createElement(ArchivedRoutines));
+  await screen.findByText("Torso A");
+  expect(screen.getByText(/^1 ejercicio ·/)).toBeTruthy();
+  expect(screen.getByText(/^2 ejercicios ·/)).toBeTruthy();
+  expect(screen.queryByText(/1 ejercicios/)).toBeNull();
+  cleanup();
+  vi.spyOn(routines, "exercises").mockResolvedValue([{ id: "a", slug: "a", name: "Press banca" }, { id: "b", slug: "b", name: "Remo" }] as never);
+  vi.spyOn(routines, "create").mockResolvedValue({ id: "n", name: "Nueva", exercises: [] } as never);
+  for (const [names, text] of [[["Press banca"], "Rutina guardada · 1 ejercicio"], [["Press banca", "Remo"], "Rutina guardada · 2 ejercicios"]] as const) {
+    render(createElement(RoutineEditor));
+    fireEvent.change(screen.getByLabelText("Nombre de la rutina"), { target: { value: "Nueva" } });
+    for (const name of names) { fireEvent.click(screen.getByRole("button", { name: "Añadir ejercicio" })); fireEvent.click(await screen.findByRole("button", { name })); }
+    fireEvent.click(screen.getByRole("button", { name: "Continuar a objetivos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continuar a revisar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Guardar rutina" }));
+    expect(await screen.findByText(text)).toBeTruthy();
+    cleanup();
+  }
 });

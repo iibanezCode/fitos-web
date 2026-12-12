@@ -7,6 +7,7 @@ import {Security} from '../app/account/Security';
 import {auth} from '../app/auth/api';
 import {account,AccountError,type Profile} from '../app/account/api';
 import {toKg,fromKg,formatWeight} from '../app/account/units';
+import {parseDecimal} from '../app/shared/decimal';
 const router={replace:vi.fn()};vi.mock('next/navigation',()=>({useRouter:()=>router,usePathname:()=>'/app/ajustes/seguridad'}));
 const profile:Profile={display_name:'Ana',timezone:'Europe/Madrid',units:'kg',locale:'es-ES',theme:'light'};
 const member={id:'1',email:'ana@example.com',display_name:null,onboarded:false};
@@ -33,3 +34,8 @@ test('weights_and_volumes_use_the_decimal_comma',()=>{
  expect(formatWeight(82.25,'kg')).toBe('82,3 kg');
 });
 test('changing_the_password_revokes_the_other_sessions',async()=>{vi.spyOn(account,'sessions').mockResolvedValueOnce([{id:'1',device:'Este navegador',created_at:'2026-12-01',current:true},{id:'2',device:'Otro navegador',created_at:'2026-12-01',current:false}]).mockResolvedValueOnce([{id:'1',device:'Este navegador',created_at:'2026-12-01',current:true}]);vi.spyOn(account,'password').mockResolvedValue();render(React.createElement(Security));await screen.findByText('Otro navegador');fireEvent.change(screen.getByLabelText('Contraseña actual'),{target:{value:'old-password'}});fireEvent.change(screen.getByLabelText('Nueva contraseña'),{target:{value:'new-password'}});fireEvent.click(screen.getByRole('button',{name:'Cambiar contraseña'}));await screen.findByText('Contraseña cambiada. Las otras sesiones se han cerrado.');await waitFor(()=>expect(screen.queryByText('Otro navegador')).toBeNull());expect(account.password).toHaveBeenCalledWith('old-password','new-password');expect(screen.getByText('Esta sesión')).toBeTruthy();expect((screen.getByLabelText('Nueva contraseña') as HTMLInputElement).value).toBe('');expect(router.replace).not.toHaveBeenCalled();});
+test('the_shared_parser_accepts_comma_and_point',()=>{
+ expect(parseDecimal('52,5')).toBe(52.5);expect(parseDecimal('52.5')).toBe(52.5);expect(parseDecimal(' 52,5 ')).toBe(52.5);
+ expect(parseDecimal('52,')).toBe(52);expect(parseDecimal('1.234,5')).toBe(1234.5);
+ expect(parseDecimal('5,2,1')).toBeNull();expect(parseDecimal('abc')).toBeNull();expect(parseDecimal('')).toBeNull();expect(parseDecimal('-3')).toBeNull();
+});

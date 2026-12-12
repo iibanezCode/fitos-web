@@ -1,6 +1,6 @@
 import{createRequire}from'node:module';
 import{act,cleanup,fireEvent,render,screen,waitFor,within}from'@testing-library/react';import{readFileSync}from'node:fs';import{afterEach,beforeEach,expect,test,vi}from'vitest';
-import{RecipeEditor,OFF_RECIPE_NOTE}from'../app/nutrition/RecipeEditor';import{DataPrivacy}from'../app/account/DataPrivacy';import{NutritionError}from'../app/nutrition/api';import{AddFood}from'../app/nutrition/AddFood';import{nutrition}from'../app/nutrition/api';import{off}from'../app/nutrition/off';import{validGtin}from'../app/nutrition/scan';import{ScanSheet}from'../app/nutrition/ScanSheet';
+import{RecipeEditor,OFF_RECIPE_NOTE}from'../app/nutrition/RecipeEditor';import{DataPrivacy}from'../app/account/DataPrivacy';import{NutritionError}from'../app/nutrition/api';import{AddFood}from'../app/nutrition/AddFood';import{nutrition}from'../app/nutrition/api';import{off}from'../app/nutrition/off';import{OffCopyForm}from'../app/nutrition/OffCopyForm';import{validGtin}from'../app/nutrition/scan';import{ScanSheet}from'../app/nutrition/ScanSheet';
 const router=vi.hoisted(()=>({push:vi.fn()}));vi.mock('next/navigation',()=>({useRouter:()=>router,usePathname:()=>'/app/ajustes/datos'}));vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{timezone:'Europe/Madrid'}})}));
 const product=(over:Record<string,unknown>={})=>({code:'8410000001013',name:'Avena integral',brand:'Marca Ejemplo',basis:'g',kcal:372,protein:13.5,carbs:58.7,fat:7,fiber:10,serving_size:40,complete:true,missing:[],coherence_warning:false,source_url:'https://world.openfoodfacts.org/product/8410000001013',attribution:'Datos de Open Food Facts (ODbL)',saved_food_id:null,...over});
 const avena=product(),bebida=product({code:'8410000001037',name:'Bebida de avena',brand:null,basis:'ml',kcal:46,protein:1,carbs:6.7,fat:1.5,fiber:null,serving_size:null});
@@ -468,4 +468,17 @@ test('the_scan_screens_have_an_accepted_concept',()=>{
   unavailable:['Open Food Facts no está disponible ahora','Puedes reintentar en 30 s'],
   saved:['Datos de Open Food Facts (ODbL)','Guardar y añadir al día','Código leído'],
  });
+});
+
+test('the_open_food_facts_copy_shows_rounded_values',async()=>{
+ const raw=product({protein:6.300000190734863,carbs:58.74,fat:7.04,kcal:372,fiber:null,serving_size:null}) as never;
+ const save=vi.spyOn(off,'saveCopy').mockResolvedValue({id:'f1'} as never);
+ render(<OffCopyForm product={raw} onSaved={vi.fn()} onExists={vi.fn()} onBack={vi.fn()}/>);
+ expect((screen.getByLabelText(/Proteína por 100/) as HTMLInputElement).value).toBe('6,3');
+ expect((screen.getByLabelText(/Carbohidratos por 100/) as HTMLInputElement).value).toBe('58,7');
+ expect((screen.getByLabelText(/Grasa por 100/) as HTMLInputElement).value).toBe('7');
+ expect((screen.getByLabelText(/kcal por 100/) as HTMLInputElement).value).toBe('372');
+ fireEvent.click(screen.getByRole('button',{name:'Guardar copia'}));
+ await waitFor(()=>expect(save).toHaveBeenCalled());
+ expect(save.mock.calls[0][1]).toMatchObject({protein:6.3,carbs:58.7,fat:7});
 });

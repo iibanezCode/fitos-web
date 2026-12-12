@@ -1,4 +1,5 @@
 import {segmentRoute} from '../app/entreno/segment';
+import {decimalPlaces, parseDecimal} from '../shared/decimal';
 import type {CardioBody} from './types';
 export const cardioRoute = '/app/entreno/cardio';
 export const historyRoute = segmentRoute('sesiones');
@@ -28,9 +29,8 @@ export function durationSeconds(values: Pick<CardioValues, 'hours' | 'minutes'>)
  return total >= 60 && total <= 86400 ? total : null;
 }
 export function parseDistance(text: string): number | null {
- const value = text.trim().replace(',', '.');
- if (!/^\d+(\.\d{1,2})?$/.test(value)) return null;
- const km = Number(value);
+ const km = parseDecimal(text);
+ if (km === null || decimalPlaces(text) > 2) return null;
  return km >= 0.01 && km <= 1000 ? km : null;
 }
 export function validateCardio(values: CardioValues, now: number): CardioErrors {
