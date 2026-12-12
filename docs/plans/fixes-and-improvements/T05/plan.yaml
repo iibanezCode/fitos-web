@@ -1,0 +1,148 @@
+schema: 1
+phases:
+- id: manifest-07
+  goal: Rewrite the deviations of the 07 concept manifest in the clean form of the
+    other manifests and gate them in nav.test.ts
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/07/manifest.json
+  - tests/nav.test.ts
+  - tests/car.test.tsx
+  tests:
+  - tests/nav.test.ts
+  - tests/car.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_manifest_of_the_07_concepts_is_consistent
+verification_parts:
+- case: NAV-039
+  mode: automated
+  description: The design gates test reads the 07 manifest and checks every deviation
+    is one sentence about DESIGN.md generatedConcepts, with one registration entry
+    and no contradiction, in the form of 04-03, 05, 08ab and 14.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_manifest_of_the_07_concepts_is_consistent
+- case: NAV-010
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution is the
+    gate on the 07 manifest and on the registration entry form of 04-03, 05, 08ab
+    and 14; the review of the ten folders is manual at delivery.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_manifest_of_the_07_concepts_is_consistent
+- case: AUT-005
+  mode: automated
+  description: Manual case, validated at delivery. T05 changes no code for the email
+    link; the existing test of the expired link offering resend and the single submit
+    of the token are the automated contribution.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/verify.test.tsx
+    name: expired_verification_offers_resend
+  - repo: fitos-web
+    suite: default
+    classname: tests/verify.test.tsx
+    name: strict_mode_submits_a_verification_token_once
+regression:
+- NAV-039
+- NAV-010
+- AUT-005
+repo: fitos-web
+task: T05
+proposal: fixes-and-improvements
+revision: 3d947bf0402e822ee014f45ca6811df3df1094a4
+base: 86614e3b41d8d87fdd1adc2fca25ec9131c018a1
+agreement: 5e3d231a372adc6f2d12ebdf5cad49fb481a8b140b8a8ab89040814f73d80d28
+task_definition:
+  id: T05
+  repo: fitos-web
+  title: Concept manifest of 07, per-file concept entries and the email link check
+  depends_on:
+  - T04
+  cases:
+  - NAV-010
+  - NAV-039
+  - AUT-005
+review:
+  reason: Correct the snapshot of COM-079 to null when a block hides the profile
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T01
+    repo: fitos-backend
+    reason: The case COM-079 and its point change their expected snapshot, so the
+      plan of the task is rebuilt
+    source: declared
+  decisions: []
+state: planned
+dependencies:
+  T04:
+    repo: fitos-web
+    commit: a3a3824476a7484936c0d9ef5addcff675f0144e
+    tested: 437a3425d37f922ecbaa3aeeda37019fa865a359
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md phase manifest-07 (paths, tests, test_links, verification_parts,
+    review_depends_on, changes_data)
+  - proposal points NAV-039, NAV-010, AUT-005 via show.py and propose.yaml
+  - docs/design/concepts/07/manifest.json and the manifests of 04-03, 05, 08ab, 14,
+    01, 10a, 10bc, 12bc, 10de at the pinned commit
+  - tests/car.test.tsx, tests/nav.test.ts, tests/verify.test.tsx, vitest.config.ts
+  - DESIGN.md generatedConcepts lines for propose 07
+  - data model 4.7.2 and roles.md
+  evidence:
+  - 'All six 07 concepts have a first deviation reading ''no registra este concepto:
+    ... registra este concepto (propose 07-manual-cardio, ...)'', a self-contradiction.
+    The other manifests (04-03 x6, 05 x1, 08ab x2, 14 x4) all have exactly the clean
+    form ''DESIGN.md generatedConcepts registra este concepto (propose <folder>, aceptado
+    por Igor el <date>).'' as first entry and every other deviation starts ''DESIGN.md:
+    ''. I checked this with a regex over each file.'
+  - 'Every non-registration 07 deviation ends with a period, has no ''[.!?]+whitespace+capital''
+    match (the plan''s sentence rule), contains ''DESIGN.md'' once and starts ''DESIGN.md:
+    ''. The planned test would therefore pass after the registration entry fix. The
+    quoted copy of concept-05 ends ''.»'' and is not a false positive.'
+  - DESIGN.md (fitos-docs) lines 60-65 list concept-01..06 of 07 per file, 'propose
+    07', accepted 2026-12-11, so the date and folder label 'propose 07' in the new
+    entry are true. The existing '07-manual-cardio' label differs from the other manifests
+    and DESIGN.md.
+  - car.test.tsx the_cardio_screens_have_accepted_concepts requires every deviation
+    to include 'DESIGN.md' and exactly one marker kind (PENDIENTE or 'aceptado por
+    Igor el date'); this stays valid after the fix. Listed as a path and re-run, matching
+    the plan.
+  - tests/nav.test.ts exists, has no manifest test and already imports readFileSync.
+    vitest includes tests/**/*.test.{ts,tsx} with jsdom, so the new test name the_manifest_of_the_07_concepts_is_consistent
+    is runnable. The cwd-relative read matches car.test.tsx.
+  - 'tests/verify.test.tsx contains expired_verification_offers_resend and strict_mode_submits_a_verification_token_once
+    at the pinned commit. AUT-005''s web point is manual with tests: [] and its backend
+    point is another repo, so linking the two existing web tests as the automated
+    contribution fits 4.7.2.'
+  - 'Out-of-scope claims hold: 01 has nine concepts whose first deviation is about
+    four destinations (DESIGN.md has 8 lines for concepts/01/), 10a and 12bc say ''debe
+    registrar'', 10bc cites commit b753cc4 instead of an acceptance date.'
+  - 'T04 commit a3a3824 is an ancestor of the base 86614e3. changes_data false is
+    correct: only a docs JSON manifest and a test change, with no persisted product
+    data. review_depends_on [] is fine for a single-phase task. The review reason
+    (COM-079 snapshot) affects T01 backend only, not T05.'
+  conclusion: 'The plan covers the reviewed scope. Phase manifest-07 fixes the self-contradicting
+    registration entry in all six 07 concepts and gates it, and the reference forms,
+    in one new nav.test.ts test. NAV-010 and AUT-005 are manual at delivery and each
+    has an explicit automated link. Residual, non-blocking note: the NAV-010 automated
+    link only gates the manifests, not the per-file DESIGN.md lines, which live in
+    fitos-docs and are out of scope for fitos-web. The plan states this and leaves
+    it to the orchestrator and manual delivery.'
+  data_changes: []
+phase_reviews:
+  manifest-07:
+    fingerprint: 2b1009a9c7799f0d937a98cc90dc8392795b09b8b32a39d4fef4871dcda3327d
+    review: *id001
+markdown_sha256: 35d35dab21fd696d36f6230f8f08082f68e6db3db951dda84b9e06b63dc74488
+completed_phases: []
