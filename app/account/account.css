@@ -24,3 +24,5 @@
 .account .account-attribution p { margin: 0; overflow-wrap: anywhere; }
 .account .account-attribution-links { display: flex; flex-wrap: wrap; gap: var(--space-md); }
 .account .account-attribution-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.account a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-md); }
