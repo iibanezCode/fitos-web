@@ -1,3 +1,4 @@
+import {decimalPlaces,parseDecimal} from '../shared/decimal';
 import type {RoutineInput,RoutineItem,RoutineKind} from './types';
 export type EditorItem=RoutineItem&{duration_text?:string;distance_text?:string;duration_dirty?:boolean;distance_dirty?:boolean};
 export type EditorState=Omit<RoutineInput,'exercises'|'kind'> & {kind:RoutineKind;exercises:EditorItem[];step:number};
@@ -24,9 +25,10 @@ export const DURATION_MESSAGE='La duración debe ser de entre 1 minuto y 24 hora
 export const DISTANCE_MESSAGE='La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.';
 export const TARGET_MESSAGE='Indica una duración o una distancia objetivo.';
 const parse=(text:string|undefined,decimals:number):number|null=>{
- const value=(text||'').trim().replace(',','.');
+ const value=(text||'').trim();
  if(!value)return null;
- return new RegExp('^\\d+(\\.\\d{1,'+decimals+'})?$').test(value)?Number(value):NaN;
+ const parsed=parseDecimal(value);
+ return parsed!==null&&decimalPlaces(value)<=decimals?parsed:NaN;
 };
 /** Seconds of a cardio item: the loaded value until the member edits the field. null = none, NaN = invalid. */
 export function itemSeconds(item:EditorItem):number|null{

@@ -6,6 +6,8 @@ import {nutrition,NutritionError} from './api';
 import {todayIn} from './date';
 import {kcal,macro} from './format';
 import type {MealLabel,RecipeDetail,RecipeNutrients} from './types';
+import {DecimalInput} from '../shared/DecimalInput';
+import {parseDecimal} from '../shared/decimal';
 import './nutrition.css';
 
 function scaled(values:RecipeNutrients,servings:number):RecipeNutrients{
@@ -18,7 +20,7 @@ export function RecipeLogSheet({recipe,onClose}:{recipe:RecipeDetail;onClose:()=
  const dialog=useRef<HTMLDivElement>(null),close=useRef<HTMLButtonElement>(null);
  useEffect(()=>{let active=true;nutrition.meals().then(labels=>{if(!active)return;setMeals(labels);setMeal(labels[0]?.id||'');setLoading(false);},()=>{if(active){setError('No se han podido cargar las comidas. Vuelve a intentarlo.');setLoading(false);}});return()=>{active=false;};},[]);
  useEffect(()=>{const previous=document.activeElement as HTMLElement|null;close.current?.focus();function key(event:KeyboardEvent){if(event.key==='Escape')onClose();if(event.key==='Tab'){const nodes=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input,select')||[]);const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}}document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);previous?.focus();};},[onClose]);
- const amount=Number(servings),preview=Number.isFinite(amount)&&amount>0?scaled(recipe.per_serving,amount):null;
+ const amount=parseDecimal(servings)??NaN,preview=Number.isFinite(amount)&&amount>0?scaled(recipe.per_serving,amount):null;
  async function save(){
   if(!meal||!preview){setFieldError(true);return;}
   setBusy(true);setError('');setFieldError(false);
@@ -30,7 +32,7 @@ export function RecipeLogSheet({recipe,onClose}:{recipe:RecipeDetail;onClose:()=
   <h2>Registrar {recipe.name}</h2>
   {loading?<p role="status">Cargando comidas…</p>:<>
    <p className="nutrition-muted">Fecha: {date}</p>
-   <label>Raciones<input type="number" step="any" value={servings} aria-invalid={fieldError} onChange={event=>{setServings(event.target.value);setFieldError(false);}}/>{fieldError&&<span role="alert">Introduce unas raciones mayores que cero</span>}</label>
+   <label>Raciones<DecimalInput value={servings} aria-invalid={fieldError} onChange={text=>{setServings(text);setFieldError(false);}}/>{fieldError&&<span role="alert">Introduce unas raciones mayores que cero</span>}</label>
    <label>Comida<select value={meal} onChange={event=>setMeal(event.target.value)}>{meals.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
    <p className="nutrition-recipe-preview" aria-label="Vista previa del registro">{preview?`${kcal(preview.kcal)} kcal · P ${macro(preview.protein)} g · C ${macro(preview.carbs)} g · G ${macro(preview.fat)} g`:'Introduce unas raciones válidas'}</p>
    {error&&<p role="alert">{error}</p>}

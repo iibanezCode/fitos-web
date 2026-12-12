@@ -1,4 +1,5 @@
 "use client";
+import {exerciseCount} from '../shared/plural';
 import Link from 'next/link';
 import {useEffect, useState} from 'react';
 import {sessions} from './api';
@@ -28,7 +29,7 @@ export function EntrenoHero() {
  const latest = items?.[0];
  return <section className="sessions session-hero" aria-label="Empezar a entrenar">
   {latest ? <>
-   <h2>Tu rutina más reciente: {latest.name}</h2><p>{latest.exercise_count} ejercicios · {latest.last_performed_at ? 'Última sesión ' + new Date(latest.last_performed_at).toLocaleDateString('es-ES') : 'Sin realizar'}</p>
+   <h2>Tu rutina más reciente: {latest.name}</h2><p>{exerciseCount(latest.exercise_count)} · {latest.last_performed_at ? 'Última sesión ' + new Date(latest.last_performed_at).toLocaleDateString('es-ES') : 'Sin realizar'}</p>
    <div className="session-hero-actions"><StartRoutine id={latest.id} name={latest.name}/><StartFree/><Link className="session-free" href={cardioRoute}>Registrar cardio</Link></div>
   </> : <>
    <h2>Empieza a entrenar</h2><p>{items ? 'Aún no tienes rutinas. Crea una o apunta lo que hagas hoy sin rutina.' : 'Apunta lo que hagas hoy sin rutina.'}</p>

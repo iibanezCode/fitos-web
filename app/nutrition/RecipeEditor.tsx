@@ -5,6 +5,8 @@ import {nutrition,NutritionError,nutritionMessage} from './api';
 import {kcal,macro} from './format';
 import {eligibleFood,recipePreview,recipeProblems,type DraftIngredient} from './recipePreview';
 import type {Food,RecipeUnit} from './types';
+import {DecimalInput} from '../shared/DecimalInput';
+import {formatDecimal,parseDecimal} from '../shared/decimal';
 import './nutrition.css';
 
 export const OFF_RECIPE_NOTE='Los alimentos de Open Food Facts no se pueden usar en recetas; crea un alimento manual con sus valores';
@@ -22,13 +24,13 @@ export function RecipeEditor({recipeId}:{recipeId?:string}){
   const eligible=foodList.filter(eligibleFood);
   setFoods(eligible);setHasOff(foodList.some(food=>food.source==='off'));
   if(recipe){
-   setName(recipe.name);setServings(String(recipe.servings));
-   setIngredients(recipe.ingredients.flatMap(item=>{const food=eligible.find(candidate=>candidate.id===item.food_id);return food?[{food,quantity:String(item.quantity),unit:item.unit}]:[];}));
+   setName(recipe.name);setServings(formatDecimal(recipe.servings));
+   setIngredients(recipe.ingredients.flatMap(item=>{const food=eligible.find(candidate=>candidate.id===item.food_id);return food?[{food,quantity:formatDecimal(item.quantity),unit:item.unit}]:[];}));
   }
   setLoading(false);
  },cause=>{if(active){setLoadingError(cause);setLoading(false);}});return()=>{active=false;};},[recipeId,attempt]);
- const draft:DraftIngredient[]=ingredients.map(item=>({food:item.food,quantity:Number(item.quantity),unit:item.unit}));
- const servingsNumber=Number(servings),problems=recipeProblems(name,servingsNumber,draft),preview=recipePreview(draft,servingsNumber);
+ const draft:DraftIngredient[]=ingredients.map(item=>({food:item.food,quantity:parseDecimal(item.quantity)??NaN,unit:item.unit}));
+ const servingsNumber=parseDecimal(servings)??NaN,problems=recipeProblems(name,servingsNumber,draft),preview=recipePreview(draft,servingsNumber);
  const stepOneReady=!problems.includes('name')&&!problems.includes('servings');
  const ingredientsReady=!problems.includes('ingredients')&&!problems.includes('quantity')&&!problems.includes('unit');
  const available=foods.filter(food=>!ingredients.some(item=>item.food.id===food.id)&&food.name.toLowerCase().includes(query.trim().toLowerCase()));
@@ -39,7 +41,7 @@ export function RecipeEditor({recipeId}:{recipeId?:string}){
  function add(food:Food){if(ingredients.some(item=>item.food.id===food.id)||ingredients.length>=30)return;setIngredients(old=>[...old,{food,quantity:'100',unit:food.basis}]);setQuery('');}
  function remove(foodId:string){setIngredients(old=>old.filter(item=>item.food.id!==foodId));}
  async function save(){
-  const body={name:name.trim(),servings:servingsNumber,ingredients:ingredients.map(item=>({food_id:item.food.id,quantity:Number(item.quantity),unit:item.unit}))};
+  const body={name:name.trim(),servings:servingsNumber,ingredients:ingredients.map(item=>({food_id:item.food.id,quantity:parseDecimal(item.quantity)??NaN,unit:item.unit}))};
   setSaving(true);setError('');setFields([]);
   try{const recipe=recipeId?await nutrition.updateRecipe(recipeId,body):await nutrition.createRecipe(body);router.push(`/app/nutricion/recetas/${recipe.id}`);}
   catch(cause){
@@ -71,7 +73,7 @@ export function RecipeEditor({recipeId}:{recipeId?:string}){
   </ol>
   {step==='datos'&&<section className="nutrition-recipe-step-panel" aria-label="Nombre y raciones">
    <label>Nombre<input value={name} aria-invalid={fields.includes('name')} onChange={event=>{setName(event.target.value);setFields(old=>old.filter(field=>field!=='name'));}}/>{fields.includes('name')&&<span role="alert">Revisa el nombre</span>}</label>
-   <label>Raciones<input type="number" step="any" value={servings} aria-invalid={fields.includes('servings')} onChange={event=>{setServings(event.target.value);setFields(old=>old.filter(field=>field!=='servings'));}}/>{fields.includes('servings')&&<span role="alert">Las raciones deben estar entre 0 y 100</span>}</label>
+   <label>Raciones<DecimalInput value={servings} aria-invalid={fields.includes('servings')} onChange={text=>{setServings(text);setFields(old=>old.filter(field=>field!=='servings'));}}/>{fields.includes('servings')&&<span role="alert">Las raciones deben estar entre 0 y 100</span>}</label>
    {error&&<p role="alert">{error}</p>}
    <button disabled={!stepOneReady} onClick={()=>setStep('ingredientes')}>Continuar</button>
   </section>}
@@ -79,14 +81,14 @@ export function RecipeEditor({recipeId}:{recipeId?:string}){
    <label>Buscar ingrediente<input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Buscar entre tus alimentos"/></label>
    {hasOff&&<p className="nutrition-muted nutrition-recipe-off-note">{OFF_RECIPE_NOTE}</p>}
    {available.length===0?<p className="nutrition-muted">No hay más alimentos disponibles</p>:<ul className="nutrition-recipe-food-results">{available.map(food=><li key={food.id}><div><strong>{food.name}</strong><span className="nutrition-muted">{food.kcal} kcal / 100 {food.basis}</span></div><button disabled={ingredients.length>=30} onClick={()=>add(food)}>Añadir {food.name}</button></li>)}</ul>}
-   {ingredients.length===0?<p>Añade al menos un ingrediente</p>:<ul className="nutrition-recipe-ingredients-list">{ingredients.map(item=><li key={item.food.id} className="nutrition-recipe-ingredient"><strong>{item.food.name}</strong><label>Cantidad de {item.food.name}<input type="number" step="any" value={item.quantity} aria-invalid={fields.includes('quantity')} onChange={event=>update(item.food.id,'quantity',event.target.value)}/></label><label>Unidad de {item.food.name}<select value={item.unit} aria-invalid={fields.includes('unit')} onChange={event=>update(item.food.id,'unit',event.target.value)}><option value={item.food.basis}>{item.food.basis}</option>{item.food.serving_size!==null&&<option value="serving">ración</option>}</select></label><button onClick={()=>remove(item.food.id)}>Quitar {item.food.name}</button></li>)}</ul>}
+   {ingredients.length===0?<p>Añade al menos un ingrediente</p>:<ul className="nutrition-recipe-ingredients-list">{ingredients.map(item=><li key={item.food.id} className="nutrition-recipe-ingredient"><strong>{item.food.name}</strong><label>Cantidad de {item.food.name}<DecimalInput value={item.quantity} aria-invalid={fields.includes('quantity')} onChange={text=>update(item.food.id,'quantity',text)}/></label><label>Unidad de {item.food.name}<select value={item.unit} aria-invalid={fields.includes('unit')} onChange={event=>update(item.food.id,'unit',event.target.value)}><option value={item.food.basis}>{item.food.basis}</option>{item.food.serving_size!==null&&<option value="serving">ración</option>}</select></label><button onClick={()=>remove(item.food.id)}>Quitar {item.food.name}</button></li>)}</ul>}
    {error&&<p role="alert">{error}</p>}
    {previewBlock}
    <div className="nutrition-recipe-actions"><button onClick={()=>setStep('datos')}>Atrás</button><button disabled={!ingredientsReady} onClick={()=>setStep('revision')}>Continuar</button></div>
   </section>}
   {step==='revision'&&<section className="nutrition-recipe-step-panel" aria-label="Revisión">
    <p><strong>{name.trim()||'Sin nombre'}</strong> · {macro(servingsNumber)} raciones</p>
-   <ul className="nutrition-recipe-summary-list">{ingredients.map(item=><li key={item.food.id}><span>{item.food.name}</span><span>{macro(Number(item.quantity))} {unitLabel(item.unit,Number(item.quantity))}</span></li>)}</ul>
+   <ul className="nutrition-recipe-summary-list">{ingredients.map(item=><li key={item.food.id}><span>{item.food.name}</span><span>{macro(parseDecimal(item.quantity)??0)} {unitLabel(item.unit,parseDecimal(item.quantity))}</span></li>)}</ul>
    {previewBlock}
    {error&&<p role="alert">{error}</p>}
    <div className="nutrition-recipe-actions"><button onClick={()=>setStep('ingredientes')}>Atrás</button><button className="nutrition-primary" disabled={problems.length>0||saving} onClick={()=>void save()}>{saving?'Guardando…':'Guardar receta'}</button></div>

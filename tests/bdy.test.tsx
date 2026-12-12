@@ -1,5 +1,6 @@
 import {afterEach,beforeEach,expect,test,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
+import {validate} from '../app/progress/MeasurementSheet';
 import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {Body} from '../app/progress/Body';
 import Page from '../app/app/progreso/page';
@@ -176,4 +177,12 @@ test('the_add_sheet_is_quick_to_fill',async()=>{
  expect(await within(dialog).findByText('Entre 20,0 y 500,0 kg')).toBeTruthy();
  type(/^Peso/,'78,45');fireEvent.click(within(dialog).getByRole('button',{name:'Guardar'}));
  expect(await within(dialog).findByText('Usa como máximo un decimal')).toBeTruthy();expect(writes()).toHaveLength(0);
+});
+
+test('body_forms_read_the_shared_decimal_formats',()=>{
+ const ok=(weight:string)=>validate({date:'2026-12-11',weight,waist:'',note:''},'kg','2026-12-11');
+ expect(ok('52.').input?.weight_kg).toBe(52);
+ expect(ok('52,5').input?.weight_kg).toBe(52.5);
+ expect(ok('1.234,5').errors.weight).toBe('Entre 20,0 y 500,0 kg');
+ expect(ok('5,2,1').errors.weight).toBe('Escribe un número');
 });

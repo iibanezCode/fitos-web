@@ -98,6 +98,11 @@ test('the_editor_asks_for_the_kind_and_the_targets',async()=>{
  expect(screen.getByText('La duración debe ser de entre 1 minuto y 24 horas.')).toBeTruthy();
  fireEvent.change(screen.getAllByLabelText('Distancia objetivo (km)')[0],{target:{value:'5,123'}});
  expect(screen.getByText('La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.')).toBeTruthy();
+ fireEvent.change(screen.getAllByLabelText('Distancia objetivo (km)')[0],{target:{value:'5,2,1'}});
+ expect(screen.getByText('La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'Guardar rutina'}));expect(create).not.toHaveBeenCalled();expect(screen.getByText('La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.')).toBeTruthy();
+ fireEvent.change(screen.getAllByLabelText('Distancia objetivo (km)')[0],{target:{value:'5.'}});
+ expect(screen.queryByText('La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.')).toBeNull();
  fireEvent.change(screen.getAllByLabelText('Distancia objetivo (km)')[0],{target:{value:'5,00'}});
  fireEvent.change(screen.getAllByLabelText('Duración objetivo (min)')[1],{target:{value:'10'}});
  fireEvent.click(screen.getByRole('button',{name:'Guardar rutina'}));
