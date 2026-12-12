@@ -40,7 +40,6 @@ export function ExerciseDetail({id}:{id:string}){
  const cardio=detail.kind==='cardio',summary=detail.summary as ExerciseSummary,cardioSummary=detail.summary as CardioSummary,own=!!detail.custom,label=detail.archived?'Archivado':own?'Propio':'Catálogo';
  return <section className="routines exercise-detail" aria-labelledby="exercise-title">
   <div inert={editing||deleting}>
-  
   <header><h1 id="exercise-title">{detail.name}</h1><span className="routine-badge">{label}</span></header>
   <p>{[traits(detail),kindLabel(detail.kind)].filter(Boolean).join(' · ')}</p>
   {detail.archived&&<p className="routine-notice">Archivado: no sale en el selector y no se puede editar hasta restaurarlo. Sigue en las rutinas y sesiones que ya lo usan.</p>}

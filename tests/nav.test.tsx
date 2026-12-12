@@ -1,13 +1,13 @@
 import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Hoy } from "../app/hoy/Hoy";
 import { progress } from "../app/progress/api";
 import { history } from "../app/history/api";
 import { bodyApi } from "../app/progress/body-api";
 import { EntrenoHero } from "../app/sessions/EntrenoHero";
-import { sessions } from "../app/sessions/api";
+import { sessions, SessionConflictError } from "../app/sessions/api";
 import { Shell } from "../app/shell/Shell";
 import { SegmentedControl } from "../app/shell/SegmentedControl";
 import { destinations, tabForPath } from "../app/shell/destinations";
@@ -187,6 +187,7 @@ test("hoy_lists_a_cardio_session", async () => {
 const quietFetch = () => vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ unread_count: 0, items: [] }))));
 const header = () => document.querySelector("header.top-bar") as HTMLElement;
 function backAt(path: string) {
+  const back = vi.spyOn(window.history, "back");
   nav.path = path;
   quietFetch();
   const view = render(createElement(Shell, null, "Contenido"));
@@ -194,6 +195,7 @@ function backAt(path: string) {
   const found = link && { name: link.getAttribute("aria-label"), href: link.getAttribute("href"), text: link.textContent };
   view.unmount();
   nav.path = "/app/entreno";
+  back.mockRestore();
   return found;
 }
 
@@ -247,25 +249,60 @@ test("ajustes_and_the_top_bar_screens_link_back", () => {
 test("the_cardio_screen_keeps_one_back_link_while_focused", async () => {
   nav.path = "/app/entreno/cardio";
   quietFetch();
-  vi.spyOn(routines, "exercises").mockResolvedValue([] as never);
-  const backLinks = () => within(header()).getAllByRole("link", { name: "Volver a Entreno" });
-  vi.spyOn(sessions, "draft").mockResolvedValue(null as never);
-  const idle = render(createElement(Shell, null, createElement(CardioLogger)));
-  expect(backLinks()).toHaveLength(1);
-  await waitFor(() => expect(screen.queryByRole("status", { name: /Cargando/ })).toBeNull());
-  expect(backLinks()).toHaveLength(1);
-  expect(screen.getAllByRole("link", { name: "Volver a Entreno" })).toHaveLength(1);
-  idle.unmount();
-  vi.spyOn(sessions, "draft").mockResolvedValue({ id: "d1", kind: "cardio", version: 1, started_at: "2026-12-11T10:00:00Z", routine_id: null, routine_name: "Cardio 11 dic", free: true, server_now: "2026-12-11T10:00:00Z", exercises: [], entries: [] } as never);
-  render(createElement(Shell, null, createElement(CardioLogger)));
+  vi.spyOn(routines, "exercises").mockResolvedValue([{ id: "run", name: "Correr", kind: "cardio", custom: false, archived: false }] as never);
+  const headerLinks = () => within(header()).getAllByRole("link", { name: "Volver a Entreno" });
+  const bodyLinks = () => screen.getAllByRole("link", { name: "Volver a Entreno" }).filter((a) => !header().contains(a));
+  const cardio = { id: "d1", kind: "cardio", version: 2, started_at: "2026-12-11T10:00:00Z", routine_id: null, routine_name: "Cardio 11 dic", free: true, server_now: "2026-12-11T10:00:00Z", exercises: [], entries: [{ exercise_id: "run", name: "Correr", duration_s: 1800, distance_km: null, avg_hr: null, notes: null, target_duration_s: null, target_distance_km: null, running_since: null }] };
+  // loading: the draft request has not answered yet
+  const draft = vi.spyOn(sessions, "draft").mockReturnValue(new Promise(() => {}) as never);
+  const loading = render(createElement(Shell, null, createElement(CardioLogger)));
+  expect(headerLinks()).toHaveLength(1);
+  expect(bodyLinks()).toHaveLength(0);
+  loading.unmount();
+  // start: no draft yet
+  draft.mockResolvedValue(null as never);
+  const start = render(createElement(Shell, null, createElement(CardioLogger)));
+  await act(async () => { await Promise.resolve(); });
+  expect(headerLinks()).toHaveLength(1);
+  expect(bodyLinks()).toHaveLength(0);
+  start.unmount();
+  // error: the draft request fails
+  draft.mockRejectedValue(new Error("offline"));
+  const failed = render(createElement(Shell, null, createElement(CardioLogger)));
+  await act(async () => { await Promise.resolve(); });
+  expect(headerLinks()).toHaveLength(1);
+  expect(bodyLinks()).toHaveLength(0);
+  failed.unmount();
+  // stopwatch and manual: focused, the header keeps only the back link
+  draft.mockResolvedValue(cardio as never);
+  const editor = render(createElement(Shell, null, createElement(CardioLogger)));
   await screen.findByLabelText("Nombre de la sesión");
   expect(header().className).toContain("focused-top-bar");
   expect(header().className).toContain("has-back");
-  expect(backLinks()).toHaveLength(1);
-  expect(screen.getAllByRole("link", { name: "Volver a Entreno" })).toHaveLength(1);
+  expect(headerLinks()).toHaveLength(1);
+  expect(bodyLinks()).toHaveLength(0);
+  const css = readFileSync("app/shell/shell.css", "utf8");
+  expect(css).toContain(".focused-top-bar.has-back > :not(.back-link), .focused-top-bar.has-back .top-bar-actions { display: none; }");
   fireEvent.click(screen.getByRole("button", { name: "Manual" }));
-  expect(backLinks()).toHaveLength(1);
-  expect(screen.getAllByRole("link", { name: "Volver a Entreno" })).toHaveLength(1);
+  expect(headerLinks()).toHaveLength(1);
+  expect(bodyLinks()).toHaveLength(0);
+  editor.unmount();
+  // ended: a conflict whose latest draft no longer exists; the recovery action stays in the body
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+  vi.setSystemTime(new Date("2026-12-11T10:00:00Z"));
+  const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+  vi.spyOn(sessions, "saveCardio").mockRejectedValue(new SessionConflictError("version_conflict", null));
+  render(createElement(Shell, null, createElement(CardioLogger)));
+  await advance(0);
+  fireEvent.change(screen.getByLabelText("Distancia (km)"), { target: { value: "5,2" } });
+  await advance(600);
+  draft.mockResolvedValue(null as never);
+  fireEvent.click(screen.getByRole("button", { name: "Cargar la última versión" }));
+  await advance(0);
+  expect(screen.getByText("Esta sesión ya no está en curso")).toBeTruthy();
+  expect(headerLinks()).toHaveLength(1);
+  expect(bodyLinks()).toHaveLength(1);
+  vi.useRealTimers();
   nav.path = "/app/entreno";
 });
 
@@ -290,16 +327,22 @@ test("the_interactive_controls_reach_44_px", async () => {
     "app/routines/routines.css": [".routines a", ".routines button"],
     "app/sessions/sessions.css": [".draft-banner a, .session-card a, .session-hero-actions a"],
     "app/history/history.css": [".history a"],
-    "app/nutrition/nutrition.css": [".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary"],
-    "app/hoy/hoy.css": [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a"],
+    "app/nutrition/nutrition.css": [".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"],
+    "app/hoy/hoy.css": [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a", ".hoy-tile, .hoy-tile-link"],
     "app/assistant/assistant.css": [".assistant-action-controls a"],
-    "app/progress/progress.css": [".week-progress :is(a,button)"],
+    "app/progress/progress.css": [".progress-segments a", ".week-progress :is(a,button)"],
   };
+  const textLinks = new Set([".progress-segments a", ".body-card a", ".history a", ".assistant-action-controls a", ".draft-banner a, .session-card a, .session-hero-actions a", ".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"]);
+  expect(readFileSync("app/routines/routines.css", "utf8")).toMatch(/\.routines button, \.routines a \{[^}]*min-height: 44px/);
+  expect(readFileSync("app/community/community.css", "utf8")).toMatch(/\.community-button \{[^}]*min-height: 44px|\.community-public-header a, \.community-button \{[^}]*min-height: 44px/);
+  expect(readFileSync("app/account/account.css", "utf8")).toMatch(/\.account-menu a \{[^}]*min-height: 44px/);
+  expect(readFileSync("app/account/account.css", "utf8")).toContain(".account .account-attribution-links a { display: inline-flex; align-items: center; min-height: 44px; }");
   for (const [file, selectors] of Object.entries(rules)) {
     const css = readFileSync(file, "utf8");
     for (const selector of selectors) {
       const lines = css.split("\n").filter((line) => line.startsWith(selector + " {") || line.includes(", " + selector + " {") || line.includes(selector + ", "));
       expect(lines.some((line) => /min-height:\s*44px/.test(line)), `${file} ${selector}`).toBe(true);
+      if (textLinks.has(selector)) expect(lines.some((line) => /padding-inline:\s*var\(--space-md\)/.test(line)), `${file} ${selector} padding`).toBe(true);
     }
   }
   expect(readFileSync("app/history/history.css", "utf8")).not.toMatch(/(?<!-)(min-)?width:\s*\d+px/);

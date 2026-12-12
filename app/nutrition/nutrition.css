@@ -14,3 +14,5 @@
 .nutrition-scan-video{max-width:100%}
 
 .nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary { display:inline-flex; align-items:center; min-height:44px; padding-inline:var(--space-md); }
+
+.nutrition-summary-link, .nutrition-segments a, .nutrition-form a { display:inline-flex; align-items:center; min-height:44px; padding-inline:var(--space-md); }

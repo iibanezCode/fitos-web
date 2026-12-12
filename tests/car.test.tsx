@@ -9,6 +9,7 @@ import { sessions, SessionError, SessionConflictError } from "../app/sessions/ap
 import { CardioLogger } from "../app/sessions/CardioLogger";
 import { EntrenoHero } from "../app/sessions/EntrenoHero";
 import { FocusedFlowContext } from "../app/shell/Shell";
+import { CardioSaved } from "../app/sessions/CardioFinish";
 import { CardioManualForm } from "../app/sessions/CardioManualForm";
 import { formatPace, historyRoute } from "../app/sessions/cardio-form";
 import Entreno from "../app/app/entreno/page";
@@ -532,6 +533,10 @@ test("ver_en_historial_opens_the_sesiones_segment", async () => {
   await screen.findByRole("heading", { name: "Cardio guardado" });
   const manual = screen.getByRole("link", { name: "Ver en Historial" }).getAttribute("href");
   for (const spy of draft) spy.mockRestore();
+  cleanup();
+  render(createElement(CardioSaved, { result: { session: saved.session, summary: saved.summary } as never }));
+  const logger = screen.getByRole("link", { name: "Ver en Historial" }).getAttribute("href");
+  expect(logger).toBe(segmentRoute("sesiones"));
   cleanup();
   vi.spyOn(routines, "exercises").mockResolvedValue(catalog);
   vi.spyOn(sessions, "draft").mockResolvedValue(null as never);

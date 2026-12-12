@@ -24,3 +24,5 @@
 .target-sheet input[aria-invalid=true] { border-color:var(--status-error); }
 .target-actions { display:flex; flex-wrap:wrap; gap:var(--space-sm); }
 @media (max-width:600px) { .week-summary dl { grid-template-columns:repeat(2,1fr); } }
+
+.progress-segments a { display:inline-flex; align-items:center; min-height:44px; padding-inline:var(--space-md); }

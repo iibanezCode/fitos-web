@@ -27,3 +27,5 @@
 .streak-sheet button:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
 
 .hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a { min-height: 44px; }
+
+.hoy-tile, .hoy-tile-link { min-height: 44px; }
