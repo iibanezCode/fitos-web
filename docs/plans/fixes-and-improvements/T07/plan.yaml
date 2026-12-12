@@ -131,7 +131,7 @@ review:
     reason: T05 precedes T06 in the chain and is implemented and unchanged
     source: declared
   decisions: []
-state: implementing
+state: implemented
 dependencies:
   T06:
     repo: fitos-web
@@ -194,4 +194,75 @@ phase_reviews:
     fingerprint: b960f0cef037e1e991f94501744e35b660d299917a3038aa8427a18c23a4dfd2
     review: *id001
 markdown_sha256: af9b456428607d69b199b24b23a9ce9f2327cb1ba7925918aaee800c88f83964
-completed_phases: []
+completed_phases:
+- request-row
+plan_check:
+  tested: a683cf2e4fff16edbb1eb4ca353e09ae44b95ad9
+  markdown_sha256: af9b456428607d69b199b24b23a9ce9f2327cb1ba7925918aaee800c88f83964
+  review:
+    examined:
+    - request.json and plan.md phase request-row
+    - git diff 452fea40..a683cf2e for Requests.tsx, community.css, tests/com.test.tsx
+    - suite attempt b14ec793ad414c2f junit-0.xml and suite.log
+    evidence:
+    - 'Requests.tsx: both request lists'' li get className community-request and the
+      date spans get community-date; strong keeps community-handle, so the existing
+      strong.className assertion stays valid.'
+    - 'community.css adds ''.community-screen .community-list li.community-request
+      > div { flex: 1 1 12rem; min-width: min(12rem, 100%) }'' and ''.community-list
+      .community-date { white-space: nowrap; overflow-wrap: normal }'', exactly as
+      the reviewed plan; no existing rule removed, no px or color literals.'
+    - tests/com.test.tsx comunidad_works_at_every_width_and_theme keeps the old assertions
+      and adds regexes for both new rules plus a Requests render checking community-request
+      class, community-date text and the handle.
+    - Changed paths match the phase paths (plus plan docs); no API, schema or data
+      change, consistent with changes_data false.
+    - 'junit-0.xml: 466 tests, 0 failures, 0 errors; the seven test_links/verification_parts
+      tests (com.test.tsx and trp.test.tsx) are present and passed.'
+    conclusion: No missing or incomplete work against the reviewed plan. Real layout
+      at 1280/768/640/390/360 px remains manual validation of COM-076 at delivery,
+      as the plan states.
+tested: a683cf2e4fff16edbb1eb4ca353e09ae44b95ad9
+configuration_specs_sha: 55996eb8d1120efbdbb0a502cbb1bf9635209de5
+local_attempts:
+- attempt: b14ec793ad414c2f
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: a683cf2e4fff16edbb1eb4ca353e09ae44b95ad9
+    contracts:
+      contracts: {}
+      points:
+        TRP-034/task-part: 52e4e5bcf0d53bb6ac8ad9f4b69d4d33b4987d30bf3655f7f53f8054c20632fb
+        TRP-020/task-part: 05b90276afcec362bbbea3822d2169b10a0edb9988843e2417296b08c1a4d955
+        COM-069/task-part: 46431796767cc31294ff31cc64b3f7aba806ac2128ad229cd21aa2d9551cc37b
+        COM-070/task-part: c0a7f46eeb035578960e0b0c2f4e5d5072a58c01010ef029b9e9b46679002d34
+        COM-080/task-part: 55f3135a21423332bd585e800924b485601249c8580def4942ad22152e6d3dd0
+        COM-076/task-part: e174f8f0c5a45d8f22d275578b1770afec7e40092490e3eff90a42fe475c7ee7
+        COM-081/task-part: 2f181597f4127e82bdbc071074cd7645c58812340dabf07b7c5977073f332910
+        TASK/phase-request-row: a90e5daa2a257a4b8047506f30bddb7c3ac69e68c86f25b928d49a41c62a793d
+    environment: {}
+  reports:
+    junit-0.xml: 40c172bfc91ee3eb3854d2989c1b903f47cca192a5d7ab9f2c0e7fb69df9bb1f
+  log: 8b005dc682ab8392dd1c85293105ee008e44696991274995b988e60d299f899d
+  specs_sha: 55996eb8d1120efbdbb0a502cbb1bf9635209de5
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T07-fitos-web/09b0ba9bb6d11fb1847e63b5380fb204a1d8964d5b584fd651d2177f3c7b7bf0/b14ec793ad414c2f
