@@ -119,3 +119,25 @@ test('the_top_bar_fits_at_every_width',()=>{
  const header=document.querySelector('header.top-bar') as HTMLElement;
  for(const name of ['Asistente','Comunidad','Notificaciones','Perfil y ajustes']){const link=within(header).getByRole('link',{name});expect(link.getAttribute('aria-label')).toBe(name);expect(Number(link.querySelector('svg')!.getAttribute('width'))).toBeGreaterThanOrEqual(24);}
 });
+
+test("the_manifest_of_the_07_concepts_is_consistent", () => {
+  type Entry = { id: string; deviations: string[] };
+  const read = (folder: string): Entry[] => JSON.parse(readFileSync(`docs/design/concepts/${folder}/manifest.json`, "utf8"));
+  const registration = /^DESIGN\.md generatedConcepts registra este concepto \(propose [\w-]+, aceptado por Igor el \d{4}-\d{2}-\d{2}\)\.$/;
+  for (const folder of ["04-03", "05", "08ab", "14"]) {
+    for (const item of read(folder)) expect(item.deviations[0]).toMatch(registration);
+  }
+  const manifest = read("07");
+  expect(manifest).toHaveLength(6);
+  for (const item of manifest) {
+    expect(item.deviations.filter((entry) => registration.test(entry))).toHaveLength(1);
+    expect(item.deviations[0]).toMatch(/\(propose 07, /);
+    for (const entry of item.deviations) {
+      expect(entry.match(/DESIGN\.md/g)).toHaveLength(1);
+      expect(entry.endsWith(".")).toBe(true);
+      expect(entry).not.toMatch(/[.!?]\s+[A-ZÁÉÍÓÚÑ]/);
+      expect(entry).not.toMatch(/no registra|PENDIENTE/);
+      if (entry !== item.deviations[0]) expect(entry.startsWith("DESIGN.md: ")).toBe(true);
+    }
+  }
+});
