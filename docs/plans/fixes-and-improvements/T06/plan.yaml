@@ -1,0 +1,304 @@
+schema: 1
+phases:
+- id: chart-axis
+  goal: Axis labels of the bar and line charts as real-size HTML in a column sized
+    by the longest label, so they cannot start left of the chart
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/progress/ChartAxis.tsx
+  - app/progress/BarChart.tsx
+  - app/progress/LineChart.tsx
+  - app/progress/training.css
+  - tests/trp.test.tsx
+  tests:
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_works_at_three_widths
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: entreno_in_progreso_works_at_three_widths
+- id: handles
+  goal: Handles stay on one line with an ellipsis and a title in Amigos, Solicitudes
+    and Miembros bloqueados, and the friend avatar initial is centred
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/community/Friends.tsx
+  - app/community/Requests.tsx
+  - app/community/Blocked.tsx
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_row_keeps_its_handle_and_avatar
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- id: own-profile
+  goal: The client validator accepts a null bio so the own public page loads
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/community/api.ts
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_member_sees_their_own_public_page_without_a_biography
+verification_parts:
+- case: TRP-034
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution reads
+    the rendered axis (longest-label sizer) and the CSS.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_works_at_three_widths
+- case: TRP-020
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution reads
+    the shared chart CSS used by the volume and progression charts.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: entreno_in_progreso_works_at_three_widths
+- case: COM-069
+  mode: automated
+  description: The block sheet keeps its behaviour and its title may wrap a long handle
+    instead of overflowing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+- case: COM-070
+  mode: automated
+  description: The report sheet keeps its behaviour and its title may wrap a long
+    handle instead of overflowing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- case: COM-080
+  mode: automated
+  description: The friend row keeps the handle as one unbroken element with a title,
+    the avatar at size with its initials centred, and the actions behind Más acciones.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_row_keeps_its_handle_and_avatar
+- case: COM-076
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution reads
+    the Comunidad markup and CSS for handles in the three lists and the avatar.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+- case: COM-081
+  mode: automated
+  description: The own public page with relation self and a null bio renders the name,
+    the initials avatar and the shared data without the error message.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_member_sees_their_own_public_page_without_a_biography
+regression:
+- TRP-034
+- TRP-020
+- COM-069
+- COM-070
+- COM-080
+- COM-076
+- COM-081
+repo: fitos-web
+task: T06
+proposal: fixes-and-improvements
+revision: fcaf7c08f45da7c996c2eb70cc1d712906035c27
+base: 0cd3bd02b4ddd4f642c56d15d22c1a263e13d6af
+agreement: 1c94d9b052ba3bdd50cf4257338af9535eadca7c67d2472e41590c67b07147fc
+task_definition:
+  id: T06
+  repo: fitos-web
+  title: 'Adapt T04: chart axis labels at narrow widths, unbroken handles, centred
+    avatar initials and the own public page without a biography'
+  addresses:
+  - T04
+  depends_on:
+  - T05
+  cases:
+  - TRP-034
+  - TRP-020
+  - COM-069
+  - COM-070
+  - COM-080
+  - COM-076
+  - COM-081
+review:
+  reason: T06 adapts T04 after the manual checks of v0.9.1
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T06
+    repo: fitos-web
+    reason: New task that adapts T04 and carries the cases TRP-034, TRP-020, COM-069,
+      COM-070, COM-080, COM-076 and the own-profile case
+    source: declared
+  - task: T04
+    repo: fitos-web
+    reason: The verification of TRP-034 and COM-076 changes and T04 is implemented,
+      so T06 adapts it and T04 is not reopened
+    source: declared
+  - task: T05
+    repo: fitos-web
+    reason: T06 depends on T05 and the case set of the proposal changes; T05 is implemented
+      and unchanged
+    source: declared
+  decisions: []
+state: implemented
+dependencies:
+  T05:
+    repo: fitos-web
+    commit: eb3aed31426693f503815d9b76f3e14c69094a25
+    tested: e247c0680e814bd2ab0dd00b2469ca9a27bd80e4
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phases chart-axis, handles, own-profile, verification_parts,
+    regression)
+  - propose.yaml task T06 and points TRP-034, TRP-020, COM-069, COM-070, COM-080,
+    COM-076, COM-081
+  - 'pinned code at 0cd3bd0: BarChart.tsx, LineChart.tsx, training.css, body.css,
+    Body.tsx, Friends.tsx, Requests.tsx, Blocked.tsx, BlockSheet.tsx, ReportSheet.tsx,
+    community.css, api.ts, PublicProfile.tsx, Preview.tsx'
+  - 'pinned tests: trp.test.tsx, com.test.tsx, bdy.test.tsx, and the T04 plan.yaml
+    as precedent'
+  evidence:
+  - 'BarChart: absolute spans give a 0 px max-content column; the sizer widens it
+    by construction. LineChart draws SVG text at x=L-6 (L=44); the grid and HTML labels
+    remove the clipping.'
+  - trp.test.tsx lines 216-218 and 146 assertions stay valid with the sizer as <i>;
+    bdy.test.tsx 141-144 query the svg and circles only, and line 158 forbids nowrap
+    only in body.css.
+  - 'CSS specificity: .community-list li span (0,1,2) overrides .community-avatar
+    (0,1,0); .community-friend .community-avatar (0,2,0) wins. .community-list .community-handle
+    (0,2,0) overrides li > div anywhere on inheritance.'
+  - 'api.ts shared(): bio checked by text() rejects null; lookup() uses shared();
+    only PublicProfile and Preview read bio and both guard with truthiness.'
+  - Test names in plan equal the proposal points; the manual cases mirror T04's verification_parts
+    precedent.
+  conclusion: The plan covers T06 and fixes the stated defects by construction; no
+    blocking findings.
+  data_changes: []
+phase_reviews:
+  chart-axis:
+    fingerprint: 4ef128bde09aa8c723e8e00ceb0a5ae1d7ccc3af8b217293990dfe88d1a0f867
+    review: *id001
+  handles:
+    fingerprint: 6c5cb256bcd9a41483d7856903bf495176e561d8e2ac0b3e985ee5213280948a
+    review: *id001
+  own-profile:
+    fingerprint: 93f6f9d62f9f2c0d1a0fa83ac0820ae09a92854982f54f07b804d4ab488c6e28
+    review: *id001
+markdown_sha256: 50f297aaa8da029c1c702c37c44230a1131637f9e18f0e5fa0838f93fa3c9699
+completed_phases:
+- chart-axis
+- handles
+- own-profile
+plan_check:
+  tested: 80449fb8fd91bb5dded21d6537483bde10861425
+  markdown_sha256: 50f297aaa8da029c1c702c37c44230a1131637f9e18f0e5fa0838f93fa3c9699
+  review:
+    examined:
+    - request.json and reviewed plan.md (phases, test_links, verification_parts)
+    - reference/roles.md assess_plan paragraph
+    - git diff 0cd3bd0..80449fb for app/ and tests/ in the T06 fitos-web worktree
+    - junit-0.xml of suite attempt 462d2a32f89b49f5
+    evidence:
+    - 'chart-axis: new ChartAxis.tsx renders label spans plus hidden in-flow i.bar-chart-axis-size
+      with b labels; BarChart and LineChart use it; LineChart uses the .bar-chart
+      grid, L=8,R=8,B=8, HTML date row, imports ./training.css, no svg text; training.css
+      adds the sizer rules; trp tests assert these for TRP-034 and TRP-020'
+    - 'handles: community-handle class and title on Friends (strong when no display
+      name, span otherwise), Requests (both lists), Blocked; community.css adds the
+      .community-list .community-handle rule, avatar flex centring and .community-sheet
+      h3 anywhere; com tests cover COM-080, COM-076, COM-069, COM-070'
+    - 'own-profile: api.ts shared() accepts nullable bio and Shared type updated;
+      new test a_member_sees_their_own_public_page_without_a_biography passes; old
+      bad-case bio:null changed to bio:5 consistently'
+    - 'junit: tests=466 failures=0 errors=0; all seven plan test_links names found
+      in the report'
+    conclusion: The tested changes match every reviewed plan phase and its intended
+      tests, and the suite passes; no findings.
+tested: 80449fb8fd91bb5dded21d6537483bde10861425
+configuration_specs_sha: fcaf7c08f45da7c996c2eb70cc1d712906035c27
+local_attempts:
+- attempt: 462d2a32f89b49f5
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 80449fb8fd91bb5dded21d6537483bde10861425
+    contracts:
+      contracts: {}
+      points:
+        TRP-034/task-part: 6db003e512eadccde141feb651ae1a99e7d57279080f95d75d0353f38f14fbb9
+        TRP-020/task-part: a67c2c950cafb991df24383fc516537d7024e12616a0fb22dab93bb8f52784b5
+        COM-069/task-part: 2960094f626e1cd5f5967d915d5dde46e1b13faf7b2df0887e9c3ad45b4042b7
+        COM-070/task-part: bca279d83b7730a9ef1bd3645466c000dfdc8b397be89783b7480d02e7284078
+        COM-080/task-part: b0bbc38218c075da7be4e7cf478f7edce21d4d58f6c32ae361845244d117041f
+        COM-076/task-part: b120f443362de1472dcd206ef0a33a1f6d1fe78652de0fb91aae8eed356cacfd
+        COM-081/task-part: 7e2c31123dbf572bb562f5b6d2613249768e558bd99f3a6043d0ce52fa884df3
+        TASK/phase-chart-axis: c3eebf6bd3fc52620be5f217b9f4d7e2bbff03c850dbc890a28cd0a99551db30
+        TASK/phase-handles: 3bbbb8c387b6e4dcacd0975868518ce23d7fc46d8837b7431ced3f257841185d
+        TASK/phase-own-profile: c588f017f280f4a611d43495d10c4e455b1f58be101e5b8082977a8726a2a673
+    environment: {}
+  reports:
+    junit-0.xml: ca9fb06f129e722593cff0a885c30b5ed8cb1055b72ee62d95aff84e4e977b7c
+  log: 0b04809ab444d7018bffe0fc6789a1582ed8ebcc8488e5bef0afab1336009016
+  specs_sha: fcaf7c08f45da7c996c2eb70cc1d712906035c27
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T06-fitos-web/421971d525f7c4283dc63e0b489438c51a176dd7d3ca65b2f5cf405f182adb4a/462d2a32f89b49f5

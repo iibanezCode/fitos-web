@@ -5,7 +5,7 @@ export type Visibility = 'private' | 'friends' | 'public';
 export const FIELDS = ['display_name', 'bio', 'streak', 'weekly_sessions'] as const;
 export type Field = typeof FIELDS[number];
 export type OwnProfile = { handle: string | null; display_name: string | null; initials: string; bio: string | null; visibility: Record<Field, Visibility>; handle_changed_at: string | null; handle_available_from: string | null; public_profile_enabled: boolean };
-export type Shared = { display_name?: string; initials?: string; bio?: string; streak_weeks?: number; sessions_this_week?: number };
+export type Shared = { display_name?: string; initials?: string; bio?: string | null; streak_weeks?: number; sessions_this_week?: number };
 export type Preview = { as: 'friend' | 'public'; visible: boolean; profile: Shared | null };
 export type FriendRequest = { id: string; handle: string; created_at: string };
 export type Requests = { incoming: FriendRequest[]; outgoing: FriendRequest[] };
@@ -24,7 +24,7 @@ const nullableText = (v: unknown) => v === null || typeof v === 'string';
 const instant = (v: unknown): v is string => text(v) && !Number.isNaN(Date.parse(v));
 const count = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 const level = (v: unknown): v is Visibility => v === 'private' || v === 'friends' || v === 'public';
-const shared = (v: unknown): v is Shared => object(v) && (v.display_name === undefined || text(v.display_name)) && (v.initials === undefined || text(v.initials)) && (v.bio === undefined || text(v.bio)) && (v.streak_weeks === undefined || count(v.streak_weeks)) && (v.sessions_this_week === undefined || count(v.sessions_this_week));
+const shared = (v: unknown): v is Shared => object(v) && (v.display_name === undefined || text(v.display_name)) && (v.initials === undefined || text(v.initials)) && (v.bio === undefined || nullableText(v.bio)) && (v.streak_weeks === undefined || count(v.streak_weeks)) && (v.sessions_this_week === undefined || count(v.sessions_this_week));
 const own = (v: unknown): v is OwnProfile => object(v) && (v.handle === null || text(v.handle)) && nullableText(v.display_name) && typeof v.initials === 'string' && nullableText(v.bio) && object(v.visibility) && FIELDS.every(f => level((v.visibility as Obj)[f])) && (v.handle_changed_at === null || instant(v.handle_changed_at)) && (v.handle_available_from === null || instant(v.handle_available_from)) && typeof v.public_profile_enabled === 'boolean';
 const preview = (v: unknown): v is Preview => object(v) && (v.as === 'friend' || v.as === 'public') && typeof v.visible === 'boolean' && (v.profile === null ? !v.visible : v.visible && shared(v.profile));
 const entry = (side: 'from' | 'to') => (v: unknown) => object(v) && text(v.id) && instant(v.created_at) && object(v[side]) && text((v[side] as Obj).handle);
@@ -70,7 +70,7 @@ async function call<T>(path: string, method: string, valid: (v: unknown) => v is
 const seg = encodeURIComponent;
 export const community = {
   profile: () => call('/profile', 'GET', own),
-  saveProfile: (data: { bio?: string; visibility?: Partial<Record<Field, Visibility>> }) => call('/profile', 'PUT', own, data),
+  saveProfile: (data: { bio?: string | null; visibility?: Partial<Record<Field, Visibility>> }) => call('/profile', 'PUT', own, data),
   setHandle: (handle: string) => call('/handle', 'PUT', own, { handle }),
   preview: (as: 'friend' | 'public') => call('/profile/preview?as=' + as, 'GET', preview),
   friends: async () => (await call('/friends', 'GET', friends)).items,

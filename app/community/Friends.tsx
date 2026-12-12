@@ -39,7 +39,7 @@ export function Friends({ friends, onChanged }: { friends: Friend[]; onChanged: 
       : <><p className="community-muted">Ordenados por nombre de usuario. Solo ves lo que cada amigo decide compartir.</p>
         <ul className="community-list">{friends.map(f => <li key={f.handle} className="community-friend">
           <span className="community-avatar" aria-hidden="true">{f.profile.initials ?? f.handle.charAt(0).toUpperCase()}</span>
-          <div><strong>{f.profile.display_name ?? '@' + f.handle}</strong><span className="community-handle">@{f.handle}</span><span>{line(f)}</span></div>
+          <div>{f.profile.display_name ? <><strong>{f.profile.display_name}</strong><span className="community-handle" title={'@' + f.handle}>@{f.handle}</span></> : <strong className="community-handle" title={'@' + f.handle}>@{f.handle}</strong>}<span>{line(f)}</span></div>
           <button type="button" className="secondary community-more" aria-label={`Más acciones de @${f.handle}`} aria-expanded={open === f.handle} onClick={() => setOpen(open === f.handle ? null : f.handle)}><span aria-hidden="true">⋯</span></button>
           {open === f.handle && <div className="community-friend-actions" role="group" aria-label={`Acciones de @${f.handle}`}>
             <button type="button" className="secondary" aria-label={`Quitar amigo @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setAsking(f.handle); setError(null); }}>Quitar amigo</button>
