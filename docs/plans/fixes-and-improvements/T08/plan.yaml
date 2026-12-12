@@ -1,0 +1,187 @@
+schema: 1
+phases:
+- id: regression-guards
+  goal: Pin the Comunidad row layout contract and the shared chart axis gutter in
+    tests, without changing product behaviour
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - tests/com.test.tsx
+  - tests/trp.test.tsx
+  tests:
+  - tests/com.test.tsx
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_row_layout_contract_is_pinned
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: chart_axis_gutter_contract_is_pinned
+verification_parts:
+- case: TRP-034
+  mode: automated
+  description: Manual case, validated at delivery. Unchanged; the automated contribution
+    of T04 and T06 keeps passing, and the chart axis gutter guard adds to it.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_works_at_three_widths
+- case: TRP-020
+  mode: automated
+  description: Manual case, validated at delivery. Unchanged; its automated contribution
+    keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: entreno_in_progreso_works_at_three_widths
+- case: COM-069
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+- case: COM-070
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- case: COM-080
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_row_keeps_its_handle_and_avatar
+- case: COM-076
+  mode: automated
+  description: Manual case, validated at delivery. Unchanged; the automated contribution
+    keeps passing and the row layout guard pins the same contract.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+- case: COM-081
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_member_sees_their_own_public_page_without_a_biography
+regression:
+- TRP-034
+- TRP-020
+- COM-069
+- COM-070
+- COM-080
+- COM-076
+- COM-081
+repo: fitos-web
+task: T08
+proposal: fixes-and-improvements
+revision: 1c2b7e2229128a050fcc97f3d78e2aed1210d3a5
+base: f7dc9bc2dfbd3c8859229c247029535b5380a384
+agreement: c609f9e1047adfe10e0d9523f57c38090fb4fdb3e8ac8fbf94e2191a5a970933
+task_definition:
+  id: T08
+  repo: fitos-web
+  title: 'Adapt T04 and T06: regression guards for the chart axis gutter and the Comunidad
+    row layout'
+  addresses:
+  - T04
+  - T06
+  depends_on:
+  - T07
+  cases:
+  - TRP-034
+  - TRP-020
+  - COM-069
+  - COM-070
+  - COM-080
+  - COM-076
+  - COM-081
+review:
+  reason: T08 adapts T04 and T06 so the delivery has current implementations
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T08
+    repo: fitos-web
+    reason: New task that addresses T04 and T06 with all their cases
+    source: declared
+  - task: T04
+    repo: fitos-web
+    reason: T08 replaces its stale agreement; T04 is implemented and not reopened
+    source: declared
+  - task: T06
+    repo: fitos-web
+    reason: T08 replaces its stale agreement; T06 is implemented and not reopened
+    source: declared
+  decisions: []
+state: planned
+dependencies:
+  T07:
+    repo: fitos-web
+    commit: 50fcab0c3f0863a1b51f087b530f2f69e3009fd3
+    tested: a683cf2e4fff16edbb1eb4ca353e09ae44b95ad9
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phase regression-guards, verification_parts, regression,
+    task_definition, dependencies)
+  - propose.yaml task T08 and its cases TRP-034, TRP-020, COM-069, COM-070, COM-080,
+    COM-076, COM-081
+  - 'pinned code at f7dc9bc2: app/community/community.css, app/community/Requests.tsx,
+    app/progress/training.css, app/progress/ChartAxis.tsx, tests/com.test.tsx, tests/trp.test.tsx'
+  - prior plan docs/plans/fixes-and-improvements/T04/plan.yaml for the manual-case
+    verification_parts convention
+  evidence:
+  - 'community.css: .community-list .community-handle (line 73) has min-width:0, overflow-wrap:normal,
+    white-space:nowrap, overflow:hidden, text-overflow:ellipsis; .community-list .community-date
+    (79) has white-space:nowrap; .community-screen .community-list li.community-request
+    > div (78) has flex:1 1 12rem and min-width:min(12rem,100%); .community-avatar
+    (33) is inline-flex with align-items/justify-content center; .community-friend
+    .community-avatar (74) is flex with the same centring.'
+  - Requests.tsx renders li.community-request, strong.community-handle and span.community-date,
+    the class names the plan says the test checks.
+  - 'training.css: .bar-chart (25) grid-template-columns:max-content minmax(0,1fr);
+    .bar-chart-axis (26) position:relative, white-space:nowrap, text-align:right;
+    .bar-chart-axis span (27) position:absolute, right:0; .bar-chart-axis-size (28)
+    display:block, height:0, overflow:hidden, visibility:hidden. ChartAxis.tsx root
+    has aria-hidden=true, spans for each mark plus a hidden i.bar-chart-axis-size
+    with b per label, so the sizer-equals-spans check is feasible.'
+  - 'Existing tests found by name: the_cardio_block_works_at_three_widths and entreno_in_progreso_works_at_three_widths
+    (tests/trp.test.tsx); the_block_sheet_explains_its_consequences, the_report_sheet_collects_a_reason_and_confirms_generically,
+    a_friend_row_keeps_its_handle_and_avatar, comunidad_works_at_every_width_and_theme,
+    a_member_sees_their_own_public_page_without_a_biography (tests/com.test.tsx).
+    The two new test names do not exist yet, as expected.'
+  - Proposal T08 repo, title, addresses T04/T06, depends_on T07 and the seven cases
+    match task_definition; modes in verification_parts follow the T04 plan convention
+    (manual cases TRP-034, TRP-020, COM-076 get an automated contribution; manual
+    validation at delivery). plan paths and test_links are limited to the two test
+    files.
+  - Phase declares changes_data:false; no component, CSS, API, contract or persisted
+    data is touched by the plan, and data_review candidates are empty.
+  conclusion: 'The plan covers the reviewed scope: two additive regression tests with
+    no behaviour change, whose asserted declarations all hold in the pinned code,
+    and seven cases linked to existing test names. No undeclared persisted-data change
+    was found. Limit: I read the CSS and component source statically and did not run
+    the suite.'
+  data_changes: []
+phase_reviews:
+  regression-guards:
+    fingerprint: 79a4a33e8cdb52644a4830c7d51509aaac4b971a96b9c7e34dcdc26636e8ca25
+    review: *id001
+markdown_sha256: c0d7a752f62c249bd192b3cfce1b0fef3b30f1836082c7bde00195ae548b26fd
+completed_phases: []
