@@ -1,6 +1,8 @@
 import {formatShort} from './body-format';
+import {ChartAxis} from './ChartAxis';
+import './training.css';
 export type ChartPoint={date:string;value:number};
-const W=640,H=220,L=44,R=12,T=12,B=28;
+const W=640,H=220,L=8,R=8,T=12,B=8;
 const time=(date:string)=>new Date(date+'T12:00:00Z').getTime();
 /** Inline SVG line chart: raw points plus an optional server-computed trend. The text summary and the table live next to it. */
 export function LineChart({points,trend,label,describedBy,format,connect}:{points:ChartPoint[];trend?:ChartPoint[]|null;label:string;describedBy:string;format:(value:number)=>string;connect?:boolean}){
@@ -13,11 +15,15 @@ export function LineChart({points,trend,label,describedBy,format,connect}:{point
  const marks=[y1-pad*0.3,(y0+y1)/2,y0+pad*0.3];
  const joined=connect?[...points].sort((a,b)=>time(a.date)-time(b.date)):trend;
  const line=joined&&joined.length>1?joined.map(p=>`${sx(p.date).toFixed(1)},${sy(p.value).toFixed(1)}`).join(' '):null;
- return <svg className="body-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} aria-describedby={describedBy} preserveAspectRatio="xMidYMid meet">
-  {marks.map(mark=><g key={mark}><line x1={L} x2={W-R} y1={sy(mark)} y2={sy(mark)} className="body-chart-grid"/><text x={L-6} y={sy(mark)+4} textAnchor="end" className="body-chart-label">{format(mark)}</text></g>)}
-  <text x={L} y={H-8} className="body-chart-label">{formatShort(all.reduce((a,p)=>time(p.date)<time(a.date)?p:a).date)}</text>
-  <text x={W-R} y={H-8} textAnchor="end" className="body-chart-label">{formatShort(all.reduce((a,p)=>time(p.date)>time(a.date)?p:a).date)}</text>
-  {line&&<polyline points={line} className="body-chart-trend" fill="none"/>}
-  {points.map(p=><circle key={p.date} cx={sx(p.date)} cy={sy(p.value)} r={3.5} className="body-chart-point"/>)}
- </svg>;
+ const at=(value:number)=>`${(sy(value)/H*100).toFixed(2)}%`;
+ const first=all.reduce((a,p)=>time(p.date)<time(a.date)?p:a).date,last=all.reduce((a,p)=>time(p.date)>time(a.date)?p:a).date;
+ return <div className="bar-chart">
+  <ChartAxis marks={marks.map(mark=>({text:format(mark),top:at(mark)}))}/>
+  <svg className="body-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} aria-describedby={describedBy} preserveAspectRatio="xMidYMid meet">
+   {marks.map(mark=><line key={mark} x1={L} x2={W-R} y1={sy(mark)} y2={sy(mark)} className="body-chart-grid"/>)}
+   {line&&<polyline points={line} className="body-chart-trend" fill="none"/>}
+   {points.map(p=><circle key={p.date} cx={sx(p.date)} cy={sy(p.value)} r={3.5} className="body-chart-point"/>)}
+  </svg>
+  <div className="bar-chart-dates" aria-hidden="true"><span>{formatShort(first)}</span><span>{formatShort(last)}</span></div>
+ </div>;
 }

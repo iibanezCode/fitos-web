@@ -143,7 +143,7 @@ test('entreno_in_progreso_works_at_three_widths',()=>{
  expect(css).toMatch(/\.training-select select\{[^}]*min-height:44px[^}]*max-width:100%/);expect(css).toMatch(/\.training-card :is\(button,a\)\{[^}]*min-height:44px/);
  expect(css).toMatch(/\.training-records li\{[^}]*overflow-wrap:anywhere/);
  expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
- const chart=readFileSync('app/progress/BarChart.tsx','utf8');expect(chart).toContain('viewBox');expect(chart).not.toMatch(/\swidth=\{?["']?\d{3,}px/);
+ const line=readFileSync('app/progress/LineChart.tsx','utf8');expect(line).toContain('ChartAxis');expect(line).not.toContain('<text');expect(line).toContain("import './training.css'");const chart=readFileSync('app/progress/BarChart.tsx','utf8');expect(chart).toContain('ChartAxis');expect(chart).toContain('viewBox');expect(chart).not.toMatch(/\swidth=\{?["']?\d{3,}px/);
 });
 test('finishing_reports_the_records_it_beats',async()=>{
  const draft={version:2,started_at:'2026-12-01T10:00:00Z',routine_name:'Fuerza',exercises:[{exercise_id:'sq',name:'Sentadilla',sets:[{weight_kg:102.5,reps:5,completed:true}]},{exercise_id:'nu',name:'Remo nuevo',sets:[{weight_kg:40,reps:8,completed:true}]}]};
@@ -213,9 +213,9 @@ test('the_cardio_block_works_at_three_widths',async()=>{
  stubEntreno({cardio:{weeks:cardioWeeks({11:{sessions:2,duration_s:6000,distance_km:null}}),sessions:2,duration_s:6000,distance_km:null}});
  render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));const block=await screen.findByRole('region',{name:'Cardio'});
  expect(await within(block).findByRole('img')).toBeTruthy();
- const axis=block.querySelector('.bar-chart-axis')!;expect([...axis.querySelectorAll('span')].map(s=>s.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(axis.querySelector('svg')).toBeNull();expect(block.querySelector('svg text')).toBeNull();expect(block.querySelectorAll('.bar-chart-dates span')).toHaveLength(2);expect(block.querySelector('svg')!.getAttribute('viewBox')).toBeTruthy();expect(block.querySelector('details.body-data')).not.toBeNull();
+ const axis=block.querySelector('.bar-chart-axis')!;expect([...axis.querySelectorAll('span')].map(s=>s.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(axis.querySelector('svg')).toBeNull();const sizer=axis.querySelector('i.bar-chart-axis-size')!;expect([...sizer.querySelectorAll('b')].map(b=>b.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(block.querySelector('svg text')).toBeNull();expect(block.querySelectorAll('.bar-chart-dates span')).toHaveLength(2);expect(block.querySelector('svg')!.getAttribute('viewBox')).toBeTruthy();expect(block.querySelector('details.body-data')).not.toBeNull();
  const css=['app/progress/training.css','app/progress/body.css'].map(file=>readFileSync(file,'utf8')).join('\n'),training=readFileSync('app/progress/training.css','utf8');
- expect(training).toMatch(/\.bar-chart-axis\{[^}]*font-size:\.75rem[^}]*white-space:nowrap/);expect(training).toMatch(/\.bar-chart\{[^}]*grid-template-columns:max-content minmax\(0,1fr\)/);expect(training).toMatch(/\.bar-chart\{[^}]*grid-template-areas:"axis plot" ". dates"/);expect(axis.nextElementSibling!.tagName.toLowerCase()).toBe('svg');
+ expect(training).toMatch(/\.bar-chart-axis-size\{[^}]*display:block[^}]*height:0[^}]*overflow:hidden[^}]*visibility:hidden/);expect(training).toMatch(/\.bar-chart-axis\{[^}]*font-size:\.75rem[^}]*white-space:nowrap/);expect(training).toMatch(/\.bar-chart\{[^}]*grid-template-columns:max-content minmax\(0,1fr\)/);expect(training).toMatch(/\.bar-chart\{[^}]*grid-template-areas:"axis plot" ". dates"/);expect(axis.nextElementSibling!.tagName.toLowerCase()).toBe('svg');
  expect(css).toMatch(/\.body-chart\{[^}]*width:100%[^}]*height:auto/);expect(css).toMatch(/@media\s*\(max-width:\s*767px\)/);expect(css).toMatch(/\.body-data thead\{display:none\}/);
  expect(css).toMatch(/\.training-card :is\(button,a\)\{[^}]*min-height:44px/);expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
  expect(readFileSync('app/progress/CardioProgress.tsx','utf8')).not.toMatch(/style=|#[0-9a-f]{3,8}\b/i);

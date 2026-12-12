@@ -68,3 +68,8 @@
 .community-friend .community-handle { overflow-wrap: normal; word-break: keep-all; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .community-screen .community-friend .community-more { min-width: 44px; min-height: 44px; padding: 0; }
 .community-friend .community-friend-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-sm); padding-top: var(--space-sm); }
+
+/* Handles stay on one line in every list and are shortened with an ellipsis; sheet titles may wrap */
+.community-list .community-handle { min-width: 0; overflow-wrap: normal; word-break: keep-all; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.community-friend .community-avatar { display: flex; align-items: center; justify-content: center; }
+.community-sheet h3 { overflow-wrap: anywhere; }

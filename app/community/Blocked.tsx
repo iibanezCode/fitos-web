@@ -18,7 +18,7 @@ export function Blocked({ items, timeZone, onChanged }: { items: Item[]; timeZon
     {error && <p className="community-field-error" role="alert">{error}</p>}
     {items.length === 0 ? <p className="community-muted">No has bloqueado a nadie.</p> : <>
       <ul className="community-list">{items.map(b => <li key={b.handle}>
-        <div><strong>@{b.handle}</strong><span>Bloqueado el {shortDate(b.created_at, timeZone)}</span></div>
+        <div><strong className="community-handle" title={'@' + b.handle}>@{b.handle}</strong><span>Bloqueado el {shortDate(b.created_at, timeZone)}</span></div>
         <button type="button" className="secondary" aria-label={`Desbloquear a @${b.handle}`} disabled={busy === b.handle} onClick={() => void unblock(b.handle)}>Desbloquear</button>
       </li>)}</ul>
       <p className="community-muted">Desbloquear a alguien no restablece la amistad.</p></>}

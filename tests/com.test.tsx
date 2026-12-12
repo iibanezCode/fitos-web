@@ -8,6 +8,7 @@ import { NotificationsPage } from "../app/community/NotificationsPage";
 import { TopBar } from "../app/shell/TopBar";
 import { Comunidad } from "../app/community/Comunidad";
 import { Blocked } from "../app/community/Blocked";
+import { Requests } from "../app/community/Requests";
 import { community } from "../app/community/api";
 import { PublicProfile } from "../app/community/PublicProfile";
 import PublicProfilePage, { metadata as publicMetadata } from "../app/u/[handle]/page";
@@ -430,7 +431,7 @@ test("a_friend_sees_the_friends_fields", async () => {
   expect(w.calls[0]).toMatchObject({ method: "GET", url: "/api/community/profiles/ana" });
   expect(seen).toEqual({ handle: "ana", relation: "friend", display_name: "Ana", initials: "A", streak_weeks: 4, sessions_this_week: 2 });
   expect("bio" in seen).toBe(false);
-  for (const bad of [ana({ bio: null }), ana({ weight_kg: 70 }), ana({ relation: "stranger" }), ana({ streak_weeks: -1 })]) {
+  for (const bad of [ana({ bio: 5 }), ana({ weight_kg: 70 }), ana({ relation: "stranger" }), ana({ streak_weeks: -1 })]) {
     vi.stubGlobal("fetch", vi.fn(() => reply(bad)));
     await expect(community.profileOf("ana")).rejects.toMatchObject({ code: "unexpected_error" });
   }
@@ -574,6 +575,15 @@ test("a_friend_row_keeps_its_handle_and_avatar", async () => {
   expect(css).toMatch(/\.community-friend \.community-handle \{[^}]*white-space: nowrap[^}]*overflow-wrap: normal|\.community-friend \.community-handle \{[^}]*overflow-wrap: normal[^}]*white-space: nowrap/);
   expect(css).toMatch(/\.community-friend \.community-avatar \{[^}]*flex: none[^}]*width: 40px/);
   expect(css).toMatch(/\.community-friend \.community-more \{[^}]*min-width: 44px[^}]*min-height: 44px/);
+  expect(css).toMatch(/\.community-friend \.community-avatar \{[^}]*display: flex[^}]*align-items: center[^}]*justify-content: center/);
+  expect(handles[0].getAttribute("title")).toBe("@agente_cv1");
+  cleanup();
+  world({ friends: [{ handle: "c91_d2392", since: "2026-11-01T10:00:00Z", profile: {} }] });
+  mount();
+  const bare = (await screen.findByRole("button", { name: "Más acciones de @c91_d2392" })).closest("li")!;
+  expect(bare.querySelectorAll(".community-handle")).toHaveLength(1);
+  expect(bare.querySelector("strong.community-handle")!.getAttribute("title")).toBe("@c91_d2392");
+  expect(bare.querySelector(".community-avatar")!.textContent).toBe("C");
 });
 
 test("the_public_page_shows_the_projection", async () => {
@@ -638,7 +648,26 @@ test("comunidad_works_at_every_width_and_theme", () => {
   expect(css).toMatch(/\.community-screen \.community-list li\.community-friend \{[^}]*display: grid/);
   expect(css).toMatch(/\.community-friend \.community-handle \{[^}]*word-break: keep-all/);
   expect(css).not.toMatch(/\.community-handle[^{]*\{[^}]*overflow-wrap: anywhere/);
+  expect(css).toMatch(/\.community-list \.community-handle \{[^}]*min-width: 0[^}]*white-space: nowrap[^}]*overflow: hidden[^}]*text-overflow: ellipsis/);
+  expect(css).toMatch(/\.community-sheet h3 \{[^}]*overflow-wrap: anywhere/);
   expect(css).toMatch(/\.community-list li > div \{ overflow-wrap: anywhere; \}/);
   const { container } = render(<Blocked items={[{ handle: "bea", created_at: "2026-12-02T10:00:00Z" }]} onChanged={() => {}} />);
   expect(container.querySelector("li")!.classList.contains("community-friend")).toBe(false);
+  expect(container.querySelector("li strong")!.className).toBe("community-handle");
+  expect(container.querySelector("li strong")!.getAttribute("title")).toBe("@bea");
+  const long = { id: "r1", handle: "c91_d2392", created_at: "2026-12-02T10:00:00Z" };
+  const asked = render(<Requests incoming={[long]} outgoing={[{ ...long, id: "r2" }]} onChanged={() => {}} />);
+  const strongs = [...asked.container.querySelectorAll("li strong")];
+  expect(strongs).toHaveLength(2);
+  for (const s of strongs) { expect(s.className).toBe("community-handle"); expect(s.getAttribute("title")).toBe("@c91_d2392"); expect(s.textContent).toBe("@c91_d2392"); }
+});
+
+test("a_member_sees_their_own_public_page_without_a_biography", async () => {
+  world({ profiles: { ana: [200, { handle: "ana", relation: "self", display_name: "Ana", initials: "A", bio: null, streak_weeks: 4 }] } });
+  render(<PublicProfile handle="ana" />);
+  expect(await screen.findByRole("heading", { name: "Ana" })).toBeTruthy();
+  expect(screen.getByText("A")).toBeTruthy();
+  expect(screen.getByText("4 semanas de racha")).toBeTruthy();
+  expect(screen.queryByText("No se ha podido cargar el perfil")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
 });
