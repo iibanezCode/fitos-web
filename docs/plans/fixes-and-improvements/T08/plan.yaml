@@ -130,7 +130,7 @@ review:
     reason: T08 replaces its stale agreement; T06 is implemented and not reopened
     source: declared
   decisions: []
-state: planned
+state: implementing
 dependencies:
   T07:
     repo: fitos-web
