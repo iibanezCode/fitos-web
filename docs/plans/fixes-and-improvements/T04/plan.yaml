@@ -1,0 +1,207 @@
+schema: 1
+phases:
+- id: cardio-axis
+  goal: Cardio and volume bar chart axis labels as real-size HTML, read in full
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/progress/BarChart.tsx
+  - app/progress/CardioProgress.tsx
+  - app/progress/training.css
+  - tests/trp.test.tsx
+  tests:
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_works_at_three_widths
+- id: community-sheets
+  goal: Shared modal Sheet with focus trap, Escape and focus return for Quitar, Bloquear
+    and Reportar
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/community/Sheet.tsx
+  - app/community/BlockSheet.tsx
+  - app/community/ReportSheet.tsx
+  - app/community/Friends.tsx
+  - app/community/PublicProfile.tsx
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- id: friend-row
+  goal: Friend row with unbroken handle, avatar at size and one Más acciones control
+  review_depends_on:
+  - community-sheets
+  changes_data: false
+  paths:
+  - app/community/Friends.tsx
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_row_keeps_its_handle_and_avatar
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+verification_parts:
+- case: TRP-034
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution reads
+    the rendered axis labels and the CSS.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_works_at_three_widths
+- case: COM-069
+  mode: automated
+  description: The block sheet is a modal dialog with a focus trap, Escape and focus
+    return, and keeps its consequences copy.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+- case: COM-070
+  mode: automated
+  description: The report sheet is a modal dialog with a focus trap, Escape and focus
+    return, and keeps its reasons, counter and messages.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- case: COM-080
+  mode: automated
+  description: The row keeps the handle as one unbroken element and the avatar at
+    size, with the three actions behind Más acciones.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_row_keeps_its_handle_and_avatar
+- case: COM-076
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution reads
+    the Comunidad markup and CSS for rows and sheets.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+regression:
+- TRP-034
+- COM-069
+- COM-070
+- COM-080
+- COM-076
+repo: fitos-web
+task: T04
+proposal: fixes-and-improvements
+revision: 3d947bf0402e822ee014f45ca6811df3df1094a4
+base: 428a7f7d3787c58246df5d4be8961d8d1fd588c1
+agreement: a54662592a982f7f0b7a2c6b6fad74160586857d06b49e51e5e520d03a47311d
+task_definition:
+  id: T04
+  repo: fitos-web
+  title: 'Cardio chart axis labels and Comunidad: modal sheets and friend rows'
+  depends_on:
+  - T03
+  cases:
+  - TRP-034
+  - COM-069
+  - COM-070
+  - COM-080
+  - COM-076
+review:
+  reason: Correct the snapshot of COM-079 to null when a block hides the profile
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T01
+    repo: fitos-backend
+    reason: The case COM-079 and its point change their expected snapshot, so the
+      plan of the task is rebuilt
+    source: declared
+  decisions: []
+state: planned
+dependencies:
+  T03:
+    repo: fitos-web
+    commit: 48de9ee4766f2da76e436c5c9ffd5b31794c3619
+    tested: a0f7425b4c6026526d7b99856bdb4b6e175e34a3
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phases cardio-axis, community-sheets, friend-row, verification_parts,
+    regression)
+  - propose.yaml task T04 and points TRP-034, COM-069, COM-070, COM-080, COM-076
+  - 'pinned code: app/progress/BarChart.tsx, CardioProgress.tsx, WeeklyVolume.tsx,
+    training.css, body.css, app/community/Friends.tsx, BlockSheet.tsx, ReportSheet.tsx,
+    community.css, app/progress/TargetSheet.tsx'
+  - 'pinned tests: tests/trp.test.tsx, tests/com.test.tsx (existing test names and
+    CSS assertions)'
+  evidence:
+  - 'TRP-034: BarChart draws axis labels as SVG text (11px in a 640 viewBox, L=52);
+    the plan moves them to HTML at 12px with nowrap and rounds marks to whole minutes,
+    covering ''axis labels read in full, legible at 390/360''. The existing trp tests
+    (viewBox, .body-chart rule, no width>=3 digits px in BarChart.tsx) stay valid
+    because the viewBox and body.css are kept. WeeklyVolume is the only other BarChart
+    consumer and both import training.css.'
+  - 'COM-069/COM-070: BlockSheet, ReportSheet and the Friends Quitar panel are inline
+    divs with role=dialog without trap, backdrop or focus return; plan adds a shared
+    native-dialog Sheet following the TargetSheet pattern (showModal, restoreFocusTo),
+    with focus trap, Escape and focus return; test names the_block_sheet_explains_its_consequences
+    and the_report_sheet_collects_a_reason_and_confirms_generically exist at the pinned
+    commit and match the case links. BlockSheet/ReportSheet consumers are Friends
+    and PublicProfile, both listed in paths.'
+  - 'COM-080: Friends row is a wrapping flex li with a ''Más'' toggle and generic
+    .community-list li > div overflow-wrap:anywhere; plan scopes changes to .community-friend/.community-handle
+    and keeps the generic rules, so Blocked, Requests and Notifications are untouched.
+    The new test a_friend_row_keeps_its_handle_and_avatar is not yet in the pinned
+    tree, which is expected for a new case.'
+  - 'COM-076: existing comunidad_works_at_every_width_and_theme reads community.css
+    (no colour literals, 44px, focus rings, widths <= 390, min-width 0); the plan''s
+    new rules (min-width 40/44px, max-width 480px) stay inside those assertions. The
+    manual cases TRP-034 and COM-076 have an automated contribution test as data-model
+    4.7.2 requires.'
+  - 'review_depends_on: community-sheets and friend-row both edit Friends.tsx, community.css
+    and tests/com.test.tsx, so friend-row depending on community-sheets is right;
+    cardio-axis touches disjoint files and needs no dependency. Declared dependency
+    T03 is pinned. All paths exist or are declared new (Sheet.tsx).'
+  - 'Persisted data: no migration-like paths, no storage keys or payload shapes, all
+    phases changes_data:false; the code read is presentation only (SVG/HTML, dialog
+    markup, CSS).'
+  conclusion: The plan covers the expected result of TRP-034, COM-069, COM-070, COM-080
+    and COM-076 with consistent paths, review_depends_on and test links. No undeclared
+    persisted-data change found. Inspection was limited to the files listed; jsdom-based
+    tests cannot prove layout, which the plan leaves to the manual delivery checks.
+  data_changes: []
+phase_reviews:
+  cardio-axis:
+    fingerprint: f17d6647292c8716fbc7232220a7c68ab7228af7db0b0e8a6bdbb9630de1ae99
+    review: *id001
+  community-sheets:
+    fingerprint: 08829acfeb7cdad5371a45ca348069ecc34f970022c82035a3e7156e044abd65
+    review: *id001
+  friend-row:
+    fingerprint: 255030aa8e82486850389bdec67c559a7a91b23612be80c4798d961e302c548c
+    review: *id001
+markdown_sha256: d677ad7c928a209257ac71195e2b1ce599abe7c28984cc19d70d7902b0c4717b
+completed_phases: []
