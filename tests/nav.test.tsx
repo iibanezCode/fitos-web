@@ -342,7 +342,7 @@ test("the_interactive_controls_reach_44_px", async () => {
   for (const [file, selectors] of Object.entries(rules)) {
     const css = readFileSync(file, "utf8");
     for (const selector of selectors) {
-      const lines = css.split("\n").filter((line) => line.startsWith(selector + " {") || line.includes(", " + selector + " {") || line.includes(selector + ", "));
+      const lines = css.split("\n").filter((line) => line.startsWith(selector + " {") || line.startsWith(selector + "{") || line.includes(", " + selector + " {") || line.includes(selector + ", "));
       expect(lines.some((line) => /min-height:\s*44px/.test(line)), `${file} ${selector}`).toBe(true);
       if (textLinks.has(selector)) expect(lines.some((line) => /padding-inline:\s*var\(--space-md\)/.test(line)), `${file} ${selector} padding`).toBe(true);
     }
