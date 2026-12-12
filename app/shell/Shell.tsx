@@ -25,7 +25,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [focused, setFocused] = useState(false);
   return <UnreadCountProvider><FocusedFlowContext.Provider value={setFocused}><div className={focused ? "shell focused" : "shell"}>
     <Sidebar pathname={pathname} navigate={navigate} /><Rail pathname={pathname} navigate={navigate} />
-    <div className="shell-body"><TopBar pathname={pathname} focused={focused} /><main className="shell-content">{children}<div><button type="button" disabled={loggingOut} onClick={() => void logout()}>{loggingOut ? "Cerrando sesión…" : "Cerrar sesión"}</button><p role="alert">{logoutError}</p></div></main></div>
+    <div className="shell-body"><TopBar pathname={pathname} focused={focused} /><main className="shell-content">{children}<div className="logout-row"><button type="button" className="logout-button" disabled={loggingOut} onClick={() => void logout()}>{loggingOut ? "Cerrando sesión…" : "Cerrar sesión"}</button><p role="alert">{logoutError}</p></div></main></div>
     {!focused && <BottomBar pathname={pathname} navigate={navigate} />}
   </div></FocusedFlowContext.Provider></UnreadCountProvider>;
 }

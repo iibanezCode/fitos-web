@@ -57,3 +57,5 @@
 .cardio-primary { background: var(--action-primary); color: var(--on-action); width: 100%; }
 .cardio-review-entry { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
 @media (min-width: 768px) { .cardio-primary { width: auto; } .cardio-clock { font-size: 3rem; } }
+
+.draft-banner a, .session-card a, .session-hero-actions a { display:inline-flex; align-items:center; min-height:44px; padding-inline:var(--space-md); }

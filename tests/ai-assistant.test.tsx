@@ -115,7 +115,9 @@ it('the_top_bar_stays_visible_from_390_to_1280_px', () => {
   const css = readFileSync('app/shell/shell.css', 'utf8');
   expect(css).toContain('(min-width: 768px)'); expect(css).toContain('(min-width: 1024px)');
   expect(css).not.toContain('.top-bar { visibility: hidden; }');
-  expect(css).toContain('.top-bar > span, .top-bar .profile-entry, .focused-top-bar { display: none; }');
+  expect(css).toContain('.focused-top-bar:not(.has-back) { display: none; }');
+  expect(css).toContain('.focused-top-bar.has-back > :not(.back-link), .focused-top-bar.has-back .top-bar-actions { display: none; }');
+  expect(css).not.toMatch(/\.profile-entry[^{]*\{[^}]*display:\s*none/);
   expect(css).not.toMatch(/\.assistant-entry\s*\{[^}]*display:\s*none/);
 });
 it('the_top_bar_button_stays_visible_when_the_assistant_is_off', async () => {

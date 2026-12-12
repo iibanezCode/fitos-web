@@ -31,17 +31,16 @@ export function ExerciseDetail({id}:{id:string}){
   try{merge(await routines.restoreExercise(id));setNotice('');}catch{setRestoreFailed(true);}
  }
  function open(set:(v:boolean)=>void){return(e:React.MouseEvent<HTMLElement>)=>{trigger.current=e.currentTarget;set(true);};}
- const crumbs=<p><Link className="routine-back" href="/app/entreno">Entreno</Link> / <Link className="routine-back" href={LIBRARY_PATH}>Biblioteca de ejercicios</Link></p>;
  if(error){
   const missing=error instanceof RoutineError&&error.status===404;
-  return <section className="routines exercise-detail">{crumbs}{missing?<div role="alert" className="routine-alert"><h2>Ejercicio no encontrado</h2><p>Este ejercicio no existe o no está disponible. Vuelve a la biblioteca para elegir otro.</p><Link href={LIBRARY_PATH}>Biblioteca de ejercicios</Link></div>
+  return <section className="routines exercise-detail">{missing?<div role="alert" className="routine-alert"><h2>Ejercicio no encontrado</h2><p>Este ejercicio no existe o no está disponible. Vuelve a la biblioteca para elegir otro.</p><Link href={LIBRARY_PATH}>Biblioteca de ejercicios</Link></div>
    :<div role="alert" className="routine-alert"><h2>No se ha podido cargar el ejercicio</h2><p>{routineMessage(error)}</p><button type="button" onClick={()=>setAttempt(n=>n+1)}>Reintentar</button></div>}</section>;
  }
- if(!detail)return <section className="routines exercise-detail">{crumbs}<p role="status">Cargando el ejercicio y su resumen de historial…</p></section>;
+ if(!detail)return <section className="routines exercise-detail"><p role="status">Cargando el ejercicio y su resumen de historial…</p></section>;
  const cardio=detail.kind==='cardio',summary=detail.summary as ExerciseSummary,cardioSummary=detail.summary as CardioSummary,own=!!detail.custom,label=detail.archived?'Archivado':own?'Propio':'Catálogo';
  return <section className="routines exercise-detail" aria-labelledby="exercise-title">
   <div inert={editing||deleting}>
-  {crumbs}
+  
   <header><h1 id="exercise-title">{detail.name}</h1><span className="routine-badge">{label}</span></header>
   <p>{[traits(detail),kindLabel(detail.kind)].filter(Boolean).join(' · ')}</p>
   {detail.archived&&<p className="routine-notice">Archivado: no sale en el selector y no se puede editar hasta restaurarlo. Sigue en las rutinas y sesiones que ya lo usan.</p>}

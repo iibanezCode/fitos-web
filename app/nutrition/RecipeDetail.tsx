@@ -42,7 +42,7 @@ export function RecipeDetail({id}:{id:string}){
  }
  const recipe=state.recipe!;
  return <section className="nutrition-recipe" aria-label={`Receta ${recipe.name}`}>
-  <header className="nutrition-recipe-header"><div><h2>{recipe.name}</h2><p className="nutrition-muted">{macro(recipe.servings)} raciones · {recipe.ingredients.length} {recipe.ingredients.length===1?'ingrediente':'ingredientes'}</p></div><Link href="/app/nutricion/recetas">Volver a Recetas</Link></header>
+  <header className="nutrition-recipe-header"><div><h2>{recipe.name}</h2><p className="nutrition-muted">{macro(recipe.servings)} raciones · {recipe.ingredients.length} {recipe.ingredients.length===1?'ingrediente':'ingredientes'}</p></div></header>
   {actionError&&<p role="alert">{actionError}</p>}
   <Values label="Por ración" values={recipe.per_serving}/>
   <Values label="Lote completo" values={recipe.batch}/>

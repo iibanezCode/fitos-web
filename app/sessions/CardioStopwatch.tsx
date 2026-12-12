@@ -116,7 +116,7 @@ function CardioEditor({initial, first}: {initial: Draft; first: Exercise | null}
  const totalS = entries.reduce((n, e) => n + entrySeconds(e, draft.server_now, state.syncedAt, now), 0);
  return <section className="session-card cardio-editor" aria-label="Cronómetro de cardio">
   <FocusedFlow/>
-  <header><Link href="/app/entreno">Volver a Entreno</Link>
+  <header>
    {draft.free ? <><label>Nombre de la sesión<input value={nameText} disabled={lock} aria-invalid={!nameValid} onChange={e => {setNameText(e.target.value); const t = e.target.value.trim(); if (t.length >= 1 && t.length <= 80) h.rename(t);}}/></label>{!nameValid && <p role="alert" className="cardio-error">El nombre debe tener entre 1 y 80 caracteres.</p>}</> : <p>{draft.routine_name || 'Sesión en curso'}</p>}
   </header>
   {state.conflict ? <div role="alert" className="session-conflict"><h3>Esta sesión cambió en otro dispositivo</h3><p>Tus cambios no se han guardado. Carga la última versión para continuar; el cronómetro seguirá donde está en el servidor.</p><button type="button" disabled={loadingLatest} onClick={() => void latest()}>Cargar la última versión</button></div>

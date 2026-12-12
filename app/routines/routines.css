@@ -17,7 +17,6 @@
 .exercise-picker::backdrop, .routine-discard::backdrop { background: var(--surface-sunken); opacity: .8; }
 .routine-discard { position: fixed; inset: 0; margin: auto; z-index: 110; max-width: calc(100vw - 3rem); padding: 1.5rem; background: var(--surface-raised); color: var(--text-primary); border: 2px solid var(--border-strong); border-radius: 1rem; }
 /* Lifecycle screens (concept 05) */
-.routine-back { justify-content: flex-start; padding-inline: 0; text-decoration: none; }
 .routines .routine-actions > * { flex: 1 1 140px; }
 .routines .routine-actions { justify-content: flex-start; }
 .routines button.routine-danger, .routines .routine-actions > button.routine-danger { border-color: var(--danger); color: var(--danger); }

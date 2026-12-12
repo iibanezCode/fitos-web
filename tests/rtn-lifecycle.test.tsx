@@ -26,16 +26,16 @@ const deferred=<T,>()=>{let resolve!:(v:T)=>void,reject!:(e:unknown)=>void;const
 test('the_detail_offers_the_actions_of_the_routine_state',async()=>{
  const remove=vi.spyOn(routines,'remove').mockResolvedValue(undefined);const archive=vi.spyOn(routines,'archive').mockResolvedValue(archived);
  await detail();
- expect(screen.getByRole('link',{name:'Editar'}).getAttribute('href')).toBe('/app/entreno/rutinas/r/editar');
- expect(screen.getByRole('link',{name:'← Rutinas'}).getAttribute('href')).toBe('/app/entreno?segmento=rutinas');
- expect(buttons()).toEqual(['Empezar','Duplicar','Archivar','Eliminar']);
+ expect(screen.getByRole('button',{name:'Editar'}).closest('[role="group"]')).toBe(screen.getByRole('button',{name:/Empezar/}).closest('[role="group"]'));fireEvent.click(screen.getByRole('button',{name:'Editar'}));expect(nav.push).toHaveBeenCalledWith('/app/entreno/rutinas/r/editar');
+ expect(screen.queryByRole('link',{name:/← Rutinas/})).toBeNull();
+ expect(buttons()).toEqual(['Empezar','Editar','Duplicar','Archivar','Eliminar']);
  expect(screen.queryByText('Archivada')).toBeNull();
  click('Archivar');await screen.findByText('Rutina archivada');
  expect(archive).toHaveBeenCalledWith('r');expect(screen.queryByRole('alertdialog')).toBeNull();
  cleanup();
  await detail(archived);
  expect(buttons()).toEqual(['Restaurar','Duplicar','Eliminar']);
- expect(screen.queryByRole('link',{name:'Editar'})).toBeNull();expect(screen.queryByRole('button',{name:/empezar/i})).toBeNull();expect(screen.getByText('Archivada')).toBeTruthy();
+ expect(screen.queryByRole('button',{name:'Editar'})).toBeNull();expect(screen.queryByRole('button',{name:/empezar/i})).toBeNull();expect(screen.getByText('Archivada')).toBeTruthy();
  cleanup();
  await detail();
  click('Eliminar');
@@ -57,10 +57,10 @@ test('archiving_and_restoring_switch_the_detail_state',async()=>{
  vi.spyOn(routines,'archive').mockResolvedValue({id:'r',name:'Fuerza',archived:true,exercises:[]});vi.spyOn(routines,'restore').mockResolvedValue({id:'r',name:'Fuerza',archived:false,exercises:[]});
  await detail();
  click('Archivar');expect((await screen.findByRole('status')).textContent).toBe('Rutina archivada');
- expect(buttons()).toEqual(['Restaurar','Duplicar','Eliminar']);expect(screen.queryByRole('link',{name:'Editar'})).toBeNull();
+ expect(buttons()).toEqual(['Restaurar','Duplicar','Eliminar']);expect(screen.queryByRole('button',{name:'Editar'})).toBeNull();
  expect(screen.getByText('Press banca')).toBeTruthy();
  click('Restaurar');await waitFor(()=>expect(screen.getByRole('status').textContent).toBe('Rutina restaurada'));
- expect(buttons()).toEqual(['Empezar','Duplicar','Archivar','Eliminar']);expect(screen.getByRole('link',{name:'Editar'})).toBeTruthy();expect(screen.getByText('Press banca')).toBeTruthy();
+ expect(buttons()).toEqual(['Empezar','Editar','Duplicar','Archivar','Eliminar']);expect(screen.getByRole('button',{name:'Editar'})).toBeTruthy();expect(screen.getByText('Press banca')).toBeTruthy();
  expect(nav.push).not.toHaveBeenCalled();
 });
 
@@ -161,8 +161,8 @@ test('an_archived_routine_error_is_shown_without_changes',async()=>{
   const alert=await screen.findByRole('alert');
   expect(within(alert).getByRole('heading',{name:'No se ha podido archivar la rutina'})).toBeTruthy();expect(alert.textContent).toContain(text);
   expect(!!within(alert).queryByRole('button',{name:'Reintentar'})).toBe(retry);expect(within(alert).queryByRole('link')).toBeNull();
-  expect(buttons()).toEqual([...(retry?['Reintentar']:[]),'Cerrar','Empezar','Duplicar','Archivar','Eliminar']);
-  expect(screen.queryByText('Rutina archivada')).toBeNull();expect(screen.getByRole('link',{name:'Editar'})).toBeTruthy();
+  expect(buttons()).toEqual([...(retry?['Reintentar']:[]),'Cerrar','Empezar','Editar','Duplicar','Archivar','Eliminar']);
+  expect(screen.queryByText('Rutina archivada')).toBeNull();expect(screen.getByRole('button',{name:'Editar'})).toBeTruthy();
   cleanup();
  }
 });
@@ -187,7 +187,7 @@ test('archived_routines_have_their_own_view',async()=>{
  render(<ArchivedRoutines/>);
  await screen.findByText('Vieja');expect(list).toHaveBeenLastCalledWith(true);expect(screen.queryByText('Activa')).toBeNull();
  expect(screen.getByRole('heading',{level:1,name:'Rutinas archivadas'})).toBeTruthy();expect(screen.getByText('Archivada')).toBeTruthy();
- expect(screen.getByRole('link',{name:'← Rutinas'}).getAttribute('href')).toBe('/app/entreno?segmento=rutinas');
+ expect(screen.queryByRole('link',{name:/← Rutinas/})).toBeNull();
  expect(screen.getByRole('link',{name:'Ver rutina Vieja'}).getAttribute('href')).toBe('/app/entreno/rutinas/b');
  expect(screen.queryByRole('button')).toBeNull();expect(document.querySelector('[aria-haspopup]')).toBeNull();
  cleanup();
@@ -201,7 +201,7 @@ test('archived_routines_have_their_own_view',async()=>{
 
 test('the_archived_view_handles_empty_loading_error_and_expired_states',async()=>{
  const list=vi.spyOn(routines,'list').mockImplementation(()=>new Promise(()=>{}));
- render(<ArchivedRoutines/>);expect(screen.getByRole('status').textContent).toContain('Cargando tus rutinas archivadas');expect(screen.getByRole('link',{name:'← Rutinas'})).toBeTruthy();cleanup();
+ render(<ArchivedRoutines/>);expect(screen.getByRole('status').textContent).toContain('Cargando tus rutinas archivadas');expect(screen.queryByRole('link',{name:/← Rutinas/})).toBeNull();cleanup();
  list.mockResolvedValue([]);render(<ArchivedRoutines/>);expect(await screen.findByRole('heading',{name:'No tienes rutinas archivadas'})).toBeTruthy();cleanup();
  list.mockRejectedValueOnce(new RoutineError('network_error')).mockResolvedValueOnce([summary('b','Vieja')]);render(<ArchivedRoutines/>);
  expect((await screen.findByRole('alert')).textContent).toContain('No se han podido cargar tus rutinas');

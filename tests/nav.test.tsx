@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { readFileSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Hoy } from "../app/hoy/Hoy";
@@ -14,6 +15,9 @@ import { RoutineList } from "../app/routines/RoutineList";
 import { routines } from "../app/routines/api";
 import CardioPage from "../app/app/entreno/cardio/page";
 import Library from "../app/app/entreno/ejercicios/page";
+import { CardioLogger } from "../app/sessions/CardioLogger";
+import { RoutineDetail } from "../app/routines/RoutineDetail";
+import { auth } from "../app/auth/api";
 
 const nav = vi.hoisted(() => ({ path: "/app/entreno", push: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push }), useSearchParams: () => new URLSearchParams() }));
@@ -178,4 +182,131 @@ test("hoy_lists_a_cardio_session", async () => {
   expect(screen.queryByText("Empieza a entrenar")).toBeNull();
   expect(screen.queryByRole("link", { name: "Crear tu primera rutina" })).toBeNull();
   expect(list).not.toHaveBeenCalled();
+});
+
+const quietFetch = () => vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ unread_count: 0, items: [] }))));
+const header = () => document.querySelector("header.top-bar") as HTMLElement;
+function backAt(path: string) {
+  nav.path = path;
+  quietFetch();
+  const view = render(createElement(Shell, null, "Contenido"));
+  const link = within(header()).queryAllByRole("link").find((a) => a.classList.contains("back-link")) ?? null;
+  const found = link && { name: link.getAttribute("aria-label"), href: link.getAttribute("href"), text: link.textContent };
+  view.unmount();
+  nav.path = "/app/entreno";
+  return found;
+}
+
+test("the_profile_lives_in_the_top_bar_only", () => {
+  quietFetch();
+  nav.path = "/app/hoy";
+  for (const width of [390, 768, 1280]) {
+    Object.defineProperty(window, "innerWidth", { value: width, configurable: true });
+    const view = render(createElement(Shell, null, "Contenido"));
+    const profile = screen.getAllByRole("link", { name: "Perfil y ajustes" });
+    expect(profile).toHaveLength(1);
+    expect(header().contains(profile[0])).toBe(true);
+    expect(profile[0].getAttribute("href")).toBe("/app/ajustes");
+    for (const name of ["Asistente", "Comunidad", "Notificaciones", "Perfil y ajustes"]) {
+      const link = within(header()).getByRole("link", { name });
+      expect(Number(link.querySelector("svg")!.getAttribute("width"))).toBeGreaterThanOrEqual(24);
+    }
+    for (const selector of ["aside.sidebar", "aside.rail"]) {
+      const aside = document.querySelector(selector) as HTMLElement;
+      expect(within(aside).queryByRole("link", { name: /Perfil|Ajustes/ })).toBeNull();
+      expect(within(aside).getAllByRole("link").map((a) => a.textContent?.trim())).toEqual(["Hoy", "Entreno", "Progreso", "Nutrición"]);
+    }
+    view.unmount();
+  }
+  const css = readFileSync("app/shell/shell.css", "utf8");
+  expect(css).not.toMatch(/\.profile-entry[^{]*\{[^}]*display:\s*none/);
+  expect(css).not.toMatch(/\.top-bar > span[^{]*\{[^}]*display:\s*none/);
+});
+
+test("nutrici_n_screens_link_back_to_nutrici_n", () => {
+  for (const path of ["/app/nutricion/anadir", "/app/nutricion/comidas", "/app/nutricion/objetivo", "/app/nutricion/recetas", "/app/nutricion/recetas/nueva", "/app/nutricion/recetas/r1", "/app/nutricion/recetas/r1/editar"]) {
+    expect(backAt(path), path).toEqual({ name: "Volver a Nutrición", href: "/app/nutricion", text: "‹ Nutrición" });
+  }
+  expect(backAt("/app/nutricion")).toBeNull();
+});
+
+test("entreno_screens_link_back_to_their_list", () => {
+  const entreno = { name: "Volver a Entreno", href: "/app/entreno", text: "‹ Entreno" };
+  for (const path of ["/app/entreno/cardio", "/app/entreno/ejercicios", "/app/entreno/rutinas/archivadas", "/app/entreno/rutinas/nueva", "/app/entreno/rutinas/r1"]) expect(backAt(path), path).toEqual(entreno);
+  expect(backAt("/app/entreno/ejercicios/e1")).toEqual({ name: "Volver a Ejercicios", href: "/app/entreno/ejercicios", text: "‹ Ejercicios" });
+  expect(backAt("/app/entreno/rutinas/r1/editar")).toEqual({ name: "Volver a Rutina", href: "/app/entreno/rutinas/r1", text: "‹ Rutina" });
+  expect(backAt("/app/entreno/sesiones/s1")).toEqual({ name: "Volver a Sesiones", href: "/app/entreno?segmento=sesiones", text: "‹ Sesiones" });
+});
+
+test("ajustes_and_the_top_bar_screens_link_back", () => {
+  for (const path of ["/app/ajustes/perfil", "/app/ajustes/preferencias", "/app/ajustes/seguridad", "/app/ajustes/datos"]) expect(backAt(path), path).toEqual({ name: "Volver a Ajustes", href: "/app/ajustes", text: "‹ Ajustes" });
+  for (const path of ["/app/asistente", "/app/comunidad", "/app/notificaciones", "/app/ajustes"]) expect(backAt(path), path).toEqual({ name: "Volver a Hoy", href: "/app/hoy", text: "‹ Hoy" });
+  for (const path of ["/app/hoy", "/app/entreno", "/app/progreso", "/app/nutricion", "/app/entreno/sesiones/nueva"]) expect(backAt(path), path).toBeNull();
+});
+
+test("the_cardio_screen_keeps_one_back_link_while_focused", async () => {
+  nav.path = "/app/entreno/cardio";
+  quietFetch();
+  vi.spyOn(routines, "exercises").mockResolvedValue([] as never);
+  const backLinks = () => within(header()).getAllByRole("link", { name: "Volver a Entreno" });
+  vi.spyOn(sessions, "draft").mockResolvedValue(null as never);
+  const idle = render(createElement(Shell, null, createElement(CardioLogger)));
+  expect(backLinks()).toHaveLength(1);
+  await waitFor(() => expect(screen.queryByRole("status", { name: /Cargando/ })).toBeNull());
+  expect(backLinks()).toHaveLength(1);
+  expect(screen.getAllByRole("link", { name: "Volver a Entreno" })).toHaveLength(1);
+  idle.unmount();
+  vi.spyOn(sessions, "draft").mockResolvedValue({ id: "d1", kind: "cardio", version: 1, started_at: "2026-12-11T10:00:00Z", routine_id: null, routine_name: "Cardio 11 dic", free: true, server_now: "2026-12-11T10:00:00Z", exercises: [], entries: [] } as never);
+  render(createElement(Shell, null, createElement(CardioLogger)));
+  await screen.findByLabelText("Nombre de la sesión");
+  expect(header().className).toContain("focused-top-bar");
+  expect(header().className).toContain("has-back");
+  expect(backLinks()).toHaveLength(1);
+  expect(screen.getAllByRole("link", { name: "Volver a Entreno" })).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Manual" }));
+  expect(backLinks()).toHaveLength(1);
+  expect(screen.getAllByRole("link", { name: "Volver a Entreno" })).toHaveLength(1);
+  nav.path = "/app/entreno";
+});
+
+test("cerrar_sesi_n_is_a_styled_secondary_button", async () => {
+  quietFetch();
+  nav.path = "/app/hoy";
+  const logout = vi.spyOn(auth, "logout").mockResolvedValue(undefined as never);
+  render(createElement(Shell, null, "Contenido"));
+  const button = screen.getByRole("button", { name: "Cerrar sesión" });
+  expect(button.className).toBe("logout-button");
+  const css = readFileSync("app/shell/shell.css", "utf8");
+  expect(css).toMatch(/\.logout-button \{[^}]*min-height: 44px[^}]*border: 1px solid var\(--border-strong\)[^}]*font: inherit/);
+  fireEvent.click(button);
+  await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
+  nav.path = "/app/entreno";
+});
+
+test("the_interactive_controls_reach_44_px", async () => {
+  const rules: Record<string, string[]> = {
+    "app/shell/shell.css": [".segmented-control a", ".back-link"],
+    "app/progress/body.css": [".body-card a"],
+    "app/routines/routines.css": [".routines a", ".routines button"],
+    "app/sessions/sessions.css": [".draft-banner a, .session-card a, .session-hero-actions a"],
+    "app/history/history.css": [".history a"],
+    "app/nutrition/nutrition.css": [".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary"],
+    "app/hoy/hoy.css": [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a"],
+    "app/assistant/assistant.css": [".assistant-action-controls a"],
+    "app/progress/progress.css": [".week-progress :is(a,button)"],
+  };
+  for (const [file, selectors] of Object.entries(rules)) {
+    const css = readFileSync(file, "utf8");
+    for (const selector of selectors) {
+      const lines = css.split("\n").filter((line) => line.startsWith(selector + " {") || line.includes(", " + selector + " {") || line.includes(selector + ", "));
+      expect(lines.some((line) => /min-height:\s*44px/.test(line)), `${file} ${selector}`).toBe(true);
+    }
+  }
+  expect(readFileSync("app/history/history.css", "utf8")).not.toMatch(/(?<!-)(min-)?width:\s*\d+px/);
+  vi.spyOn(routines, "get").mockResolvedValue({ id: "r", name: "Fuerza", kind: "strength", exercises: [{ exercise_id: "a", name: "Press banca", target_sets: 3, target_reps: 8 }] } as never);
+  quietFetch();
+  render(createElement(RoutineDetail, { id: "r" }));
+  const edit = await screen.findByRole("button", { name: "Editar" });
+  expect(edit.closest('[role="group"]')).toBe(screen.getByRole("button", { name: /Empezar/ }).closest('[role="group"]'));
+  expect(screen.queryByRole("link", { name: "Editar" })).toBeNull();
 });

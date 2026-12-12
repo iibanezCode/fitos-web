@@ -31,7 +31,6 @@ export function ExerciseLibrary(){
  const empty=items&&items.length===0;
  return <section className="routines exercise-library" aria-labelledby="library-title">
   <div inert={sheet}>
-  <p><Link className="routine-back" href="/app/entreno">Entreno</Link></p>
   <header><h1 id="library-title">Biblioteca de ejercicios</h1>{!!items?.length&&view!=='archived'&&<button type="button" className="routine-primary" onClick={openSheet}>Crear ejercicio</button>}</header>
   <label>Buscar en la biblioteca<input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>
   <div className="exercise-filter" role="group" aria-label="Origen">{VIEWS.map(([id,label])=><button type="button" key={id} aria-pressed={view===id} onClick={()=>{setView(id);setNotice('');setRestoreError(null);}}>{label}</button>)}</div>

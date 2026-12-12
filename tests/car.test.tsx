@@ -10,7 +10,11 @@ import { CardioLogger } from "../app/sessions/CardioLogger";
 import { EntrenoHero } from "../app/sessions/EntrenoHero";
 import { FocusedFlowContext } from "../app/shell/Shell";
 import { CardioManualForm } from "../app/sessions/CardioManualForm";
-import { formatPace } from "../app/sessions/cardio-form";
+import { formatPace, historyRoute } from "../app/sessions/cardio-form";
+import Entreno from "../app/app/entreno/page";
+import { segmentRoute } from "../app/app/entreno/segment";
+import { history } from "../app/history/api";
+import { progress } from "../app/progress/api";
 
 const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
   JSDOM: new (html: string, options: { runScripts: string }) => { window: Window & typeof globalThis };
@@ -85,6 +89,7 @@ test("the_cardio_screens_have_accepted_concepts", () => {
   }
 });
 
+vi.mock("../app/account/ProfileProvider", () => ({ useProfile: () => ({ status: "ready", profile: { display_name: "Ana", timezone: "Europe/Madrid", units: "kg" }, reload: vi.fn(), clear: vi.fn() }), useUnits: () => "kg" }));
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: nav.push }), usePathname: () => "/app/entreno/cardio", useSearchParams: () => new URLSearchParams() }));
 afterEach(() => { nav.push.mockClear(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); cleanup(); });
@@ -513,4 +518,29 @@ test("the_cardio_screens_work_at_three_widths", async () => {
   await advance(0);
   expect(focused).toHaveBeenCalledWith(true);
   expect(screen.getByRole("timer", { name: "Tiempo de Correr" })).toBeTruthy();
+});
+
+test("ver_en_historial_opens_the_sesiones_segment", async () => {
+  expect(historyRoute).toBe(segmentRoute("sesiones"));
+  expect(historyRoute).toBe("/app/entreno?segmento=sesiones");
+  const draft = await openForm();
+  fireEvent.change(screen.getByLabelText("Actividad"), { target: { value: "run" } });
+  type("Duración, horas", "0"); type("Duración, minutos", "30"); type("Distancia (km)", "5,2");
+  type("Fecha y hora", "11/12/2026 10:00");
+  vi.spyOn(sessions, "logCardio").mockResolvedValue(saved as never);
+  fireEvent.click(screen.getByRole("button", { name: "Guardar cardio" }));
+  await screen.findByRole("heading", { name: "Cardio guardado" });
+  const manual = screen.getByRole("link", { name: "Ver en Historial" }).getAttribute("href");
+  for (const spy of draft) spy.mockRestore();
+  cleanup();
+  vi.spyOn(routines, "exercises").mockResolvedValue(catalog);
+  vi.spyOn(sessions, "draft").mockResolvedValue(null as never);
+  vi.spyOn(progress, "week").mockResolvedValue({ week_start: "2026-12-07", week_end: "2026-12-13", sessions: 1, volume_kg: 0 } as never);
+  vi.spyOn(history, "list").mockResolvedValue({ items: [{ id: "s1", kind: "cardio", routine_name: "Cardio 11 dic", started_at: "2026-12-11T10:00:00Z", duration_s: 1800, distance_km: 5.2, entries: 1, pace_s_per_km: 346 }], next_cursor: null } as never);
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [] }))));
+  const url = new URL(manual!, "http://localhost");
+  render(await Entreno({ searchParams: Promise.resolve({ segmento: url.searchParams.get("segmento") ?? undefined }) }));
+  expect(manual).toBe(segmentRoute("sesiones"));
+  expect(screen.getByRole("link", { name: "Sesiones" }).getAttribute("aria-current")).toBe("page");
+  expect(await screen.findByRole("heading", { name: "Cardio 11 dic" })).toBeTruthy();
 });

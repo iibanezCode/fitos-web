@@ -12,3 +12,5 @@
 .nutrition-attribution a{display:inline-flex;align-items:center;min-height:44px}
 .nutrition-dialog{max-height:90dvh;overflow-y:auto}
 .nutrition-scan-video{max-width:100%}
+
+.nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary { display:inline-flex; align-items:center; min-height:44px; padding-inline:var(--space-md); }

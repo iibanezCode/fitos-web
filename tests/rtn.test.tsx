@@ -148,7 +148,7 @@ test('rutinas_shows_the_kind_of_each_routine',async()=>{
  expect(document.querySelector('.routine-badge')!.textContent).toBe('Cardio');
  const actions=within(screen.getByRole('group',{name:'Acciones de la rutina'}));
  for(const name of ['Empezar rutina Rodaje suave','Duplicar','Archivar','Eliminar'])expect(actions.getByRole('button',{name})).toBeTruthy();
- expect(actions.getByRole('link',{name:'Editar'})).toBeTruthy();
+ expect(actions.getByRole('button',{name:'Editar'})).toBeTruthy();
  expect(get).toHaveBeenCalledWith('r9');
 });
 test('the_cardio_routine_screens_work_at_three_widths',()=>{
