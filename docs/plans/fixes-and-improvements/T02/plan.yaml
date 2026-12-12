@@ -235,7 +235,7 @@ review:
       plan of the task is rebuilt
     source: declared
   decisions: []
-state: planned
+state: implementing
 dependencies:
   T01:
     repo: fitos-web
