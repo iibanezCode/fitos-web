@@ -1,0 +1,412 @@
+schema: 1
+phases:
+- id: unify-formatter
+  goal: Replace the two formatWeight functions with the single one of app/account/units.ts
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/account/units.ts
+  - app/progress/body-format.ts
+  - tests/acc.test.ts
+  - tests/bdy.test.tsx
+  tests:
+  - tests/acc.test.ts
+  - tests/bdy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/acc.test.ts
+    name: weights_and_volumes_use_the_decimal_comma
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_shows_the_figures_the_charts_and_the_history
+- id: reverify-links
+  goal: Check each linked test exists with the exact point name and covers its case
+  review_depends_on:
+  - unify-formatter
+  changes_data: false
+  paths:
+  - tests/nut-labels.test.tsx
+  - tests/nut-day.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/trp.test.tsx
+  tests:
+  - tests/nut-labels.test.tsx
+  - tests/nut-day.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/trp.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: four_meal_labels_are_listed_in_order
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_entreno_segment_shows_records_progression_and_volume
+verification_parts:
+- case: ACC-014
+  mode: automated
+  description: 'Automated: the shared formatter is the single source of the format;
+    the test now runs against the unified formatter.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/acc.test.ts
+    name: weights_and_volumes_use_the_decimal_comma
+- case: ACC-015
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the shared
+    formatter test; chart axis ticks and exercises/format.ts formatSet are out of
+    scope (see plan.md).'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/acc.test.ts
+    name: weights_and_volumes_use_the_decimal_comma
+- case: AIA-040
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_assistant_concept_meets_the_design_gates
+- case: BDY-015
+  mode: automated
+  description: 'Automated: Cuerpo hero/tile uses the unified formatter; the existing
+    test gains an assertion on the hero (latest measurement) reading «80 kg».'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_shows_the_figures_the_charts_and_the_history
+- case: COM-074
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_concept_files_are_complete
+- case: COM-075
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+- case: HIS-012
+  mode: automated
+  description: Retired case owned by this task. Manual-validation context at delivery;
+    the automated contribution is the segment test that TRP-018 now owns.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-view.test.tsx
+    name: progreso_shows_the_weekly_entreno_segment
+- case: NAV-010
+  mode: automated
+  description: 'Manual case, validated at delivery. Partial automated contribution:
+    the linked tests gate folder 01 and the 04-03, 05, 08ab, 14 and 07 manifests only;
+    the rest of the concepts and the DESIGN.md per-file lines are checked at delivery.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: every_concept_meets_the_design_gates
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: the_manifest_of_the_07_concepts_is_consistent
+- case: NAV-016
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_cuerpo_concept_meets_the_design_gates
+- case: NAV-025
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_exercise_concepts_meet_the_design_gates
+  - repo: fitos-web
+    suite: default
+    classname: tests/exc.test.tsx
+    name: the_free_session_concepts_meet_the_design_gates
+- case: NAV-026
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_hero_opens_the_cardio_logger
+- case: NAV-030
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_cardio_screens_have_accepted_concepts
+- case: NUT-006
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: four_meal_labels_are_listed_in_order
+- case: NUT-008
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-labels.test.tsx
+    name: labels_are_renamed_and_reordered
+- case: NUT-015
+  mode: automated
+  description: 'Reverified: the linked test covers the future day read-only without
+    add actions (the web half of the point); the 422 future_date explanation lives
+    in the unlinked a_future_date_offers_no_save_and_a_future_date_error_is_explained.
+    Recorded as a non-blocking finding, test name unchanged.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-day.test.tsx
+    name: a_future_day_is_marked_and_offers_no_add_action
+- case: NUT-016
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: editing_an_entry_recalculates_from_its_snapshot
+- case: NUT-017
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: deleting_an_entry_updates_the_day
+- case: NUT-020
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-entries.test.tsx
+    name: an_incoherent_quick_entry_shows_the_warning_after_saving
+- case: NUT-029
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_nutrition_concepts_meet_the_design_gates
+- case: OFF-039
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: ajustes_shows_the_attribution
+- case: OFF-051
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_search_screens_have_an_accepted_concept
+- case: OFF-052
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_scan_screens_have_an_accepted_concept
+- case: REC-022
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_recipe_screens_have_an_accepted_concept
+- case: RTN-010
+  mode: automated
+  description: 'Manual case, validated at delivery. Partial automated contribution:
+    the linked test covers the detail actions, not the absence of an overflow menu
+    on the cards.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/rtn-lifecycle.test.tsx
+    name: the_detail_offers_the_actions_of_the_routine_state
+- case: SES-003
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: the_member_chooses_what_to_do_with_the_draft
+- case: TGT-019
+  mode: automated
+  description: 'Manual case, validated at delivery. Automated contribution: the linked
+    design-gate or behaviour test checks structure and copy, not visual acceptance;
+    it keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_target_screens_have_an_accepted_concept
+- case: TRP-018
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_entreno_segment_shows_records_progression_and_volume
+- case: TRP-028
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: progreso_does_not_switch_the_volume_for_a_mostly_cardio_range
+- case: TRP-029
+  mode: automated
+  description: 'Reverified: the linked test exists with this exact name, covers the
+    case and keeps passing.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_week_summary_counts_cardio_sessions
+repo: fitos-web
+task: T01
+proposal: specs-cleanup
+revision: b3aba115d2cf55e62ccc342d3bf86c8cfaceb249
+base: 49474c98fa8292fa4371a8fe966d6f043baaa396
+agreement: b157f7b195fc8593e3952e6f4dec1f601f1739fddf49ec746478da0f89c3599d
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: Unify the weight formatter into one and reverify the modified web cases
+  cases:
+  - ACC-014
+  - ACC-015
+  - AIA-040
+  - BDY-015
+  - COM-074
+  - COM-075
+  - HIS-012
+  - NAV-010
+  - NAV-016
+  - NAV-025
+  - NAV-026
+  - NAV-030
+  - NUT-006
+  - NUT-008
+  - NUT-015
+  - NUT-016
+  - NUT-017
+  - NUT-020
+  - NUT-029
+  - OFF-039
+  - OFF-051
+  - OFF-052
+  - REC-022
+  - RTN-010
+  - SES-003
+  - TGT-019
+  - TRP-018
+  - TRP-028
+  - TRP-029
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md
+  - proposal specs-cleanup T01 (fitos-web) case list
+  - app/account/units.ts and app/progress/body-format.ts at the pinned commit
+  - all formatWeight callers and tests asserting weight strings
+  - every test_link classname/name in plan.yaml
+  evidence:
+  - The case list in plan.yaml matches the 29 cases of proposal T01 for fitos-web.
+  - All 31 distinct linked (classname, name) pairs exist in the named files at 49474c98
+    (git show + grep).
+  - units.ts formatWeight uses maximumFractionDigits 1 (80 -> '80 kg'); body-format.ts
+    formatWeight uses minimumFractionDigits 1 plus round1 ('80,0 kg'). Callers Hoy,
+    Body and BodyHistory import it from body-format, so re-exporting from units keeps
+    imports intact. Rounding results are identical to one decimal.
+  - No test asserts ',0 kg' or ',0 lb' for a display weight; only the validation messages
+    'Entre 20,0 y 500,0 kg' (unrelated, in MeasurementSheet) contain it. The cuerpo_shows_the_figures_the_charts_and_the_history
+    hero reads '78,4 kg' today; the plan changes the latest to 80 to cover '80 kg'.
+  - formatChange, formatWaist, inputWeight and inputWaist keep their own formatting
+    as stated; chart axis ticks and exercises/format.ts formatSet are declared out
+    of scope in plan.md.
+  - No migration, schema, storage or API change; changes_data false is consistent.
+    Descriptions mark manual cases as validated at delivery and state partial coverage
+    (NAV-010, RTN-010).
+  conclusion: The plan covers the requested phases and shared context faithfully against
+    the pinned code; linked tests exist with exact names and the descriptions state
+    coverage honestly.
+  data_changes: []
+phase_reviews:
+  unify-formatter:
+    fingerprint: b17ba9a622d64f640732e992caa02d1b43f025d55462454adf7d8e6112566298
+    review: *id001
+  reverify-links:
+    fingerprint: b3c4b830c52aa851778dd55234a78a165ade78caee1acc3627447830da9a299d
+    review: *id001
+markdown_sha256: 6da12229cd096bb2e5dc9befa7b95cf991cf106cde524d816c596bcfb8a7a769
+completed_phases: []
