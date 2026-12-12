@@ -3,6 +3,7 @@ import {act,fireEvent,render,screen,waitFor,within,cleanup} from '@testing-libra
 import {routines,RoutineError} from '../app/routines/api';
 import {RoutineEditor} from '../app/routines/RoutineEditor';
 import {ExercisePicker} from '../app/routines/ExercisePicker';
+import {TopBar} from '../app/shell/TopBar';
 import {TabLink} from '../app/shell/TabLink';
 import {useTabMemory} from '../app/shell/useTabMemory';
 import {reset,target} from '../app/shell/tab-memory';
@@ -24,7 +25,7 @@ test('picker_searches_the_catalog_and_flags_duplicates',async()=>{
  await act(async()=>newResolve([{id:'b',slug:'b',name:'Resultado nuevo'}]));await screen.findByRole('button',{name:'Resultado nuevo'});await act(async()=>oldResolve([]));expect(screen.getByRole('button',{name:'Resultado nuevo'})).toBeTruthy();
 });
 test('leaving_with_unsaved_changes_asks_before_discarding',async()=>{
- await loaded();changeName();fireEvent.click(screen.getByRole('link',{name:'Volver'}));expect(screen.getByRole('dialog')).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'Seguir editando'}));expect(screen.queryByRole('dialog')).toBeNull();
+ await loaded();vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response(JSON.stringify({unread_count:0}))));render(<TopBar pathname="/app/entreno/rutinas/r/editar" focused={false}/>);changeName();fireEvent.click(screen.getByRole('link',{name:'Volver a Rutina'}));expect(screen.getByRole('dialog')).toBeTruthy();fireEvent.click(screen.getByRole('button',{name:'Seguir editando'}));expect(screen.queryByRole('dialog')).toBeNull();
  const logout=vi.fn();render(<Navigation logout={logout}/>);
  fireEvent.click(screen.getByRole('link',{name:'Hoy'}));expect(push).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Descartar'}));expect(push).toHaveBeenCalledExactlyOnceWith('/app/hoy',{scroll:false});expect(target('entreno').href).toBe('/app/entreno/rutinas/r/editar');
  fireEvent.click(screen.getByRole('button',{name:'Cerrar sesión'}));expect(logout).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Descartar'}));expect(logout).toHaveBeenCalledTimes(1);

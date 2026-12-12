@@ -15,5 +15,5 @@ export function ProfileGate({children}:{children:ReactNode}){
  return <>{children}</>;
 }
 export function SettingsFrame({title,saved,children}:{title:string;saved?:string;children:ReactNode}){
- return <section className="account-section"><Link className="account-back" href="/app/ajustes">← Volver a Ajustes</Link><h1>{title}</h1>{children}<p role="status" aria-live="polite">{saved || ''}</p></section>;
+ return <section className="account-section"><h1>{title}</h1>{children}<p role="status" aria-live="polite">{saved || ''}</p></section>;
 }

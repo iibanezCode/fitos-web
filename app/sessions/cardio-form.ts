@@ -1,6 +1,7 @@
+import {segmentRoute} from '../app/entreno/segment';
 import type {CardioBody} from './types';
 export const cardioRoute = '/app/entreno/cardio';
-export const historyRoute = '/app/entreno?segmento=sesiones';
+export const historyRoute = segmentRoute('sesiones');
 export const DURATION_MESSAGE = 'La duración debe ser de entre 1 minuto y 24 horas.';
 export const DISTANCE_MESSAGE = 'La distancia debe estar entre 0,01 y 1000 km, con dos decimales como máximo.';
 export const HEART_RATE_MESSAGE = 'Las pulsaciones medias deben ser un número entero entre 30 y 250.';

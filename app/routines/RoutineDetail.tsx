@@ -33,12 +33,12 @@ export function RoutineDetail({id,duplicated=false}:{id:string;duplicated?:boole
  if(error)return <section className="routines" role="alert"><h1>{routineMessage(error)}</h1>{error instanceof RoutineError&&error.status===404?<Link href={home}>Volver a rutinas</Link>:error instanceof RoutineError&&error.status===401?<Link href="/login">Iniciar sesión</Link>:<button onClick={()=>setAttempt(n=>n+1)}>Volver a cargar</button>}</section>;
  if(!routine)return <p role="status">Cargando rutina…</p>;
  const archived=!!routine.archived;
- return <section className="routines"><Link className="routine-back" href={home}>← Rutinas</Link><header><h1>{routine.name}</h1><span className="routine-badge">{kindLabel(routine.kind)}</span>{archived&&<span className="routine-badge">Archivada</span>}</header>
+ return <section className="routines"><header><h1>{routine.name}</h1><span className="routine-badge">{kindLabel(routine.kind)}</span>{archived&&<span className="routine-badge">Archivada</span>}</header>
  {notice?.kind==='status'&&<p className="routine-notice" role="status">{notice.text}</p>}
  {notice?.kind==='error'&&<div className="routine-alert" role="alert"><h2>No se ha podido {verbs[notice.action]} la rutina</h2><p>{routineMessage(notice.error)}</p><div className="routine-actions">{canRetry(notice.error)&&<button disabled={busy} onClick={()=>void act(notice.action)}>Reintentar</button>}<button onClick={()=>setNotice(null)}>Cerrar</button></div></div>}
  <div className="routine-actions" role="group" aria-label={archived?'Acciones de la rutina archivada':'Acciones de la rutina'}>
   {archived?<button className="routine-primary" disabled={busy} onClick={()=>void act('restore')}>Restaurar</button>
-   :<><StartRoutine id={id} name={routine.name} disabled={busy}/><Link href={'/app/entreno/rutinas/'+encodeURIComponent(id)+'/editar'}>Editar</Link></>}
+   :<><StartRoutine id={id} name={routine.name} disabled={busy}/><button type="button" disabled={busy} onClick={()=>router.push('/app/entreno/rutinas/'+encodeURIComponent(id)+'/editar')}>Editar</button></>}
   <button disabled={busy} onClick={()=>void act('duplicate')}>Duplicar</button>
   {!archived&&<button disabled={busy} onClick={()=>void act('archive')}>Archivar</button>}
   <button ref={deleteTrigger} className="routine-danger" disabled={busy} onClick={()=>setConfirming(true)}>Eliminar</button>

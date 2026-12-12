@@ -11,7 +11,8 @@ test("the_sidebar_lists_the_three_tabs_and_the_profile_opens_ajustes", () => {
   render(<Shell>Contenido</Shell>);
   const nav = within(screen.getByRole("navigation", { name: "Navegación lateral" }));
   for (const [label, href] of [["Hoy","/app/hoy"],["Entreno","/app/entreno"],["Progreso","/app/progreso"]]) expect(nav.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
-  expect(screen.getByRole("link", { name: "Perfil · Ajustes" }).getAttribute("href")).toBe("/app/ajustes");
+  expect(within(document.querySelector("aside.sidebar") as HTMLElement).queryByRole("link", { name: /Perfil/ })).toBeNull();
+  expect(within(screen.getByRole("banner")).getByRole("link", { name: "Perfil y ajustes" }).getAttribute("href")).toBe("/app/ajustes");
 });
 test("an_icon_rail_shows_the_three_tabs_from_768_to_1023", () => {
   expect(shellMode(768, 1024)).toBe("rail");
@@ -50,13 +51,15 @@ test("the_sidebar_lists_the_four_tabs_and_the_profile_opens_ajustes", () => {
   expect(shellMode(1280, 800)).toBe("sidebar");
   render(<Shell>Contenido</Shell>);
   expect(readTabs("Navegación lateral")).toEqual(fourTabs);
-  expect(screen.getByRole("link", { name: "Perfil · Ajustes" }).getAttribute("href")).toBe("/app/ajustes");
+  expect(within(document.querySelector("aside.sidebar") as HTMLElement).queryByRole("link", { name: /Perfil/ })).toBeNull();
+  expect(within(screen.getByRole("banner")).getByRole("link", { name: "Perfil y ajustes" }).getAttribute("href")).toBe("/app/ajustes");
 });
 test("an_icon_rail_shows_the_four_tabs_from_768_to_1023", () => {
   expect(shellMode(768, 1024)).toBe("rail");
   expect(shellMode(1023, 768)).toBe("rail");
   render(<Shell>Contenido</Shell>);
   expect(readTabs("Navegación compacta").map(([label]) => label)).toEqual(fourTabs.map(([label]) => label));
+  expect(within(document.querySelector("aside.rail") as HTMLElement).queryByRole("link", { name: /Perfil/ })).toBeNull();
 });
 test("a_bottom_bar_shows_the_four_tabs_below_768", () => {
   expect(shellMode(390, 844)).toBe("bottom-bar");

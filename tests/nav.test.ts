@@ -109,12 +109,13 @@ test('hoy_carries_no_social_card',async()=>{
 });
 test('the_top_bar_fits_at_every_width',()=>{
  const css=readFileSync('app/shell/shell.css','utf8');
- expect(css).toMatch(/\.top-bar a \{[^}]*width: 44px; height: 44px/);
- expect(css).toMatch(/\.top-bar \.assistant-entry \{[^}]*min-width: 44px; height: 44px/);
+ expect(css).toMatch(/\.top-bar-actions a \{[^}]*width: 44px; height: 44px/);
+ expect(css).toMatch(/\.back-link \{[^}]*min-height: 44px; min-width: 44px/);
+ expect(css).toMatch(/\.top-bar-actions \.assistant-entry \{[^}]*min-width: 44px; height: 44px/);
  expect(css).toMatch(/\(max-width: 479px\)[^}]*\.entry-label \{[^}]*clip-path/);
  expect(css).not.toMatch(/\.entry-label \{[^}]*display:\s*none/);
  expect(css).not.toMatch(/overflow-x:\s*scroll/);
  mount(createElement(Shell,null,'x'));
  const header=document.querySelector('header.top-bar') as HTMLElement;
- for(const name of ['Asistente','Comunidad','Notificaciones','Perfil y ajustes'])expect(within(header).getByRole('link',{name}).getAttribute('aria-label')).toBe(name);
+ for(const name of ['Asistente','Comunidad','Notificaciones','Perfil y ajustes']){const link=within(header).getByRole('link',{name});expect(link.getAttribute('aria-label')).toBe(name);expect(Number(link.querySelector('svg')!.getAttribute('width'))).toBeGreaterThanOrEqual(24);}
 });
