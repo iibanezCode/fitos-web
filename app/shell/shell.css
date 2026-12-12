@@ -48,3 +48,5 @@
 .focused .shell-content { padding-bottom: var(--space-lg); }
 
 .segmented-control a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.shell-content [role=alert] a, .body-dialog a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-md); }
