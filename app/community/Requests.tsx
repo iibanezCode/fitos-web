@@ -17,16 +17,16 @@ export function Requests({ incoming, outgoing, timeZone, onChanged }: { incoming
     {error && <p className="community-field-error" role="alert">{error}</p>}
     <section className="community-card" aria-labelledby="incoming-title">
       <h2 id="incoming-title">Solicitudes recibidas</h2>
-      {incoming.length === 0 ? <p className="community-muted">No tienes solicitudes recibidas.</p> : <ul className="community-list">{incoming.map(r => <li key={r.id}>
-        <div><strong className="community-handle" title={'@' + r.handle}>@{r.handle}</strong><span>Recibida el {shortDate(r.created_at, timeZone)}</span></div>
+      {incoming.length === 0 ? <p className="community-muted">No tienes solicitudes recibidas.</p> : <ul className="community-list">{incoming.map(r => <li key={r.id} className="community-request">
+        <div><strong className="community-handle" title={'@' + r.handle}>@{r.handle}</strong><span className="community-date">Recibida el {shortDate(r.created_at, timeZone)}</span></div>
         <button type="button" aria-label={`Aceptar solicitud de @${r.handle}`} disabled={busy === r.id} onClick={() => void run(r.id, () => community.accept(r.id), r.handle)}>Aceptar</button>
         <button type="button" className="secondary" aria-label={`Rechazar solicitud de @${r.handle}`} disabled={busy === r.id} onClick={() => void run(r.id, () => community.decline(r.id))}>Rechazar</button>
       </li>)}</ul>}
     </section>
     <section className="community-card" aria-labelledby="outgoing-title">
       <h2 id="outgoing-title">Solicitudes enviadas</h2>
-      {outgoing.length === 0 ? <p className="community-muted">No tienes solicitudes enviadas.</p> : <ul className="community-list">{outgoing.map(r => <li key={r.id}>
-        <div><strong className="community-handle" title={'@' + r.handle}>@{r.handle}</strong><span>Enviada el {shortDate(r.created_at, timeZone)}</span></div>
+      {outgoing.length === 0 ? <p className="community-muted">No tienes solicitudes enviadas.</p> : <ul className="community-list">{outgoing.map(r => <li key={r.id} className="community-request">
+        <div><strong className="community-handle" title={'@' + r.handle}>@{r.handle}</strong><span className="community-date">Enviada el {shortDate(r.created_at, timeZone)}</span></div>
         <button type="button" className="secondary" aria-label={`Cancelar solicitud a @${r.handle}`} disabled={busy === r.id} onClick={() => void run(r.id, () => community.cancel(r.id))}>Cancelar solicitud</button>
       </li>)}</ul>}
     </section>

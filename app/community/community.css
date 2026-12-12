@@ -73,3 +73,7 @@
 .community-list .community-handle { min-width: 0; overflow-wrap: normal; word-break: keep-all; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .community-friend .community-avatar { display: flex; align-items: center; justify-content: center; }
 .community-sheet h3 { overflow-wrap: anywhere; }
+
+/* Request rows: the text column keeps a floor so the actions wrap under it instead of squeezing it */
+.community-screen .community-list li.community-request > div { flex: 1 1 12rem; min-width: min(12rem, 100%); }
+.community-list .community-date { white-space: nowrap; overflow-wrap: normal; }
