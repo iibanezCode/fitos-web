@@ -1,16 +1,15 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { community, REASONS, type Reason } from './api';
 import { reasonLabels, reportMessage } from './messages';
+import { Sheet } from './Sheet';
 
-export function ReportSheet({ handle, onClose }: { handle: string; onClose: () => void }) {
+export function ReportSheet({ handle, opener, onClose }: { handle: string; onClose: () => void; opener?: HTMLElement | null }) {
   const [reason, setReason] = useState<Reason>('harassment');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
-  const sheet = useRef<HTMLDivElement>(null);
-  useEffect(() => { sheet.current?.focus(); }, []);
   async function send() {
     if (busy) return;
     setBusy(true); setError(null);
@@ -18,7 +17,7 @@ export function ReportSheet({ handle, onClose }: { handle: string; onClose: () =
     catch (e) { setError(reportMessage(e)); }
     setBusy(false);
   }
-  return <div className="community-sheet" role="dialog" aria-modal="true" aria-label={`Reportar a @${handle}`} tabIndex={-1} ref={sheet} onKeyDown={e => { if (e.key === 'Escape' && !busy) onClose(); }}>
+  return <Sheet label={`Reportar a @${handle}`} busy={busy} opener={opener} onClose={onClose}>
     <h3>Reportar a @{handle}</h3>
     {done ? <>
       <p className="community-notice" role="status">Hemos recibido tu reporte.</p>
@@ -35,5 +34,5 @@ export function ReportSheet({ handle, onClose }: { handle: string; onClose: () =
       {error && <p className="community-field-error" role="alert">{error}</p>}
       <div className="community-actions"><button type="button" disabled={busy} onClick={() => void send()}>Enviar reporte</button><button type="button" className="secondary" disabled={busy} onClick={onClose}>Cancelar</button></div>
     </>}
-  </div>;
+  </Sheet>;
 }

@@ -1,9 +1,10 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { community, CommunityError, type Friend } from './api';
 import { friendMessage } from './messages';
 import { BlockSheet } from './BlockSheet';
 import { ReportSheet } from './ReportSheet';
+import { Sheet } from './Sheet';
 
 function line(f: Friend) {
   const p = f.profile;
@@ -20,8 +21,7 @@ export function Friends({ friends, onChanged }: { friends: Friend[]; onChanged: 
   const [asking, setAsking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const sheet = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (asking) sheet.current?.focus(); }, [asking]);
+  const opener = useRef<HTMLElement | null>(null);
   async function remove(handle: string) {
     if (busy) return;
     setBusy(true); setError(null);
@@ -37,23 +37,23 @@ export function Friends({ friends, onChanged }: { friends: Friend[]; onChanged: 
     {friends.length === 0
       ? <><p><strong>Aún no tienes amigos</strong></p><p className="community-muted">Cuando alguien acepte tu solicitud aparecerá aquí.</p></>
       : <><p className="community-muted">Ordenados por nombre de usuario. Solo ves lo que cada amigo decide compartir.</p>
-        <ul className="community-list">{friends.map(f => <li key={f.handle}>
+        <ul className="community-list">{friends.map(f => <li key={f.handle} className="community-friend">
           <span className="community-avatar" aria-hidden="true">{f.profile.initials ?? f.handle.charAt(0).toUpperCase()}</span>
-          <div><strong>{f.profile.display_name ?? '@' + f.handle}</strong><span>@{f.handle} · {line(f)}</span></div>
-          <button type="button" className="secondary" aria-label={`Más acciones de @${f.handle}`} aria-expanded={open === f.handle} onClick={() => setOpen(open === f.handle ? null : f.handle)}>Más</button>
-          {open === f.handle && <>
-            <button type="button" className="secondary" aria-label={`Quitar amigo @${f.handle}`} onClick={() => { setAsking(f.handle); setError(null); }}>Quitar amigo</button>
-            <button type="button" className="secondary" aria-label={`Bloquear @${f.handle}`} onClick={() => setBlocking(f.handle)}>Bloquear</button>
-            <button type="button" className="secondary" aria-label={`Reportar @${f.handle}`} onClick={() => setReporting(f.handle)}>Reportar</button>
-          </>}
+          <div><strong>{f.profile.display_name ?? '@' + f.handle}</strong><span className="community-handle">@{f.handle}</span><span>{line(f)}</span></div>
+          <button type="button" className="secondary community-more" aria-label={`Más acciones de @${f.handle}`} aria-expanded={open === f.handle} onClick={() => setOpen(open === f.handle ? null : f.handle)}><span aria-hidden="true">⋯</span></button>
+          {open === f.handle && <div className="community-friend-actions" role="group" aria-label={`Acciones de @${f.handle}`}>
+            <button type="button" className="secondary" aria-label={`Quitar amigo @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setAsking(f.handle); setError(null); }}>Quitar amigo</button>
+            <button type="button" className="secondary" aria-label={`Bloquear @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setBlocking(f.handle); }}>Bloquear</button>
+            <button type="button" className="secondary" aria-label={`Reportar @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setReporting(f.handle); }}>Reportar</button>
+          </div>}
         </li>)}</ul></>}
-    {asking && <div className="community-sheet" role="dialog" aria-modal="true" aria-label={`Quitar a @${asking}`} tabIndex={-1} ref={sheet} onKeyDown={e => { if (e.key === 'Escape' && !busy) setAsking(null); }}>
+    {asking && <Sheet label={`Quitar a @${asking}`} busy={busy} opener={opener.current} onClose={() => setAsking(null)}>
       <h3>Quitar a @{asking}</h3>
       <p>Dejaréis de ser amigos los dos al instante. @{asking} no recibirá ningún aviso.</p>
       {error && <p className="community-field-error" role="alert">{error}</p>}
-      <div className="community-actions"><button type="button" className="danger" disabled={busy} onClick={() => void remove(asking)}>Quitar amigo</button><button type="button" className="secondary" disabled={busy} onClick={() => setAsking(null)}>Cancelar</button></div>
-    </div>}
-    {blocking && <BlockSheet handle={blocking} onClose={() => setBlocking(null)} onBlocked={() => { setBlocking(null); setOpen(null); onChanged(); }} />}
-    {reporting && <ReportSheet handle={reporting} onClose={() => setReporting(null)} />}
+      <div className="community-actions"><button type="button" className="danger" disabled={busy} onClick={() => void remove(asking)}>Quitar amigo</button><button type="button" className="secondary" data-autofocus disabled={busy} onClick={() => setAsking(null)}>Cancelar</button></div>
+    </Sheet>}
+    {blocking && <BlockSheet handle={blocking} opener={opener.current} onClose={() => setBlocking(null)} onBlocked={() => { setBlocking(null); setOpen(null); onChanged(); }} />}
+    {reporting && <ReportSheet handle={reporting} opener={opener.current} onClose={() => setReporting(null)} />}
   </section>;
 }
