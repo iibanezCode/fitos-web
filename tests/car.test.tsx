@@ -549,3 +549,74 @@ test("ver_en_historial_opens_the_sesiones_segment", async () => {
   expect(screen.getByRole("link", { name: "Sesiones" }).getAttribute("aria-current")).toBe("page");
   expect(await screen.findByRole("heading", { name: "Cardio 11 dic" })).toBeTruthy();
 });
+
+test("the_save_state_tells_the_truth", async () => {
+  const fail = () => new SessionError("network_error");
+  const ok = async (version: number, entries: Entry[]) => draftOf({ version: version + 1, entries: entries.map(e => entry({ ...e })) });
+  const save = vi.spyOn(sessions, "saveCardio").mockRejectedValueOnce(fail()).mockImplementationOnce(ok as never).mockRejectedValueOnce(fail()).mockImplementation(ok as never);
+  vi.spyOn(sessions, "timer").mockResolvedValue(draftOf({ version: 9, server_now: "2026-12-11T10:00:00Z", entries: [entry({ duration_s: 600, distance_km: 5.4, running_since: "2026-12-11T10:00:00Z" })] }));
+  await openLogger(draftOf({ version: 2, entries: [entry({ duration_s: 600 })] }));
+  expect(screen.getByText("Guardado")).toBeTruthy();
+  typeIn("Distancia (km)", "5,2");
+  await advance(600);
+  expect(screen.getByText("No guardado")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
+  expect(screen.queryByText("Guardado")).toBeNull();
+  typeIn("Distancia (km)", "5,3");
+  await advance(600);
+  expect(screen.getByText("No guardado")).toBeTruthy();
+  expect(screen.queryByText("Guardado")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+  await advance(0);
+  expect(save).toHaveBeenCalledTimes(2);
+  expect(screen.getByText("Guardado")).toBeTruthy();
+  expect(screen.queryByText("No guardado")).toBeNull();
+  // A later failure is cleared by the next successful save, whichever action triggers it.
+  typeIn("Distancia (km)", "5,4");
+  await advance(600);
+  expect(screen.getByText("No guardado")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Reanudar" }));
+  await advance(0);
+  expect(screen.queryByText("No guardado")).toBeNull();
+  expect((screen.getByRole("button", { name: "Terminar sesión" }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+test("the_cardio_logger_keeps_clear_of_its_bar_and_notices", async () => {
+  const latest = draftOf({ version: 5, entries: [entry({ duration_s: 1800 })] });
+  vi.spyOn(sessions, "saveCardio").mockRejectedValue(new SessionConflictError("version_conflict", latest));
+  await openLogger(draftOf({ version: 2, entries: [entry({ duration_s: 1800 })] }));
+  typeIn("Distancia (km)", "5,2");
+  await advance(600);
+  const footer = screen.getByRole("button", { name: "Terminar sesión" }).closest("footer")!;
+  const hint = screen.getByText("Carga la última versión para poder terminar.");
+  expect(footer.contains(hint)).toBe(false);
+  const clock = screen.getByRole("timer", { name: "Tiempo de Correr" });
+  expect(clock.compareDocumentPosition(screen.getByText("Esta sesión cambió en otro dispositivo").closest("[role=alert]")!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  expect(footer.querySelectorAll("button")).toHaveLength(2);
+  expect(screen.getByRole("button", { name: "Terminar sesión" }).className).toContain("session-finish-primary");
+  const discard = screen.getByRole("button", { name: "Descartar sesión" });
+  expect(discard.className).not.toMatch(/primary|cardio-save/);
+  fireEvent.click(discard);
+  for (const name of ["Confirmar descarte", "Seguir registrando"]) expect(screen.getByRole("button", { name }).className).not.toMatch(/primary|cardio-save/);
+  const css = readFileSync("app/sessions/sessions.css", "utf8");
+  expect(css).not.toMatch(/\.session-finish button\b/);
+  expect(css).toMatch(/\.session-finish \.session-finish-primary \{[^}]*var\(--action-primary\)/);
+  expect(css).toMatch(/\.cardio-clock \{[^}]*line-height: 1\.2[^}]*\}/);
+  expect(css).toMatch(/\.cardio-clock \{[^}]*overflow-wrap: anywhere/);
+  expect(css).toMatch(/@media \(max-width: 600px\) \{[^@]*\.session-finish \{ display: grid; grid-template-columns: 1fr 1fr; \}/);
+});
+
+test("the_cardio_logger_picker_offers_to_create_an_exercise", async () => {
+  vi.spyOn(routines, "createExercise").mockResolvedValue({ id: "row", name: "Remo en el río", kind: "cardio", custom: true, archived: false } as never);
+  vi.spyOn(sessions, "startCardio").mockResolvedValue(draftOf({ version: 1, entries: [] }));
+  await openLogger(null);
+  fireEvent.click(screen.getByRole("button", { name: "Elegir actividad" }));
+  await advance(0);
+  fireEvent.click(screen.getByRole("button", { name: "Crear ejercicio de cardio" }));
+  await advance(0);
+  fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Remo en el río" } });
+  fireEvent.click(screen.getByRole("button", { name: "Crear y añadir" }));
+  await advance(0);
+  await advance(0);
+  expect(screen.getByRole("group", { name: "Remo en el río" })).toBeTruthy();
+});

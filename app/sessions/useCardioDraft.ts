@@ -21,7 +21,7 @@ export function useCardioDraft(initial: Draft) {
    setSaving(true);
    try {
     const draft = await sessions.saveCardio(current.saved.version, entriesOf(sent), sent.free && sent.routine_name ? sent.routine_name : undefined);
-    if (mounted.current) dispatch({type: 'saved', sent, draft, at: Date.now()});
+    if (mounted.current) {setError(null); dispatch({type: 'saved', sent, draft, at: Date.now()});}
     return draft;
    } catch (e) {
     if (mounted.current) {if (e instanceof SessionConflictError && e.code === 'version_conflict') dispatch({type: 'conflict'}); else setError(e);}

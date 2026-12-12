@@ -190,3 +190,43 @@ test('starting_a_cardio_routine_opens_the_cardio_logger',async()=>{
  expect(screen.getByText('Objetivo: 30 min · 5,00 km')).toBeTruthy(); expect(screen.getByText('Objetivo: 10 min')).toBeTruthy();
  expect(screen.getByRole('group',{name:'Correr'})).toBeTruthy(); expect(screen.getByRole('group',{name:'Caminar'})).toBeTruthy();
 });
+
+test('the_cardio_picker_creates_an_exercise',async()=>{
+ vi.spyOn(routines,'exercises').mockResolvedValue([{id:'run',slug:'running',name:'Correr',kind:'cardio' as const,custom:false}]);
+ const rowing={id:'row',slug:null,name:'Remo en el río',kind:'cardio' as const,custom:true};
+ const created=vi.spyOn(routines,'createExercise').mockResolvedValue(rowing);
+ render(<RoutineEditor/>);
+ fireEvent.click(within(screen.getByRole('group',{name:'Tipo de rutina'})).getByRole('radio',{name:'Cardio'}));
+ fireEvent.change(screen.getByLabelText('Nombre de la rutina'),{target:{value:'Rodaje suave'}});
+ fireEvent.click(screen.getByRole('button',{name:'Añadir ejercicio de cardio'}));
+ fireEvent.click(await screen.findByRole('button',{name:'Crear ejercicio de cardio'}));
+ const sheet=await screen.findByRole('dialog',{name:'Crear ejercicio'});
+ expect(within(sheet).getByText(/Tipo: Cardio/)).toBeTruthy();
+ expect(within(sheet).queryByRole('radio')).toBeNull();
+ fireEvent.change(within(sheet).getByLabelText('Nombre'),{target:{value:'Remo en el río'}});
+ fireEvent.click(within(sheet).getByRole('button',{name:'Crear y añadir'}));
+ await waitFor(()=>expect(created).toHaveBeenCalledExactlyOnceWith({name:'Remo en el río',kind:'cardio'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog',{name:'Elegir ejercicio de cardio'})).toBeNull());
+ expect(screen.getByText('Remo en el río')).toBeTruthy();
+ expect(screen.getAllByLabelText('Duración objetivo (min)')).toHaveLength(1);
+});
+test('the_cardio_picker_offers_the_create_action_at_small_widths',async()=>{
+ vi.spyOn(routines,'exercises').mockResolvedValue([]);
+ render(<RoutineEditor/>);
+ fireEvent.click(within(screen.getByRole('group',{name:'Tipo de rutina'})).getByRole('radio',{name:'Cardio'}));
+ fireEvent.click(screen.getByRole('button',{name:'Añadir ejercicio de cardio'}));
+ const picker=await screen.findByRole('dialog',{name:'Elegir ejercicio de cardio'});
+ const action=within(picker).getByRole('button',{name:'Crear ejercicio de cardio'});
+ expect(within(picker).getByText(/¿No está\? Crea uno propio/)).toBeTruthy();
+ expect(action.compareDocumentPosition(within(picker).getByLabelText('Buscar ejercicio'))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(action.closest('[inert]')).toBeNull();
+ const css=readFileSync('app/routines/routines.css','utf8');
+ expect(css).toMatch(/\.routines button, \.routines a \{[^}]*min-height: 44px/);
+ expect(css).toMatch(/\.exercise-picker \.picker-create \{/);
+ cleanup();
+ vi.spyOn(routines,'exercises').mockResolvedValue([]);
+ render(<RoutineEditor/>);
+ fireEvent.click(screen.getByRole('button',{name:'Añadir ejercicio'}));
+ const strength=await screen.findByRole('dialog',{name:'Añadir ejercicio'});
+ expect(within(strength).queryByRole('button',{name:'Crear ejercicio de cardio'})).toBeNull();
+});

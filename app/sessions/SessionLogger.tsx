@@ -92,7 +92,7 @@ function DraftEditor({initial}: {initial: Draft}) {
    {exercise.sets.map((set, j) => <div className="session-set" key={j} role="group" aria-label={'Serie ' + (j + 1) + ' de ' + exercise.name}><span>Serie {j + 1}</span>
     <label>Peso, kg<DecimalNumberInput value={set.weight_kg ?? null} onInvalid={markInvalid} onValue={value => dispatch({type: 'edit', exercise: i, set: j, patch: {weight_kg: value}})}/></label>
     <label>Repeticiones<input type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={set.reps ?? ''} onChange={e => {const digits = e.target.value.replace(/\D/g, ''); dispatch({type: 'edit', exercise: i, set: j, patch: {reps: digits === '' ? null : Number(digits)}});}}/></label>
-    <label><input type="checkbox" aria-label={'Marcar serie ' + (j + 1) + ' como completada'} checked={set.completed} onChange={e => dispatch({type: 'edit', exercise: i, set: j, patch: {completed: e.target.checked}})}/>Completada</label>
+    <label className="session-set-done">Completada<input type="checkbox" aria-label={'Marcar serie ' + (j + 1) + ' como completada'} checked={set.completed} onChange={e => dispatch({type: 'edit', exercise: i, set: j, patch: {completed: e.target.checked}})}/></label>
    </div>)}
    <button type="button" onClick={() => dispatch({type: 'addSet', exercise: i})}>Añadir serie</button>
   </fieldset>)}
@@ -100,8 +100,8 @@ function DraftEditor({initial}: {initial: Draft}) {
   <button type="button" ref={addButton} disabled={state.conflict || busy} onClick={() => setPicker(true)}>Añadir ejercicio</button>
   {picker && <ExercisePicker onClose={() => {setPicker(false); addButton.current?.focus();}} onSelect={exercise => {keys.current.push(nextKey.current++); dispatch({type: 'addExercise', exercise: {exercise_id: exercise.id, name: exercise.name, sets: [{weight_kg: null, reps: null, completed: false}]}}); setPicker(false); addButton.current?.focus();}}/>}
   <UnsavedChanges items={state.unsaved} onDiscard={() => dispatch({type: 'discardList'})}/>
-  <footer className="session-finish"><button disabled={state.conflict || saving || dirty || !!error || busy || invalidWeights.size > 0 || (free && !state.local.exercises.length)} onClick={() => void finish()}>Terminar sesión</button>{free && <DiscardSession completedSets={completedSets} disabled={saving || busy}/>}
-   {state.conflict ? <p>Carga la última versión para poder terminar.</p> : error ? <p>Vuelve a guardar para poder terminar.</p> : (dirty || saving) && <p>Guardando tus cambios…</p>}
+  {state.conflict ? <p className="session-finish-hint">Carga la última versión para poder terminar.</p> : error ? <p className="session-finish-hint">Vuelve a guardar para poder terminar.</p> : (dirty || saving) && <p className="session-finish-hint">Guardando tus cambios…</p>}
+  <footer className="session-finish"><button className="session-finish-primary" disabled={state.conflict || saving || dirty || !!error || busy || invalidWeights.size > 0 || (free && !state.local.exercises.length)} onClick={() => void finish()}>Terminar sesión</button>{free && <DiscardSession completedSets={completedSets} disabled={saving || busy}/>}
   </footer>
  </section>;
 }

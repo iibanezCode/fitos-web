@@ -6,18 +6,21 @@
 .draft-sheet { width: min(90vw, 480px); padding: 24px; border: 1px solid var(--border-strong); border-radius: 24px; background: var(--surface-raised); }
 .draft-sheet::backdrop { background: var(--bg-canvas-muted); opacity: .8; }
 .draft-sheet button { margin: 4px; }
-.session-set { display: grid; grid-template-columns: auto 1fr 1fr auto; gap: 12px; align-items: end; padding-block: 12px; border-bottom: 1px solid var(--border-subtle); }
-.session-set label { display: grid; gap: 6px; color: var(--text-secondary); }
-.session-set input[type=number] { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px; background: var(--surface-muted); color: var(--text-primary); appearance: textfield; }
+.session-set { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: start; padding-block: 12px; border-bottom: 1px solid var(--border-subtle); }
+.session-set > span { align-self: end; display: flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.session-set label { display: grid; grid-template-rows: 2.4em 44px auto; align-items: end; gap: 6px; min-width: 0; color: var(--text-secondary); }
+.session-set label [role=alert] { font-size: .75rem; overflow-wrap: anywhere; }
+.session-set input:not([type=checkbox]) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px; background: var(--surface-muted); color: var(--text-primary); appearance: textfield; }
 .session-set input::-webkit-inner-spin-button, .session-set input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .session-set input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--action-primary); }
 .session-conflict { padding: 20px; border-radius: 20px; background: var(--attention-soft); color: var(--attention-text); }
-.session-finish { position: sticky; bottom: 0; background: var(--bg-canvas); padding: 16px 0; }
-.session-finish button { background: var(--action-primary); color: var(--on-action); width: 100%; }
+.session-finish { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 8px; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border-subtle); background: var(--bg-canvas); }
+.session-finish > button { flex: 1 1 auto; }
+.session-finish .session-finish-primary { background: var(--action-primary); color: var(--on-action); }
+.session-finish-hint { margin: 8px 0 0; color: var(--text-secondary); }
 .session-exercise-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
 .session-last-time { color: var(--text-secondary); font-size: .9rem; }
 .session-summary { padding: 20px; margin-block: 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); }
-@media (max-width: 600px) { .session-set { grid-template-columns: 1fr 1fr; } }
 .session-hero { padding: 20px; margin-block: 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); min-width: 0; }
 .session-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .session-free { background: var(--surface-card); }
@@ -53,9 +56,16 @@
 .cardio-entry { display: grid; gap: 8px; min-width: 0; }
 .cardio-entry input[aria-invalid=true], .cardio-entry textarea[aria-invalid=true], .cardio-review input[aria-invalid=true] { border-color: var(--danger); }
 .cardio-state, .cardio-target { margin: 0; color: var(--text-secondary); }
-.cardio-clock { margin: 0; font-size: 2.5rem; font-variant-numeric: tabular-nums; font-weight: 600; }
-.cardio-primary { background: var(--action-primary); color: var(--on-action); width: 100%; }
+.cardio-clock { margin: 0; padding-block: 4px; max-width: 100%; overflow-wrap: anywhere; font-size: 2.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; font-weight: 600; }
+.cardio-primary { background: var(--action-primary); color: var(--on-action); width: 100%; margin-top: 8px; }
 .cardio-review-entry { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
 @media (min-width: 768px) { .cardio-primary { width: auto; } .cardio-clock { font-size: 3rem; } }
 
 .draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a { display:inline-flex; align-items:center; min-height:44px; padding-inline:var(--space-md); }
+@media (max-width: 600px) {
+ .session-card, .session-hero, .session-summary, .draft-banner { padding: 12px; min-width: 0; overflow-wrap: anywhere; }
+ .session-set { gap: 8px; }
+ .session-set label { font-size: .75rem; line-height: 1.2; overflow-wrap: anywhere; }
+ .session-finish { display: grid; grid-template-columns: 1fr 1fr; }
+ .session-finish > button { padding-inline: 8px; font-size: .9rem; }
+}
