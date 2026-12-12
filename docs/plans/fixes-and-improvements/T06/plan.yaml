@@ -182,7 +182,7 @@ review:
       and unchanged
     source: declared
   decisions: []
-state: planned
+state: implementing
 dependencies:
   T05:
     repo: fitos-web
