@@ -49,4 +49,4 @@
 
 .segmented-control a { display: inline-flex; align-items: center; min-height: 44px; }
 
-.shell-content [role=alert] a, .body-dialog a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-md); }
+.shell-content [role=alert] a, .body-dialog a, .shell-content section > a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-md); }

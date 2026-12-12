@@ -323,18 +323,18 @@ test("cerrar_sesi_n_is_a_styled_secondary_button", async () => {
 
 test("the_interactive_controls_reach_44_px", async () => {
   const rules: Record<string, string[]> = {
-    "app/shell/shell.css": [".segmented-control a", ".back-link", ".shell-content [role=alert] a, .body-dialog a"],
+    "app/shell/shell.css": [".segmented-control a", ".back-link", ".shell-content [role=alert] a, .body-dialog a, .shell-content section > a"],
     "app/progress/training.css": [".training-card :is(button,a)"],
     "app/progress/body.css": [".body-card a"],
     "app/routines/routines.css": [".routines a", ".routines button"],
-    "app/sessions/sessions.css": [".draft-banner a, .session-card a, .session-hero-actions a"],
+    "app/sessions/sessions.css": [".draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a"],
     "app/history/history.css": [".history a"],
     "app/nutrition/nutrition.css": [".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"],
     "app/hoy/hoy.css": [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a", ".hoy-tile, .hoy-tile-link"],
     "app/assistant/assistant.css": [".assistant-action-controls a"],
     "app/progress/progress.css": [".progress-segments a", ".week-progress :is(a,button)"],
   };
-  const textLinks = new Set([".shell-content [role=alert] a, .body-dialog a", ".progress-segments a", ".body-card a", ".history a", ".assistant-action-controls a", ".draft-banner a, .session-card a, .session-hero-actions a", ".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"]);
+  const textLinks = new Set([".shell-content [role=alert] a, .body-dialog a, .shell-content section > a", ".progress-segments a", ".body-card a", ".history a", ".assistant-action-controls a", ".draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a", ".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"]);
   expect(readFileSync("app/routines/routines.css", "utf8")).toMatch(/\.routines button, \.routines a \{[^}]*min-height: 44px/);
   expect(readFileSync("app/community/community.css", "utf8")).toMatch(/\.community-button \{[^}]*min-height: 44px|\.community-public-header a, \.community-button \{[^}]*min-height: 44px/);
   expect(readFileSync("app/account/account.css", "utf8")).toMatch(/\.account-menu a \{[^}]*min-height: 44px/);
