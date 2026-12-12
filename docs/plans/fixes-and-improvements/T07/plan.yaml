@@ -1,0 +1,268 @@
+schema: 1
+phases:
+- id: request-row
+  goal: The Solicitudes recibidas row cannot starve its text column, the date stays
+    on one line and the handle shows in full when it fits
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/community/Requests.tsx
+  - app/community/community.css
+  - tests/com.test.tsx
+  tests:
+  - tests/com.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+verification_parts:
+- case: TRP-034
+  mode: automated
+  description: Manual case, validated at delivery. Unchanged by T07; the automated
+    contribution of T06 keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: the_cardio_block_works_at_three_widths
+- case: TRP-020
+  mode: automated
+  description: Manual case, validated at delivery. Unchanged by T07; the automated
+    contribution of T06 keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/trp.test.tsx
+    name: entreno_in_progreso_works_at_three_widths
+- case: COM-069
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_block_sheet_explains_its_consequences
+- case: COM-070
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: the_report_sheet_collects_a_reason_and_confirms_generically
+- case: COM-080
+  mode: automated
+  description: The friend row is not touched; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_friend_row_keeps_its_handle_and_avatar
+- case: COM-076
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution reads
+    the request row markup and the CSS that keeps the text column from starving and
+    the date on one line.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: comunidad_works_at_every_width_and_theme
+- case: COM-081
+  mode: automated
+  description: Unchanged behaviour; the test keeps passing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com.test.tsx
+    name: a_member_sees_their_own_public_page_without_a_biography
+regression:
+- TRP-034
+- TRP-020
+- COM-069
+- COM-070
+- COM-080
+- COM-076
+- COM-081
+repo: fitos-web
+task: T07
+proposal: fixes-and-improvements
+revision: 55996eb8d1120efbdbb0a502cbb1bf9635209de5
+base: 452fea40a352c976ef99a15625f2341c90e197fc
+agreement: 777063c124f3b16d3d23fe734bcf434098746130b9824983e0f03206bed6a0e8
+task_definition:
+  id: T07
+  repo: fitos-web
+  title: 'Adapt T06: the Solicitudes recibidas row at 768 px keeps its handle and
+    its date legible'
+  addresses:
+  - T06
+  depends_on:
+  - T06
+  cases:
+  - TRP-034
+  - TRP-020
+  - COM-069
+  - COM-070
+  - COM-080
+  - COM-076
+  - COM-081
+review:
+  reason: T07 adapts T06 after the COM-076 re-check
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T07
+    repo: fitos-web
+    reason: New task that adapts T06 and carries all its cases
+    source: declared
+  - task: T06
+    repo: fitos-web
+    reason: The verification of COM-076 changes and T06 is implemented, so T07 adapts
+      it and T06 is not reopened
+    source: declared
+  - task: T04
+    repo: fitos-web
+    reason: T04 shares the changed case COM-076 and is implemented; it is not reopened
+    source: declared
+  - task: T05
+    repo: fitos-web
+    reason: T05 precedes T06 in the chain and is implemented and unchanged
+    source: declared
+  decisions: []
+state: implemented
+dependencies:
+  T06:
+    repo: fitos-web
+    commit: 238873f4d197f56a805706cf6096f99e5e3831c2
+    tested: 80449fb8fd91bb5dded21d6537483bde10861425
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md phase request-row
+  - propose.yaml task T07 and points COM-076, TRP-034, TRP-020
+  - 'fitos-web 452fea40: app/community/Requests.tsx, community.css, Comunidad.tsx'
+  - fitos-web 452fea40 tests/com.test.tsx comunidad_works_at_every_width_and_theme
+    and the other case tests
+  - T06 plan.yaml at 238873f4 as precedent
+  evidence:
+  - 'Defect confirmed: community.css line 8 gives li > div flex:1; min-width:0 (flex-basis
+    0, hypothetical size 0), and line 49 gives li flex-wrap:wrap, so the two buttons
+    always fit on the first line and never wrap; the column takes the remainder. The
+    plan diagnosis is right.'
+  - 'Proposed rule .community-screen .community-list li.community-request > div {
+    flex: 1 1 12rem; min-width: min(12rem, 100%) } has specificity (0,3,2) which beats
+    .community-list li > div (0,1,2). Its hypothetical size is 12rem (192 px), so
+    when 12rem + gap + buttons exceeds the line (768 px, two-column grid, card about
+    290 px: 192+8+~175 > 290) the buttons wrap under the text and the column grows
+    to the full line; at wide widths all fit on one line with the column at least
+    12rem. min(...,100%) avoids overflow below 12rem (360 px, 200% zoom). Requests
+    is rendered inside section.community-screen (Comunidad.tsx), so the scoped selector
+    applies. DOM order equals visual order for focus.'
+  - 'The date span with white-space:nowrap/overflow-wrap:normal: the inherited overflow-wrap:anywhere
+    from li > div is overridden by the span''s own declaration; ''Recibida el 12/12/2026''
+    fits in 192 px. The handle keeps .community-list .community-handle (min-width
+    0, nowrap, ellipsis), which works because the block column is at least 12rem.'
+  - 'T06 results kept: plan keeps the existing assertions of comunidad_works_at_every_width_and_theme
+    (the ''li > div { overflow-wrap: anywhere; }'' regex, handle rule, friend grid,
+    sheet h3) and only adds new ones; no existing rule is removed. The existing test
+    asserts strong.className toBe ''community-handle'', which remains valid because
+    the class is added to li and the date span, not the strong. The new rules have
+    no px width/min-width so the px-limit loops are unaffected, and no color literals
+    are introduced.'
+  - 'Test names: com.test.tsx contains comunidad_works_at_every_width_and_theme, the_block_sheet_explains_its_consequences,
+    the_report_sheet_collects_a_reason_and_confirms_generically, a_friend_row_keeps_its_handle_and_avatar
+    and a_member_sees_their_own_public_page_without_a_biography; trp.test.tsx contains
+    entreno_in_progreso_works_at_three_widths and the_cardio_block_works_at_three_widths.
+    Plan names match the T06 plan precedent. Proposal COM-076/TRP-034/TRP-020 are
+    manual with tests: [] and the plan declares the automated contribution as verification_parts,
+    as T06 did; COM-076 expected text (date on one line or under its handle, also
+    at 768 px) is covered by the design.'
+  - 'Scope: all seven task cases are in verification_parts and regression, matching
+    the proposal T07 definition. Friend row, Blocked and the sheets are untouched.
+    The sent list also gets community-request/community-date, same structure, harmless.'
+  - 'Persisted data: changes only markup class names and CSS; no API, schema, storage
+    or contract change; changes_data false is correct.'
+  conclusion: 'The plan covers the reviewed scope: the flex-basis 12rem plus min-width
+    floor on the text column makes the existing wrap take effect and stops starvation
+    at any width; T06 assertions and test names are preserved and match the proposal;
+    no undeclared persisted-data change. Minor non-blocking note: real layout at 1280/768/640/390/360
+    px remains for manual validation of COM-076 at delivery, as the plan already states.'
+  data_changes: []
+phase_reviews:
+  request-row:
+    fingerprint: b960f0cef037e1e991f94501744e35b660d299917a3038aa8427a18c23a4dfd2
+    review: *id001
+markdown_sha256: af9b456428607d69b199b24b23a9ce9f2327cb1ba7925918aaee800c88f83964
+completed_phases:
+- request-row
+plan_check:
+  tested: a683cf2e4fff16edbb1eb4ca353e09ae44b95ad9
+  markdown_sha256: af9b456428607d69b199b24b23a9ce9f2327cb1ba7925918aaee800c88f83964
+  review:
+    examined:
+    - request.json and plan.md phase request-row
+    - git diff 452fea40..a683cf2e for Requests.tsx, community.css, tests/com.test.tsx
+    - suite attempt b14ec793ad414c2f junit-0.xml and suite.log
+    evidence:
+    - 'Requests.tsx: both request lists'' li get className community-request and the
+      date spans get community-date; strong keeps community-handle, so the existing
+      strong.className assertion stays valid.'
+    - 'community.css adds ''.community-screen .community-list li.community-request
+      > div { flex: 1 1 12rem; min-width: min(12rem, 100%) }'' and ''.community-list
+      .community-date { white-space: nowrap; overflow-wrap: normal }'', exactly as
+      the reviewed plan; no existing rule removed, no px or color literals.'
+    - tests/com.test.tsx comunidad_works_at_every_width_and_theme keeps the old assertions
+      and adds regexes for both new rules plus a Requests render checking community-request
+      class, community-date text and the handle.
+    - Changed paths match the phase paths (plus plan docs); no API, schema or data
+      change, consistent with changes_data false.
+    - 'junit-0.xml: 466 tests, 0 failures, 0 errors; the seven test_links/verification_parts
+      tests (com.test.tsx and trp.test.tsx) are present and passed.'
+    conclusion: No missing or incomplete work against the reviewed plan. Real layout
+      at 1280/768/640/390/360 px remains manual validation of COM-076 at delivery,
+      as the plan states.
+tested: a683cf2e4fff16edbb1eb4ca353e09ae44b95ad9
+configuration_specs_sha: 55996eb8d1120efbdbb0a502cbb1bf9635209de5
+local_attempts:
+- attempt: b14ec793ad414c2f
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: a683cf2e4fff16edbb1eb4ca353e09ae44b95ad9
+    contracts:
+      contracts: {}
+      points:
+        TRP-034/task-part: 52e4e5bcf0d53bb6ac8ad9f4b69d4d33b4987d30bf3655f7f53f8054c20632fb
+        TRP-020/task-part: 05b90276afcec362bbbea3822d2169b10a0edb9988843e2417296b08c1a4d955
+        COM-069/task-part: 46431796767cc31294ff31cc64b3f7aba806ac2128ad229cd21aa2d9551cc37b
+        COM-070/task-part: c0a7f46eeb035578960e0b0c2f4e5d5072a58c01010ef029b9e9b46679002d34
+        COM-080/task-part: 55f3135a21423332bd585e800924b485601249c8580def4942ad22152e6d3dd0
+        COM-076/task-part: e174f8f0c5a45d8f22d275578b1770afec7e40092490e3eff90a42fe475c7ee7
+        COM-081/task-part: 2f181597f4127e82bdbc071074cd7645c58812340dabf07b7c5977073f332910
+        TASK/phase-request-row: a90e5daa2a257a4b8047506f30bddb7c3ac69e68c86f25b928d49a41c62a793d
+    environment: {}
+  reports:
+    junit-0.xml: 40c172bfc91ee3eb3854d2989c1b903f47cca192a5d7ab9f2c0e7fb69df9bb1f
+  log: 8b005dc682ab8392dd1c85293105ee008e44696991274995b988e60d299f899d
+  specs_sha: 55996eb8d1120efbdbb0a502cbb1bf9635209de5
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T07-fitos-web/09b0ba9bb6d11fb1847e63b5380fb204a1d8964d5b584fd651d2177f3c7b7bf0/b14ec793ad414c2f

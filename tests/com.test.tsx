@@ -653,10 +653,17 @@ test("comunidad_works_at_every_width_and_theme", () => {
   expect(css).toMatch(/\.community-list \.community-handle \{[^}]*min-width: 0[^}]*white-space: nowrap[^}]*overflow: hidden[^}]*text-overflow: ellipsis/);
   expect(css).toMatch(/\.community-sheet h3 \{[^}]*overflow-wrap: anywhere/);
   expect(css).toMatch(/\.community-list li > div \{ overflow-wrap: anywhere; \}/);
+  expect(css).toMatch(/\.community-screen \.community-list li\.community-request > div \{[^}]*flex: 1 1 12rem[^}]*min-width: min\(12rem, 100%\)/);
+  expect(css).toMatch(/\.community-list \.community-date \{[^}]*white-space: nowrap/);
   const { container } = render(<Blocked items={[{ handle: "bea", created_at: "2026-12-02T10:00:00Z" }]} onChanged={() => {}} />);
   expect(container.querySelector("li")!.classList.contains("community-friend")).toBe(false);
   expect(container.querySelector("li strong")!.className).toBe("community-handle");
   expect(container.querySelector("li strong")!.getAttribute("title")).toBe("@bea");
+  const short = render(<Requests incoming={[{ id: "r0", handle: "rq_corto", created_at: "2026-12-12T10:00:00Z" }]} outgoing={[]} onChanged={() => {}} />);
+  expect(short.container.querySelector("li")!.classList.contains("community-request")).toBe(true);
+  expect(short.container.querySelector("li .community-date")!.textContent).toMatch(/^Recibida el /);
+  expect(short.container.querySelector("li strong")!.textContent).toBe("@rq_corto");
+  short.unmount();
   const long = { id: "r1", handle: "c91_d2392", created_at: "2026-12-02T10:00:00Z" };
   const asked = render(<Requests incoming={[long]} outgoing={[{ ...long, id: "r2" }]} onChanged={() => {}} />);
   const strongs = [...asked.container.querySelectorAll("li strong")];
