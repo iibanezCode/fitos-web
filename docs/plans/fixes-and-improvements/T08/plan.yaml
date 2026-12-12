@@ -130,7 +130,7 @@ review:
     reason: T08 replaces its stale agreement; T06 is implemented and not reopened
     source: declared
   decisions: []
-state: implementing
+state: implemented
 dependencies:
   T07:
     repo: fitos-web
@@ -184,4 +184,78 @@ phase_reviews:
     fingerprint: 79a4a33e8cdb52644a4830c7d51509aaac4b971a96b9c7e34dcdc26636e8ca25
     review: *id001
 markdown_sha256: c0d7a752f62c249bd192b3cfce1b0fef3b30f1836082c7bde00195ae548b26fd
-completed_phases: []
+completed_phases:
+- regression-guards
+plan_check:
+  tested: 476f1965d82089ee94505983b3de01009b44bc09
+  markdown_sha256: c0d7a752f62c249bd192b3cfce1b0fef3b30f1836082c7bde00195ae548b26fd
+  review:
+    examined:
+    - request.json and reviewed plan.md
+    - 'git diff f7dc9bc..476f196 (4 files: T08 plan docs, tests/com.test.tsx, tests/trp.test.tsx)'
+    - suite attempt dc88a713ebba445d junit-0.xml and suite.log
+    - community.css and training.css contract assertions in the new tests
+    evidence:
+    - The diff touches only the two planned test files plus plan docs; nothing under
+      app/ changed, matching changes_data:false.
+    - comunidad_row_layout_contract_is_pinned (tests/com.test.tsx) asserts the handle,
+      date, column and avatar CSS declarations and the Requests row class names; it
+      passed in junit.
+    - chart_axis_gutter_contract_is_pinned (tests/trp.test.tsx) asserts the bar-chart
+      grid, axis, marks and sizer declarations and that the ChartAxis sizer matches
+      the visible labels; it passed.
+    - 'The seven regression tests named in verification_parts exist and passed in
+      junit: the_cardio_block_works_at_three_widths, entreno_in_progreso_works_at_three_widths,
+      the_block_sheet_explains_its_consequences, the_report_sheet_collects_a_reason_and_confirms_generically,
+      a_friend_row_keeps_its_handle_and_avatar, comunidad_works_at_every_width_and_theme,
+      a_member_sees_their_own_public_page_without_a_biography.'
+    - 'Suite attempt is complete against candidate 476f196: 468 tests, 0 failures,
+      0 errors.'
+    conclusion: 'The phase is fully implemented and its tests are linked and passing;
+      no missing or incomplete work found. Limit: the guards read CSS as text, so
+      they pin declarations but do not prove rendered layout, which remains manual
+      validation at delivery.'
+tested: 476f1965d82089ee94505983b3de01009b44bc09
+configuration_specs_sha: 1c2b7e2229128a050fcc97f3d78e2aed1210d3a5
+local_attempts:
+- attempt: dc88a713ebba445d
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 476f1965d82089ee94505983b3de01009b44bc09
+    contracts:
+      contracts: {}
+      points:
+        TRP-034/task-part: e3f3f543b82e23af62f8ce90f71f1326f9f1e963378e97661cb77de416904e00
+        TRP-020/task-part: 960b413648413dd4db6ee867905cd902a1320d589ece7e1bd6f81f4fa08928c4
+        COM-069/task-part: 8a2a8138572f78aa5ac6c51420ba2db87e9c28cb3ab6463be518af0aa2c2812f
+        COM-070/task-part: 1c8c4ea56f6f7c67a0410c87ba9c824563e6be793c46f9211ec99e80e523025d
+        COM-080/task-part: a20bfee174737644e130d554f506bfb37cd94a9267a82e6e3d355b28ea9ec083
+        COM-076/task-part: d9dd7b080af792a0171416d2d73ac73874094b60de9e8d85a2c1ff652ab72dcf
+        COM-081/task-part: 5c58a86894bdd39615ee262fa6a21766b9404fdb4d7d8b2a5d6b7e88728a28fe
+        TASK/phase-regression-guards: 7055ae0114240ae8f19044b43cd6c645e7a5748c2b33b5cef1a7811c3d2affcb
+    environment: {}
+  reports:
+    junit-0.xml: 151f8d749741c05257f921fea24855d23f23a921d9b862c2c020755767f4bd92
+  log: 6e590f9836119a829f7f307a3205fc09ac76746cbd0a81fbd728a2c67be5cd6c
+  specs_sha: 1c2b7e2229128a050fcc97f3d78e2aed1210d3a5
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T08-fitos-web/44faea2a6d29afcaf4fc13cfeb432515a63ae56c7e0486de23969a95111eaac1/dc88a713ebba445d
