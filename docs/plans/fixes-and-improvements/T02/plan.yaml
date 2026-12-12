@@ -1,0 +1,323 @@
+schema: 1
+phases:
+- id: shared-decimal
+  goal: One shared decimal parser, formatter and text input component
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/shared/decimal.ts
+  - app/shared/DecimalInput.tsx
+  - app/progress/body-format.ts
+  - tests/acc.test.ts
+  - tests/bdy.test.tsx
+  tests:
+  - tests/acc.test.ts
+  - tests/bdy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/acc.test.ts
+    name: the_shared_parser_accepts_comma_and_point
+- id: training-decimals
+  goal: Logger weight, body forms, cardio distance and account weight use the shared
+    parser
+  review_depends_on:
+  - shared-decimal
+  changes_data: false
+  paths:
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/CardioEntry.tsx
+  - app/sessions/CardioManualForm.tsx
+  - app/sessions/cardio-form.ts
+  - app/sessions/sessions.css
+  - app/routines/editor-state.ts
+  - app/routines/RoutineEditor.tsx
+  - app/progress/MeasurementSheet.tsx
+  - app/account/WeightField.tsx
+  - tests/acc.test.ts
+  - tests/acc.test.tsx
+  - tests/ses.test.ts
+  - tests/car.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/bdy.test.tsx
+  - tests/session-logger.test.tsx
+  - tests/ses.test.tsx
+  - tests/session-conflict.test.tsx
+  - tests/routine-a11y.test.tsx
+  - tests/exc.test.tsx
+  - tests/rtn.test.tsx
+  - tests/nav.test.tsx
+  tests:
+  - tests/nav.test.tsx
+  - tests/ses.test.tsx
+  - tests/session-conflict.test.tsx
+  - tests/routine-a11y.test.tsx
+  - tests/exc.test.tsx
+  - tests/rtn.test.tsx
+  - tests/acc.test.ts
+  - tests/ses.test.ts
+  - tests/car.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/bdy.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: add_set_copies_the_previous_set
+- id: nutrition-decimals
+  goal: Food, recipe, quantity and target fields use the shared parser; the Open Food
+    Facts copy form shows app-format values; owns the combined ACC-017 test
+  review_depends_on:
+  - shared-decimal
+  - training-decimals
+  changes_data: false
+  paths:
+  - app/nutrition/FoodForm.tsx
+  - app/nutrition/OffCopyForm.tsx
+  - app/nutrition/QuickEntry.tsx
+  - app/nutrition/QuantityStep.tsx
+  - app/nutrition/EntrySheet.tsx
+  - app/nutrition/RecipeLogSheet.tsx
+  - app/nutrition/RecipeEditor.tsx
+  - app/nutrition/TargetForm.tsx
+  - tests/acc.test.tsx
+  - tests/off.test.tsx
+  - tests/nut-foods.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/rec-recipes.test.tsx
+  - tests/tgt-target.test.tsx
+  tests:
+  - tests/acc.test.tsx
+  - tests/off.test.tsx
+  - tests/nut-foods.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/rec-recipes.test.tsx
+  - tests/tgt-target.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/acc.test.tsx
+    name: every_decimal_field_takes_a_comma
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_open_food_facts_copy_shows_rounded_values
+- id: spanish-formats
+  goal: Hoy date with lower case particles and singular or plural exercise counts
+  review_depends_on:
+  - training-decimals
+  changes_data: false
+  paths:
+  - app/progress/format.ts
+  - app/hoy/hoy.css
+  - app/shared/plural.ts
+  - app/sessions/EntrenoHero.tsx
+  - app/routines/RoutineList.tsx
+  - app/routines/ArchivedRoutines.tsx
+  - app/routines/RoutineEditor.tsx
+  - tests/nav.test.tsx
+  - tests/progress-api.test.ts
+  - tests/routine-editor.test.tsx
+  - tests/hoy.test.tsx
+  - tests/rtn.test.tsx
+  - tests/routine-list.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/ses.test.tsx
+  - tests/car.test.tsx
+  tests:
+  - tests/nav.test.tsx
+  - tests/progress-api.test.ts
+  - tests/routine-editor.test.tsx
+  - tests/hoy.test.tsx
+  - tests/rtn.test.tsx
+  - tests/routine-list.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/ses.test.tsx
+  - tests/car.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_date_of_hoy_reads_in_spanish
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: counts_agree_in_number
+verification_parts:
+- case: ACC-016
+  mode: automated
+  description: Unit test of the shared parser over the seven inputs of the case.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/acc.test.ts
+    name: the_shared_parser_accepts_comma_and_point
+- case: ACC-017
+  mode: automated
+  description: Renders logger, body sheet, cardio forms, food, recipe and target forms,
+    types 52,5 and 5,2,1.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/acc.test.tsx
+    name: every_decimal_field_takes_a_comma
+- case: SES-017
+  mode: automated
+  description: Manual case, validated at delivery. The automated contribution asserts
+    the copied set, the comma in the weight and the numeric keypad of reps with no
+    steppers.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ses.test.ts
+    name: add_set_copies_the_previous_set
+- case: NUT-030
+  mode: automated
+  description: Open Food Facts copy form shows 6,3 and one decimal macros and saves
+    6.3 unedited.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_open_food_facts_copy_shows_rounded_values
+- case: NAV-037
+  mode: automated
+  description: Hoy header reads Viernes, 11 de diciembre de 2026.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: the_date_of_hoy_reads_in_spanish
+- case: NAV-038
+  mode: automated
+  description: Singular and plural exercise counts on the Entreno hero, routine lists
+    and routine saved message.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: counts_agree_in_number
+regression:
+- ACC-016
+- ACC-017
+- SES-017
+- NUT-030
+- NAV-037
+- NAV-038
+repo: fitos-web
+task: T02
+proposal: fixes-and-improvements
+revision: 3d947bf0402e822ee014f45ca6811df3df1094a4
+base: fb1c93affe06f83a4dc12cd067eaedb167f20d37
+agreement: c47f8d4d82fab2b5ad199c65680a62480faf5fe2b91fba8d11c7f8beba125b12
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: 'Formats: decimal entry with comma, Open Food Facts copy rounding, Spanish
+    dates and counts'
+  depends_on:
+  - T01
+  cases:
+  - ACC-016
+  - ACC-017
+  - SES-017
+  - NUT-030
+  - NAV-037
+  - NAV-038
+review:
+  reason: Correct the snapshot of COM-079 to null when a block hides the profile
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T01
+    repo: fitos-backend
+    reason: The case COM-079 and its point change their expected snapshot, so the
+      plan of the task is rebuilt
+    source: declared
+  decisions: []
+state: planned
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 73c226e9a3b614655a0439583d290788c057d79e
+    tested: aa3e8dadd5bdb82c024f8abdd9ac78f1d96a5115
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (all four phases, shared context and decisions 1-13)
+  - frozen cases ACC-016, ACC-017, SES-017, NUT-030, NAV-037, NAV-038 and requirements
+    ACC-R06, NAV-R09, NUT-R08 plus their case points in propose.yaml
+  - 'pinned fitos-web code at fb1c93a: every type=number or inputMode decimal input
+    in app/, parsers (body-format, cardio-form, editor-state), SessionLogger and logger-state,
+    nutrition forms, OffCopyForm and backend off/saved.py override handling, formatToday
+    and hoy.css, all exercise-count sites'
+  - existing tests that touch the changed components, CSS-reading tests and test names
+  - DSDD model sections 4.7.1, 4.7.2 and 4.7.4
+  evidence:
+  - 'Decimal fields: grep of app/ at the base finds type=number only in WeightField
+    (dead code), SessionLogger weight and reps, FoodForm, OffCopyForm, QuickEntry,
+    QuantityStep, EntrySheet, RecipeLogSheet, RecipeEditor (servings, quantity) and
+    TargetForm, all covered by training-decimals or nutrition-decimals. Routine sets/reps
+    and progress/TargetSheet are integers and are kept. Text parsers body-format.parseDecimal,
+    cardio-form.parseDistance and editor-state.parse are covered. No other decimal
+    inputs exist in onboarding, account or community.'
+  - 'Test links match propose.yaml exactly: tests/acc.test.ts the_shared_parser_accepts_comma_and_point,
+    tests/acc.test.tsx every_decimal_field_takes_a_comma (new file), tests/ses.test.ts
+    add_set_copies_the_previous_set (exists at base, asserts step=any and step=1,
+    owned by training-decimals), tests/off.test.tsx the_open_food_facts_copy_shows_rounded_values,
+    tests/nav.test.tsx the_date_of_hoy_reads_in_spanish and counts_agree_in_number.
+    SES-017 is manual in the proposal but has an automated contribution link as roles.md
+    requires.'
+  - 'Affected existing tests are owned: ses/ses.test/session-conflict/session-logger/exc
+    (logger weight), car and nav (cardio distance, input[type=number] absent), rtn
+    and routine-editor and routine-a11y (routine distance and saved message), bdy,
+    acc.test.ts WeightField, nut-foods, nut-entries, rec-recipes, tgt-target, off,
+    hoy and progress-api. trp.test.tsx only renders SessionLogger to click Terminar
+    and nut-day.test.tsx only reads entries, so neither depends on the changed inputs.
+    sessions.css .session-set input[type=number] rule is in training-decimals paths
+    and the CSS-reading tests (ses.test.tsx, car.test.tsx) are owned.'
+  - 'review_depends_on is sound: training and nutrition depend on shared-decimal;
+    nutrition depends on training for the combined ACC-017 test and shared acc.test.tsx;
+    spanish-formats depends on training because both edit RoutineEditor.tsx, routine-editor,
+    rtn, ses, car and nav tests. nutrition and spanish-formats share no files.'
+  - Exercise-count sites at the base are exactly EntrenoHero, RoutineList, ArchivedRoutines
+    (exercise_count + ' ejercicios') and the RoutineEditor saved message. FinishSummary,
+    history (SessionHistory, SessionDetail) and Hoy print no exercise count (Hoy already
+    pluralizes sesión/sesiones), so the plan's scope note is correct. The only text-transform
+    capitalize rule is hoy.css .hoy-header p:first-child and formatToday is used only
+    by Hoy.
+  - 'Empty versus invalid behaviours are declared: editor-state empty to null and
+    invalid to NaN, parseDistance null invalid, QuickEntry empty sends 0 and fiber
+    omitted, FoodForm and TargetForm required-empty flagged, logger invalid text keeps
+    last valid weight and disables Terminar with per-input ids cleaned on unmount,
+    reps digits only. Logger remount on latest() regenerates keys so invalid ids are
+    cleared.'
+  - 'NUT-030: backend app/off/saved.py save() merges overrides over product values
+    and re-validates, so sending the rounded override 6.3 for an unedited copy stores
+    6.3 with no contract change.'
+  - 'Persisted data: no localStorage, sessionStorage or IndexedDB in app/; request
+    payload shapes keep numbers; the autosaved logger draft keeps the same shape.
+    changes_data false is accurate for all phases.'
+  - 'Limits of inspection: semantic checks were done by reading code and tests at
+    the pinned base; the new components and tests do not exist yet. Minor inaccuracy
+    only: plan.md cites routine-editor.test.tsx lines 38 and 45 for ''1 ejercicios'',
+    line 42 also has it, but the file is owned by spanish-formats so nothing is missed.'
+  conclusion: 'The four phases cover the reviewed scope of T02: every decimal field,
+    the exact test links, the affected existing tests, the exercise-count sites and
+    the invalid/empty behaviours. review_depends_on is sound and no undeclared persisted-data
+    change exists. No blocking findings.'
+  data_changes: []
+phase_reviews:
+  shared-decimal:
+    fingerprint: f13fc61b9e832336f36e8530f4958b96602c353a333d0368740184386c015d82
+    review: *id001
+  training-decimals:
+    fingerprint: 4f24965cf13641f85d27f523867d0d6dbad73a0f62c3ea5ddcd58a52152ef2c1
+    review: *id001
+  nutrition-decimals:
+    fingerprint: 0bdc552a07f800052e77208b97e95a64b6c1616cce693d0f1177c8d3d706f350
+    review: *id001
+  spanish-formats:
+    fingerprint: eeefa959746180e451bb5721f190c4d5ead71cb760439938c18617d04d3caebd
+    review: *id001
+markdown_sha256: 6ff4f4a3a5224097985bfe754d2d83aa5605b815e920c9e06ffbeedf636a82fc
+completed_phases: []
