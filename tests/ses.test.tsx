@@ -148,6 +148,7 @@ test('the_free_session_layout_keeps_controls_clear_at_small_widths',async()=>{
  expect(footer.contains(conflict)).toBe(false); expect(save).toHaveBeenCalledTimes(2);
  const css=readFileSync('app/sessions/sessions.css','utf8');
  expect(css).not.toMatch(/\.session-finish button\b/);
+ expect(css).toMatch(/\.session-set \.session-set-done \{ justify-items: center; \}/);expect(css).toMatch(/\.session-set \.session-set-done input \{ align-self: center; \}/);
  expect(css).toMatch(/\.session-finish \.session-finish-primary \{[^}]*var\(--action-primary\)/);
  expect(css).toMatch(/\.session-finish \{[^}]*position: sticky[^}]*padding: 12px 0/);
  expect(css).toMatch(/\.session-set \{[^}]*grid-template-columns: auto minmax\(0, 1fr\) minmax\(0, 1fr\) auto/);
