@@ -7,6 +7,7 @@ import { UnreadCountProvider } from "../app/community/UnreadCount";
 import { NotificationsPage } from "../app/community/NotificationsPage";
 import { TopBar } from "../app/shell/TopBar";
 import { Comunidad } from "../app/community/Comunidad";
+import { Blocked } from "../app/community/Blocked";
 import { community } from "../app/community/api";
 import { PublicProfile } from "../app/community/PublicProfile";
 import PublicProfilePage, { metadata as publicMetadata } from "../app/u/[handle]/page";
@@ -349,7 +350,7 @@ test("requests_show_their_direction", async () => {
   expect(sentList.queryByRole("button", { name: /Aceptar/ })).toBeNull();
   fireEvent.click(received.getByRole("button", { name: "Aceptar solicitud de @bea" }));
   const friends = within(screen.getByRole("heading", { name: "Amigos" }).closest("section")!);
-  expect(await friends.findByText(/@bea ·/)).toBeTruthy();
+  expect(await friends.findByText("No comparte datos")).toBeTruthy();
   await waitFor(() => expect(received.queryByText("@bea")).toBeNull());
 });
 
@@ -389,7 +390,7 @@ test("a_request_is_accepted_and_both_become_friends", async () => {
   const w = world({ incoming: [{ id: "r1", from: { handle: "bea" }, created_at: "2026-12-09T10:00:00Z" }] });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Aceptar solicitud de @bea" }));
-  expect(await screen.findByText(/@bea · No comparte datos/)).toBeTruthy();
+  expect(await screen.findByText("No comparte datos")).toBeTruthy();
   expect(w.calls.some(c => c.method === "POST" && c.url === "/api/community/friend-requests/r1/accept")).toBe(true);
   expect(screen.queryByRole("button", { name: /Aceptar/ })).toBeNull();
   expect(screen.getByText("No tienes solicitudes recibidas.")).toBeTruthy();
@@ -452,11 +453,30 @@ test("the_blocked_list_lets_the_member_unblock", async () => {
   expect(within(screen.getByRole("dialog")).getByText(/Dejaréis de ser amigos, se cancelarán las solicitudes pendientes/)).toBeTruthy();
 });
 
+
+function assertModal(dialog: HTMLElement, opener: HTMLElement) {
+  expect(dialog.tagName).toBe("DIALOG");
+  expect(dialog.getAttribute("aria-modal")).toBe("true");
+  const controls = [...dialog.querySelectorAll<HTMLElement>("button:not(:disabled),select,textarea")];
+  const first = controls[0], last = controls[controls.length - 1];
+  last.focus();
+  fireEvent.keyDown(last, { key: "Tab" });
+  expect(document.activeElement).toBe(first);
+  fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+  expect(document.activeElement).toBe(last);
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(opener);
+}
+
 test("the_block_sheet_explains_its_consequences", async () => {
   const w = world({ friends: [bea] });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
-  fireEvent.click(screen.getByRole("button", { name: "Bloquear @bea" }));
+  const opener = screen.getByRole("button", { name: "Bloquear @bea" });
+  fireEvent.click(opener);
+  assertModal(screen.getByRole("dialog", { name: "Bloquear a @bea" }), opener);
+  fireEvent.click(opener);
   const sheet = within(screen.getByRole("dialog", { name: "Bloquear a @bea" }));
   expect(sheet.getByText(/Dejaréis de ser amigos, se cancelarán las solicitudes pendientes y ninguno verá el perfil del otro/)).toBeTruthy();
   expect(sheet.getByText(/Puedes deshacerlo desde Miembros bloqueados/)).toBeTruthy();
@@ -470,6 +490,12 @@ test("the_block_sheet_explains_its_consequences", async () => {
   expect(await screen.findByText("Aún no tienes amigos")).toBeTruthy();
   expect(writes(w, "PUT", "/blocks/bea")).toHaveLength(1);
   expect(await screen.findByText("@bea")).toBeTruthy();
+  cleanup();
+  world({ profiles: { bea: [200, ana({ handle: "bea", display_name: "Bea Ruiz", relation: "friend" })] } });
+  render(<PublicProfile handle="bea" />);
+  const profileOpener = await screen.findByRole("button", { name: "Bloquear" });
+  fireEvent.click(profileOpener);
+  assertModal(screen.getByRole("dialog", { name: "Bloquear a @bea" }), profileOpener);
 });
 
 test("a_report_is_filed", async () => {
@@ -495,7 +521,10 @@ test("the_report_sheet_collects_a_reason_and_confirms_generically", async () => 
   const w = world({ friends: [bea] });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
-  fireEvent.click(screen.getByRole("button", { name: "Reportar @bea" }));
+  const opener = screen.getByRole("button", { name: "Reportar @bea" });
+  fireEvent.click(opener);
+  assertModal(screen.getByRole("dialog", { name: "Reportar a @bea" }), opener);
+  fireEvent.click(opener);
   const sheet = within(screen.getByRole("dialog", { name: "Reportar a @bea" }));
   const select = sheet.getByLabelText("Motivo del reporte") as HTMLSelectElement;
   expect([...select.options].map(o => o.value)).toEqual(["harassment", "impersonation", "inappropriate_content", "spam", "other"]);
@@ -517,6 +546,33 @@ test("the_report_sheet_collects_a_reason_and_confirms_generically", async () => 
   expect(await sheet.findByText("Hemos recibido tu reporte.")).toBeTruthy();
   const sent = w.calls.filter(c => c.method === "POST" && c.url === "/api/community/reports").pop()!;
   expect(sent.body).toEqual({ handle: "bea", reason: "spam", note: "x".repeat(120) });
+  cleanup();
+  world({ profiles: { bea: [200, ana({ handle: "bea", display_name: "Bea Ruiz", relation: "friend" })] } });
+  render(<PublicProfile handle="bea" />);
+  const profileOpener = await screen.findByRole("button", { name: "Reportar" });
+  fireEvent.click(profileOpener);
+  assertModal(screen.getByRole("dialog", { name: "Reportar a @bea" }), profileOpener);
+});
+
+test("a_friend_row_keeps_its_handle_and_avatar", async () => {
+  world({ friends: [{ handle: "agente_cv1", since: "2026-11-01T10:00:00Z", profile: { display_name: "Agente CV", initials: "AC", streak_weeks: 2 } }] });
+  mount();
+  const more = await screen.findByRole("button", { name: "Más acciones de @agente_cv1" });
+  const row = more.closest("li")!;
+  expect(row.classList.contains("community-friend")).toBe(true);
+  const handles = [...row.querySelectorAll(".community-handle")];
+  expect(handles).toHaveLength(1);
+  expect(handles[0].textContent).toBe("@agente_cv1");
+  expect(row.querySelector(".community-avatar")!.textContent).toBe("AC");
+  expect(screen.getAllByRole("button", { name: /Más acciones/ })).toHaveLength(1);
+  for (const name of ["Quitar amigo @agente_cv1", "Bloquear @agente_cv1", "Reportar @agente_cv1"]) expect(screen.queryByRole("button", { name })).toBeNull();
+  fireEvent.click(more);
+  const group = within(row.querySelector<HTMLElement>('[role="group"]')!);
+  for (const name of ["Quitar amigo @agente_cv1", "Bloquear @agente_cv1", "Reportar @agente_cv1"]) expect(group.getByRole("button", { name })).toBeTruthy();
+  const css = readFileSync("app/community/community.css", "utf8");
+  expect(css).toMatch(/\.community-friend \.community-handle \{[^}]*white-space: nowrap[^}]*overflow-wrap: normal|\.community-friend \.community-handle \{[^}]*overflow-wrap: normal[^}]*white-space: nowrap/);
+  expect(css).toMatch(/\.community-friend \.community-avatar \{[^}]*flex: none[^}]*width: 40px/);
+  expect(css).toMatch(/\.community-friend \.community-more \{[^}]*min-width: 44px[^}]*min-height: 44px/);
 });
 
 test("the_public_page_shows_the_projection", async () => {
@@ -575,4 +631,13 @@ test("comunidad_works_at_every_width_and_theme", () => {
   for (const m of css.matchAll(/(?<!max-)(?<![\w-])width:\s*(\d+)px/g)) expect(Number(m[1])).toBeLessThanOrEqual(390);
   for (const m of css.matchAll(/(?<![\w-])min-width:\s*(\d+)px(?!\))/g)) expect(Number(m[1])).toBeLessThanOrEqual(390);
   expect(css).toMatch(/\.community-public main \{[^}]*min-width: 0/);
+  expect(css).toMatch(/\.community-sheet::backdrop/);
+  expect(css).toMatch(/@media \(max-width: 767px\) \{ \.community-sheet \{[^}]*position: fixed[^}]*inset: auto 0 0 0/);
+  expect(css).toMatch(/\.community-sheet \{[^}]*max-height: 90dvh[^}]*overflow-y: auto/);
+  expect(css).toMatch(/\.community-screen \.community-list li\.community-friend \{[^}]*display: grid/);
+  expect(css).toMatch(/\.community-friend \.community-handle \{[^}]*word-break: keep-all/);
+  expect(css).not.toMatch(/\.community-handle[^{]*\{[^}]*overflow-wrap: anywhere/);
+  expect(css).toMatch(/\.community-list li > div \{ overflow-wrap: anywhere; \}/);
+  const { container } = render(<Blocked items={[{ handle: "bea", created_at: "2026-12-02T10:00:00Z" }]} onChanged={() => {}} />);
+  expect(container.querySelector("li")!.classList.contains("community-friend")).toBe(false);
 });

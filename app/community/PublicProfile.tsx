@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { auth } from '../auth/api';
 import { community, CommunityError, type PublicProfile as Data } from './api';
 import { addMessage } from './messages';
@@ -15,6 +15,7 @@ export function PublicProfile({ handle }: { handle: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
   const load = useCallback(() => {
     let live = true;
     setState({ status: 'loading' }); setSheet(null);
@@ -62,12 +63,12 @@ export function PublicProfile({ handle }: { handle: string }) {
           {error && <p className="community-field-error" role="alert">{error}</p>}
           <div className="community-actions">
             {p.relation === 'none' && <button type="button" disabled={busy} onClick={() => void addFriend()}>Añadir amigo</button>}
-            <button type="button" className="secondary" onClick={() => setSheet('report')}>Reportar</button>
-            <button type="button" className="secondary" onClick={() => setSheet('block')}>Bloquear</button>
+            <button type="button" className="secondary" onClick={e => { opener.current = e.currentTarget; setSheet('report'); }}>Reportar</button>
+            <button type="button" className="secondary" onClick={e => { opener.current = e.currentTarget; setSheet('block'); }}>Bloquear</button>
           </div>
-          {sheet === 'block' && <BlockSheet handle={p.handle} onClose={() => setSheet(null)} onBlocked={load} />}
-          {sheet === 'report' && <ReportSheet handle={p.handle} onClose={() => setSheet(null)} />}
         </section>}
+        {state.signedIn && p.relation !== 'self' && sheet === 'block' && <BlockSheet handle={p.handle} opener={opener.current} onClose={() => setSheet(null)} onBlocked={load} />}
+        {state.signedIn && p.relation !== 'self' && sheet === 'report' && <ReportSheet handle={p.handle} opener={opener.current} onClose={() => setSheet(null)} />}
       </>}
     </main>
   </div>;

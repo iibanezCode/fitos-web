@@ -34,7 +34,17 @@
 .community-avatar.big { width: 64px; height: 64px; font-size: 20px; }
 .community-skeleton { height: 20px; margin: var(--space-sm) 0; border-radius: var(--radius-md); background: var(--surface-sunken); }
 .community-skeleton.tall { height: 64px; }
-.community-sheet { max-width: 480px; padding: var(--space-lg); margin: var(--space-md) 0; border: 1px solid var(--border-strong); border-radius: var(--radius-xl); background: var(--surface-raised); }
+.community-sheet { width: calc(100% - 2 * var(--space-md)); max-width: 480px; max-height: 90dvh; overflow-y: auto; padding: var(--space-lg); margin: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-xl); background: var(--surface-raised); color: var(--text-primary); }
+.community-sheet::backdrop { background: var(--bg-canvas-muted); opacity: .8; }
+.community-sheet:focus { outline: none; }
+.community-sheet button, .community-sheet select, .community-sheet textarea { font: inherit; }
+.community-sheet button { min-height: 44px; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-lg); background: var(--action-primary); color: var(--on-action); cursor: pointer; }
+.community-sheet button.secondary { background: var(--surface-sunken); color: var(--text-primary); }
+.community-sheet button.danger { background: var(--danger); color: var(--on-action); }
+.community-sheet button:disabled { opacity: .6; cursor: not-allowed; }
+.community-sheet :is(button, select, textarea, input):focus-visible { outline: 2px solid var(--focus-ring); }
+.community-sheet select, .community-sheet textarea { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: var(--space-sm); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-primary); }
+@media (max-width: 767px) { .community-sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; margin: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; } }
 .community-grid { display: grid; gap: var(--space-md); }
 .community-screen .community-list li { flex-wrap: wrap; }
 @media (min-width: 768px) { .community-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
@@ -51,3 +61,10 @@
 .community-public .community-actions { justify-content: flex-start; }
 .community-public h1 { overflow-wrap: anywhere; }
 .community-list li > div { overflow-wrap: anywhere; }
+
+/* Friend row: scoped to .community-friend so the other lists keep their rules */
+.community-screen .community-list li.community-friend { display: grid; grid-template-columns: 40px minmax(0, 1fr) 44px; align-items: center; column-gap: var(--space-sm); }
+.community-friend .community-avatar { flex: none; width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+.community-friend .community-handle { overflow-wrap: normal; word-break: keep-all; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.community-screen .community-friend .community-more { min-width: 44px; min-height: 44px; padding: 0; }
+.community-friend .community-friend-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-sm); padding-top: var(--space-sm); }
