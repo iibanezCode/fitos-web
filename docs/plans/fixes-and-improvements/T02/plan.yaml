@@ -235,7 +235,7 @@ review:
       plan of the task is rebuilt
     source: declared
   decisions: []
-state: implementing
+state: implemented
 dependencies:
   T01:
     repo: fitos-web
@@ -320,4 +320,101 @@ phase_reviews:
     fingerprint: eeefa959746180e451bb5721f190c4d5ead71cb760439938c18617d04d3caebd
     review: *id001
 markdown_sha256: 6ff4f4a3a5224097985bfe754d2d83aa5605b815e920c9e06ffbeedf636a82fc
-completed_phases: []
+completed_phases:
+- shared-decimal
+- training-decimals
+- nutrition-decimals
+- spanish-formats
+plan_check:
+  tested: 514973254bcd3ecc535a3032815f912291807bab
+  markdown_sha256: 6ff4f4a3a5224097985bfe754d2d83aa5605b815e920c9e06ffbeedf636a82fc
+  review:
+    examined:
+    - request.json (base fb1c93a, tested 5149732, plan phases, test_links, suite attempt
+      7ead5d5878974da9 at the tested commit)
+    - reviewed plan.md decisions 1-13 and the four phases
+    - app diff fb1c93a..5149732 (shared/decimal.ts, DecimalInput.tsx, plural.ts, SessionLogger,
+      editor-state, cardio-form, body-format, format.ts, hoy.css, nutrition forms,
+      routine list/archived/editor, EntrenoHero)
+    - test diff (acc.test.ts, acc.test.tsx, bdy, nav, off, ses.test.ts, rtn, routine-editor,
+      nut-foods, tgt-target)
+    - junit-0.xml of the suite attempt
+    evidence:
+    - 'JUnit: tests=456 failures=0 errors=0, no skipped; testcases present and passing:
+      acc.test.ts the_shared_parser_accepts_comma_and_point, ses.test.ts add_set_copies_the_previous_set,
+      acc.test.tsx every_decimal_field_takes_a_comma, off.test.tsx the_open_food_facts_copy_shows_rounded_values,
+      nav.test.tsx the_date_of_hoy_reads_in_spanish and counts_agree_in_number.'
+    - 'Decisions 1-3 and 5: decimal.ts implements the grouped/plain-comma/point grammar,
+      decimalPlaces, formatDecimal(6) and DECIMAL_MESSAGE; body-format delegates;
+      parseDistance and editor-state parse use the shared parser keeping NaN/null
+      semantics (decision 10, tested in rtn.test.tsx with 5,2,1 and 5.).'
+    - 'Decisions 4 and 12b: nutrition forms parse via parseDecimal, format initial
+      values with full precision; stored_decimals_survive_an_unedited_save covers
+      33.333 in TargetForm, RecipeEditor and EntrySheet (unedited entry save sends
+      nothing); QuickEntry empty-to-0 preserved; FoodForm required-empty flagging
+      kept.'
+    - 'Decisions 6 and 11: logger weight is DecimalNumberInput with useId-based onInvalid
+      set and unmount cleanup, reps text/numeric/pattern digits-only; ses.test.ts
+      test an_invalid_weight_keeps_the_last_valid_value_and_blocks_terminar asserts
+      reducer keeps 52.5, message shown, Terminar disabled, Añadir serie copies 52,5,
+      move keeps state, removal re-enables Terminar.'
+    - 'Decisions 7 and 12: OffCopyForm prefills formatDecimal(x,1) and sends overrides
+      for parsed values differing from raw; off test asserts 6,3 / 58,7 / 7 and overrides
+      {protein:6.3,carbs:58.7,fat:7}; ACC-017 test also asserts {protein:6.3,fat:7.5}
+      and the invalid message.'
+    - 'Decisions 8 and 9: formatToday capitalises first letter in code, hoy.css capitalize
+      removed and asserted by test reading the css; exerciseCount used at EntrenoHero,
+      RoutineList, ArchivedRoutines and the RoutineEditor saved message, with 1/2
+      assertions and updated existing routine-editor assertions.'
+    - 'Decision 13: MeasurementSheet unchanged (already text) and covered by bdy.test.tsx
+      body_forms_read_the_shared_decimal_formats (52., 52,5, 1.234,5, 5,2,1) and the
+      ACC-017 test (52,5 stored, 5,2,1 message).'
+    conclusion: 'The tested commit implements every planned phase and numbered decision,
+      and each of the six cases has a passing test. No findings. Not verified by me:
+      typecheck and next build (regression items outside the junit suite).'
+tested: 514973254bcd3ecc535a3032815f912291807bab
+configuration_specs_sha: 3d947bf0402e822ee014f45ca6811df3df1094a4
+local_attempts:
+- attempt: 7ead5d5878974da9
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 514973254bcd3ecc535a3032815f912291807bab
+    contracts:
+      contracts: {}
+      points:
+        ACC-016/task-part: 84c33fad248bcaaf9321d3b87bc179b16db169b4c1c00acb9442dd88dda339ea
+        ACC-017/task-part: 123f9713102fccb544c5d1ac8f29fd115fa15d7fec13cad1f942f5d636f29686
+        SES-017/task-part: ce37a7347b94b9ebbb2a3189fc9a0ffb38bf7aa1e6818c1648c00c68b13b90dd
+        NUT-030/task-part: dc5b384a41c47ec3fd8e5e811c3820a55e626f2ea952e431b2564dab90c4296d
+        NAV-037/task-part: 9f4acdce29504514cba1bf2784fb9748b2c4f4d88203e3bb33f2c326688d9a86
+        NAV-038/task-part: d5d801585edbe89b0b90f72e5d79d668c6f19d6c53087af16491dbfacefd1c50
+        TASK/phase-shared-decimal: 5e21b42f9d06dbe5454234b7c37f0a84a97f9290a4be496e3971338573166746
+        TASK/phase-training-decimals: 0221500b7633cd8583fd6cd07bd48fdd3f2c7930a102ceb7acb0232e676ab8ca
+        TASK/phase-nutrition-decimals: 7f9d1643641b2c7b201273a211864c06ecee8be04201f367dedd31d0f7721527
+        TASK/phase-spanish-formats: ff6659b2505a8ed06da4c06f4214796739d751c6af59beb21db030c908e2182f
+    environment: {}
+  reports:
+    junit-0.xml: 2c7977b7564c18f5d82ca199596e403e9cc5d032009d1386994ef4d2212e405f
+  log: cc89540906f8a5a22c11b85ab57a5702818744044bb618602a1c1c42606cbd15
+  specs_sha: 3d947bf0402e822ee014f45ca6811df3df1094a4
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T02-fitos-web/e2d895c39e495e0c20beafa4d4fd01db27512c3a7d64874b1749099cb47f26ae/7ead5d5878974da9
