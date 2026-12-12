@@ -5,7 +5,7 @@ const one=new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFraction
 const round1=(value:number)=>Math.round(value*10)/10;
 export const fromKg=(kg:number,unit:Unit)=>unit==='lb'?kg/LB:kg;
 export const toKgRounded=(value:number,unit:Unit)=>round1(unit==='lb'?value*LB:value);
-export const formatWeight=(kg:number,unit:Unit)=>`${one.format(round1(fromKg(kg,unit)))} ${unit}`;
+export {formatWeight} from '../account/units';
 export const formatWaist=(cm:number)=>`${one.format(cm)} cm`;
 export const formatChange=(kg:number,unit:Unit)=>{const value=round1(fromKg(kg,unit));return `${value>0?'+':value<0?'−':''}${one.format(Math.abs(value))} ${unit}`;};
 export const inputWeight=(kg:number,unit:Unit)=>one.format(round1(fromKg(kg,unit)));
