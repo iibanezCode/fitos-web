@@ -183,7 +183,7 @@ review:
       plan of the task is rebuilt
     source: declared
   decisions: []
-state: implementing
+state: implemented
 dependencies:
   T02:
     repo: fitos-web
@@ -253,4 +253,99 @@ phase_reviews:
     fingerprint: cf1062bcfb9a9079460efcdc2d85525df0db52a87c34572f669b41af74df445b
     review: *id001
 markdown_sha256: 3a8e47a79e28f47e12e166730de90ff01c09844fbb36b88ccb92024fef78ceb9
-completed_phases: []
+completed_phases:
+- logger-layout
+- cardio-logger
+- routine-lifecycle-layout
+- cardio-picker-create
+plan_check:
+  tested: a0f7425b4c6026526d7b99856bdb4b6e175e34a3
+  markdown_sha256: 3a8e47a79e28f47e12e166730de90ff01c09844fbb36b88ccb92024fef78ceb9
+  review:
+    examined:
+    - plan.md (4 phases, decisions 1-6)
+    - git diff base..tested for app/ and tests/
+    - suite attempt ed27d8b0c4bf455c junit-0.xml
+    - DiscardSession.tsx, ExercisePicker.tsx and routines.css at the tested commit
+    evidence:
+    - 'sessions.css: .session-finish button rule removed; compact sticky flex bar
+      with z-index and safe-area padding; <=600px grid 1fr 1fr; .session-finish .session-finish-primary
+      carries the green; the old 1fr 1fr .session-set override is gone; .session-set
+      grid is auto minmax(0,1fr) minmax(0,1fr) auto with label grid rows 2.4em 44px
+      auto, Completada centred (justify-items center, input align-self center), input
+      selector widened to :not([type=checkbox]), alert at .75rem with overflow-wrap
+      anywhere, <=600px gap, label font and card padding; .cardio-clock line-height
+      1.2, padding-block, max-width and overflow-wrap; .cardio-primary margin-top.'
+    - 'SessionLogger.tsx and CardioStopwatch.tsx: hints rendered with class session-finish-hint
+      above the footer, outside it; Terminar sesión carries session-finish-primary;
+      Completada text precedes the checkbox. Descartar and the dialog buttons carry
+      no primary class.'
+    - CardioStopwatch error block has heading «No guardado» plus the old text and
+      Reintentar; useCardioDraft.persist clears error on a successful save (setError(null));
+      the status ternary shows nothing but the error block while an error is set.
+    - 'RoutineDetail.tsx: classes routine-detail-header and routine-detail-actions
+      with margin rules scoped to them. ExercisePicker.tsx: always visible Crear ejercicio
+      de cardio button (picker-create) right after the hint and before the search,
+      kind cardio only, opens ExerciseSheet with fixedKind and the trimmed query;
+      the existing .exercise-picker .picker-create and .routines button min-height
+      44px rules apply.'
+    - 'Tests match the plan and fail at the base: hints-not-in-footer, primary class,
+      Completada order, CSS regexes (ses); No guardado never Guardado, error cleared
+      by Reanudar, conflict hint outside the footer, picker create from the logger
+      (car); header/group classes, Editar as button in the same group, margin CSS
+      (lifecycle); create flow with kind cardio, strength picker lacks the action
+      (rtn).'
+    - 'JUnit: 463 tests, 0 failures; the six linked tests (ses the_free_session_layout_keeps_controls_clear_at_small_widths,
+      car the_save_state_tells_the_truth and the_cardio_logger_keeps_clear_of_its_bar_and_notices,
+      rtn-lifecycle the_lifecycle_actions_keep_their_spacing_and_style, rtn the_cardio_picker_creates_an_exercise
+      and the_cardio_picker_offers_the_create_action_at_small_widths) all present
+      and passing.'
+    conclusion: The tested commit implements every plan phase and decision; no real
+      missing work. Layout at 360/390 px remains for the manual delivery check, as
+      the plan states.
+tested: a0f7425b4c6026526d7b99856bdb4b6e175e34a3
+configuration_specs_sha: 3d947bf0402e822ee014f45ca6811df3df1094a4
+local_attempts:
+- attempt: ed27d8b0c4bf455c
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: a0f7425b4c6026526d7b99856bdb4b6e175e34a3
+    contracts:
+      contracts: {}
+      points:
+        SES-041/task-part: 8b5b5fb7add730be14d34c7664ef952cc14da553af458d078b578ba8e8eabf05
+        CAR-043/task-part: 24b00007435675400049426f6af79d5f2c419ac111c4e24456a9734eafd9a47c
+        CAR-046/task-part: d58f70415190f43a124736e549613c5beab02da74f7962f92301a5131fe72672
+        RTN-019/task-part: 20957fbe9852ce2b15f2f9730122d28b9668f7c1457d15bff5425f7cfd548993
+        RTN-034/task-part: 50e4291c584c907e681f18db275b2a90a0aeb9dfe824e03317be6df560b9b371
+        RTN-035/task-part: d3d3f29fb70926e5498d846770eea80928bb87e498d08a715fc3c8e87c182bb7
+        TASK/phase-logger-layout: 5d9516613dca9b6e6ba796f913fb23e4be61876120c1690cddbeaccb67a3c42b
+        TASK/phase-cardio-logger: 9015feab1b5a9d911859acce75eb03ed9cd654ed9b4f9d3279f4783089e93de5
+        TASK/phase-routine-lifecycle-layout: da23ed5a9b189069d945c7e2b872cb39721f0b4a874da85f39f17b975fb59805
+        TASK/phase-cardio-picker-create: e9e30f97dd29239af2358bf4b352309d78c9ed0d7b4a994117fa267c58a27849
+    environment: {}
+  reports:
+    junit-0.xml: e19f35d88f3c6070f697bd1d865f7c65c89633b5ee19ded99cebf8139a2b6435
+  log: fbf1227b7eb7142c0c026b97a078b81afd104c6f168a374826e402498c83b008
+  specs_sha: 3d947bf0402e822ee014f45ca6811df3df1094a4
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T03-fitos-web/ae90ce53cec7c4d5ddc3672a75d1c4ed96dd210fe6429151bf2ac5f0fb7c1668/ed27d8b0c4bf455c
