@@ -147,6 +147,8 @@ test('cuerpo_shows_the_figures_the_charts_and_the_history',async()=>{
  expect(within(waist).getByRole('table',{name:'Datos de la gráfica de cintura'})).toBeTruthy();
  const history=within(screen.getByRole('region',{name:'Historial'}));
  expect(history.getAllByRole('listitem')).toHaveLength(6);expect(history.getByText('en ayunas')).toBeTruthy();expect(history.getAllByRole('button',{name:/^Editar/})).toHaveLength(6);expect(history.getAllByRole('button',{name:/^Eliminar/})).toHaveLength(6);
+ cleanup();db=[m('9','2026-12-10',80)];summary=items=>({...basic(items),change_kg:null,trend:null});render(<Body/>);
+ expect(within(await screen.findByRole('region',{name:'Último peso'})).getByText('80 kg')).toBeTruthy();expect(screen.queryByText('80,0 kg')).toBeNull();
 });
 test('cuerpo_works_at_three_widths',async()=>{
  db=[m('1','2026-12-01',80),m('2','2026-12-05',79.5),m('3','2026-12-09',79)];
