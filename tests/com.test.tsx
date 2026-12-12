@@ -454,8 +454,9 @@ test("the_blocked_list_lets_the_member_unblock", async () => {
 });
 
 
-function assertModal(dialog: HTMLElement, opener: HTMLElement) {
+function assertModal(dialog: HTMLElement, opener: HTMLElement, initial: string) {
   expect(dialog.tagName).toBe("DIALOG");
+  expect(document.activeElement).toBe(within(dialog).getByRole(initial === "Motivo del reporte" ? "combobox" : "button", { name: initial }));
   expect(dialog.getAttribute("aria-modal")).toBe("true");
   const controls = [...dialog.querySelectorAll<HTMLElement>("button:not(:disabled),select,textarea")];
   const first = controls[0], last = controls[controls.length - 1];
@@ -475,7 +476,7 @@ test("the_block_sheet_explains_its_consequences", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
   const opener = screen.getByRole("button", { name: "Bloquear @bea" });
   fireEvent.click(opener);
-  assertModal(screen.getByRole("dialog", { name: "Bloquear a @bea" }), opener);
+  assertModal(screen.getByRole("dialog", { name: "Bloquear a @bea" }), opener, "Cancelar");
   fireEvent.click(opener);
   const sheet = within(screen.getByRole("dialog", { name: "Bloquear a @bea" }));
   expect(sheet.getByText(/Dejaréis de ser amigos, se cancelarán las solicitudes pendientes y ninguno verá el perfil del otro/)).toBeTruthy();
@@ -495,7 +496,7 @@ test("the_block_sheet_explains_its_consequences", async () => {
   render(<PublicProfile handle="bea" />);
   const profileOpener = await screen.findByRole("button", { name: "Bloquear" });
   fireEvent.click(profileOpener);
-  assertModal(screen.getByRole("dialog", { name: "Bloquear a @bea" }), profileOpener);
+  assertModal(screen.getByRole("dialog", { name: "Bloquear a @bea" }), profileOpener, "Cancelar");
 });
 
 test("a_report_is_filed", async () => {
@@ -523,7 +524,7 @@ test("the_report_sheet_collects_a_reason_and_confirms_generically", async () => 
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
   const opener = screen.getByRole("button", { name: "Reportar @bea" });
   fireEvent.click(opener);
-  assertModal(screen.getByRole("dialog", { name: "Reportar a @bea" }), opener);
+  assertModal(screen.getByRole("dialog", { name: "Reportar a @bea" }), opener, "Motivo del reporte");
   fireEvent.click(opener);
   const sheet = within(screen.getByRole("dialog", { name: "Reportar a @bea" }));
   const select = sheet.getByLabelText("Motivo del reporte") as HTMLSelectElement;
@@ -551,7 +552,7 @@ test("the_report_sheet_collects_a_reason_and_confirms_generically", async () => 
   render(<PublicProfile handle="bea" />);
   const profileOpener = await screen.findByRole("button", { name: "Reportar" });
   fireEvent.click(profileOpener);
-  assertModal(screen.getByRole("dialog", { name: "Reportar a @bea" }), profileOpener);
+  assertModal(screen.getByRole("dialog", { name: "Reportar a @bea" }), profileOpener, "Motivo del reporte");
 });
 
 test("a_friend_row_keeps_its_handle_and_avatar", async () => {

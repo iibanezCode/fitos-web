@@ -215,7 +215,7 @@ test('the_cardio_block_works_at_three_widths',async()=>{
  expect(await within(block).findByRole('img')).toBeTruthy();
  const axis=block.querySelector('.bar-chart-axis')!;expect([...axis.querySelectorAll('span')].map(s=>s.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(axis.querySelector('svg')).toBeNull();expect(block.querySelector('svg text')).toBeNull();expect(block.querySelectorAll('.bar-chart-dates span')).toHaveLength(2);expect(block.querySelector('svg')!.getAttribute('viewBox')).toBeTruthy();expect(block.querySelector('details.body-data')).not.toBeNull();
  const css=['app/progress/training.css','app/progress/body.css'].map(file=>readFileSync(file,'utf8')).join('\n'),training=readFileSync('app/progress/training.css','utf8');
- expect(training).toMatch(/\.bar-chart-axis\{[^}]*font-size:\.75rem[^}]*white-space:nowrap/);expect(training).toMatch(/\.bar-chart\{[^}]*grid-template-columns:max-content minmax\(0,1fr\)/);
+ expect(training).toMatch(/\.bar-chart-axis\{[^}]*font-size:\.75rem[^}]*white-space:nowrap/);expect(training).toMatch(/\.bar-chart\{[^}]*grid-template-columns:max-content minmax\(0,1fr\)/);expect(training).toMatch(/\.bar-chart\{[^}]*grid-template-areas:"axis plot" ". dates"/);expect(axis.nextElementSibling!.tagName.toLowerCase()).toBe('svg');
  expect(css).toMatch(/\.body-chart\{[^}]*width:100%[^}]*height:auto/);expect(css).toMatch(/@media\s*\(max-width:\s*767px\)/);expect(css).toMatch(/\.body-data thead\{display:none\}/);
  expect(css).toMatch(/\.training-card :is\(button,a\)\{[^}]*min-height:44px/);expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
  expect(readFileSync('app/progress/CardioProgress.tsx','utf8')).not.toMatch(/style=|#[0-9a-f]{3,8}\b/i);

@@ -17,6 +17,6 @@ export function BlockSheet({ handle, opener, onClose, onBlocked }: { handle: str
     <h3>Bloquear a @{handle}</h3>
     <p>El bloqueo se aplica a la vez en los dos sentidos. Dejaréis de ser amigos, se cancelarán las solicitudes pendientes y ninguno verá el perfil del otro. Puedes deshacerlo desde Miembros bloqueados, pero la amistad no se restablece. @{handle} no recibirá ningún aviso.</p>
     {error && <p className="community-field-error" role="alert">{error}</p>}
-    <div className="community-actions"><button type="button" className="danger" disabled={busy} onClick={() => void confirm()}>Bloquear</button><button type="button" className="secondary" disabled={busy} onClick={onClose}>Cancelar</button></div>
+    <div className="community-actions"><button type="button" className="danger" disabled={busy} onClick={() => void confirm()}>Bloquear</button><button type="button" className="secondary" data-autofocus disabled={busy} onClick={onClose}>Cancelar</button></div>
   </Sheet>;
 }

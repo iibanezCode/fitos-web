@@ -51,7 +51,7 @@ export function Friends({ friends, onChanged }: { friends: Friend[]; onChanged: 
       <h3>Quitar a @{asking}</h3>
       <p>Dejaréis de ser amigos los dos al instante. @{asking} no recibirá ningún aviso.</p>
       {error && <p className="community-field-error" role="alert">{error}</p>}
-      <div className="community-actions"><button type="button" className="danger" disabled={busy} onClick={() => void remove(asking)}>Quitar amigo</button><button type="button" className="secondary" disabled={busy} onClick={() => setAsking(null)}>Cancelar</button></div>
+      <div className="community-actions"><button type="button" className="danger" disabled={busy} onClick={() => void remove(asking)}>Quitar amigo</button><button type="button" className="secondary" data-autofocus disabled={busy} onClick={() => setAsking(null)}>Cancelar</button></div>
     </Sheet>}
     {blocking && <BlockSheet handle={blocking} opener={opener.current} onClose={() => setBlocking(null)} onBlocked={() => { setBlocking(null); setOpen(null); onChanged(); }} />}
     {reporting && <ReportSheet handle={reporting} opener={opener.current} onClose={() => setReporting(null)} />}

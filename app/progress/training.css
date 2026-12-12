@@ -22,9 +22,8 @@
  .training-facts>div{flex-direction:column}
 }
 .training-card .training-explain a{margin-top:var(--space-sm)}
-.bar-chart{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:var(--space-sm);margin:var(--space-sm) 0}
-.bar-chart-axis{position:relative;font-size:.75rem;line-height:1;color:var(--text-secondary);white-space:nowrap;text-align:right}
+.bar-chart{display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-areas:"axis plot" ". dates";column-gap:var(--space-sm);margin:var(--space-sm) 0}
+.bar-chart-axis{grid-area:axis;position:relative;font-size:.75rem;line-height:1;color:var(--text-secondary);white-space:nowrap;text-align:right}
 .bar-chart-axis span{position:absolute;right:0;transform:translateY(-50%)}
-.bar-chart-plot{min-width:0}
-.bar-chart-plot .body-chart{margin:0}
-.bar-chart-dates{display:flex;justify-content:space-between;gap:var(--space-sm);font-size:.75rem;color:var(--text-secondary);white-space:nowrap}
+.bar-chart .body-chart{grid-area:plot;margin:0;min-width:0}
+.bar-chart-dates{grid-area:dates;display:flex;justify-content:space-between;gap:var(--space-sm);font-size:.75rem;color:var(--text-secondary);white-space:nowrap}

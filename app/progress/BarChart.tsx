@@ -7,12 +7,10 @@ export function BarChart({points,label,describedBy,format}:{points:BarPoint[];la
  const sy=(value:number)=>T+(1-value/max)*(H-T-B),at=(value:number)=>`${(sy(value)/H*100).toFixed(2)}%`;
  return <div className="bar-chart">
   <div className="bar-chart-axis" aria-hidden="true">{[max,max/2,0].map(mark=><span key={mark} style={{top:at(mark)}}>{format(mark)}</span>)}</div>
-  <div className="bar-chart-plot">
-   <svg className="body-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} aria-describedby={describedBy} preserveAspectRatio="xMidYMid meet">
-    {[max,max/2,0].map(mark=><line key={mark} x1={0} x2={W} y1={sy(mark)} y2={sy(mark)} className="body-chart-grid"/>)}
-    {points.map((p,i)=><rect key={p.date} x={i*slot+(slot-bar)/2} y={sy(p.value)} width={bar} height={sy(0)-sy(p.value)} className="training-chart-bar"/>)}
-   </svg>
-   <div className="bar-chart-dates" aria-hidden="true"><span>{formatShort(points[0].date)}</span><span>{formatShort(points[points.length-1].date)}</span></div>
-  </div>
+  <svg className="body-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} aria-describedby={describedBy} preserveAspectRatio="xMidYMid meet">
+   {[max,max/2,0].map(mark=><line key={mark} x1={0} x2={W} y1={sy(mark)} y2={sy(mark)} className="body-chart-grid"/>)}
+   {points.map((p,i)=><rect key={p.date} x={i*slot+(slot-bar)/2} y={sy(p.value)} width={bar} height={sy(0)-sy(p.value)} className="training-chart-bar"/>)}
+  </svg>
+  <div className="bar-chart-dates" aria-hidden="true"><span>{formatShort(points[0].date)}</span><span>{formatShort(points[points.length-1].date)}</span></div>
  </div>;
 }
