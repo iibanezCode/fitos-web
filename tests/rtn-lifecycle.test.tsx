@@ -213,13 +213,19 @@ test('the_archived_view_handles_empty_loading_error_and_expired_states',async()=
 const luminance=(color:string)=>{const [r,g,b]=(color.startsWith('#')?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)):color.match(/\d+/g)!.slice(0,3).map(Number)).map(v=>{const c=v/255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4;});return 0.2126*r+0.7152*g+0.0722*b;};
 const contrast=(a:string,b:string)=>{const [x,y]=[luminance(a),luminance(b)].sort((m,n)=>n-m);return (x+0.05)/(y+0.05);};
 test('the_delete_confirm_button_text_is_legible_in_both_themes',()=>{
- const style=injectStyles('app/design/tokens.css','app/routines/routines.css');
+ // Finding F90fb: the confirmation is the shared ConfirmDialog; its danger button is transparent, so its
+ // text is read against the dialog surface behind it.
+ const style=injectStyles('app/design/tokens.css','app/ui/ui.css');
  for(const theme of ['light','dark']){
   document.documentElement.className=theme;
   render(<section className="routines"><RoutineDeleteDialog name="Fuerza" restoreFocusTo={null} onConfirm={()=>{}} onCancel={()=>{}}/></section>);
-  const {color,backgroundColor}=getComputedStyle(screen.getByRole('button',{name:'Eliminar rutina'}));
+  const button=screen.getByRole('button',{name:'Eliminar rutina'});
+  const {color,backgroundColor}=getComputedStyle(button);
   expect(color).not.toBe(backgroundColor);
-  expect(contrast(color,backgroundColor)).toBeGreaterThanOrEqual(4.5);
+  expect(['transparent','rgba(0, 0, 0, 0)']).toContain(backgroundColor);
+  const surface=getComputedStyle(button.closest('.ui-dialog-surface')!).backgroundColor;
+  expect(surface).toMatch(/^(#|rgb)/);
+  expect(contrast(color,surface)).toBeGreaterThanOrEqual(4.5);
   cleanup();
  }
  style.remove();document.documentElement.className='';

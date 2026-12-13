@@ -1,7 +1,7 @@
 "use client";
-import Link from 'next/link';
 import {useRef, useState} from 'react';
 import {routines, RoutineError} from '../routines/api';
+import {Button, ButtonLink, Callout, Card, Field, ListRow, Stat} from '../ui';
 import {formatWeight} from '../account/units';
 import type {FinishResult} from './types';
 import './sessions.css';
@@ -29,15 +29,17 @@ export function FinishSummary({finished, free, sessionName, draftId}: {finished:
  }
  const records = summary.new_records ?? [];
  return <>
-  <div className="session-summary" aria-label="Resumen de la sesión"><p>Duración: {Math.floor(summary.duration_s / 60)} min {summary.duration_s % 60} s</p><p>Series completadas: {summary.sets}</p><p>Volumen: {formatWeight(summary.volume_kg, 'kg')}</p>{records.length > 0 && <section aria-labelledby="session-records-title"><h2 id="session-records-title">Récords batidos</h2><ul>{records.map(record => <li key={record.exercise_id}>{record.name}: {formatWeight(record.weight_kg, 'kg')} × {record.reps} {record.reps === 1 ? 'repetición' : 'repeticiones'}</li>)}</ul></section>}</div>
-  {free && !!sessionId && <section className="session-summary session-save-routine" aria-labelledby="save-routine-title">
+  <div className="session-summary" aria-label="Resumen de la sesión">
+   <div className="session-stats"><Stat label="Duración" value={`${Math.floor(summary.duration_s / 60)} min ${summary.duration_s % 60} s`}/><Stat label="Series completadas" value={String(summary.sets)}/><Stat label="Volumen" value={formatWeight(summary.volume_kg, 'kg')}/></div>
+   {records.length > 0 && <section aria-labelledby="session-records-title"><h2 id="session-records-title">Récords batidos</h2><Card as="ul" aria-labelledby="session-records-title">{records.map(record => <ListRow key={record.exercise_id} title={`${record.name}: ${formatWeight(record.weight_kg, 'kg')} × ${record.reps} ${record.reps === 1 ? 'repetición' : 'repeticiones'}`}/>)}</Card></section>}
+  </div>
+  {free && !!sessionId && <section className="session-save-routine" aria-labelledby="save-routine-title">
    <h2 id="save-routine-title">Guardar como rutina</h2>
-   {saved ? <><p role="status">Rutina guardada</p>{saved.id && <Link href={'/app/entreno/rutinas/' + encodeURIComponent(saved.id)}>Ver rutina «{saved.name}»</Link>}<p>Una sola vez: repetir crearía otra rutina.</p></> : <>
+   {saved ? <><p role="status">Rutina guardada</p>{saved.id && <div className="session-actions"><ButtonLink href={'/app/entreno/rutinas/' + encodeURIComponent(saved.id)}>Ver rutina «{saved.name}»</ButtonLink></div>}<p>Una sola vez: repetir crearía otra rutina.</p></> : <>
     <p>Crea una rutina con los ejercicios de esta sesión, sus series completadas y las repeticiones de la primera serie.</p>
-    <label>Nombre de la rutina<input value={name} disabled={saving} aria-invalid={!valid} onChange={e => setName(e.target.value)}/></label>
-    {!valid && <p role="alert">El nombre debe tener de 1 a 255 caracteres.</p>}
-    {error && <p role="alert">{error}</p>}
-    <button type="button" disabled={saving || !valid} onClick={() => void save()}>{saving ? 'Guardando…' : error ? 'Reintentar' : 'Guardar como rutina'}</button>
+    <Field label="Nombre de la rutina" value={name} disabled={saving} aria-invalid={!valid} error={valid ? undefined : 'El nombre debe tener de 1 a 255 caracteres.'} onChange={e => setName(e.target.value)}/>
+    {error && <Callout tone="error" alert title={error}/>}
+    <div className="session-actions"><Button variant="primary" disabled={saving || !valid} onClick={() => void save()}>{saving ? 'Guardando…' : error ? 'Reintentar' : 'Guardar como rutina'}</Button></div>
    </>}
   </section>}
  </>;

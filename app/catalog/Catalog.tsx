@@ -11,6 +11,8 @@ import {
   CONFIRM_TONES,
   ICON_BUTTON_VARIANTS,
   STAT_SIZES,
+  TIMER_STATES,
+  ActionBar,
   Avatar,
   Badge,
   BarChart,
@@ -18,11 +20,13 @@ import {
   ButtonLink,
   Callout,
   Card,
+  Checkbox,
   Chip,
   ConfirmDialog,
   DataTable,
   Dialog,
   Field,
+  Figure,
   IconButton,
   IconFace,
   LineChart,
@@ -40,6 +44,7 @@ import {
   Stat,
   Tabs,
   Textarea,
+  Timer,
   Tooltip,
 } from "../ui";
 import "./catalog.css";
@@ -88,7 +93,13 @@ const VARIANT_NAMES: Record<string, string> = {
   sage: "Salvia",
   terracotta: "Terracota",
   sand: "Arena",
+  running: "En marcha",
+  paused: "En pausa",
+  idle: "Sin iniciar",
 };
+
+// Clock examples of the cardio logger, one per timer state.
+const TIMER_TIMES: Record<string, string> = { running: "00:24:18", paused: "00:12:05", idle: "00:00:00" };
 
 // Sample names, one per avatar tone (the tone follows from the name).
 const AVATAR_NAMES: Record<string, string> = { sage: "Luis Pérez", terracotta: "Ana López", sand: "Elena Vidal" };
@@ -139,6 +150,8 @@ function Specimens() {
   const [badText, setBadText] = useState("7,2,4");
   const [dialog, setDialog] = useState<string | null>(null);
   const [choice, setChoice] = useState("fuerza");
+  const [checks, setChecks] = useState(["b"]);
+  const check = (key: string) => setChecks((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]));
   const close = () => setDialog(null);
   const toggle = (chip: string) => setChips((current) => (current.includes(chip) ? current.filter((item) => item !== chip) : [...current, chip]));
   return (
@@ -473,6 +486,44 @@ function Specimens() {
             <Field label="Campo" data-autofocus defaultValue="" />
           </Sheet>
         )}
+      </Specimen>
+
+      <Specimen name="Timer">
+        {TIMER_STATES.map((state) => (
+          <Item key={state} label={VARIANT_NAMES[state]}>
+            <Timer label={`Tiempo (${VARIANT_NAMES[state].toLowerCase()})`} time={TIMER_TIMES[state]} state={state} />
+          </Item>
+        ))}
+      </Specimen>
+
+      <Specimen name="ActionBar">
+        <Item label="Acción principal y de peligro">
+          <ActionBar>
+            <Button variant="primary">Primario</Button>
+            <Button variant="danger">Peligro</Button>
+          </ActionBar>
+        </Item>
+      </Specimen>
+
+      <Specimen name="Checkbox">
+        <Item label="Sin marcar">
+          <Checkbox label="Checkbox" checked={checks.includes("a")} onChange={() => check("a")} />
+        </Item>
+        <Item label="Marcada">
+          <Checkbox label="Checkbox" checked={checks.includes("b")} onChange={() => check("b")} />
+        </Item>
+        <Item label="Desactivada">
+          <Checkbox label="Checkbox desactivada" checked disabled onChange={() => {}} />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Figure">
+        <Item label="Con valor y vacía">
+          <dl>
+            <Figure label="Distancia" value="5,20 km" missing="Sin registro" />
+            <Figure label="Pulsaciones medias" value={null} missing="Sin registro" />
+          </dl>
+        </Item>
       </Specimen>
 
       <Specimen name="Callout">

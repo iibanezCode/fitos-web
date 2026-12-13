@@ -3,13 +3,15 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useEffect,useRef,useState} from 'react';
 import {routines,routineMessage,RoutineError} from '../routines/api';
+import {Badge,Button,ButtonLink,Callout,Card,Figure} from '../ui';
 import {ExerciseSheet} from '../routines/ExerciseSheet';
 import type {CardioSummary,ExerciseDetailData,ExerciseSummary,LibraryExercise} from '../routines/types';
 import {ExerciseDeleteDialog} from './ExerciseDeleteDialog';
 import {LIBRARY_PATH,NO_RECORD,formatDate,formatDuration,formatKm,formatSet,traits,kindLabel} from './format';
 import '../routines/routines.css';
 import './exercises.css';
-const count=(n:number)=>n>0?String(n):NO_RECORD;
+const count=(n:number)=>n>0?String(n):null;
+const known=(text:string)=>text===NO_RECORD?null:text;
 export function ExerciseDetail({id}:{id:string}){
  const router=useRouter();
  const [detail,setDetail]=useState<ExerciseDetailData|null>(null),[error,setError]=useState<unknown>(null),[attempt,setAttempt]=useState(0);
@@ -33,39 +35,39 @@ export function ExerciseDetail({id}:{id:string}){
  function open(set:(v:boolean)=>void){return(e:React.MouseEvent<HTMLElement>)=>{trigger.current=e.currentTarget;set(true);};}
  if(error){
   const missing=error instanceof RoutineError&&error.status===404;
-  return <section className="routines exercise-detail">{missing?<div role="alert" className="routine-alert"><h2>Ejercicio no encontrado</h2><p>Este ejercicio no existe o no está disponible. Vuelve a la biblioteca para elegir otro.</p><Link href={LIBRARY_PATH}>Biblioteca de ejercicios</Link></div>
-   :<div role="alert" className="routine-alert"><h2>No se ha podido cargar el ejercicio</h2><p>{routineMessage(error)}</p><button type="button" onClick={()=>setAttempt(n=>n+1)}>Reintentar</button></div>}</section>;
+  return <section className="routines exercise-detail">{missing?<Callout tone="error" alert level={2} title="Ejercicio no encontrado" actions={<ButtonLink href={LIBRARY_PATH}>Biblioteca de ejercicios</ButtonLink>}>Este ejercicio no existe o no está disponible. Vuelve a la biblioteca para elegir otro.</Callout>
+   :<Callout tone="error" alert level={2} title="No se ha podido cargar el ejercicio" actions={<Button onClick={()=>setAttempt(n=>n+1)}>Reintentar</Button>}>{routineMessage(error)}</Callout>}</section>;
  }
  if(!detail)return <section className="routines exercise-detail"><p role="status">Cargando el ejercicio y su resumen de historial…</p></section>;
  const cardio=detail.kind==='cardio',summary=detail.summary as ExerciseSummary,cardioSummary=detail.summary as CardioSummary,own=!!detail.custom,label=detail.archived?'Archivado':own?'Propio':'Catálogo';
  return <section className="routines exercise-detail" aria-labelledby="exercise-title">
-  <div inert={editing||deleting}>
-  <header><h1 id="exercise-title">{detail.name}</h1><span className="routine-badge">{label}</span></header>
+  <div className="exercise-body" inert={editing||deleting}>
+  <header><h1 id="exercise-title">{detail.name}</h1><span className="exercise-badge"><Badge>{label}</Badge></span></header>
   <p>{[traits(detail),kindLabel(detail.kind)].filter(Boolean).join(' · ')}</p>
-  {detail.archived&&<p className="routine-notice">Archivado: no sale en el selector y no se puede editar hasta restaurarlo. Sigue en las rutinas y sesiones que ya lo usan.</p>}
-  {notice&&<p role="status">{notice}</p>}
-  {restoreFailed&&<div role="alert" className="routine-alert"><h2>Restaurar ha fallado</h2><p>No se ha restaurado «{detail.name}». Sigue archivado. Inténtalo de nuevo.</p></div>}
-  {cardio?<><dl className="exercise-figures">
-   <div><dt>Rutinas que lo usan</dt><dd>{count(detail.routines)}</dd></div>
-   <div><dt>Sesiones</dt><dd>{count(cardioSummary.sessions)}</dd></div>
-   <div><dt>Duración total</dt><dd>{formatDuration(cardioSummary.duration_s)}</dd></div>
-   <div><dt>Distancia total</dt><dd>{formatKm(cardioSummary.distance_km)}</dd></div>
-   <div><dt>Última vez</dt><dd>{cardioSummary.last?formatDate(cardioSummary.last.performed_at):NO_RECORD}</dd></div>
-  </dl>
-  <div className="routine-card"><h2>Última sesión</h2><p>{cardioSummary.last?[formatDuration(cardioSummary.last.duration_s),formatKm(cardioSummary.last.distance_km)].join(' · '):NO_RECORD}</p></div>
+  {detail.archived&&<Callout tone="info" title="Archivado: no sale en el selector y no se puede editar hasta restaurarlo. Sigue en las rutinas y sesiones que ya lo usan."/>}
+  {notice&&<div role="status"><Callout tone="info" title={notice}/></div>}
+  {restoreFailed&&<Callout tone="error" alert level={2} title="Restaurar ha fallado">No se ha restaurado «{detail.name}». Sigue archivado. Inténtalo de nuevo.</Callout>}
+  {cardio?<><Card><dl className="exercise-figures">
+   <Figure label="Rutinas que lo usan" value={count(detail.routines)} missing={NO_RECORD}/>
+   <Figure label="Sesiones" value={count(cardioSummary.sessions)} missing={NO_RECORD}/>
+   <Figure label="Duración total" value={known(formatDuration(cardioSummary.duration_s))} missing={NO_RECORD}/>
+   <Figure label="Distancia total" value={known(formatKm(cardioSummary.distance_km))} missing={NO_RECORD}/>
+   <Figure label="Última vez" value={cardioSummary.last?known(formatDate(cardioSummary.last.performed_at)):null} missing={NO_RECORD}/>
+  </dl></Card>
+  <Card><h2>Última sesión</h2><p>{cardioSummary.last?[formatDuration(cardioSummary.last.duration_s),formatKm(cardioSummary.last.distance_km)].join(' · '):NO_RECORD}</p></Card>
   {cardioSummary.sessions===0&&<p>Todavía no has registrado ninguna sesión de cardio con este ejercicio. Las sesiones sin terminar no cuentan.</p>}</>:<>
-  <dl className="exercise-figures">
-   <div><dt>Rutinas que lo usan</dt><dd>{count(detail.routines)}</dd></div>
-   <div><dt>Sesiones</dt><dd>{count(summary.sessions)}</dd></div>
-   <div><dt>Series completadas</dt><dd>{count(summary.sets)}</dd></div>
-   <div><dt>Última vez</dt><dd>{summary.last?formatDate(summary.last.performed_at):NO_RECORD}</dd></div>
-  </dl>
-  <div className="routine-card"><h2>Última sesión</h2><p>{summary.last?summary.last.sets.map(s=>formatSet(s.weight_kg,s.reps)).join(' · '):NO_RECORD}</p></div>
-  <div className="routine-card"><h2>Mejor serie</h2>{summary.best?<p>{formatSet(summary.best.weight_kg,summary.best.reps)} · {formatDate(summary.best.date)} <Link href={'/app/entreno/sesiones/'+encodeURIComponent(summary.best.session_id)}>Ver sesión</Link></p>:<p>{NO_RECORD}</p>}</div>
+  <Card><dl className="exercise-figures">
+   <Figure label="Rutinas que lo usan" value={count(detail.routines)} missing={NO_RECORD}/>
+   <Figure label="Sesiones" value={count(summary.sessions)} missing={NO_RECORD}/>
+   <Figure label="Series completadas" value={count(summary.sets)} missing={NO_RECORD}/>
+   <Figure label="Última vez" value={summary.last?known(formatDate(summary.last.performed_at)):null} missing={NO_RECORD}/>
+  </dl></Card>
+  <Card><h2>Última sesión</h2><p>{summary.last?summary.last.sets.map(s=>formatSet(s.weight_kg,s.reps)).join(' · '):NO_RECORD}</p></Card>
+  <Card><h2>Mejor serie</h2>{summary.best?<p className="exercise-best">{formatSet(summary.best.weight_kg,summary.best.reps)} · {formatDate(summary.best.date)} <Link href={'/app/entreno/sesiones/'+encodeURIComponent(summary.best.session_id)}>Ver sesión</Link></p>:<p>{NO_RECORD}</p>}</Card>
   {summary.sessions===0&&<p>Todavía no has completado ninguna serie de este ejercicio. Las sesiones sin terminar no cuentan.</p>}
   </>}
-  {own&&(detail.archived?<div className="routine-actions"><button type="button" className="routine-primary" onClick={()=>void restore()}>Restaurar</button></div>
-   :<div className="routine-actions"><button type="button" onClick={open(setEditing)}>Editar</button><button type="button" className="routine-danger" onClick={open(setDeleting)}>Eliminar</button></div>)}
+  {own&&(detail.archived?<div className="exercise-actions"><Button variant="primary" onClick={()=>void restore()}>Restaurar</Button></div>
+   :<div className="exercise-actions"><Button onClick={open(setEditing)}>Editar</Button><Button variant="danger" onClick={open(setDeleting)}>Eliminar</Button></div>)}
   </div>
   {editing&&<ExerciseSheet initialName={detail.name} exercise={detail} onClose={()=>{setEditing(false);trigger.current?.focus();}} onSaved={saved=>{merge(saved);setEditing(false);trigger.current?.focus();}}/>}
   {deleting&&<ExerciseDeleteDialog name={detail.name} used={detail.used} routines={detail.routines} sessions={summary.sessions} failed={failed} busy={busy} restoreFocusTo={trigger.current} onConfirm={()=>void confirmDelete()} onCancel={()=>{setDeleting(false);setFailed(false);}}/>}

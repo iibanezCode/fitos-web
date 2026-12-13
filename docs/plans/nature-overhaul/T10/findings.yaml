@@ -1,0 +1,32 @@
+findings:
+- id: fitos-web-T10-F83b5dd8c53964a9389aa16e72d8ba58e
+  summary: 'DESIGN.md v3.0 should reflect what T10 settles in Entreno; update it in
+    a later docs change: (a) «Badges, chips, and status» names chips for selectable
+    filters while «Navigation and segmented controls» says a filter is never a second
+    row of pills; the exercise library keeps two rows of selectable Chips in labelled
+    groups, Origen (Todos / Mis ejercicios / Archivados) and Tipo (Todos / Fuerza
+    / Cardio) (product owner Q1, 2026-12-13; exc.test.tsx reads the group «Tipo» and
+    its three buttons in place); (b) the component list lacks Checkbox (label first,
+    a carved 24 px box in a 44 px target, used for a completed set; product owner
+    Q3) and Callout''s optional heading title (level 2 or 3, for alerts that hold
+    a heading); (c) «Timer» should name the static sage running dot before «En marcha»,
+    with no pulse (product owner Q4; DESIGN «Motion»: no looping decoration, the state
+    is also in text); and Figure (a term and its value placed inside the caller''s
+    description list, used for the cardio summary, the exercise figures and the history
+    stats; Q5, DSN-R04) joins the component list. The lines live in fitos-docs, outside
+    this task.'
+  evidence: Plan T10 (fitos-web docs/plans/nature-overhaul/T10/plan.md, planned commit
+    432f81b) decisions 1, 5, 6 and 13; product owner answers Q1-Q4 of 2026-12-13 and
+    the orchestrator's Q5 reversal (DSN-R04 frozen); DESIGN.md «Badges, chips, and
+    status», «Navigation and segmented controls», «Component layer», «Feedback», «Motion»;
+    pinned exc.test.tsx 520-521 and rtn-lifecycle.test.tsx 162; independent plan reviews
+    of operations e679e02b13df4c7e and 2966617115c342d0.
+  repo: fitos-web
+  task: T10
+  source: 432f81b0cd6878ff6b484c9c8a930e55da47a829
+  affected:
+  - - T10
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: components

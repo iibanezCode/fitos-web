@@ -668,8 +668,12 @@
 
 .ui-number-box .ui-control {
   grid-area: 1 / 1;
-  padding-right: calc(var(--space-md) + 2.5rem);
   font-variant-numeric: tabular-nums;
+}
+
+/* Room for the unit inside the box, only when there is one. */
+.ui-number-box--unit .ui-control {
+  padding-right: calc(var(--space-md) + 2.5rem);
 }
 
 .ui-number-unit {
@@ -857,7 +861,10 @@
 
 .ui-callout-title {
   margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
   font-weight: 600;
+  line-height: 1.375rem;
 }
 
 .ui-callout-detail {
@@ -951,6 +958,67 @@
   cursor: not-allowed;
 }
 
+/* ---------------------------------------------------------------- Checkbox */
+
+.ui-checkbox {
+  display: inline-grid;
+  grid-template-rows: auto var(--control-height);
+  gap: var(--space-xs);
+  justify-items: center;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--text-primary);
+  font-size: var(--text-label);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ui-checkbox-input {
+  display: grid;
+  place-content: center;
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-carved-sm);
+  appearance: none;
+  cursor: pointer;
+}
+
+.ui-checkbox-input::before {
+  width: calc(var(--icon-lg) / 4);
+  height: calc(var(--icon-lg) / 2);
+  margin-top: calc(var(--icon-lg) / -8);
+  border-right: 2px solid var(--on-action);
+  border-bottom: 2px solid var(--on-action);
+  content: "";
+  transform: rotate(45deg) scale(0);
+}
+
+.ui-checkbox-input:checked {
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  box-shadow: none;
+}
+
+.ui-checkbox-input:checked::before {
+  transform: rotate(45deg) scale(1);
+}
+
+.ui-checkbox--disabled {
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.ui-checkbox-input:disabled {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
 /* ---------------------------------------------------------------- Dialog, ConfirmDialog, Sheet */
 
 .ui-dialog {
@@ -1011,6 +1079,96 @@
 .ui-dialog-actions {
   display: flex;
   gap: var(--space-sm);
+}
+
+/* ---------------------------------------------------------------- Timer, ActionBar, Figure */
+
+.ui-timer {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-carved);
+}
+
+.ui-timer-state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.ui-timer--running .ui-timer-state {
+  color: var(--text-primary);
+}
+
+/* Static: the state is also in text, and no decoration loops (DESIGN.md «Motion»). */
+.ui-timer-dot {
+  flex: none;
+  width: var(--space-sm);
+  height: var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--action-primary);
+}
+
+.ui-timer-time {
+  max-width: 100%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.ui-action-bar {
+  position: sticky;
+  bottom: calc(var(--space-sm) + env(safe-area-inset-bottom));
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.ui-figure {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding-block: var(--space-sm);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ui-figure-label {
+  color: var(--text-secondary);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.ui-figure-value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ui-figure--empty .ui-figure-value {
+  color: var(--text-tertiary);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
 }
 
 /* ---------------------------------------------------------------- LineChart, BarChart, DataTable */
@@ -1285,7 +1443,8 @@
 /* ---------------------------------------------------------------- Sizes and motion */
 
 @media (max-width: 767px) {
-  .ui-stat--hero .ui-stat-value {
+  .ui-stat--hero .ui-stat-value,
+  .ui-timer-time {
     font-size: var(--text-hero-mobile);
   }
 
@@ -1402,7 +1561,8 @@
     animation: none;
   }
 
-  .ui-radio-input::before {
+  .ui-radio-input::before,
+  .ui-checkbox-input::before {
     transition: transform var(--duration-fast) var(--ease-out);
   }
 

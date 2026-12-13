@@ -1,7 +1,7 @@
 "use client";
 import {exerciseCount} from '../shared/plural';
-import Link from 'next/link';
 import {useEffect, useState} from 'react';
+import {ButtonLink, Card} from '../ui';
 import {sessions} from './api';
 import {routines} from '../routines/api';
 import type {RoutineSummary} from '../routines/types';
@@ -27,13 +27,14 @@ export function EntrenoHero() {
  if (draft) return <DraftCard draft={draft}/>;
  if (items === undefined) return <p role="status">Preparando tu entreno…</p>;
  const latest = items?.[0];
- return <section className="sessions session-hero" aria-label="Empezar a entrenar">
+ // One primary: Empezar with a routine, Crear rutina without one, Entreno libre when the routines did not load.
+ return <Card as="section" aria-label="Empezar a entrenar">
   {latest ? <>
    <h2>Tu rutina más reciente: {latest.name}</h2><p>{exerciseCount(latest.exercise_count)} · {latest.last_performed_at ? 'Última sesión ' + new Date(latest.last_performed_at).toLocaleDateString('es-ES') : 'Sin realizar'}</p>
-   <div className="session-hero-actions"><StartRoutine id={latest.id} name={latest.name}/><StartFree/><Link className="session-free" href={cardioRoute}>Registrar cardio</Link></div>
+   <div className="session-hero-actions"><StartRoutine id={latest.id} name={latest.name}/><StartFree/><ButtonLink href={cardioRoute}>Registrar cardio</ButtonLink></div>
   </> : <>
    <h2>Empieza a entrenar</h2><p>{items ? 'Aún no tienes rutinas. Crea una o apunta lo que hagas hoy sin rutina.' : 'Apunta lo que hagas hoy sin rutina.'}</p>
-   <div className="session-hero-actions">{items && <Link className="routine-primary" href="/app/entreno/rutinas/nueva">Crear rutina</Link>}<StartFree primary/><Link className="session-free" href={cardioRoute}>Registrar cardio</Link></div>
+   <div className="session-hero-actions">{items && <ButtonLink variant="primary" href="/app/entreno/rutinas/nueva">Crear rutina</ButtonLink>}<StartFree primary={!items}/><ButtonLink href={cardioRoute}>Registrar cardio</ButtonLink></div>
   </>}
- </section>;
+ </Card>;
 }

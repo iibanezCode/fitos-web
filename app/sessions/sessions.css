@@ -1,70 +1,201 @@
-.sessions { max-width: 900px; margin-inline: auto; color: var(--text-primary); }
-.sessions button, .session-start { min-height: 44px; padding: 10px 18px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-card); color: var(--action-text); cursor: pointer; }
-.sessions button:disabled, .session-start:disabled { opacity: .6; cursor: default; }
-.sessions :focus-visible, .session-start:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.session-card, .draft-banner { padding: 20px; margin-block: 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); min-width: 0; }
-.session-set { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: start; padding-block: 12px; border-bottom: 1px solid var(--border-subtle); }
-.session-set > span { align-self: end; display: flex; align-items: center; min-height: 44px; white-space: nowrap; }
-.session-set label { display: grid; grid-template-rows: 2.4em 44px auto; align-items: end; gap: 6px; min-width: 0; color: var(--text-secondary); }
-.session-set .session-set-done { justify-items: center; }
-.session-set .session-set-done input { align-self: center; }
-.session-set label [role=alert] { font-size: .75rem; overflow-wrap: anywhere; }
-.session-set input:not([type=checkbox]) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px; background: var(--surface-muted); color: var(--text-primary); appearance: textfield; }
-.session-set input::-webkit-inner-spin-button, .session-set input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-.session-set input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--action-primary); }
-.session-conflict { padding: 20px; border-radius: 20px; background: var(--attention-soft); color: var(--attention-text); }
-.session-finish { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 8px; padding: 12px 0 max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--border-subtle); background: var(--bg-canvas); }
-.session-finish > button { flex: 1 1 auto; }
-.session-finish .session-finish-primary { background: var(--action-primary); color: var(--on-action); }
-.session-finish-hint { margin: 8px 0 0; color: var(--text-secondary); }
-.session-exercise-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
-.session-last-time { color: var(--text-secondary); font-size: .9rem; }
-.session-summary { padding: 20px; margin-block: 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); }
-.session-hero { padding: 20px; margin-block: 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); min-width: 0; }
-.session-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.session-free { background: var(--surface-card); }
-.session-hero .session-start { background: var(--action-primary); color: var(--on-action); }
-.session-header-name, .session-save-routine label { display: grid; gap: 6px; color: var(--text-secondary); }
-.session-save-routine input, .session-logger header input { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px; background: var(--surface-muted); color: var(--text-primary); }
-.session-repeated { color: var(--text-secondary); font-size: .9rem; }
-.cardio-logger { display: grid; gap: 12px; }
-.cardio-modes { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-sunken); }
-.cardio-modes button { flex: 1; border: 0; background: transparent; color: var(--text-primary); }
-.cardio-modes button[aria-pressed=true] { background: var(--action-primary); color: var(--on-action); }
-.cardio-form { display: grid; gap: 8px; min-width: 0; }
-.cardio-form label { display: grid; gap: 4px; color: var(--text-secondary); }
-.cardio-form input, .cardio-form select, .cardio-form textarea { width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-card); color: var(--text-primary); font: inherit; }
-.cardio-form input[aria-invalid=true], .cardio-form textarea[aria-invalid=true] { border-color: var(--danger); }
-.cardio-pair { display: grid; gap: 8px; }
-.cardio-error { margin: 0; color: var(--danger); font-weight: 500; }
-.cardio-muted { color: var(--text-secondary); }
-.cardio-skeleton { height: 20px; border-radius: 10px; background: var(--surface-sunken); }
-.cardio-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 8px; }
-.cardio-save { background: var(--action-primary); color: var(--on-action); }
-.cardio-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--action-text); }
-.cardio-saved { padding: 20px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--surface-card); }
-.cardio-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.cardio-stats div { padding: 12px; border-radius: 12px; background: var(--surface-sunken); }
-.cardio-stats dt { color: var(--text-secondary); font-size: 12px; }
-.cardio-stats dd { margin: 0; font-size: 20px; }
-@media (min-width: 768px) { .cardio-pair { grid-template-columns: 1fr 1fr; } }
-.cardio-editor, .cardio-start { display: grid; gap: 12px; min-width: 0; }
-.cardio-editor header { display: grid; gap: 8px; }
-.cardio-editor header input, .cardio-entry input, .cardio-entry textarea, .cardio-review input { width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-muted); color: var(--text-primary); font: inherit; }
-.cardio-editor label, .cardio-review label { display: grid; gap: 4px; color: var(--text-secondary); }
-.cardio-entry { display: grid; gap: 8px; min-width: 0; }
-.cardio-entry input[aria-invalid=true], .cardio-entry textarea[aria-invalid=true], .cardio-review input[aria-invalid=true] { border-color: var(--danger); }
-.cardio-state, .cardio-target { margin: 0; color: var(--text-secondary); }
-.cardio-clock { margin: 0; padding-block: 4px; max-width: 100%; overflow-wrap: anywhere; font-size: 2.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; font-weight: 600; }
-.cardio-primary { background: var(--action-primary); color: var(--on-action); width: 100%; margin-top: 8px; }
-.cardio-review-entry { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; min-width: 0; }
-@media (min-width: 768px) { .cardio-primary { width: auto; } .cardio-clock { font-size: 3rem; } }
+/* Entreno: the hero, the draft card and the strength and cardio loggers (nature-overhaul T10).
+   Layout only: every control is a shared component; tokens only, one declaration per line. */
 
-.draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a { display:inline-flex; align-items:center; min-height:44px; padding-inline:var(--space-md); }
+.sessions {
+  max-width: 56rem;
+  margin-inline: auto;
+  color: var(--text-primary);
+}
+
+.cardio-logger,
+.cardio-start,
+.cardio-editor,
+.cardio-form,
+.cardio-review,
+.session-logger,
+.session-summary {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.cardio-editor header,
+.session-header {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.session-header h1,
+.cardio-start h2,
+.cardio-review h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.session-hero-actions,
+.session-actions,
+.session-exercise-actions,
+.cardio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.session-start-error {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.cardio-muted,
+.cardio-target,
+.session-save-state,
+.session-finish-hint {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* Cardio: flat entries divided by a rule, so the carved Timer is never nested in a carved card. */
+.cardio-entry,
+.cardio-review-entry {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-md) 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cardio-entry legend,
+.cardio-review-entry legend,
+.session-exercise legend {
+  float: left;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cardio-review-entry h3 {
+  margin: 0;
+}
+
+.cardio-timer-actions {
+  display: grid;
+}
+
+.cardio-pair {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.cardio-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-md);
+  margin: 0;
+}
+
+.cardio-skeleton {
+  height: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.cardio-unsaved,
+.session-unsaved {
+  margin: 0;
+  padding-left: var(--space-lg);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* The strength logger: each exercise a carved group, its sets in rows of four cells. */
+.session-exercise {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-md);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-carved);
+}
+
+.session-exercise p {
+  margin: 0;
+}
+
+.session-last-time {
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+}
+
+.session-set {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: start;
+  padding-block: var(--space-sm);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.session-set > * {
+  align-self: start;
+  min-width: 0;
+}
+
+.session-set > span {
+  align-self: end;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.session-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.session-save-routine {
+  display: grid;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.session-save-routine h2,
+.session-save-routine p,
+.session-summary h2 {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .cardio-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cardio-timer-actions {
+    justify-items: start;
+  }
+}
+
 @media (max-width: 600px) {
- .session-card, .session-hero, .session-summary, .draft-banner { padding: 12px; min-width: 0; overflow-wrap: anywhere; }
- .session-set { gap: 8px; }
- .session-set label { font-size: .75rem; line-height: 1.2; overflow-wrap: anywhere; }
- .session-finish { display: grid; grid-template-columns: 1fr 1fr; }
- .session-finish > button { padding-inline: 8px; font-size: .9rem; }
+  .session-set {
+    gap: 8px;
+  }
+
+  .session-set label {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
 }

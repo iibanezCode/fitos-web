@@ -256,39 +256,16 @@
   }
 }
 
-/* ---------------------------------------------------------------- Entreno segments and links */
-
-.segmented-control {
-  display: inline-flex;
-  gap: var(--space-xs);
-  padding: var(--space-xs);
-  background: var(--surface-sunken);
-  border-radius: var(--radius-lg);
-}
-
-.segmented-control a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: var(--space-sm) var(--space-md);
-  color: var(--text-secondary);
-  text-decoration: none;
-  border-radius: var(--radius-md);
-}
-
-.segmented-control a[aria-current] {
-  background: var(--surface-card);
-  color: var(--text-primary);
-}
+/* ---------------------------------------------------------------- Focused top bar and text links */
 
 .focused-top-bar.has-back > :not(.back-link),
 .focused-top-bar.has-back .top-bar-actions {
   display: none;
 }
 
-.shell-content [role=alert] a,
-.body-dialog a,
-.shell-content section > a {
+/* Plain text links in alerts, body dialogs and directly in sections reach 44 px. Zero specificity, so
+   a ButtonLink there keeps the shared button padding. */
+:where(.shell-content [role=alert] a, .body-dialog a, .shell-content section > a) {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

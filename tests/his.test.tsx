@@ -58,10 +58,18 @@ test('deleting_a_cardio_session_asks_for_confirmation',async()=>{
  fireEvent.click(screen.getByRole('button',{name:'Eliminar sesión'}));fireEvent.click(screen.getByRole('dialog').querySelector('button:last-of-type')!);
  await waitFor(()=>expect(fetcher).toHaveBeenCalledTimes(1));expect(fetcher.mock.calls[0][0]).toBe('/api/sessions/c1');expect(fetcher.mock.calls[0][1]).toMatchObject({method:'DELETE'});expect(replace).toHaveBeenCalledWith('/app/entreno?segmento=sesiones');
 });
-test('the_cardio_history_screens_work_at_three_widths',()=>{
+test('the_cardio_history_screens_work_at_three_widths',async()=>{
  const css=readCss('app/history/history.css');
  for(const rule of ['.history-kind','.history-figures','.history-stats'])expect(css.uses(rule),rule).toBe(true);
  expect(css.colors('hex')).toEqual([]);expect(css.colors('rgb')).toEqual([]);
  expect(css.lengths(['width','min-width'],{places:['declaration']}).filter(length=>['px','rem'].includes(length.unit))).toEqual([]);
- expect(css.declarations.some(d=>d.prop==='min-height'&&d.value==='44px')).toBe(true);expect(css.declarations.some(d=>d.prop==='overflow-wrap'&&d.value==='anywhere')).toBe(true);expect(css.atRules).toContain('@media (max-width: 767px)');expect(css.tokens().length).toBeGreaterThan(0);
+ expect(readCss('app/ui/ui.css').rules('.ui-button',{media:null,match:'exact'})).toContainEqual(expect.objectContaining({'min-height':'var(--control-height)'}));expect(css.declarations.some(d=>d.prop==='overflow-wrap'&&d.value==='anywhere')).toBe(true);expect(css.atRules).toContain('@media (max-width: 767px)');expect(css.tokens().length).toBeGreaterThan(0);
+ // The history buttons and links are shared Buttons, 44 px through --control-height.
+ const controls=()=>[...document.querySelectorAll('a, button')];
+ vi.spyOn(history,'list').mockResolvedValue({items:[cardio,strength],next_cursor:'n2'});
+ const list=render(createElement(SessionHistory));await screen.findByRole('heading',{name:'Cardio 11 dic'});
+ expect(controls().length).toBeGreaterThan(2);expect(controls().filter(control=>!control.classList.contains('ui-button'))).toEqual([]);
+ list.unmount();vi.spyOn(history,'get').mockResolvedValue(detailOf() as never);
+ render(createElement(SessionDetail,{id:'c1'}));await screen.findByRole('heading',{level:1,name:'Cardio 11 dic'});
+ expect(controls().length).toBeGreaterThan(0);expect(controls().filter(control=>!control.classList.contains('ui-button'))).toEqual([]);
 });

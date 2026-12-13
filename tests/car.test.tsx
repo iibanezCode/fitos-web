@@ -9,7 +9,7 @@ import { routines } from "../app/routines/api";
 import { sessions, SessionError, SessionConflictError } from "../app/sessions/api";
 import { CardioLogger } from "../app/sessions/CardioLogger";
 import { EntrenoHero } from "../app/sessions/EntrenoHero";
-import { FocusedFlowContext } from "../app/shell/Shell";
+import { FocusedFlowContext, Shell } from "../app/shell/Shell";
 import { CardioSaved } from "../app/sessions/CardioFinish";
 import { CardioManualForm } from "../app/sessions/CardioManualForm";
 import { formatPace, historyRoute } from "../app/sessions/cardio-form";
@@ -499,14 +499,21 @@ test("the_web_asks_what_to_do_with_an_existing_draft", async () => {
 test("the_cardio_screens_work_at_three_widths", async () => {
   const css = readCss("app/sessions/sessions.css");
   const rules = css.find(".cardio-", { match: "mentions" });
-  expect(rules.length).toBeGreaterThan(20);
+  // The cardio layout that stays: the hours and minutes side by side from 768 px, the figures in two columns.
+  expect(css.rules(".cardio-pair", { media: "(min-width: 768px)" })).toContainEqual(expect.objectContaining({ "grid-template-columns": "repeat(2, minmax(0, 1fr))" }));
+  expect(css.rules(".cardio-stats", { media: null })).toContainEqual(expect.objectContaining({ display: "grid", "grid-template-columns": "repeat(2, minmax(0, 1fr))" }));
   const values = rules.flatMap(rule => rule.declarations.map(declaration => declaration.value)).join("\n");
   expect(colorLiterals(values, "hex")).toEqual([]);
   expect(colorLiterals(values, "rgb")).toEqual([]);
   expect(css.lengths(["width", "min-width", "max-width"], { places: ["declaration"], rules }).filter(length => ["px", "rem", "em"].includes(length.unit))).toEqual([]);
-  expect(rules.some(rule => rule.props["min-height"] === "44px")).toBe(true);
   expect(rules.some(rule => rule.declarations.some(declaration => declaration.value.includes("var(--")))).toBe(true);
   expect(css.atRules).toContain("@media (min-width: 768px)");
+  // Every control reaches 44 px through the shared components (--control-height is 44 px).
+  const shared = readCss("app/ui/ui.css");
+  for (const selector of [".ui-button", ".ui-control"]) expect(shared.rules(selector, { media: null }).some(props => props["min-height"] === "var(--control-height)"), selector).toBe(true);
+  expect(readCss("app/design/scale.css").rules(":root")).toContainEqual(expect.objectContaining({ "--control-height": "44px" }));
+  const SHARED = ["ui-button", "ui-icon-button", "ui-chip", "ui-segmented-option", "ui-checkbox-input", "ui-control"];
+  const unshared = () => [...document.body.querySelectorAll("button, input, select, textarea, a")].filter(element => !SHARED.some(name => element.classList.contains(name))).map(element => element.outerHTML);
   const focused = vi.fn();
   clock();
   vi.spyOn(routines, "exercises").mockResolvedValue(cardioCatalog);
@@ -520,6 +527,12 @@ test("the_cardio_screens_work_at_three_widths", async () => {
   await advance(0);
   expect(focused).toHaveBeenCalledWith(true);
   expect(screen.getByRole("timer", { name: "Tiempo de Correr" })).toBeTruthy();
+  expect(screen.getByLabelText("Distancia (km)")).toBeTruthy();
+  expect(unshared()).toEqual([]);
+  fireEvent.click(screen.getByRole("button", { name: "Manual" }));
+  await advance(0);
+  expect(screen.getByRole("button", { name: "Guardar cardio" })).toBeTruthy();
+  expect(unshared()).toEqual([]);
 });
 
 test("ver_en_historial_opens_the_sesiones_segment", async () => {
@@ -594,16 +607,20 @@ test("the_cardio_logger_keeps_clear_of_its_bar_and_notices", async () => {
   const clock = screen.getByRole("timer", { name: "Tiempo de Correr" });
   expect(clock.compareDocumentPosition(screen.getByText("Esta sesión cambió en otro dispositivo").closest("[role=alert]")!) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   expect(footer.querySelectorAll("button")).toHaveLength(2);
-  expect(screen.getByRole("button", { name: "Terminar sesión" }).className).toContain("session-finish-primary");
+  expect(screen.getByRole("button", { name: "Terminar sesión" }).className).toContain("ui-button--primary");
   const discard = screen.getByRole("button", { name: "Descartar sesión" });
   expect(discard.className).not.toMatch(/primary|cardio-save/);
   fireEvent.click(discard);
   for (const name of ["Confirmar descarte", "Seguir registrando"]) expect(screen.getByRole("button", { name }).className).not.toMatch(/primary|cardio-save/);
   const css = readCss("app/sessions/sessions.css");
   expect(css.uses(".session-finish button")).toBe(false);
-  expect(css.find(".session-finish .session-finish-primary").flatMap(rule => rule.declarations.flatMap(declaration => declaration.value.includes("var(--action-primary)") ? [declaration.prop] : []))).not.toEqual([]);
-  expect(css.rules(".cardio-clock")).toContainEqual(expect.objectContaining({ "line-height": "1.2", "overflow-wrap": "anywhere" }));
-  expect(css.rules(".session-finish", { media: "(max-width: 600px)", match: "exact" })).toContainEqual({ display: "grid", "grid-template-columns": "1fr 1fr" });
+  // The finish bar is the shared ActionBar: Terminar is the primary Button, the bar floats above the safe area in equal columns.
+  const shared = readCss("app/ui/ui.css");
+  expect(footer.className).toBe("ui-action-bar");
+  expect(shared.find(".ui-button--primary", { media: null, match: "exact" }).flatMap(rule => rule.declarations.flatMap(declaration => declaration.value.includes("var(--action-primary)") ? [declaration.prop] : []))).not.toEqual([]);
+  expect(shared.rules(".ui-timer-time", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "line-height": "1.2", "overflow-wrap": "anywhere" }));
+  expect(shared.rules(".ui-action-bar", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ position: "sticky", bottom: "calc(var(--space-sm) + env(safe-area-inset-bottom))", "z-index": "var(--z-sticky)", "grid-auto-flow": "column", "grid-auto-columns": "minmax(0, 1fr)" }));
+  expect(shared.find(".ui-action-bar", { match: "mentions" }).filter(rule => rule.media.length)).toEqual([]);
 });
 
 test("the_cardio_logger_picker_offers_to_create_an_exercise", async () => {
@@ -619,4 +636,44 @@ test("the_cardio_logger_picker_offers_to_create_an_exercise", async () => {
   await advance(0);
   await advance(0);
   expect(screen.getByRole("group", { name: "Remo en el río" })).toBeTruthy();
+});
+
+// ---- nature-overhaul T10: the stopwatch reads as a running timer (CAR-048) ----
+test("the_stopwatch_reads_as_a_running_timer", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ unread_count: 0, items: [] }))));
+  clock();
+  vi.spyOn(routines, "exercises").mockResolvedValue(cardioCatalog);
+  const get = vi.spyOn(sessions, "draft").mockResolvedValue(draftOf({ version: 3, server_now: "2026-12-11T10:05:00Z", entries: [entry({ running_since: "2026-12-11T10:00:00Z" }), entry({ exercise_id: "walk", name: "Caminar", duration_s: 600 })] }));
+  render(createElement(Shell, null, createElement(CardioLogger)));
+  await advance(0);
+  // Correr runs: a carved timer frame with «En marcha» and its static dot, the time in Fraunces with tabular figures.
+  const time = screen.getByRole("timer", { name: "Tiempo de Correr" });
+  const running = time.closest<HTMLElement>(".ui-timer")!;
+  expect(running).not.toBeNull();
+  expect(running.classList.contains("ui-timer--running")).toBe(true);
+  expect(within(running).getByText("En marcha").querySelector(".ui-timer-dot")).not.toBeNull();
+  expect(time.textContent).toBe("00:05:00");
+  // Caminar is paused: «En pausa» and no dot.
+  const paused = screen.getByRole("timer", { name: "Tiempo de Caminar" }).closest<HTMLElement>(".ui-timer")!;
+  expect(paused.classList.contains("ui-timer--paused")).toBe(true);
+  expect(within(paused).getByText("En pausa")).toBeTruthy();
+  expect(paused.querySelector(".ui-timer-dot")).toBeNull();
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-timer-time", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "font-family": "var(--font-display)", "font-variant-numeric": "tabular-nums" }));
+  expect(css.rules(".ui-timer", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ background: "var(--surface-card)", "box-shadow": "var(--shadow-carved)" }));
+  // The stopwatch is the focused view; Manual leaves it, and back on Cronómetro it is focused again with its time.
+  const shell = document.querySelector(".shell")!;
+  expect(shell.classList.contains("focused")).toBe(true);
+  expect(screen.queryByRole("navigation", { name: "Navegación inferior" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Manual" }));
+  await advance(0);
+  expect(screen.getByRole("button", { name: "Guardar cardio" })).toBeTruthy();
+  expect(shell.classList.contains("focused")).toBe(false);
+  expect(screen.getByRole("navigation", { name: "Navegación inferior" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Cronómetro" }));
+  await advance(3000);
+  expect(shell.classList.contains("focused")).toBe(true);
+  expect(screen.queryByRole("navigation", { name: "Navegación inferior" })).toBeNull();
+  expect(screen.getByRole("timer", { name: "Tiempo de Correr" }).textContent).toBe("00:05:03");
+  expect(get).toHaveBeenCalledTimes(1);
 });
