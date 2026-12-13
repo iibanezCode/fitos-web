@@ -212,7 +212,7 @@ task_definition:
   - DSN-019
   - DSN-024
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T05:
     repo: fitos-web
@@ -315,4 +315,163 @@ phase_reviews:
     fingerprint: c12e7e7556d7c76ca1c027411aad4bda16bc604e4740757d8786f80fa91d4d5a
     review: *id001
 markdown_sha256: ee95b21fefadd57483af202c7381b4f85b577c17a3afa6d4865913296aaa1cc2
-completed_phases: []
+completed_phases:
+- shell-components
+- sign-out
+- shell
+- public-logo
+- shell-lock
+plan_check:
+  tested: a7a5577fcabb1062b3e1309b36181a0609a7c01f
+  markdown_sha256: ee95b21fefadd57483af202c7381b4f85b577c17a3afa6d4865913296aaa1cc2
+  review:
+    examined:
+    - 'request b316893ce7dcbb61e1713c41 (operation 2edbac257e5546f1, action assess_plan,
+      tested a7a5577, base 684892a) and its reviewed plan.md (revision 2: phases shell-components,
+      sign-out, shell, public-logo, shell-lock)'
+    - 'git diff 684892a..a7a5577 in the T06 worktree: every app file (app/ui Avatar,
+      IconFace, Tooltip, index, variants, ui.css; app/catalog; app/account SignOut
+      and account.css; app/app/ajustes/page.tsx; app/shell Shell, Sidebar, Rail, TabLink,
+      TopBar, shell.css; app/community Bell, PublicProfile, community.css; app/auth
+      AuthFrame and auth.css; app/hoy/Hoy.tsx) and every test file changed'
+    - Commits 20d5bc7, 96db969, 699c5fe and a7a5577 (author and message bodies); docs/plans/nature-overhaul/T06/findings.yaml
+    - 'Suite attempt 274be051c1a7459e: junit-0.xml'
+    - 'Frozen T07 scope (show.py --task T07: NAV-R03, DSN-025, NAV-049 and others),
+      NAV-048, DESIGN.md «Today dashboard» and «Page structure», mockup 01 v2'
+    evidence:
+    - 'shell-components: Avatar is an aria-hidden svg 40×40 with initials (first and
+      last words, es-ES upper case) and a tone that is the code-point sum mod 3. ui.css
+      gives sage action-pill, terracotta attention-soft and sand caution-soft fills,
+      all with text-primary initials in font-body 600, raised small. IconFace is an
+      aria-hidden span that shares one raised rule with the icon button (.ui-icon-button,
+      .ui-icon-face: control-height circle, surface-raised, shadow-raised-sm); the
+      button-only declarations moved to .ui-icon-button, keeping its look. Pressed
+      and current (carved) states use :active > and [aria-current="page"] >; lift
+      and transitions apply only under no-preference. Tooltip is a client component:
+      Escape on the document adds ui-tooltip--dismissed, and pointerenter, pointerleave,
+      focusin or focusout of the parent clears it. All three are exported and have
+      catalog specimens (avatar names chosen to hit each tone, anchors laid out by
+      .catalog-anchor with no raised look) and COMPONENTS rows. The catalog still
+      imports only ../ui, lucide-react, react and its css. Three unit tests cover
+      them in ui.test.tsx.'
+    - 'sign-out: SignOut.tsx is a secondary ui Button (busy while it runs). On success
+      it calls auth.logout, clear() and router.replace(''/login'') plus refresh; on
+      failure it shows an error Callout with alert and the button is usable again.
+      It is rendered after the Ajustes nav in every profile state. In account.css,
+      .account button and :disabled become :not(.ui-button), and .account [role="alert"]
+      becomes :not(.ui-callout), each one declaration per line. .account-menu is carved
+      (surface-card, shadow-carved, no border), and .account .account-menu a makes
+      the rows full-width flex in text-primary.'
+    - 'shell: Shell.tsx has no logout, useRouter or useProfile. Sidebar shows the
+      Lockup (115 px) and Rail the Mark (40 px) with a Tooltip in each link; the title
+      prop is gone from TabLink. The sidebar and rail are flat on bg-canvas-muted
+      with an inset 1 px line, the active item carved and hover surface-muted. The
+      rail is on z-nav. The bottom bar is a fixed raised pill (12 px plus the safe-area
+      insets, z-nav, radius-2xl, space-xs padding) with 56 px tabs, carved active,
+      text-secondary inactive. The default .shell-content rule holds the 64 + 12 +
+      space-lg + safe-area padding, and only the rail and sidebar queries reset it
+      and hide the bar and the mark. The top bar is flat, min-height 64 px plus safe-area-top,
+      with the Mark (34 px) or the back link and no title span. Asistente, Comunidad
+      and the bell carry an IconFace with the 24 px icon as their first svg. The bell
+      count is <span class=bell-badge aria-hidden><Badge tone=count>, positioned only.
+      The profile control shows the Avatar when display_name is known and a raised
+      CircleUser IconFace otherwise. Hoy''s h2 reads «Sesiones de hoy».'
+    - 'public-logo: AuthFrame''s header.auth-brand shows the Mark (48 px), and auth.css
+      drops the font declaration and is split one declaration per line. PublicProfile''s
+      header shows the Mark (40 px) sized in community.css.'
+    - 'shell-lock: the two T06 entries are removed from EXCEPTIONS (85 → 83). The
+      full suite at a7a5577 is green, so the consistency tests pass: no stale entry
+      and no unlisted violation from SignOut, TopBar, Bell, the catalog specimens
+      or the changed account, auth and community CSS. shell.css has no --action-primary,
+      --surface-raised or raised shadow on a link selector (asserted by the DSN-024
+      test) and references no .ui-* class.'
+    - 'Frozen tests: the four NAV/DSN cases are in tests/nav.test.tsx and DSN-024
+      in tests/shell.test.tsx, with exact, unparametrized names. Each asserts its
+      case. NAV-047 checks the layer, insets, carved tab, default-rule padding and
+      resets only in the shell queries. NAV-048 renders all seven screens inside the
+      shell (one h1 named as the screen inside main, no header heading or text, one
+      «Hoy» heading). NAV-035 checks Hoy and Entreno at 390, 768 and 1280 px, the
+      last-control order, the secondary recipe, no account.css button or alert rule
+      reaching it, the failure and retry, and clear and replace. DSN-019 checks the
+      lockup, the rail and top-bar marks, no wordmark, the back link replacing the
+      mark, and the mark on login and the public profile. DSN-024 checks the recipes,
+      Tooltips, IconFace, Badge, Avatar «VR», carved menu and control order.'
+    - 'Existing tests: the only changed assertions are the four declared ones, each
+      keeping its intent. cerrar_sesi_n_is_a_styled_secondary_button now renders Ajustes
+      and checks the ui-button secondary recipe and the click. logout_ends_session_and_navigates_to_login
+      now renders Ajustes. the_chosen_theme_is_painted_first rerenders AppLayout with
+      Ajustes, adds a painted-dark check and presses there. the_top_bar_opens_comunidad_and_the_bell
+      renders Comunidad and asserts one h1 «Comunidad» and no header text. Setup-only
+      additions: the useRouter mock in settings.test.tsx and three COMPONENTS rows
+      in ui-catalog.test.tsx. consistency.test.ts deletes the two entries. No other
+      existing line was removed (git diff shows only those hunks).'
+    - Implementer notes. BottomBar.tsx was already a 20 px icon over a label span
+      and needed no markup change for the recipe. logo.css was planned «only if the
+      logo sizes need a shared rule», and the sizes live in shell.css, auth.css and
+      community.css, so nothing is missing. The raised CircleUser fallback follows
+      Q1 (raised controls), and the plan's «CircleUser 24 px while not loaded» still
+      holds (first svg 24 wide).
+    - 'Provenance: all four commits are by Igor Ibañez <iibanez@baturamobile.com>,
+      and no message contains Claude, Co-Authored-By, Generated or Anthropic. findings.yaml
+      records the DESIGN.md logo and IconFace discrepancy with blocks: false.'
+    - 'Suite: junit-0.xml of attempt 274be051c1a7459e reports 508 tests, 0 failures
+      and 0 errors, and contains each of the five frozen test names once.'
+    conclusion: 'The tested commit a7a5577 implements every reviewed phase of T06
+      as planned, with its frozen and contribution tests in place and passing and
+      only the four declared pinned assertions changed; no work is missing and there
+      is no data change. T07 heads-up: there is no hard conflict with T07''s frozen
+      cases. NAV-048 only requires one h1 per screen and no «Hoy» card heading, and
+      DSN-025 and NAV-049 require matching the accepted concept, which is manual or
+      gate-checked. T06''s test adds «h1 named as the screen» (h1 «Hoy»), and DESIGN.md
+      supports this: «Today dashboard» lists the page title, date and greeting separately,
+      and «Page structure» says PageHeader renders the page h1. Mockup 01 v2, however,
+      draws the greeting «Buenas tardes, Álex» as the h1. T07''s plan should settle
+      this with the product owner. The preferred option is h1 «Hoy» through PageHeader
+      with the greeting as a subtitle, recorded as a concept deviation from the mockup.
+      If the product owner wants the greeting as the h1, T07 must change the pinned
+      T06 assertion in each_screen_shows_its_title_once, citing DSN-025 and that decision.'
+tested: a7a5577fcabb1062b3e1309b36181a0609a7c01f
+configuration_specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+local_attempts:
+- attempt: 274be051c1a7459e
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: a7a5577fcabb1062b3e1309b36181a0609a7c01f
+    contracts:
+      contracts: {}
+      points:
+        NAV-047/task-part: c0c7068a5f1f513cad2e277da74301a4efa0c09f77a111ece32ab27ce4aeb538
+        NAV-048/task-part: 6388d0aee44de052e00ee8c3360f3ee247c88c717867db44fde536c7bdfdefd3
+        NAV-035/task-part: 6be676ea37b89f89e8c7923aaab6130c7a544ee1a4e50b7ce9058064d9e1f182
+        DSN-019/task-part: 339bfca4b40280d13ecfb14960da5632e2af5b8169112afbf0a0901b0ff22fef
+        DSN-024/task-part: 793734a9d0d4c403e3a98ed83f2973e64b3f3a269c0897c9c9ebea1fd8ee3794
+    environment: {}
+  reports:
+    junit-0.xml: 1dde7a3ab8b26aa5cacb0c2223270c8ca4216af387422ca55772e525d8d98108
+  log: 7cc4b7c3994054a59230a50c50234bb4e4674f0762ca91c864dbb8b19d6c2903
+  specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T06-fitos-web/56d2d31f1d45819172db96039eee38198d5f97920dad793f57d28a29bfa0b1e6/274be051c1a7459e
