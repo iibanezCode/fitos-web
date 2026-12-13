@@ -1,0 +1,31 @@
+findings:
+- id: fitos-web-T12-F604da05b2a8d4bbdb31fdfa28eeef121
+  summary: 'DESIGN.md v3.0 and the community contract should reflect what T12 settles
+    in Comunidad; update them in a later docs change: (a) the community avatar shows
+    the contract''s initials (first letters of the first two words of the display
+    name, else the first letter of the handle) through the shared Avatar''s initials
+    prop, while the top bar''s Avatar computes first and last word, so a name of three
+    or more words reads differently (product owner Q2, 2026-12-13; the top bar stays
+    as T06 left it); (b) DESIGN.md «9. Community and public profile» says «Friend
+    requests as one-decision rows: accept, decline, block», but the request rows have
+    no block action and T12 adds none (no case asks for it); (c) DSN-R04 deviation:
+    the friend rows (li.community-friend with its grid and action group) and the request
+    rows (li.community-request) stay community-built list items from shared parts
+    (Avatar, IconButton, Button), not ListRow, because pinned COM tests read their
+    classes and structure; Blocked and notification rows are ListRows. The lines live
+    in fitos-docs, outside this task.'
+  evidence: Plan T12 (fitos-web docs/plans/nature-overhaul/T12, planned commit 58d11970af93969181a2615f9f1cba2cc254ae77)
+    decisions 6, 8 and 12; product owner answers Q1-Q2 of 2026-12-13; contracts/community-api.md
+    (initials rule); app/ui/Avatar.tsx initials(); DESIGN.md «Page structure», «9.
+    Community and public profile»; pinned com.test.tsx 566-581, 651-672, 686-696;
+    independent plan reviews of operations d0fe3de2348d4002, c9314660cd1f4ce8 and
+    9e9c98b801c445cb.
+  repo: fitos-web
+  task: T12
+  source: 58d11970af93969181a2615f9f1cba2cc254ae77
+  affected:
+  - - T12
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: community
