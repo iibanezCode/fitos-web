@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { readCss } from "./style-helper";
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -17,14 +17,20 @@ import CardioPage from "../app/app/entreno/cardio/page";
 import Library from "../app/app/entreno/ejercicios/page";
 import { CardioLogger } from "../app/sessions/CardioLogger";
 import { RoutineDetail } from "../app/routines/RoutineDetail";
-import { auth } from "../app/auth/api";
+import { AuthError, auth } from "../app/auth/api";
+import AppLayout from "../app/app/layout";
 import { RoutineEditor } from "../app/routines/RoutineEditor";
 import { ArchivedRoutines } from "../app/routines/ArchivedRoutines";
 import { exerciseCount } from "../app/shared/plural";
 
-const nav = vi.hoisted(() => ({ path: "/app/entreno", push: vi.fn() }));
-vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ push: nav.push }), useSearchParams: () => new URLSearchParams() }));
-vi.mock("../app/account/ProfileProvider", () => ({ useProfile: () => ({ status: "ready", profile: { display_name: "Ana", timezone: "Europe/Madrid", units: "kg" }, clear: vi.fn() }), useUnits: () => "kg" }));
+// The router and the profile store are stable objects, as in the app, so the session guard's check does not loop.
+const nav = vi.hoisted(() => {
+  const push = vi.fn();
+  return { path: "/app/entreno", search: "", push, router: { push, replace: vi.fn(), refresh: vi.fn() } };
+});
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => nav.router, useSearchParams: () => new URLSearchParams(nav.search) }));
+const profileStore = vi.hoisted(() => ({ status: "ready", profile: { display_name: "Ana", timezone: "Europe/Madrid", units: "kg" }, clear: vi.fn(), load: vi.fn(async () => {}) }));
+vi.mock("../app/account/ProfileProvider", () => ({ ProfileProvider: ({ children }: { children: ReactNode }) => children, useProfile: () => profileStore, useUnits: () => "kg" }));
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); cleanup(); nav.push.mockClear(); });
 
 test("rutinas_links_to_the_library_and_it_is_not_a_destination", async () => {
@@ -418,4 +424,50 @@ test("counts_agree_in_number", async () => {
     expect(await screen.findByText(text)).toBeTruthy();
     cleanup();
   }
+});
+
+test("moving_between_screens_keeps_the_shell", async () => {
+  quietFetch();
+  const me = vi.spyOn(auth, "me").mockResolvedValue({ id: "1", email: "ana@example.com", display_name: "Ana", onboarded: true });
+  nav.path = "/app/hoy";
+  nav.search = "";
+  const screenAt = (text: string) => createElement(AppLayout, null, createElement("p", null, text));
+  const view = render(screenAt("Pantalla Hoy"));
+  expect(await screen.findByText("Pantalla Hoy")).toBeTruthy();
+  expect(me).toHaveBeenCalledTimes(1);
+  const shell = { top: header(), side: screen.getByRole("navigation", { name: "Navegación lateral" }), bottom: screen.getByRole("navigation", { name: "Navegación inferior" }) };
+  // «Comprobando tu sesión…» must never replace the shell once the session is confirmed.
+  const checking: string[] = [];
+  const observer = new MutationObserver(() => { if (document.body.textContent!.includes("Comprobando tu sesión…")) checking.push(nav.path); });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  const stays = () => {
+    expect(screen.queryByText("Comprobando tu sesión…")).toBeNull();
+    expect(header()).toBe(shell.top);
+    expect(screen.getByRole("navigation", { name: "Navegación lateral" })).toBe(shell.side);
+    expect(screen.getByRole("navigation", { name: "Navegación inferior" })).toBe(shell.bottom);
+  };
+
+  nav.path = "/app/entreno";
+  view.rerender(screenAt("Pantalla Entreno"));
+  stays();
+  expect(screen.getByText("Pantalla Entreno")).toBeTruthy();
+  await waitFor(() => expect(me).toHaveBeenCalledTimes(2));
+  stays();
+
+  // The session expires before the next move: the move ends on log in with the screen as next.
+  me.mockRejectedValueOnce(new AuthError("unauthenticated", 401));
+  nav.path = "/app/progreso";
+  nav.search = "segmento=cuerpo";
+  view.rerender(screenAt("Pantalla Progreso"));
+  stays();
+  await waitFor(() => expect(nav.router.replace).toHaveBeenCalledWith("/login?next=%2Fapp%2Fprogreso%3Fsegmento%3Dcuerpo"));
+  expect(me).toHaveBeenCalledTimes(3);
+  expect(profileStore.clear).toHaveBeenCalled();
+  stays();
+  observer.disconnect();
+  expect(checking).toEqual([]);
+  view.unmount();
+  nav.path = "/app/entreno";
+  nav.search = "";
+  nav.router.replace.mockClear();
 });

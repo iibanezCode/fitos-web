@@ -3,7 +3,7 @@ import { destinations, type Tab } from "./destinations";
 type State = { href: string; scrollY: number };
 const PENDING_MS = 5000;
 const memory = new Map<Tab, State>();
-// The offset to apply on arrival lives outside the Shell: the session guard remounts it on every route change.
+// The offset to apply on arrival lives outside the Shell, so it survives a remount of the Shell, such as a strict-mode replay.
 let pending: (State & { at: number }) | null = null;
 export function remember(tab: Tab, href: string, scrollY: number) { memory.set(tab, { href, scrollY }); }
 export function target(tab: Tab): State {

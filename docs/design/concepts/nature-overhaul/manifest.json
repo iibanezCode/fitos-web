@@ -1,0 +1,3 @@
+[
+  {"id":"concept-01","screen":"errores","file":"concept-01.html","viewports":[390,1280],"themes":["light","dark"],"states":["not-found","app-not-found","error","global-error","loading","proxy"],"copy":"es","deviations":["DESIGN.md generatedConcepts registra este concepto (propose nature-overhaul, aceptado por Igor el 2026-12-12).","DESIGN.md: «Reintentar» es el botón primario del aviso de error de una pantalla, como en la maqueta 06 aceptada, y no el secundario del patrón general de Callout.","DESIGN.md: la página de Caddy se dibuja con los tokens del concepto para poder verla en los dos temas; la real lleva los valores de la paleta en línea y sigue el tema del sistema."]}
+]
