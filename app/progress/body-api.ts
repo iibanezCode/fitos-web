@@ -1,4 +1,4 @@
-import type {BodySummary,FieldIssue,Measurement,MeasurementInput} from './body-types';
+import type {BodySummary,FieldIssue,GoalSet,Measurement,MeasurementInput} from './body-types';
 export class BodyError extends Error{constructor(public code:string,public status=0,public fields:FieldIssue[]=[],public existingId?:string){super(code);}}
 const record=(value:unknown):value is Record<string,unknown>=>typeof value==='object'&&value!==null&&!Array.isArray(value);
 const num=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value);
@@ -11,6 +11,7 @@ const latest=(value:unknown)=>record(value)&&date(value.date)&&num(value.weight_
 const goal=(value:unknown)=>record(value)&&num(value.weight_kg)&&num(value.start_kg)&&date(value.set_on)&&orNull(value.remaining_kg,num)&&orNull(value.progress,num)&&typeof value.reached==='boolean';
 const summary=(value:unknown):value is BodySummary=>record(value)&&date(value.from)&&date(value.to)&&Number.isInteger(value.count)&&orNull(value.latest,latest)&&orNull(value.change_kg,num)&&orNull(value.trend,v=>Array.isArray(v)&&v.every(point))&&(value.trend_window_days===null||value.trend_window_days===7||value.trend_window_days===14)&&typeof value.waist_chart==='boolean'&&orNull(value.delta_14d_kg,num)&&(value.goal===undefined||orNull(value.goal,goal));
 const empty=(value:unknown):value is void=>value===undefined;
+const goalSet=(value:unknown):value is GoalSet=>record(value)&&num(value.weight_kg)&&num(value.start_kg)&&date(value.set_on);
 const CODES=['required','range','decimals','too_long','future_date'];
 async function call<T>(path:string,method:string,validate:(value:unknown)=>value is T,data?:unknown):Promise<T>{
  const csrf=typeof document==='undefined'?'':decodeURIComponent(document.cookie.split(';').map(part=>part.trim()).find(part=>part.startsWith('fitos_csrf='))?.slice(11)||'');
@@ -34,6 +35,10 @@ export const bodyApi={
  create:(data:MeasurementInput)=>call('/measurements','POST',measurement,data),
  update:(id:string,data:MeasurementInput)=>call('/measurements/'+encodeURIComponent(id),'PUT',measurement,data),
  remove:(id:string)=>call('/measurements/'+encodeURIComponent(id),'DELETE',empty),
+ /** Sets or changes the weight goal (progress-api «Weight goal»): the start is the latest weight when there was no goal, and kept on a change. */
+ setGoal:(weightKg:number)=>call('/body/goal','PUT',goalSet,{weight_kg:weightKg}),
+ /** Removes the goal; 204 also when there is none. */
+ removeGoal:()=>call('/body/goal','DELETE',empty),
 };
 export function bodyMessage(error:unknown){
  if(error instanceof BodyError){if(error.status===401)return 'Tu sesión ha caducado';if(error.code==='network_error')return 'Comprueba tu conexión e inténtalo de nuevo.';}

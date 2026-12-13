@@ -3,15 +3,15 @@ import {useState} from 'react';
 import {Button,Callout,Field,Sheet} from '../ui';
 import type {Unit} from '../account/api';
 import {BodyError,bodyApi,bodyMessage} from './body-api';
-import {decimals,inputWaist,inputWeight,parseDecimal,toKgRounded} from './body-format';
+import {decimals,inputWaist,inputWeight,parseDecimal,parseWeightInput} from './body-format';
 import type {Measurement,MeasurementInput} from './body-types';
 type Errors={date?:string;weight?:string;waist?:string;note?:string;form?:string};
 const CODE:Record<string,string>={required:'Obligatorio',range:'Fuera del rango permitido',decimals:'Usa como máximo un decimal',too_long:'Demasiado largo',future_date:'La fecha no puede ser futura'};
 export function validate(f:{date:string;weight:string;waist:string;note:string},unit:Unit,today:string):{errors:Errors;input?:MeasurementInput}{
  const errors:Errors={};
  if(!/^\d{4}-\d{2}-\d{2}$/.test(f.date))errors.date='Elige una fecha';else if(f.date>today)errors.date=CODE.future_date;
- const w=parseDecimal(f.weight);let kg=0;
- if(f.weight.trim()==='')errors.weight=CODE.required;else if(w===null)errors.weight='Escribe un número';else if(decimals(f.weight)>1)errors.weight=CODE.decimals;else{kg=toKgRounded(w,unit);if(kg<20||kg>500)errors.weight=unit==='lb'?'Entre 44,1 y 1.102,3 lb':'Entre 20,0 y 500,0 kg';}
+ const weight=parseWeightInput(f.weight,unit),kg=weight.kg??0;
+ if(weight.error)errors.weight=weight.error;
  let cm:number|null=null;
  if(f.waist.trim()!==''){const c=parseDecimal(f.waist);if(c===null)errors.waist='Escribe un número';else if(decimals(f.waist)>1)errors.waist=CODE.decimals;else if(c<30||c>300)errors.waist='Entre 30,0 y 300,0 cm';else cm=c;}
  if(f.note.length>200)errors.note=CODE.too_long;

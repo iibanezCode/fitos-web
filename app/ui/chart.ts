@@ -55,3 +55,29 @@ export function smoothPath(points: readonly Point[]): string {
   }
   return path;
 }
+
+const tidy = (value: number) => Number(value.toPrecision(12));
+
+/**
+ * Three round ticks (DESIGN.md «Charts», DSN-017) that cover [lo, hi]: t0, t0 + s and t0 + 2s with
+ * s the smallest step of 1, 2 or 5 × 10ⁿ for which t0 = ⌊lo / s⌋ · s (0 from zero) reaches hi. A
+ * flat range is widened around its value so it is drawn in the middle.
+ */
+export function roundTicks(lo: number, hi: number, { fromZero = false }: { fromZero?: boolean } = {}): [number, number, number] {
+  let low = fromZero ? Math.min(0, lo) : lo;
+  let high = hi;
+  if (!(high - low > 0)) {
+    const pad = Math.max(Math.abs(high) * 0.02, 1);
+    low = fromZero ? Math.min(0, low) : low - pad;
+    high += pad;
+  }
+  let exponent = Math.floor(Math.log10((high - low) / 2)) - 1;
+  for (;;) {
+    for (const mantissa of [1, 2, 5]) {
+      const step = tidy(mantissa * 10 ** exponent);
+      const start = fromZero ? 0 : tidy(Math.floor(tidy(low / step)) * step);
+      if (tidy(start + 2 * step) >= high) return [start, tidy(start + step), tidy(start + 2 * step)];
+    }
+    exponent++;
+  }
+}

@@ -1,22 +1,78 @@
-.week-progress { max-width:64rem; margin-inline:auto; color:var(--text-primary); }
-.week-progress dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); gap:var(--space-md); margin-block:var(--space-lg); }
-.week-progress dl>div,.week-progress-empty { padding:var(--space-lg); border:1px solid var(--border-subtle); border-radius:var(--radius-xl); background:var(--surface-card); }
-.week-progress dt { color:var(--text-secondary); }
-.week-progress dd { margin:var(--space-sm) 0 0; font-size:1.75rem; font-weight:700; }
-.week-progress :is(a,button) { display:inline-flex; min-height:44px; align-items:center; padding:var(--space-sm) var(--space-md); border-radius:var(--radius-md); color:var(--action-text); font:inherit; }
-.week-progress button { border:1px solid var(--border-strong); background:var(--surface-card); cursor:pointer; }
-.week-progress :is(a,button):focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
-.week-progress [role=alert] { color:var(--danger); }
-.week-summary { max-width:64rem; margin-inline:auto; margin-block:var(--space-lg); color:var(--text-primary); }
-.week-summary dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap:var(--space-md); margin-block:var(--space-md); }
-.week-summary dl>div { padding:var(--space-md); border:1px solid var(--border-subtle); border-radius:var(--radius-xl); background:var(--surface-card); }
-.week-summary dt { color:var(--text-secondary); }
-.week-summary dd { margin:var(--space-xs) 0 0; font-size:1.5rem; font-weight:700; }
-.target-readout { color:var(--text-secondary); }
-.week-summary :is(a,button),.target-sheet button { display:inline-flex; min-height:44px; align-items:center; padding:var(--space-sm) var(--space-md); border:1px solid var(--border-strong); border-radius:var(--radius-md); background:var(--surface-card); color:var(--action-text); font:inherit; cursor:pointer; }
-.week-summary :is(a,button):focus-visible,.target-sheet :is(input,button):focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
-.week-summary [role=alert],.target-sheet [role=alert] { color:var(--danger); }
-.target-actions { display:flex; flex-wrap:wrap; gap:var(--space-sm); }
-@media (max-width:600px) { .week-summary dl { grid-template-columns:repeat(2,1fr); } }
+/* Progreso: the segments, the week of Progreso › Entreno and the week summary of Entreno; layout only. */
 
-.progress-segments a { display:inline-flex; align-items:center; min-height:44px; padding-inline:var(--space-md); }
+.progress-segments {
+  max-width: 24rem;
+  margin-top: var(--space-md);
+}
+
+.progress-eyebrow {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.progress-muted {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+}
+
+.progress-week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.progress-facts {
+  display: grid;
+  flex: 1;
+  min-width: 15rem;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-sm) var(--space-md);
+  margin: 0;
+}
+
+.progress-facts dt {
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+}
+
+.progress-facts dd {
+  margin: var(--space-xs) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-empty,
+.progress-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.progress-empty p {
+  margin: 0;
+}
+
+.target-readout {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.week-summary {
+  margin-block: var(--space-lg);
+}
+
+@media (max-width: 767px) {
+  .progress-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

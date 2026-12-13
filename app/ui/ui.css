@@ -322,6 +322,11 @@
   font-weight: 600;
 }
 
+.ui-list-row-title,
+.ui-list-row-detail {
+  overflow-wrap: anywhere;
+}
+
 .ui-list-row-detail {
   color: var(--text-secondary);
   font-size: var(--text-small);
@@ -1008,6 +1013,275 @@
   gap: var(--space-sm);
 }
 
+/* ---------------------------------------------------------------- LineChart, BarChart, DataTable */
+
+.ui-chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-areas: "axis plot" ". dates";
+  column-gap: var(--space-sm);
+  row-gap: var(--space-xs);
+  padding: var(--space-md) var(--space-sm) var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-carved-sm);
+}
+
+.ui-chart-axis {
+  grid-area: axis;
+  position: relative;
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  line-height: 1;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.ui-chart-axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.ui-chart-axis-size {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-style: normal;
+}
+
+.ui-chart-axis-size b {
+  display: block;
+  font-weight: inherit;
+}
+
+.ui-chart-svg {
+  display: block;
+  grid-area: plot;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  overflow: visible;
+  border-radius: var(--radius-sm);
+  touch-action: pan-y;
+}
+
+.ui-chart-svg:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.ui-chart-overlay {
+  position: relative;
+  grid-area: plot;
+  pointer-events: none;
+}
+
+.ui-chart-dates {
+  display: flex;
+  grid-area: dates;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+}
+
+.ui-chart-grid {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+}
+
+.ui-chart-goal {
+  stroke: var(--attention);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.ui-chart-goal-label,
+.ui-chart-label {
+  position: absolute;
+  right: 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ui-chart-goal-label {
+  color: var(--attention-text);
+  transform: translateY(calc(-100% - var(--space-xs)));
+}
+
+.ui-chart-label {
+  color: var(--action-text);
+  transform: translateY(var(--space-sm));
+}
+
+.ui-chart-area {
+  fill: var(--action-primary);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+.ui-chart-trend,
+.ui-chart-line {
+  fill: none;
+  stroke: var(--action-primary);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui-chart-point {
+  fill: var(--action-primary);
+}
+
+.ui-chart-point--raw {
+  fill: var(--text-secondary);
+  fill-opacity: 0.55;
+}
+
+.ui-chart-point--last,
+.ui-chart-point--active {
+  fill: var(--surface-card);
+  fill-opacity: 1;
+  stroke: var(--action-primary);
+  stroke-width: 3;
+}
+
+.ui-chart-guide {
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+}
+
+.ui-chart-bar {
+  fill: var(--action-primary);
+  fill-opacity: 0.42;
+}
+
+.ui-chart-bar--active {
+  fill-opacity: 0.8;
+}
+
+.ui-chart-bar--current {
+  fill-opacity: 1;
+}
+
+.ui-chart-tooltip {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  display: grid;
+  justify-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - var(--space-sm)));
+}
+
+.ui-chart-tooltip[hidden] {
+  display: none;
+}
+
+.ui-chart-tooltip--start {
+  justify-items: start;
+  transform: translate(0, calc(-100% - var(--space-sm)));
+}
+
+.ui-chart-tooltip--end {
+  justify-items: end;
+  transform: translate(-100%, calc(-100% - var(--space-sm)));
+}
+
+.ui-chart-tooltip-value {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-chart-tooltip-date {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+}
+
+.ui-data-table {
+  font-size: var(--text-small);
+}
+
+.ui-data-table summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--action-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ui-data-table summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.ui-data-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-data-table caption {
+  padding-bottom: var(--space-sm);
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.ui-data-table th {
+  padding: var(--space-sm);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-align: left;
+}
+
+.ui-data-table td {
+  height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  border-top: 1px solid var(--border-subtle);
+  text-align: left;
+}
+
+@media (max-width: 767px) {
+  .ui-data-table thead {
+    display: none;
+  }
+
+  .ui-data-table :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .ui-data-table tr {
+    padding: var(--space-sm) 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .ui-data-table td {
+    height: auto;
+    padding: var(--space-xs) 0;
+    border: 0;
+  }
+
+  .ui-data-table td::before {
+    content: attr(data-label) ": ";
+    color: var(--text-secondary);
+  }
+}
+
 /* ---------------------------------------------------------------- Sizes and motion */
 
 @media (max-width: 767px) {
@@ -1142,6 +1416,23 @@
     animation: ui-sparkline-draw var(--duration-draw) var(--ease-out) forwards;
   }
 
+  .ui-chart-trend,
+  .ui-chart-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ui-chart-draw var(--duration-draw) var(--ease-out) forwards;
+  }
+
+  .ui-chart-area {
+    animation: ui-chart-fade var(--duration-draw) var(--ease-out) backwards;
+  }
+
+  .ui-chart-bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: ui-chart-grow var(--duration-grow) var(--ease-out) backwards;
+  }
+
   @media (max-width: 767px) {
     .ui-dialog[open] .ui-dialog-surface {
       animation-name: ui-sheet-in;
@@ -1171,5 +1462,23 @@
 @keyframes ui-sparkline-draw {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ui-chart-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ui-chart-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-chart-grow {
+  from {
+    transform: scaleY(0);
   }
 }

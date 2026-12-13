@@ -19,5 +19,7 @@ export { IconFace } from "./IconFace";
 export { Tooltip } from "./Tooltip";
 export { Sparkline } from "./Sparkline";
 export { MacroLine } from "./MacroLine";
+export { LineChart, BarChart, DataTable } from "./Charts";
+export type { ChartPoint, ChartGoal } from "./Charts";
 export type { RadioOption } from "./RadioGroup";
 export * from "./variants";

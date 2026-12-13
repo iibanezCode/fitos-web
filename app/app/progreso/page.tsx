@@ -9,5 +9,5 @@ import {WeeklyVolume} from '../../progress/WeeklyVolume';
 import '../../progress/training.css';
 export default async function Page({searchParams}:{searchParams:Promise<{segmento?:string|string[]}>}){
  const segment=resolveSegment((await searchParams).segmento);
- return <><h1>Progreso</h1><ProgressSegments segment={segment}/>{segment==='cuerpo'?<Body/>:<div className="training"><WeekProgress/><Records/><ExerciseProgression/><WeeklyVolume/><CardioProgress/></div>}</>;
+ return <><h1>Progreso</h1><ProgressSegments segment={segment}/>{segment==='cuerpo'?<Body/>:<div className="training"><div className="training-column"><WeekProgress/><WeeklyVolume/><CardioProgress/></div><div className="training-column"><Records/><ExerciseProgression/></div></div>}</>;
 }

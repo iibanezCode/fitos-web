@@ -3,9 +3,10 @@ import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/r
 import {WeekSummary} from '../app/progress/WeekSummary';
 import {progress,ProgressError} from '../app/progress/api';
 import {history} from '../app/history/api';
-import {LineChart} from '../app/progress/LineChart';
-import {BarChart} from '../app/progress/BarChart';
-import {ChartAxis} from '../app/progress/ChartAxis';
+import {BarChart,LineChart} from '../app/ui';
+import {ChartAxis} from '../app/ui/Charts';
+import {roundTicks} from '../app/ui/chart';
+import {formatSpan,progressionChange,volumeChange} from '../app/progress/training-format';
 const profile=vi.hoisted(()=>({status:'ready' as 'ready'|'loading'|'error',value:{timezone:'Europe/Madrid',units:'kg' as 'kg'|'lb'}}));
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:profile.status,profile:profile.value}),useUnits:()=>profile.value.units}));
 const training=(over:object={})=>({week_start:'2026-12-07',week_end:'2026-12-13',sessions:1,volume_kg:1250,active_days:1,target:{sessions_per_week:3,next:null},streak:{current_weeks:0,best_weeks:0},...over});
@@ -117,13 +118,13 @@ test('the_progression_is_drawn_as_a_line',async()=>{
  stubEntreno({detail:()=>pointsOf('Sentadilla',[['2026-12-03',75,6,1800]])});
  render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));
  const single=await screen.findByRole('region',{name:'Progresión por ejercicio'});
- expect(await within(single).findByText(/Aún no hay datos suficientes para dibujar la gráfica/)).toBeTruthy();expect(single.querySelector('svg')).toBeNull();
+ expect(await within(single).findByText(/Aún no hay datos suficientes para dibujar la gráfica/)).toBeTruthy();expect(single.querySelector('svg[role="img"]')).toBeNull();
 });
 test('a_chart_without_enough_data_explains_itself',async()=>{
  stubEntreno({detail:()=>pointsOf('Press banca',[['2026-12-03',75,6,1800]]),volume:weeksOf([0,0,0,0,0,0,0,0,0,0,0,4000])});
  render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));
  const progression=await screen.findByRole('region',{name:'Progresión por ejercicio'});
- expect(await within(progression).findByText(/Aún no hay datos suficientes para dibujar la gráfica/)).toBeTruthy();expect(progression.querySelector('svg')).toBeNull();
+ expect(await within(progression).findByText(/Aún no hay datos suficientes para dibujar la gráfica/)).toBeTruthy();expect(progression.querySelector('svg[role="img"]')).toBeNull();
  expect(progression.textContent).toContain('1 sesión del 3 dic 2026');expect(progression.querySelectorAll('tbody tr')).toHaveLength(1);
  const volume=await screen.findByRole('region',{name:'Volumen semanal'});
  expect(await within(volume).findByText(/Se necesitan sesiones en al menos 2 semanas/)).toBeTruthy();expect(volume.querySelector('svg')).toBeNull();expect(volume.querySelectorAll('tbody tr')).toHaveLength(12);
@@ -138,23 +139,36 @@ test('the_entreno_blocks_fail_and_retry_on_their_own',async()=>{
  expect(await screen.findByRole('region',{name:'Volumen semanal'})).toBeTruthy();expect(await screen.findByRole('img',{name:/volumen semanal/i})).toBeTruthy();
  fireEvent.click(within(records).getByRole('button',{name:'Reintentar'}));expect(await within(records).findByText('Sentadilla')).toBeTruthy();
 });
-test('entreno_in_progreso_works_at_three_widths',()=>{
- for(const [name,chart,labels] of [['line',<LineChart points={[{date:'2026-11-01',value:15294.5},{date:'2026-12-01',value:15300}]} label="Progresión" describedBy="x" format={v=>v.toLocaleString('es-ES',{maximumFractionDigits:1})} connect/>,/\d{2}\.\d{3}/],['bar',<BarChart points={[{date:'2026-11-02',value:30589},{date:'2026-11-09',value:100}]} label="Volumen" describedBy="x" format={v=>v.toLocaleString('es-ES',{maximumFractionDigits:0})}/>,/30\.589/]] as const){
-  const {container}=render(chart);const axis=container.querySelector('.bar-chart-axis')!;
+test('entreno_in_progreso_works_at_three_widths',async()=>{
+ for(const [name,chart,labels] of [['line',<LineChart points={[{date:'2026-11-01',value:15294.5},{date:'2026-12-01',value:15300}]} label="Progresión" describedBy="x" format={v=>v.toLocaleString('es-ES',{maximumFractionDigits:1})} connect/>,/\d{2}\.\d{3}/],['bar',<BarChart points={[{date:'2026-11-02',value:30589},{date:'2026-11-09',value:100}]} label="Volumen" describedBy="x" format={v=>v.toLocaleString('es-ES',{maximumFractionDigits:0})}/>,/\d{2}\.\d{3}/]] as const){
+  const {container}=render(chart);const axis=container.querySelector('.ui-chart-axis')!;
   const shown=[...axis.querySelectorAll('span')].map(s=>s.textContent);expect(shown).toHaveLength(3);expect(shown.some(s=>labels.test(s!)),name).toBe(true);
-  expect([...axis.querySelectorAll('i.bar-chart-axis-size b')].map(b=>b.textContent),name).toEqual(shown);expect(container.querySelector('svg text'),name).toBeNull();cleanup();
+  expect([...axis.querySelectorAll('i.ui-chart-axis-size b')].map(b=>b.textContent),name).toEqual(shown);expect(container.querySelector('svg text'),name).toBeNull();cleanup();
  }
- const frame=readCss('app/progress/training.css');expect(frame.rules('.bar-chart')).toContainEqual(expect.objectContaining({'grid-template-columns':'max-content minmax(0, 1fr)'}));expect(frame.rules('.bar-chart-axis-size')).toContainEqual(expect.objectContaining({height:'0',visibility:'hidden'}));
+ // DSN-017: the three ticks are round numbers that cover the values (30.589 under 40.000).
+ const [t0,t1,t2]=roundTicks(0,30589,{fromZero:true});expect([t0,t1,t2]).toEqual([0,20000,40000]);
+ const {container:bars}=render(<BarChart points={[{date:'2026-11-02',value:30589},{date:'2026-11-09',value:100}]} label="Volumen" describedBy="x" format={v=>v.toLocaleString('es-ES',{maximumFractionDigits:0})}/>);
+ expect([...bars.querySelectorAll('.ui-chart-axis > span')].map(s=>s.textContent)).toEqual(['40.000','20.000','0']);cleanup();
+ const frame=readCss('app/ui/ui.css');expect(frame.rules('.ui-chart')).toContainEqual(expect.objectContaining({'grid-template-columns':'max-content minmax(0, 1fr)'}));expect(frame.rules('.ui-chart-axis-size')).toContainEqual(expect.objectContaining({height:'0',visibility:'hidden'}));
  const css=readCss('app/progress/training.css','app/progress/body.css','app/progress/progress.css');
  expect(css.lengths(['width','min-width']).filter(length=>length.unit==='px'&&length.number>=400)).toEqual([]);
- expect(css.rules('.body-chart')).toContainEqual(expect.objectContaining({width:'100%',height:'auto'}));
- expect(css.atRules).toContain('@media (max-width: 767px)');expect(css.rules('.body-data thead',{match:'exact'})).toContainEqual({display:'none'});
- expect(css.rules('.training-records')).toContainEqual(expect.objectContaining({'grid-template-columns':'repeat(auto-fit, minmax(14rem, 1fr))'}));expect(css.rules('.training-records',{match:'exact'})).toContainEqual({'grid-template-columns':'1fr'});
- expect(css.rules('.training-select select')).toContainEqual(expect.objectContaining({'min-height':'44px','max-width':'100%'}));expect(css.rules('.training-card :is(button,a)')).toContainEqual(expect.objectContaining({'min-height':'44px'}));
- expect(css.rules('.training-records li')).toContainEqual(expect.objectContaining({'overflow-wrap':'anywhere'}));
+ expect(frame.rules('.ui-chart-svg')).toContainEqual(expect.objectContaining({width:'100%',height:'auto'}));
+ expect(css.atRules).toContain('@media (max-width: 767px)');expect(frame.rules('.ui-data-table thead',{match:'exact'})).toContainEqual({display:'none'});
+ // The records are the rows of one carved list (one per line at every width); long names wrap.
+ stubEntreno();render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));
+ const records=await screen.findByRole('region',{name:'Récords'});await within(records).findByText('Sentadilla');
+ expect(records.classList.contains('ui-card--carved')).toBe(true);
+ expect([...records.querySelectorAll('ul.training-records > li')].map(li=>li.className)).toEqual(Array(4).fill('ui-list-row ui-list-row--plain'));
+ expect(css.rules('.training-records',{match:'exact'})).toContainEqual(expect.objectContaining({display:'grid','list-style':'none'}));expect(css.rules('.training-records',{match:'exact'}).every(rule=>!rule['grid-template-columns'])).toBe(true);
+ expect(frame.rules('.ui-list-row-title, .ui-list-row-detail',{match:'exact'})).toContainEqual({'overflow-wrap':'anywhere'});
+ // The exercise select and every action are shared controls of at least 44 px.
+ const select=within(screen.getByRole('region',{name:'Progresión por ejercicio'})).getByLabelText('Ejercicio');expect(select.tagName).toBe('SELECT');expect(select.classList.contains('ui-control')).toBe(true);
+ expect(frame.rules('.ui-control',{media:null,match:'exact'})).toContainEqual(expect.objectContaining({'min-height':'var(--control-height)',width:'100%'}));
+ expect(frame.rules('.ui-button',{media:null,match:'exact'})).toContainEqual(expect.objectContaining({'min-height':'var(--control-height)'}));
+ expect(readCss('app/design/scale.css').rules(':root')).toContainEqual(expect.objectContaining({'--control-height':'44px'}));cleanup();
  expect(css.colors('hex')).toEqual([]);
- const line=readSource('app/progress/LineChart.tsx');expect(line.identifiers).toContain('ChartAxis');expect(line.elements.filter(element=>element.tag.startsWith('text'))).toEqual([]);expect(line.imports).toContain('./training.css');
- const chart=readSource('app/progress/BarChart.tsx');expect(chart.identifiers).toContain('ChartAxis');expect(chart.attributes('viewBox').length).toBeGreaterThan(0);
+ const line=readSource('app/ui/Charts.tsx');expect(line.identifiers).toContain('ChartAxis');expect(line.elements.filter(element=>element.tag.startsWith('text'))).toEqual([]);expect(line.imports).toContain('./ui.css');
+ const chart=readSource('app/ui/Charts.tsx');expect(chart.identifiers).toContain('ChartAxis');expect(chart.attributes('viewBox').length).toBeGreaterThan(0);
  expect(chart.attributes('width').map(attribute=>attribute.value===null?null:leadingLength(attribute.value)).filter(length=>length!==null&&length.unit==='px'&&length.number>=100)).toEqual([]);
 });
 test('finishing_reports_the_records_it_beats',async()=>{
@@ -225,22 +239,41 @@ test('the_cardio_block_works_at_three_widths',async()=>{
  stubEntreno({cardio:{weeks:cardioWeeks({11:{sessions:2,duration_s:6000,distance_km:null}}),sessions:2,duration_s:6000,distance_km:null}});
  render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));const block=await screen.findByRole('region',{name:'Cardio'});
  expect(await within(block).findByRole('img')).toBeTruthy();
- const axis=block.querySelector('.bar-chart-axis')!;expect([...axis.querySelectorAll('span')].map(s=>s.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(axis.querySelector('svg')).toBeNull();const sizer=axis.querySelector('i.bar-chart-axis-size')!;expect([...sizer.querySelectorAll('b')].map(b=>b.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(block.querySelector('svg text')).toBeNull();expect(block.querySelectorAll('.bar-chart-dates span')).toHaveLength(2);expect(block.querySelector('svg')!.getAttribute('viewBox')).toBeTruthy();expect(block.querySelector('details.body-data')).not.toBeNull();
- const css=readCss('app/progress/training.css','app/progress/body.css'),training=readCss('app/progress/training.css');
- expect(training.rules('.bar-chart-axis-size')).toContainEqual(expect.objectContaining({display:'block',height:'0',overflow:'hidden',visibility:'hidden'}));expect(training.rules('.bar-chart-axis')).toContainEqual(expect.objectContaining({'font-size':'0.75rem','white-space':'nowrap'}));expect(training.rules('.bar-chart')).toContainEqual(expect.objectContaining({'grid-template-columns':'max-content minmax(0, 1fr)','grid-template-areas':'"axis plot" ". dates"'}));expect(axis.nextElementSibling!.tagName.toLowerCase()).toBe('svg');
- expect(css.rules('.body-chart')).toContainEqual(expect.objectContaining({width:'100%',height:'auto'}));expect(css.atRules).toContain('@media (max-width: 767px)');expect(css.rules('.body-data thead',{match:'exact'})).toContainEqual({display:'none'});
- expect(css.rules('.training-card :is(button,a)')).toContainEqual(expect.objectContaining({'min-height':'44px'}));expect(css.colors('hex')).toEqual([]);
+ const axis=block.querySelector('.ui-chart-axis')!;expect([...axis.querySelectorAll('span')].map(s=>s.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(axis.querySelector('svg')).toBeNull();const sizer=axis.querySelector('i.ui-chart-axis-size')!;expect([...sizer.querySelectorAll('b')].map(b=>b.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(block.querySelector('svg text')).toBeNull();expect(block.querySelectorAll('.ui-chart-dates span')).toHaveLength(2);expect(block.querySelector('svg')!.getAttribute('viewBox')).toBeTruthy();expect(block.querySelector('details.ui-data-table')).not.toBeNull();
+ const css=readCss('app/progress/training.css','app/progress/body.css'),training=readCss('app/ui/ui.css');
+ expect(training.rules('.ui-chart-axis-size')).toContainEqual(expect.objectContaining({display:'block',height:'0',overflow:'hidden',visibility:'hidden'}));expect(training.rules('.ui-chart-axis')).toContainEqual(expect.objectContaining({'font-size':'var(--text-caption)','white-space':'nowrap'}));expect(readCss('app/design/scale.css').rules(':root')).toContainEqual(expect.objectContaining({'--text-caption':'0.75rem'}));expect(training.rules('.ui-chart')).toContainEqual(expect.objectContaining({'grid-template-columns':'max-content minmax(0, 1fr)','grid-template-areas':'"axis plot" ". dates"'}));expect(axis.nextElementSibling!.tagName.toLowerCase()).toBe('svg');
+ expect(training.rules('.ui-chart-svg')).toContainEqual(expect.objectContaining({width:'100%',height:'auto'}));expect(training.atRules).toContain('@media (max-width: 767px)');expect(training.rules('.ui-data-table thead',{match:'exact'})).toContainEqual({display:'none'});
+ expect(training.rules('.ui-button',{media:null,match:'exact'})).toContainEqual(expect.objectContaining({'min-height':'var(--control-height)'}));expect(css.colors('hex')).toEqual([]);expect(training.colors('hex')).toEqual([]);
  const cardio=readSource('app/progress/CardioProgress.tsx');expect(cardio.attributes('style')).toEqual([]);expect(cardio.colors('hex')).toEqual([]);
 });
 test('chart_axis_gutter_contract_is_pinned',()=>{
- const css=readCss('app/progress/training.css');
+ const css=readCss('app/ui/ui.css');
  const rule=(selector:string)=>css.rules(selector,{match:'exact'})[0]??{};
- expect(rule('.bar-chart')).toMatchObject({'grid-template-columns':'max-content minmax(0, 1fr)'});
- expect(rule('.bar-chart-axis')).toMatchObject({position:'relative','white-space':'nowrap','text-align':'right'});
- expect(rule('.bar-chart-axis span')).toMatchObject({position:'absolute',right:'0'});
- expect(rule('.bar-chart-axis-size')).toMatchObject({display:'block',height:'0',overflow:'hidden',visibility:'hidden'});
+ expect(rule('.ui-chart')).toMatchObject({'grid-template-columns':'max-content minmax(0, 1fr)'});
+ expect(rule('.ui-chart-axis')).toMatchObject({position:'relative','white-space':'nowrap','text-align':'right'});
+ expect(rule('.ui-chart-axis span')).toMatchObject({position:'absolute',right:'0'});
+ expect(rule('.ui-chart-axis-size')).toMatchObject({display:'block',height:'0',overflow:'hidden',visibility:'hidden'});
  const {container}=render(<ChartAxis marks={[{text:'1 h 40 min',top:'0%'},{text:'0',top:'100%'}]}/>);
- const root=container.querySelector('.bar-chart-axis')!;expect(root.getAttribute('aria-hidden')).toBe('true');
+ const root=container.querySelector('.ui-chart-axis')!;expect(root.getAttribute('aria-hidden')).toBe('true');
  const shown=[...root.querySelectorAll(':scope > span')].map(s=>s.textContent);expect(shown).toEqual(['1 h 40 min','0']);
- expect([...root.querySelectorAll('i.bar-chart-axis-size b')].map(b=>b.textContent)).toEqual(shown);
+ expect([...root.querySelectorAll('i.ui-chart-axis-size b')].map(b=>b.textContent)).toEqual(shown);
+});
+
+test('the_progression_change_names_its_span',async()=>{
+ // Points are per session: under a week the span is in days (at least one), then in whole weeks rounded to the nearest.
+ const span=(days:number)=>formatSpan('2026-11-01',new Date(Date.UTC(2026,10,1+days)).toISOString().slice(0,10));
+ expect([0,1,3,7,10,11,21].map(span)).toEqual(['1 día','1 día','3 días','1 semana','1 semana','2 semanas','3 semanas']);
+ const point=(date:string,top_weight_kg:number)=>({session_id:date,date,top_weight_kg,top_reps:5,volume_kg:1});
+ expect(progressionChange([point('2026-11-10',90)],'kg')).toBeNull();
+ expect(progressionChange([point('2026-12-01',100),point('2026-11-10',90)],'kg')).toBe('+10 kg en 3 semanas');
+ expect(progressionChange([point('2026-11-10',100),point('2026-11-13',97.5)],'kg')).toBe('−2,5 kg en 3 días');
+ expect(progressionChange([point('2026-11-10',90),point('2026-12-01',100)],'lb')).toBe('+22 lb en 3 semanas');
+ // The volume change: an integer percent, none after a week without volume.
+ const weeks=(...volumes:number[])=>volumes.map((volume_kg,i)=>({week_start:`2026-11-${String(2+7*i).padStart(2,'0')}`,sessions:volume_kg?1:0,volume_kg}));
+ expect(volumeChange(weeks(27300,30589))).toBe('+12 %');expect(volumeChange(weeks(1000,950))).toBe('−5 %');expect(volumeChange(weeks(1000,1000))).toBe('0 %');expect(volumeChange(weeks(0,1000))).toBeNull();
+ // The progression card shows the pill from two points.
+ stubEntreno();render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));
+ const progression=await screen.findByRole('region',{name:'Progresión por ejercicio'});
+ expect(await within(progression).findByText('+5 kg en 3 semanas')).toBeTruthy();
+ expect(within(screen.getByRole('region',{name:'Volumen semanal'})).getByText('−10 %')).toBeTruthy();
 });

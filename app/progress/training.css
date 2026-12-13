@@ -1,31 +1,59 @@
-.training{max-width:64rem;margin-inline:auto;color:var(--text-primary)}
-.training-card{margin:var(--space-md) 0;padding:var(--space-lg);border:1px solid var(--border-subtle);border-radius:var(--radius-xl);background:var(--surface-card)}
-.training-card h3{margin:0 0 var(--space-sm)}
-.training-card :is(button,a){display:inline-flex;align-items:center;min-height:44px;padding:var(--space-sm) var(--space-md);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-card);color:var(--action-text);font:inherit;cursor:pointer}
-.training-card :is(button,a,select):focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
-.training-card [role=alert]{color:var(--danger)}
-.training-card .body-data summary{min-height:44px;border:0;padding:0}
-.training-records{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:var(--space-sm)}
-.training-records li{display:grid;gap:var(--space-xs);padding:var(--space-md);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);overflow-wrap:anywhere}
-.training-facts{display:grid;gap:var(--space-sm);margin:var(--space-md) 0 0}
-.training-facts>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--space-xs) var(--space-md)}
-.training-facts dt{color:var(--text-secondary)}
-.training-facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-.training-facts dd .body-muted{font-weight:400}
-.training-select{display:grid;gap:var(--space-xs);max-width:100%;margin-bottom:var(--space-sm)}
-.training-select select{min-height:44px;max-width:100%;padding:var(--space-xs) var(--space-sm);border:1px solid var(--border-strong);border-radius:var(--radius-md);background:var(--surface-card);color:var(--text-primary);font:inherit}
-.training-explain{padding:var(--space-md);border:1px dashed var(--border-strong);border-radius:var(--radius-lg);color:var(--text-secondary)}
-.training-chart-bar{fill:var(--action-primary)}
-@media(max-width:767px){
- .training-card{padding:var(--space-md)}
- .training-records{grid-template-columns:1fr}
- .training-facts>div{flex-direction:column}
+/* Progreso › Entreno (mockup 04 v2): layout only; cards, controls, charts and tables come from app/ui. */
+
+.training {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+  margin-top: var(--space-md);
+  color: var(--text-primary);
 }
-.training-card .training-explain a{margin-top:var(--space-sm)}
-.bar-chart{display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-areas:"axis plot" ". dates";column-gap:var(--space-sm);margin:var(--space-sm) 0}
-.bar-chart-axis{grid-area:axis;position:relative;font-size:.75rem;line-height:1;color:var(--text-secondary);white-space:nowrap;text-align:right}
-.bar-chart-axis span{position:absolute;right:0;transform:translateY(-50%)}
-.bar-chart-axis-size{display:block;height:0;overflow:hidden;visibility:hidden;font-style:normal}
-.bar-chart-axis-size b{display:block;font-weight:inherit}
-.bar-chart .body-chart{grid-area:plot;margin:0;min-width:0}
-.bar-chart-dates{grid-area:dates;display:flex;justify-content:space-between;gap:var(--space-sm);font-size:.75rem;color:var(--text-secondary);white-space:nowrap}
+
+/* Two columns from 1024 px (week, volume and cardio | records and progression), one below. */
+@media (max-width: 1023px) {
+  .training {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.training-column {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.training :is(h2, h3, p) {
+  margin: 0;
+}
+
+.training-eyebrow {
+  color: var(--text-secondary);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.training-muted,
+.training-explain {
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+}
+
+.training-explain {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.training-records {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.training-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--space-sm);
+}

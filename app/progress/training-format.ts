@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {Unit} from '../account/api';
-import {formatNumber,formatWeight} from '../account/units';
+import {formatNumber,formatWeight,fromKg} from '../account/units';
 import {formatDay,formatShort} from './body-format';
 import type {ExercisePoint,VolumeWeek} from './types';
 
@@ -37,4 +37,28 @@ export function useRemote<T>(load:()=>Promise<T>,enabled:boolean,key:string):Rem
  },[enabled,key,attempt]);
  const retry=useCallback(()=>setAttempt(n=>n+1),[]);
  return {...state,loading:state.loading||!enabled,retry};
+}
+const day=(date:string)=>new Date(date+'T12:00:00Z').getTime();
+/** The span from the first to the last point: under 7 days «N días» (at least «1 día»), then whole weeks rounded to the nearest («1 semana», «M semanas»). */
+export function formatSpan(first:string,last:string):string{
+ const days=Math.max(1,Math.round((day(last)-day(first))/86400000));
+ if(days<7)return `${days} ${days===1?'día':'días'}`;
+ const weeks=Math.round(days/7);
+ return `${weeks} ${weeks===1?'semana':'semanas'}`;
+}
+const sign=(value:number)=>value>0?'+':value<0?'−':'';
+/** The change of the top weight from the first to the last point, in the member's unit and over the real span: «+10 kg en 3 semanas»; null with fewer than two points. */
+export function progressionChange(points:ExercisePoint[],unit:Unit):string|null{
+ if(points.length<2)return null;
+ const ordered=[...points].sort((a,b)=>a.date<b.date?-1:1),first=ordered[0],last=ordered[ordered.length-1];
+ const delta=fromKg(last.top_weight_kg,unit)-fromKg(first.top_weight_kg,unit);
+ return `${sign(Math.round(delta*10)/10)}${formatNumber(Math.abs(delta))} ${unit} en ${formatSpan(first.date,last.date)}`;
+}
+/** This week's volume against the previous week as an integer percent («+12 %», «−5 %», «0 %»); null when the previous week has no volume. */
+export function volumeChange(weeks:VolumeWeek[]):string|null{
+ if(weeks.length<2)return null;
+ const current=weeks[weeks.length-1].volume_kg,previous=weeks[weeks.length-2].volume_kg;
+ if(previous<=0)return null;
+ const percent=Math.round((current-previous)/previous*100);
+ return `${sign(percent)}${Math.abs(percent)} %`;
 }

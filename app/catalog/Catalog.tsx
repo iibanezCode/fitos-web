@@ -13,16 +13,19 @@ import {
   STAT_SIZES,
   Avatar,
   Badge,
+  BarChart,
   Button,
   ButtonLink,
   Callout,
   Card,
   Chip,
   ConfirmDialog,
+  DataTable,
   Dialog,
   Field,
   IconButton,
   IconFace,
+  LineChart,
   ListRow,
   MacroLine,
   Meter,
@@ -89,6 +92,44 @@ const VARIANT_NAMES: Record<string, string> = {
 
 // Sample names, one per avatar tone (the tone follows from the name).
 const AVATAR_NAMES: Record<string, string> = { sage: "Luis Pérez", terracotta: "Ana López", sand: "Elena Vidal" };
+
+// Chart examples from mockup 04 v2 (weights in kg, weekly strength volume in kg).
+const WEIGHTS = [["2026-09-14", 81.9], ["2026-10-05", 81.2], ["2026-10-26", 80.6], ["2026-11-16", 80.1], ["2026-12-07", 79.6], ["2026-12-12", 79.3]].map(([date, value]) => ({ date: String(date), value: Number(value) }));
+const TREND = WEIGHTS.slice(1).map((point, index) => ({ date: point.date, value: Number(((point.value + WEIGHTS[index].value) / 2).toFixed(1)) }));
+const VOLUMES = [21000, 22400, 21800, 23900, 24100, 25300, 24800, 26200, 27100, 26600, 27400, 30589].map((value, index) => ({ date: new Date(Date.UTC(2026, 8, 21 + 7 * index)).toISOString().slice(0, 10), value }));
+const decimal = (value: number) => value.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const whole = (value: number) => value.toLocaleString("es-ES", { maximumFractionDigits: 0 });
+
+function ChartSpecimens() {
+  const ids = { weight: useId(), line: useId(), bars: useId() };
+  return (
+    <>
+      <Specimen name="LineChart">
+        <Item label="Tendencia y meta">
+          <p id={ids.weight}>Peso de 81,9 a 79,3 kg; meta 77,0 kg.</p>
+          <LineChart points={WEIGHTS} trend={TREND} goal={{ value: 77, label: "Meta 77,0 kg" }} label="Gráfica de peso en kg" describedBy={ids.weight} format={decimal} unit="kg" />
+        </Item>
+        <Item label="Puntos unidos">
+          <p id={ids.line}>Peso máximo de 85 a 100 kg.</p>
+          <LineChart points={[85, 90, 92.5, 95, 100].map((value, index) => ({ date: VOLUMES[index * 2].date, value }))} connect label="Gráfica del peso máximo por sesión en kg" describedBy={ids.line} format={whole} unit="kg" />
+        </Item>
+      </Specimen>
+
+      <Specimen name="BarChart">
+        <Item label="Semana actual destacada">
+          <p id={ids.bars}>La semana actual es la de más volumen.</p>
+          <BarChart points={VOLUMES} label="Gráfica del volumen semanal en kg" describedBy={ids.bars} format={whole} unit="kg" />
+        </Item>
+      </Specimen>
+
+      <Specimen name="DataTable">
+        <Item label="Ver datos">
+          <DataTable caption="Datos de la gráfica de peso" head={["Fecha", "Peso"]} rows={[["12 dic", "79,3 kg"], ["7 dic", "79,6 kg"], ["16 nov", "80,1 kg"]]} />
+        </Item>
+      </Specimen>
+    </>
+  );
+}
 
 function Specimens() {
   const [segment, setSegment] = useState("dia");
@@ -256,6 +297,8 @@ function Specimens() {
           <MacroLine protein={96.4} carbs={148.2} fat={34.1} fiber={21.5} />
         </Item>
       </Specimen>
+
+      <ChartSpecimens />
 
       <Specimen name="Field">
         <Item label="Con ayuda">
