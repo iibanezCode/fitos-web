@@ -1,0 +1,36 @@
+findings:
+- id: fitos-web-T08-F9a446efb54d644f183cc4f591868611a
+  summary: 'DESIGN.md v3.0, DSN-R04 and a 10de concept disagree with what Nutrición
+    keeps by its frozen cases and pinned tests; update them in a later docs change:
+    (1) DESIGN.md «Buttons» says a danger action is always followed by a ConfirmDialog
+    unless reversible by spec, but Día, Mis alimentos and the recipe detail keep their
+    inline delete confirmation (REC-012 confirms inside the food row, NUT-017) and
+    deleting a meal label has no confirmation (NUT-009); (2) DESIGN.md contradicts
+    itself and NUT-026/TGT-016: «Navigation and segmented controls» says a date is
+    a compact button or a sheet, never a second row of pills, while «3. Nutrition»
+    says the selected day''s date strip and macro summary follow inside Día; (3) DSN-R04
+    (screens build macro lines only from app/ui) and DESIGN.md «Page structure» (MacroLine
+    for every place macros are listed) vs the short «P x g · C x g · G x g» lines
+    that nut-day.test.tsx, tgt-target.test.tsx and rec-recipes.test.tsx pin in Nutrición,
+    while the ui MacroLine writes the labels out (finding fitos-web-T07-F287edaf2b4494917be1bcb545d9ee3e5);
+    (4) the scanner''s starting line «Abriendo la cámara…» with a decorative Spinner
+    (product owner, 2026-12-13) is new copy for OFF-R10/OFF-055; (5) fitos-web docs/design/concepts/10de/manifest.json
+    concept-02 still says a denied camera closes the sheet and leaves a note on the
+    search screen, which modified OFF-R10 and OFF-055 (failure inside the sheet with
+    the typed-code field) now contradict; the historical concept is not changed by
+    T08.'
+  evidence: Plan T08 decisions 3, 7, 9 and 14 (operation 2e7bb406c43346af, plan commit
+    e6e070b); product owner answers Q1/Q2 of 2026-12-13; fitos-docs DESIGN.md «Buttons»,
+    «Navigation and segmented controls», «Page structure», «3. Nutrition»; propose
+    nature-overhaul DSN-R04, OFF-R10, OFF-055; fitos-web cb7ca72 tests/rec-recipes.test.tsx:297-299,
+    tests/nut-labels.test.tsx:6, tests/nut-day.test.tsx:10, tests/tgt-target.test.tsx:104,
+    docs/design/concepts/10de/manifest.json (concept-02 deviations).
+  repo: fitos-web
+  task: T08
+  source: e6e070b1d4d27d4c90f8ec0a95e2719fdd75cca8
+  affected:
+  - - T08
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: lock
