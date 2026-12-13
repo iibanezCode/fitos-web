@@ -1,17 +1,19 @@
 'use client';
-import Link from 'next/link';
 import {useEffect,useRef,useState} from 'react';
 import {useProfile,useUnits} from '../account/ProfileProvider';
 import {HistoryError} from '../history/api';
 import {formatVolume} from '../history/format';
+import {ButtonLink,Card,Ring} from '../ui';
 import {progress,ProgressError,progressMessage} from './api';
-import {formatRange} from './format';
+import {formatRange,sessionsLabel} from './format';
 import {hasHistory} from './history';
+import {LoadError} from './LoadError';
 import {TargetReadout} from './TargetReadout';
 import type {Target,WeekProgress as WeekData} from './types';
 import './progress.css';
 
 type State={week:WeekData|null;target:Target|null;history:boolean|null;error:unknown;loading:boolean};
+/** The week in Progreso › Entreno (08ab): sessions against the target as a ring, sessions and volume, the target; no actions here. */
 export function WeekProgress(){
  const profile=useProfile(),units=useUnits()||'kg',timeZone=profile.profile?.timezone||'Europe/Madrid';
  const [state,setState]=useState<State>({week:null,target:null,history:null,error:null,loading:true}),[attempt,setAttempt]=useState(0);
@@ -26,12 +28,16 @@ export function WeekProgress(){
   return()=>{generation.current++;};
  },[profile.status,timeZone,attempt]);
  const unauthorized=(state.error instanceof ProgressError||state.error instanceof HistoryError)&&state.error.status===401;
- return <section className="week-progress" aria-labelledby="week-progress-title"><h2 id="week-progress-title">Entreno</h2>
- {profile.status!=='ready'&&profile.status!=='error'||state.loading?<p role="status">Cargando progreso…</p>:state.error?<div role="alert"><p>{progressMessage(state.error)}</p>{unauthorized?<Link href="/login">Iniciar sesión</Link>:<button onClick={()=>setAttempt(n=>n+1)}>Actualizar progreso</button>}</div>:state.week&&<>
-  <p>Semana del {formatRange(state.week.week_start,state.week.week_end)}</p>
-  <dl><div><dt>Sesiones</dt><dd>{state.week.sessions}</dd></div><div><dt>Volumen</dt><dd>{formatVolume(state.week.volume_kg,units)}</dd></div></dl>
-  {state.target&&<TargetReadout target={state.target}/>}
-  {state.week.sessions===0&&<div className="week-progress-empty"><p>{state.history?'Sin sesiones esta semana':'Aún no hay progreso'}</p><Link href="/app/entreno?segmento=sesiones">Ver entrenos</Link></div>}
+ const {week,target}=state;
+ return <Card as="section" aria-labelledby="week-progress-title"><h2 id="week-progress-title" className="progress-eyebrow">Entreno</h2>
+ {profile.status!=='ready'&&profile.status!=='error'||state.loading?<p role="status">Cargando progreso…</p>:state.error?<LoadError title={progressMessage(state.error)} expired={unauthorized} retryLabel="Actualizar progreso" onRetry={()=>setAttempt(n=>n+1)}/>:week&&<>
+  <p className="progress-muted">Semana del {formatRange(week.week_start,week.week_end)}</p>
+  <div className="progress-week">
+   {target&&<Ring goal label="Sesiones esta semana" value={week.sessions} max={target.sessions_per_week} valueText={`${week.sessions} de ${sessionsLabel(target.sessions_per_week)}`} figure={`${week.sessions}/${target.sessions_per_week}`}/>}
+   <dl className="progress-facts"><div><dt>Sesiones</dt><dd>{week.sessions}</dd></div><div><dt>Volumen</dt><dd>{formatVolume(week.volume_kg,units)}</dd></div></dl>
+  </div>
+  {target&&<TargetReadout target={target}/>}
+  {week.sessions===0&&<div className="progress-empty"><p>{state.history?'Sin sesiones esta semana':'Aún no hay progreso'}</p><ButtonLink variant="tertiary" href="/app/entreno?segmento=sesiones">Ver entrenos</ButtonLink></div>}
  </>}
- </section>;
+ </Card>;
 }

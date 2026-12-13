@@ -148,6 +148,7 @@ test("the_overhaul_concepts_meet_the_design_gates", () => {
   const STATES: Record<string, string[]> = {
     errores: ["not-found", "app-not-found", "error", "global-error", "loading", "proxy"],
     hoy: ["demo", "empty", "loading", "error", "sin-objetivo", "sin-comidas", "sin-meta", "meta-alcanzada", "sin-mediciones", "semana-vacia", "sin-tendencia", "racha"],
+    progreso: ["cuerpo", "entreno", "fijar-meta", "editar-meta", "meta-guardada", "meta-alcanzada", "sin-meta", "sin-mediciones", "anadir-peso", "loading", "error"],
   };
   expect(manifest.map((item) => item.screen)).toEqual(Object.keys(STATES));
   for (const item of manifest) expect(item.states, item.id).toEqual(STATES[item.screen]);
@@ -223,6 +224,60 @@ test("the_overhaul_concepts_meet_the_design_gates", () => {
   const sheet = hoyPanel("racha").querySelector('[role="dialog"]')!;
   expect(hoyDoc.getElementById(sheet.getAttribute("aria-labelledby")!)!.textContent).toBe("Racha semanal");
   hoyDom.window.close();
+
+  // Progreso (mockup 04 v2): Cuerpo with the weight goal, Entreno, the goal sheet, the measurement sheet.
+  const progreso = manifest.find((item) => item.screen === "progreso")!;
+  for (const pattern of [/«Buttons».*«Quitar meta».*sin ConfirmDialog.*Igor.*2026-12-13/, /«Entreno», sin botones ni «Días activos».*anillo/, /tramo real.*Igor del 2026-12-13/, /«Racha más larga»/, /«Editar el registro del …»/]) {
+    expect(progreso.deviations.some((entry) => pattern.test(entry)), String(pattern)).toBe(true);
+  }
+  const pDom = new JSDOM(readFileSync(root + progreso.file, "utf8"), { runScripts: "dangerously" });
+  const pDoc = pDom.window.document;
+  const pPanel = (state: string) => pDoc.querySelector<HTMLElement>(`[data-state="${state}"]`)!;
+  const pText = (state: string) => pPanel(state).textContent!.replace(/\s+/g, " ");
+  for (const state of progreso.states) {
+    expect([...pPanel(state).querySelectorAll("h1")].map((title) => title.textContent), state).toEqual(["Progreso"]);
+    expect(pPanel(state).querySelectorAll('nav[aria-label="Secciones de Progreso"]'), state).toHaveLength(1);
+    expect(pPanel(state).querySelector('nav[aria-label="Secciones de Progreso"] [aria-current="page"]')!.textContent, state).toBe(state === "entreno" ? "Entreno" : "Cuerpo");
+  }
+  const pCopy: Record<string, string[]> = {
+    cuerpo: ["Peso", "Último peso", "Meta 77,0 kg", "Faltan 2,3 kg", "Partida 81,9 kg · 14 sept", "Tendencia", "Ver datos", "Cintura", "Historial", "Añadir peso", "Editar meta", "Meta 77,0 kg: faltan 2,3 kg."],
+    entreno: ["Entreno", "Volumen semanal", "Esta semana frente a la anterior · fuerza", "Cardio", "Récords", "Progresión por ejercicio", "Racha más larga", "7 semanas", "+15 kg en 11 semanas", "Ver datos"],
+    "fijar-meta": ["Meta de peso", "Último peso: 79,3 kg. Se guarda como partida para medir lo que falta.", "Guardar meta", "Cancelar", "Sin meta de peso"],
+    "editar-meta": ["Meta de peso", "Partida: 81,9 kg (14 sept). Se mantiene al cambiar la meta; al quitarla y fijar otra, la partida es tu último peso.", "Guardar meta", "Quitar meta", "Cancelar"],
+    "meta-guardada": ["Meta 75,0 kg", "Faltan 4,3 kg", "Partida 81,9 kg · 14 sept", "Editar meta"],
+    "meta-alcanzada": ["Meta 77,0 kg", "Meta alcanzada", "Meta 77,0 kg alcanzada."],
+    "sin-meta": ["Sin meta de peso", "Fijar meta"],
+    "sin-mediciones": ["Registra tu primer peso", "Añadir peso"],
+    "anadir-peso": ["Añadir peso", "Peso (kg)", "Cintura (cm), opcional", "Fecha", "Nota, opcional", "Guardar"],
+    loading: ["Cargando tu progreso corporal…"],
+    error: ["Reintentar"],
+  };
+  for (const [state, lines] of Object.entries(pCopy)) for (const line of lines) expect(pText(state), state).toContain(line);
+  expect(pText("sin-mediciones")).not.toContain("Fijar meta");
+  expect(pText("fijar-meta")).not.toContain("Quitar meta");
+  expect(pText("meta-alcanzada")).not.toContain("Faltan");
+  // The dashed goal line inside the plot, labelled; every chart an image in a carved well with a summary and «Ver datos».
+  const weight = pPanel("cuerpo").querySelector<SVGSVGElement>('svg[aria-label="Gráfica de peso en kg"]')!;
+  const height = Number(weight.getAttribute("viewBox")!.split(" ")[3]);
+  const goalY = Number(weight.querySelector("line.goal")!.getAttribute("y1"));
+  expect(goalY > 0 && goalY < height).toBe(true);
+  expect(weight.closest(".well")!.querySelector(".goal-label")!.textContent).toBe("Meta 77,0 kg");
+  for (const state of ["cuerpo", "entreno"]) {
+    const charts = [...pPanel(state).querySelectorAll('svg[role="img"]')].filter((svg) => svg.closest(".well"));
+    expect(charts.length, state).toBe(state === "cuerpo" ? 2 : 3);
+    for (const chart of charts) {
+      expect(pDoc.getElementById(chart.getAttribute("aria-describedby")!)!.textContent!.length, chart.getAttribute("aria-label")!).toBeGreaterThan(20);
+      expect(chart.closest("section")!.querySelector("details summary")!.textContent).toBe("Ver datos");
+      expect(chart.querySelector("text")).toBeNull();
+    }
+  }
+  expect(pText("cuerpo")).toMatch(/79,3 kg\s*12 dic/);
+  for (const state of ["fijar-meta", "editar-meta", "anadir-peso"]) {
+    const dialog = pPanel(state).querySelector('[role="dialog"]')!;
+    expect(dialog.querySelector('input[inputmode="decimal"]'), state).not.toBeNull();
+  }
+  expect(pPanel("entreno").querySelector('[role="meter"][aria-label="Sesiones esta semana"]')!.getAttribute("aria-valuetext")).toBe("4 de 3 sesiones");
+  pDom.window.close();
 });
 
 test("the_01_concepts_use_the_new_font_variables", () => {

@@ -1,8 +1,13 @@
-import Link from 'next/link';
+import {Segmented} from '../ui';
 import type {ProgressSegment} from './segment';
-export function ProgressSegments({segment}:{segment:ProgressSegment}){
- return <nav aria-label="Secciones de Progreso" className="segmented-control progress-segments">
-  <Link href="/app/progreso?segmento=cuerpo" aria-current={segment==='cuerpo'?'page':undefined}>Cuerpo</Link>
-  <Link href="/app/progreso?segmento=entreno" aria-current={segment==='entreno'?'page':undefined}>Entreno</Link>
- </nav>;
+import './progress.css';
+
+const SEGMENTS = [
+  {value: 'cuerpo', label: 'Cuerpo', href: '/app/progreso?segmento=cuerpo'},
+  {value: 'entreno', label: 'Entreno', href: '/app/progreso?segmento=entreno'},
+];
+
+/** Cuerpo and Entreno under the page title: the screen's one segmented control (links). */
+export function ProgressSegments({segment}: {segment: ProgressSegment}) {
+  return <div className="progress-segments"><Segmented label="Secciones de Progreso" options={SEGMENTS} value={segment} /></div>;
 }

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es" class="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Progreso · FitOS</title>
+<link rel="stylesheet" href="../../../../app/design/tokens.css"><link rel="stylesheet" href="../../../../app/design/scale.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}[hidden]{display:none!important}
+:root{--font-fraunces:"Fraunces";--font-figtree:"Figtree"}
+body{margin:0;background:var(--bg-canvas);color:var(--text-primary);font:15px/1.45 var(--font-body)}
+h1{font-family:var(--font-display);font-weight:500;font-size:var(--text-h1-mobile);line-height:1.15;margin:0}
+h2{font-family:var(--font-display);font-weight:500;font-size:var(--text-title);margin:0}
+p{margin:0}
+a{color:var(--action-text)}
+.review{padding:var(--space-sm) var(--space-md);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-sm)}
+.controls button{min-height:44px;padding:0 var(--space-md);border:0;border-radius:var(--radius-lg);background:var(--surface-raised);box-shadow:var(--shadow-raised-sm);color:var(--text-primary);font:inherit;cursor:pointer}
+.frame{display:flex;min-height:100vh}
+.side{display:none;flex:none;width:240px;padding:var(--space-lg) var(--space-md);background:var(--bg-canvas-muted);box-shadow:inset -1px 0 0 var(--border-subtle)}
+.side .lockup{display:block;width:115px;margin:0 var(--space-sm) var(--space-lg)}
+.side a{display:flex;align-items:center;gap:var(--space-sm);min-height:44px;padding:0 var(--space-md);border-radius:var(--radius-lg);color:var(--text-secondary);text-decoration:none;font-size:14px}
+.side a[aria-current=page]{background:var(--surface-card);box-shadow:var(--shadow-carved);color:var(--text-primary);font-weight:600}
+.column{flex:1;min-width:0}
+.topbar{display:flex;align-items:center;gap:var(--space-sm);min-height:60px;padding:var(--space-sm) var(--space-md)}
+.topbar .mark{width:36px}
+.grow{flex:1}
+.nv{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.icon{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--radius-full);background:var(--surface-raised);box-shadow:var(--shadow-raised-sm);color:var(--action-text);text-decoration:none}
+.icon .nv{width:22px;height:22px}
+.avatar span{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--radius-full);background:var(--action-pill);color:var(--text-primary);font:600 13px var(--font-body)}
+.badge{position:absolute;top:0;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:var(--radius-full);background:var(--attention);color:var(--on-action);font:700 11px/18px var(--font-body);text-align:center}
+main{padding:var(--space-md) var(--space-md) 120px}
+.bottomnav{position:fixed;left:12px;right:12px;bottom:12px;display:flex;padding:var(--space-xs);border-radius:var(--radius-2xl);background:var(--surface-raised);box-shadow:var(--shadow-raised)}
+.bottomnav a{flex:1;display:grid;justify-items:center;gap:2px;min-height:56px;padding-top:6px;border-radius:var(--radius-xl);color:var(--text-secondary);text-decoration:none;font-size:12px}
+.bottomnav a[aria-current=page]{background:var(--surface-card);box-shadow:var(--shadow-carved);color:var(--text-primary);font-weight:600}
+.note{margin:0 0 var(--space-lg);padding:var(--space-sm) var(--space-md);border-left:3px solid var(--border-strong);color:var(--text-secondary);font-size:13px}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.lg-track,.lg-arc{fill:none;stroke-width:6}
+.lg-track{stroke:var(--text-primary);stroke-opacity:.2}
+.lg-arc{stroke:var(--action-primary);stroke-linecap:round}
+.lg-dot{fill:var(--attention)}
+.lg-ink{fill:var(--text-primary)}
+.lg-os{fill:var(--action-primary)}
+
+/* Progreso (mockup 04 v2) */
+.progreso{display:grid;gap:var(--space-md);max-width:64rem;margin-inline:auto}
+.seg{display:flex;gap:var(--space-xs);max-width:24rem;padding:var(--space-xs);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-carved)}
+.seg a{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:var(--radius-lg);color:var(--text-secondary);font-size:var(--text-label);font-weight:500;text-decoration:none}
+.seg a[aria-current=page]{background:var(--surface-raised);box-shadow:var(--shadow-raised-sm);color:var(--text-primary);font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-md);align-items:start}
+.col{display:grid;gap:var(--space-md);min-width:0}
+.card{display:grid;align-content:start;gap:var(--space-sm);min-width:0;padding:var(--space-md);border-radius:var(--radius-xl);background:var(--surface-card);box-shadow:var(--shadow-carved)}
+.eyebrow{color:var(--text-secondary);font-size:var(--text-eyebrow);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.muted{color:var(--text-secondary);font-size:var(--text-small)}
+.stat{display:grid;gap:var(--space-xs)}
+.stat .label{color:var(--text-secondary);font-size:var(--text-label);font-weight:600}
+.stat .fig{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-xs) var(--space-sm)}
+.stat .value{font-family:var(--font-display);font-size:var(--text-hero-mobile);font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.stat.compact .value{font-size:var(--text-h2)}
+.stat .unit{color:var(--text-secondary);font-size:var(--text-label)}
+.stat .pill{align-self:center;padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-full);background:var(--surface-raised);box-shadow:var(--shadow-raised-sm);font-size:var(--text-caption);font-weight:600}
+.stat .caption{color:var(--text-secondary);font-size:var(--text-small)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(6rem,1fr));gap:var(--space-sm)}
+.meter{display:grid;gap:var(--space-xs)}
+.meter .row{display:flex;justify-content:space-between;gap:var(--space-sm);color:var(--text-secondary);font-size:var(--text-small);font-weight:500}
+.meter .row b{color:var(--text-primary);font-weight:600}
+.meter .bar{height:.5rem;overflow:hidden;border-radius:var(--radius-full);background:var(--surface-sunken);box-shadow:var(--shadow-carved-sm)}
+.meter .fill{display:block;height:100%;border-radius:var(--radius-full);background:var(--action-primary)}
+.goalrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-xs) var(--space-sm);color:var(--text-secondary);font-size:var(--text-small)}
+.well{display:grid;grid-template-columns:max-content minmax(0,1fr);grid-template-areas:"axis plot" ". dates";column-gap:var(--space-sm);row-gap:var(--space-xs);padding:var(--space-md) var(--space-sm) var(--space-sm);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-carved-sm)}
+.axis{grid-area:axis;position:relative;color:var(--text-tertiary);font-size:var(--text-caption);line-height:1;white-space:nowrap;text-align:right}
+.axis span{position:absolute;right:0;transform:translateY(-50%)}
+.axis i{display:block;height:0;overflow:hidden;visibility:hidden;font-style:normal}
+.axis i b{display:block;font-weight:inherit}
+.plot{grid-area:plot;display:block;width:100%;height:auto;overflow:visible}
+.over{grid-area:plot;position:relative;pointer-events:none}
+.dates{grid-area:dates;display:flex;justify-content:space-between;color:var(--text-tertiary);font-size:var(--text-caption)}
+.grid{stroke:var(--border-subtle);stroke-width:1}
+.goal{stroke:var(--attention);stroke-width:1.5;stroke-dasharray:4 4}
+.goal-label,.direct{position:absolute;right:0;font-size:var(--text-caption);font-weight:600;line-height:1;white-space:nowrap}
+.goal-label{color:var(--attention-text);transform:translateY(calc(-100% - var(--space-xs)))}
+.direct{color:var(--action-text);transform:translateY(var(--space-sm))}
+.area{fill:var(--action-primary);fill-opacity:.12}
+.trend,.line{fill:none;stroke:var(--action-primary);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pt{fill:var(--text-secondary);fill-opacity:.55}
+.pt.solid{fill:var(--action-primary);fill-opacity:1}
+.pt.last{fill:var(--surface-card);fill-opacity:1;stroke:var(--action-primary);stroke-width:3}
+.guide{stroke:var(--text-secondary);stroke-width:1}
+.bar-mark{fill:var(--action-primary);fill-opacity:.42}
+.bar-mark.cur{fill-opacity:1}
+.tip{position:absolute;display:grid;justify-items:center;padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-md);background:var(--surface-raised);box-shadow:var(--shadow-raised-sm);white-space:nowrap;transform:translate(-100%,calc(-100% - var(--space-sm)))}
+.tip b{font-family:var(--font-display);font-size:var(--text-title);font-weight:500;line-height:1.1}
+.tip span{color:var(--text-secondary);font-size:var(--text-caption)}
+@media (prefers-reduced-motion:no-preference){.trend,.line{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--duration-draw) var(--ease-out) forwards}.bar-mark{transform-box:fill-box;transform-origin:bottom;animation:grow var(--duration-grow) var(--ease-out) backwards}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes grow{from{transform:scaleY(0)}}
+details.data{font-size:var(--text-small)}
+details.data summary{display:flex;align-items:center;min-height:44px;color:var(--action-text);font-weight:600;cursor:pointer}
+details.data table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+details.data th{padding:var(--space-sm);background:var(--surface-muted);color:var(--text-secondary);font-size:var(--text-caption);text-align:left}
+details.data td{height:44px;padding:var(--space-xs) var(--space-sm);border-top:1px solid var(--border-subtle)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-sm);min-height:44px;padding:0 var(--space-lg);border:0;border-radius:var(--radius-lg);background:var(--surface-raised);box-shadow:var(--shadow-raised-sm);color:var(--text-primary);font:600 var(--text-label) var(--font-body);text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--action-primary);box-shadow:var(--shadow-halo);color:var(--on-action)}
+.btn.quiet{background:transparent;box-shadow:none;color:var(--action-text);padding:0 var(--space-sm)}
+.btn.danger{background:transparent;box-shadow:none;color:var(--danger)}
+.btn:focus-visible,a:focus-visible,.icon:focus-visible{outline:2px solid var(--focus-ring);outline-offset:3px}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;gap:var(--space-sm);min-height:52px;padding:var(--space-sm) var(--space-md)}
+.list li+li{border-top:1px solid var(--border-subtle)}
+.list .text{display:grid;flex:1;min-width:0}
+.list .title{font-weight:600;overflow-wrap:anywhere}
+.list .meta{display:flex;flex-wrap:wrap;gap:0 var(--space-xs);color:var(--text-secondary);font-size:var(--text-small)}
+.list .meta>*+*::before{content:"·";margin-inline-end:var(--space-xs)}
+.list .value{font-family:var(--font-display);font-weight:500;font-variant-numeric:tabular-nums}
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--radius-full);background:transparent;color:var(--text-primary);cursor:pointer}
+.ib .nv{width:20px;height:20px}
+.week{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-md)}
+.ring{position:relative;display:inline-grid;place-items:center;flex:none;width:84px;height:84px}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring .track{fill:none;stroke:var(--surface-sunken);stroke-width:8}
+.ring .arc{fill:none;stroke:var(--action-primary);stroke-width:8;stroke-linecap:round}
+.ring .fig{position:relative;font-family:var(--font-display);font-size:var(--text-title);font-weight:500}
+.facts{display:grid;flex:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-sm) var(--space-md);margin:0}
+.facts dt{color:var(--text-secondary);font-size:var(--text-small)}
+.facts dd{margin:var(--space-xs) 0 0;font-family:var(--font-display);font-size:var(--text-title);font-weight:500}
+.field{display:grid;gap:var(--space-xs);font-weight:600;font-size:var(--text-label)}
+.box{display:flex;align-items:center;gap:var(--space-sm);min-height:44px;padding:0 var(--space-md);border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-carved-sm)}
+.box input{flex:1;min-width:0;border:0;background:transparent;color:var(--text-primary);font:400 var(--text-body) var(--font-body)}
+.box .u{color:var(--text-secondary)}
+.hint{color:var(--text-secondary);font-size:var(--text-small);font-weight:400}
+.select{justify-content:space-between}
+.callout{display:grid;grid-template-columns:auto 1fr;gap:var(--space-xs) var(--space-sm);padding:var(--space-md);border-radius:var(--radius-xl);background:var(--surface-card);box-shadow:var(--shadow-carved)}
+.callout .ico{width:16px;height:16px;margin-top:3px;fill:none;stroke:var(--danger);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.callout .acts{grid-column:1/-1}
+.scrim{position:fixed;inset:0;z-index:5;display:grid;align-items:end;background:var(--scrim)}
+.sheet{display:grid;gap:var(--space-md);padding:var(--space-sm) var(--space-lg) var(--space-lg);border-radius:var(--radius-2xl) var(--radius-2xl) 0 0;background:var(--surface-raised);box-shadow:var(--shadow-raised)}
+.grab{width:40px;height:5px;margin:0 auto;border-radius:var(--radius-full);background:var(--surface-sunken);box-shadow:var(--shadow-carved-sm)}
+.sheet h2{font-size:var(--text-h2)}
+.sheet .acts{display:flex;flex-direction:column-reverse;gap:var(--space-sm)}
+.sheet .acts .btn{width:100%}
+@media (min-width:1024px){
+ .side{display:block}.topbar .top-mark{display:none}.bottomnav{display:none}
+ main{padding:var(--space-lg) var(--space-xl) var(--space-xl)}
+ h1{font-size:var(--text-h1)}
+ .cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ .stat .value{font-size:var(--text-hero)}
+ .scrim{place-items:center}.sheet{width:32rem;border-radius:var(--radius-xl)}.grab{display:none}
+ .sheet .acts{flex-direction:row;justify-content:flex-end}.sheet .acts .btn{width:auto}
+}</style></head>
+<body data-initial-state="cuerpo">
+<details class="review"><summary>Opciones de revisión del concepto</summary><div class="controls"><button type="button" data-select-state="cuerpo">Cuerpo con meta (demo)</button><button type="button" data-select-state="entreno">Entreno</button><button type="button" data-select-state="fijar-meta">Fijar la meta</button><button type="button" data-select-state="editar-meta">Cambiar o quitar la meta</button><button type="button" data-select-state="meta-guardada">Meta guardada</button><button type="button" data-select-state="meta-alcanzada">Meta alcanzada</button><button type="button" data-select-state="sin-meta">Sin meta</button><button type="button" data-select-state="sin-mediciones">Sin mediciones</button><button type="button" data-select-state="anadir-peso">Añadir peso</button><button type="button" data-select-state="loading">Carga</button><button type="button" data-select-state="error">Error</button><button type="button" data-theme="light">Tema claro</button><button type="button" data-theme="dark">Tema oscuro</button></div></details>
+<div class="frame">
+<aside class="side" aria-label="Navegación lateral"><svg class="lockup" viewBox="0 0 184 64" role="img" aria-label="FitOS"><circle class="lg-track" cx="32" cy="32" r="26"/><circle class="lg-arc" cx="32" cy="32" r="26" stroke-dasharray="117.6 45.7" transform="rotate(-90 32 32)"/><circle class="lg-dot" cx="6.46" cy="36.87" r="4.6"/><path class="lg-ink" d="M36.08 22.5Q36.63 22.5 36.99 22.36Q37.35 22.21 37.64 22.09Q37.92 21.96 38.23 21.96Q38.66 21.96 38.88 22.18Q39.11 22.39 39.26 22.94L40.49 27.42Q40.58 27.75 40.41 27.97Q40.23 28.19 39.92 28.25Q39.65 28.29 39.39 28.18Q39.14 28.08 38.97 27.72Q38.21 26.13 37.54 25.31Q36.88 24.5 36.16 24.2Q35.44 23.89 34.49 23.89H31.23V41.15Q31.23 41.46 31.41 41.68Q31.59 41.9 31.98 41.95L33.35 42.15Q33.7 42.21 33.84 42.38Q33.99 42.54 33.99 42.85Q33.99 43.16 33.79 43.33Q33.59 43.5 33.16 43.5H25.25Q24.83 43.5 24.62 43.33Q24.41 43.16 24.41 42.85Q24.41 42.34 25.01 42.15L25.89 41.95Q26.25 41.87 26.44 41.66Q26.63 41.46 26.63 41.15V24.86Q26.63 24.54 26.44 24.34Q26.25 24.14 25.89 24.05L25.01 23.85Q24.41 23.66 24.41 23.14Q24.41 22.83 24.62 22.66Q24.83 22.5 25.25 22.5ZM29.46 32.75H34.19Q35.18 32.75 35.58 32.36Q35.99 31.98 36.22 30.86Q36.29 30.54 36.46 30.41Q36.63 30.27 36.88 30.26Q37.46 30.21 37.59 30.83L38.73 35.37Q38.83 35.72 38.71 35.92Q38.6 36.12 38.34 36.23Q38.06 36.3 37.82 36.21Q37.58 36.12 37.37 35.82Q36.97 35.14 36.61 34.78Q36.24 34.41 35.81 34.27Q35.38 34.12 34.69 34.12H29.46Z"/><path class="lg-ink" d="M95.42 17Q96.12 17 96.56 16.81Q97 16.62 97.35 16.44Q97.7 16.26 98.06 16.26Q98.54 16.26 98.79 16.51Q99.04 16.76 99.22 17.38L100.82 23.32Q100.94 23.7 100.75 23.96Q100.56 24.22 100.18 24.28Q99.86 24.34 99.57 24.21Q99.28 24.08 99.1 23.68Q98.1 21.56 97.24 20.47Q96.38 19.38 95.46 18.99Q94.54 18.6 93.3 18.6H88.38V42.2Q88.38 42.6 88.62 42.87Q88.86 43.14 89.38 43.22L91.36 43.46Q91.78 43.54 91.96 43.73Q92.14 43.92 92.14 44.28Q92.14 44.6 91.91 44.8Q91.68 45 91.18 45H81.02Q80.52 45 80.29 44.8Q80.06 44.6 80.06 44.28Q80.06 43.68 80.78 43.48L82.08 43.22Q82.56 43.1 82.8 42.85Q83.04 42.6 83.04 42.2V19.8Q83.04 19.4 82.8 19.15Q82.56 18.9 82.08 18.78L80.78 18.52Q80.06 18.32 80.06 17.72Q80.06 17.38 80.29 17.19Q80.52 17 81.02 17ZM86.28 30.78H92.8Q94.12 30.78 94.67 30.26Q95.22 29.74 95.46 28.24Q95.54 27.88 95.73 27.71Q95.92 27.54 96.2 27.5Q96.86 27.46 97.04 28.18L98.54 34.16Q98.64 34.58 98.52 34.81Q98.4 35.04 98.1 35.14Q97.78 35.24 97.5 35.13Q97.22 35.02 96.98 34.68Q96.44 33.76 95.97 33.25Q95.5 32.74 94.93 32.55Q94.36 32.36 93.48 32.36H86.28Z M109.56 27.04V42.3Q109.56 42.82 109.74 43.09Q109.92 43.36 110.28 43.46L111.16 43.66Q111.5 43.76 111.65 43.93Q111.8 44.1 111.8 44.34Q111.8 44.64 111.59 44.82Q111.38 45 110.92 45H103.34Q102.9 45 102.69 44.82Q102.48 44.64 102.48 44.34Q102.48 44.1 102.63 43.93Q102.78 43.76 103.12 43.66L104.04 43.46Q104.4 43.34 104.57 43.09Q104.74 42.84 104.74 42.3V29.96Q104.74 29.54 104.61 29.35Q104.48 29.16 104.16 29.12L102.92 29.06Q102.6 29 102.47 28.85Q102.34 28.7 102.34 28.48Q102.34 28.22 102.5 28.05Q102.66 27.88 103.08 27.74L106.86 26.44Q107.5 26.2 107.87 26.11Q108.24 26.02 108.52 26.02Q109.04 26.02 109.3 26.3Q109.56 26.58 109.56 27.04ZM106.76 22.7Q105.36 22.7 104.5 21.94Q103.64 21.18 103.64 19.96Q103.64 18.74 104.5 17.98Q105.36 17.22 106.76 17.22Q108.18 17.22 109.05 17.98Q109.92 18.74 109.92 19.96Q109.92 21.18 109.05 21.94Q108.18 22.7 106.76 22.7Z M114.96 27.96 113.84 27.68Q113.4 27.56 113.23 27.38Q113.06 27.2 113.06 26.98Q113.06 26.66 113.28 26.5Q113.5 26.34 113.86 26.34H115.18Q115.64 26.34 115.93 26.18Q116.22 26.02 116.48 25.62L118.58 22.52Q118.9 22.1 119.21 21.89Q119.52 21.68 119.84 21.68Q120.18 21.68 120.37 21.9Q120.56 22.12 120.56 22.52V39.82Q120.56 41.24 121.12 41.98Q121.68 42.72 122.7 42.72Q123.38 42.72 123.78 42.47Q124.18 42.22 124.43 41.89Q124.68 41.56 124.9 41.27Q125.12 40.98 125.42 40.88Q125.66 40.86 125.81 41.02Q125.96 41.18 125.94 41.56Q125.9 42.58 125.24 43.45Q124.58 44.32 123.44 44.85Q122.3 45.38 120.82 45.38Q118.48 45.38 117.12 44.19Q115.76 43 115.76 40.58V29.02Q115.76 28.58 115.58 28.34Q115.4 28.1 114.96 27.96ZM118.6 27.92 118.62 26.34H124.98Q125.38 26.34 125.59 26.49Q125.8 26.64 125.8 26.94Q125.8 27.36 125.38 27.64Q124.96 27.92 124.04 27.92Z"/><path class="lg-os" d="M142.08 16.34Q145.32 16.34 147.96 17.42Q150.6 18.5 152.48 20.48Q154.36 22.46 155.37 25.16Q156.38 27.86 156.38 31.14Q156.38 34.3 155.37 36.96Q154.36 39.62 152.49 41.58Q150.62 43.54 148.01 44.62Q145.4 45.7 142.2 45.7Q138.96 45.7 136.34 44.62Q133.72 43.54 131.84 41.56Q129.96 39.58 128.95 36.86Q127.94 34.14 127.94 30.86Q127.94 27.72 128.94 25.06Q129.94 22.4 131.81 20.45Q133.68 18.5 136.28 17.42Q138.88 16.34 142.08 16.34ZM150.12 34.8Q150.12 32.12 149.62 29.65Q149.12 27.18 148.25 25.1Q147.38 23.02 146.2 21.47Q145.02 19.92 143.63 19.06Q142.24 18.2 140.74 18.2Q138.78 18.2 137.32 19.26Q135.86 20.32 135.05 22.33Q134.24 24.34 134.24 27.2Q134.24 29.9 134.73 32.38Q135.22 34.86 136.1 36.94Q136.98 39.02 138.15 40.58Q139.32 42.14 140.71 43Q142.1 43.86 143.6 43.86Q145.6 43.86 147.06 42.8Q148.52 41.74 149.32 39.72Q150.12 37.7 150.12 34.8Z M170.48 45.6Q168.82 45.6 167.64 45.19Q166.46 44.78 165.72 44.37Q164.98 43.96 164.64 43.96Q164.28 43.96 164.02 44.22Q163.76 44.48 163.5 44.81Q163.24 45.14 162.97 45.39Q162.7 45.64 162.36 45.64Q161.98 45.64 161.73 45.41Q161.48 45.18 161.38 44.66L160 37.84Q159.92 37.44 160.09 37.16Q160.26 36.88 160.64 36.76Q161.06 36.6 161.38 36.77Q161.7 36.94 161.92 37.4Q163.14 39.8 164.46 41.2Q165.78 42.6 167.2 43.19Q168.62 43.78 170.08 43.78Q172.16 43.78 173.35 42.69Q174.54 41.6 174.54 39.76Q174.54 38.58 174 37.6Q173.46 36.62 171.97 35.73Q170.48 34.84 167.62 33.9Q164.58 32.88 162.74 31.59Q160.9 30.3 160.07 28.59Q159.24 26.88 159.24 24.64Q159.24 22.22 160.4 20.38Q161.56 18.54 163.66 17.52Q165.76 16.5 168.54 16.5Q170.32 16.5 171.49 16.87Q172.66 17.24 173.4 17.62Q174.14 18 174.62 18Q175.04 18 175.32 17.61Q175.6 17.22 175.9 16.83Q176.2 16.44 176.72 16.44Q177.1 16.44 177.37 16.69Q177.64 16.94 177.82 17.6L179.74 24.44Q179.88 24.9 179.72 25.26Q179.56 25.62 179.16 25.76Q178.74 25.9 178.42 25.74Q178.1 25.58 177.88 25.16Q176.58 22.56 175.14 21.07Q173.7 19.58 172.18 18.94Q170.66 18.3 169.12 18.3Q167.06 18.3 165.84 19.49Q164.62 20.68 164.62 22.64Q164.62 23.84 165.15 24.85Q165.68 25.86 167.14 26.8Q168.6 27.74 171.32 28.74Q174.46 29.86 176.29 31.15Q178.12 32.44 178.92 34.04Q179.72 35.64 179.72 37.7Q179.7 39.88 178.61 41.67Q177.52 43.46 175.47 44.53Q173.42 45.6 170.48 45.6Z"/></svg><a href="#"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Hoy</a><a href="#"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M7 7v10M17 7v10M21 9v6M7 12h10"/></svg>Entreno</a><a href="#" aria-current="page"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg>Progreso</a><a href="#"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v8a3 3 0 006 0V3M8 3v18M17 3c-2 2-2 7 0 9v9"/></svg>Nutrición</a></aside>
+<div class="column">
+<header class="topbar"><svg class="mark top-mark" viewBox="0 0 64 64" role="img" aria-label="FitOS"><circle class="lg-track" cx="32" cy="32" r="26"/><circle class="lg-arc" cx="32" cy="32" r="26" stroke-dasharray="117.6 45.7" transform="rotate(-90 32 32)"/><circle class="lg-dot" cx="6.46" cy="36.87" r="4.6"/><path class="lg-ink" d="M36.08 22.5Q36.63 22.5 36.99 22.36Q37.35 22.21 37.64 22.09Q37.92 21.96 38.23 21.96Q38.66 21.96 38.88 22.18Q39.11 22.39 39.26 22.94L40.49 27.42Q40.58 27.75 40.41 27.97Q40.23 28.19 39.92 28.25Q39.65 28.29 39.39 28.18Q39.14 28.08 38.97 27.72Q38.21 26.13 37.54 25.31Q36.88 24.5 36.16 24.2Q35.44 23.89 34.49 23.89H31.23V41.15Q31.23 41.46 31.41 41.68Q31.59 41.9 31.98 41.95L33.35 42.15Q33.7 42.21 33.84 42.38Q33.99 42.54 33.99 42.85Q33.99 43.16 33.79 43.33Q33.59 43.5 33.16 43.5H25.25Q24.83 43.5 24.62 43.33Q24.41 43.16 24.41 42.85Q24.41 42.34 25.01 42.15L25.89 41.95Q26.25 41.87 26.44 41.66Q26.63 41.46 26.63 41.15V24.86Q26.63 24.54 26.44 24.34Q26.25 24.14 25.89 24.05L25.01 23.85Q24.41 23.66 24.41 23.14Q24.41 22.83 24.62 22.66Q24.83 22.5 25.25 22.5ZM29.46 32.75H34.19Q35.18 32.75 35.58 32.36Q35.99 31.98 36.22 30.86Q36.29 30.54 36.46 30.41Q36.63 30.27 36.88 30.26Q37.46 30.21 37.59 30.83L38.73 35.37Q38.83 35.72 38.71 35.92Q38.6 36.12 38.34 36.23Q38.06 36.3 37.82 36.21Q37.58 36.12 37.37 35.82Q36.97 35.14 36.61 34.78Q36.24 34.41 35.81 34.27Q35.38 34.12 34.69 34.12H29.46Z"/></svg><span class="grow"></span><a class="icon" href="#" aria-label="Asistente"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></a><a class="icon" href="#" aria-label="Comunidad"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.4 0 4 1.5 4.6 4"/></svg></a><a class="icon" href="#" aria-label="Notificaciones, 2 sin leer"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg><span class="badge">2</span></a><a class="icon avatar" href="#" aria-label="Perfil y ajustes"><span aria-hidden="true">ÁL</span></a></header>
+<main id="panels"></main>
+</div>
+<nav class="bottomnav" aria-label="Navegación inferior"><a href="#"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>Hoy</a><a href="#"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M7 7v10M17 7v10M21 9v6M7 12h10"/></svg>Entreno</a><a href="#" aria-current="page"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg>Progreso</a><a href="#"><svg class="nv" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v8a3 3 0 006 0V3M8 3v18M17 3c-2 2-2 7 0 9v9"/></svg>Nutrición</a></nav>
+</div>
+<script>const NOTES={
+ cuerpo:'La socia de la demo en Cuerpo: el peso primero con el cambio de la tendencia, la meta con lo que falta y la partida, la gráfica con la tendencia y la línea discontinua de la meta dentro del pozo tallado, y a la derecha (desde 1024 px) la cintura y el historial. El valor de un punto se ve al pasar, al tocar y con las flechas; aquí, el último.',
+ entreno:'Entreno: la semana con su anillo, el volumen semanal con la cifra primero, el cardio con sus tres cifras, y a la derecha los récords como lista tallada y la progresión por ejercicio. Sin selector de rango.',
+ 'fijar-meta':'Fijar meta abre la hoja «Meta de peso» con teclado decimal y la unidad de la socia; el último peso se guardará como partida.',
+ 'editar-meta':'Con meta, la hoja dice que la partida se mantiene al cambiarla y ofrece Quitar meta, que la quita sin otra confirmación (decisión de Igor del 2026-12-13).',
+ 'meta-guardada':'Tras guardar una meta nueva de 75,0 kg: la hoja se cierra, la tarjeta muestra la meta con la misma partida y el foco vuelve a Editar meta.',
+ 'meta-alcanzada':'Meta alcanzada: la barra llena en salvia, «Meta alcanzada» en tono neutro y el resumen de la gráfica lo dice.',
+ 'sin-meta':'Sin meta de peso: una línea discreta y Fijar meta, que solo aparece con al menos una medición.',
+ 'sin-mediciones':'Sin mediciones: la invitación a registrar el primer peso; no se ofrece meta.',
+ 'anadir-peso':'Añadir peso abre la hoja de medición: peso con teclado decimal, cintura y nota opcionales, fecha de hoy.',
+ loading:'Mientras llega el resumen corporal, una línea de estado; el esqueleto compartido llega con T14.',
+ error:'Si falla la carga, un aviso con el motivo y Reintentar; el resto de la pantalla sigue en su sitio.'
+};
+const icon=(d)=>`<svg class="nv" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const PEN=icon('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),BIN=icon('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),CHEV=icon('<path d="M6 9l6 6 6-6"/>');
+const ALERT='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 10v4M12 17v.5"/></svg>';
+const fmt=(v,d)=>v.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
+function smooth(p){const n=p.length,dx=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=p[i+1][0]-p[i][0];m[i]=(p[i+1][1]-p[i][1])/(dx[i]||1)}t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=` C${(p[i][0]+h).toFixed(1)} ${(p[i][1]+t[i]*h).toFixed(1)} ${(p[i+1][0]-h).toFixed(1)} ${(p[i+1][1]-t[i+1]*h).toFixed(1)} ${p[i+1][0].toFixed(1)} ${p[i+1][1].toFixed(1)}`}return d}
+let uid=0;
+/* A line or bar chart in its carved well: HTML axis with three round ticks, the plot, direct labels, dates, a summary and «Ver datos». */
+function chart(o){
+ const W=600,H=o.h||200,I=10,id='s'+(++uid),vals=o.values,levels=o.goal==null?vals:vals.concat(o.goal);
+ const [t0,t1,t2]=o.ticks,y=v=>H-I-(v-t0)/(t2-t0)*(H-2*I),x=i=>o.bars?8+(i+.5)*(W-16)/vals.length:8+i*(W-16)/(vals.length-1);
+ let marks=[t0,t1,t2].map(t=>`<line class="grid" x1="0" x2="${W}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}"/>`).join('');
+ if(o.goal!=null)marks+=`<line class="goal" x1="0" x2="${W}" y1="${y(o.goal).toFixed(1)}" y2="${y(o.goal).toFixed(1)}"/>`;
+ if(o.bars){const bw=(W-16)/vals.length*.68;marks+=`<g data-series="${o.name}">`+vals.map((v,i)=>`<rect class="bar-mark${i===vals.length-1?' cur':''}" x="${(x(i)-bw/2).toFixed(1)}" y="${y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(t0)-y(v)).toFixed(1)}" rx="4"/>`).join('')+'</g>';}
+ else{
+  const pts=vals.map((v,i)=>[x(i),y(v)]);
+  if(o.trend){const tp=o.trend.map(([i,v])=>[x(i),y(v)]),d=smooth(tp);marks+=`<path class="area" d="${d} L${tp[tp.length-1][0].toFixed(1)} ${H-I} L${tp[0][0].toFixed(1)} ${H-I} Z"/><path class="trend" data-series="Tendencia" d="${d}" pathLength="1"/>`;}
+  else marks+=`<polyline class="line" data-series="${o.name}" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}" pathLength="1"/>`;
+  if(o.tip)marks+=`<line class="guide" x1="${pts[pts.length-1][0].toFixed(1)}" x2="${pts[pts.length-1][0].toFixed(1)}" y1="${I}" y2="${H-I}"/>`;
+  marks+=pts.map((p,i)=>`<circle class="pt${o.trend?'':' solid'}${i===pts.length-1?' last':''}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===pts.length-1?4.5:3.5}"/>`).join('');
+ }
+ const axis=[t2,t1,t0].map(t=>o.tick(t));
+ const pct=v=>(y(v)/H*100).toFixed(2)+'%';
+ let over='';
+ if(o.goal!=null)over+=`<span class="goal-label" style="top:${pct(o.goal)}">${o.goalLabel}</span>`;
+ if(o.trend)over+=`<span class="direct" style="top:${pct(o.trend[o.trend.length-1][1])}">Tendencia</span>`;
+ if(o.tip)over+=`<div class="tip" style="left:98%;top:${pct(vals[vals.length-1])}"><b>${o.tip[0]}</b><span>${o.tip[1]}</span></div>`;
+ return `<div class="well"><div class="axis" aria-hidden="true">${axis.map((a,i)=>`<span style="top:${pct([t2,t1,t0][i])}">${a}</span>`).join('')}<i>${axis.map(a=>`<b>${a}</b>`).join('')}</i></div><svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}" aria-describedby="${id}" tabindex="0">${marks}</svg><div class="over">${over}</div><div class="dates" aria-hidden="true"><span>${o.dates[0]}</span><span>${o.dates[1]}</span></div></div><p class="muted" id="${id}">${o.summary}</p><details class="data"><summary>Ver datos</summary><table><caption class="muted">${o.caption}</caption><thead><tr>${o.head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${o.rows.map(r=>`<tr>${r.map((c,j)=>`<td data-label="${o.head[j]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
+}
+const WEIGHTS=[81.9,81.6,81.7,81.2,81.0,80.9,80.6,80.4,80.5,80.1,79.9,79.6,79.3];
+const DATES=['14 sept','21 sept','28 sept','5 oct','12 oct','19 oct','26 oct','2 nov','9 nov','16 nov','23 nov','30 nov','12 dic'];
+const TREND=[[2,81.73],[4,81.3],[6,80.83],[8,80.5],[10,80.13],[12,79.6]];
+function meter(label,share,text){return `<div class="meter"><div class="row"><span>${label}</span><b>${text}</b></div><div class="bar" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${share}" aria-valuetext="${text}"><span class="fill" style="width:${share*100}%"></span></div></div>`}
+function stat(label,value,unit,pill,caption,compact){return `<div class="stat${compact?' compact':''}"><span class="label">${label}</span><span class="fig"><span class="value">${value}</span>${unit?` <span class="unit">${unit}</span>`:''}${pill?`<span class="pill">${pill}</span>`:''}</span>${caption?`<span class="caption">${caption}</span>`:''}</div>`}
+function weightCard(o){
+ const goal=o.goal,latest=o.latest??'79,3 kg';
+ let box;
+ if(!goal)box=`<p class="goalrow"><span>Sin meta de peso</span><button class="btn quiet" type="button">Fijar meta</button></p>`;
+ else if(goal.reached)box=meter(`Meta ${goal.label}`,1,'Meta alcanzada');
+ else box=meter(`Meta ${goal.label}`,goal.share,`Faltan ${goal.left}`)+`<p class="goalrow"><span>Partida 81,9 kg · 14 sept</span><span>${Math.round(goal.share*100)} %</span></p>`;
+ const sentence=!goal?'':goal.reached?` Meta ${goal.label} alcanzada.`:` Meta ${goal.label}: faltan ${goal.left}.`;
+ const values=goal&&goal.reached?WEIGHTS.map(v=>v-2.5):WEIGHTS;
+ const g=goal?goal.value:null;
+ return `<section class="card" aria-label="Peso"><h3 class="eyebrow">Peso</h3><section aria-label="Último peso">${stat('Último peso',latest,'',o.change||'−2,4 kg','12 dic 2026 · Cintura 86,5 cm')}<p class="muted">Cambio de la tendencia en 90 días · media de 7 días</p></section><div class="meter-box">${box}</div>${chart({label:'Gráfica de peso en kg',values,trend:goal&&goal.reached?TREND.map(([i,v])=>[i,v-2.5]):TREND,goal:g,goalLabel:goal?`Meta ${goal.label}`:'',ticks:goal&&goal.reached?[76,78,80]:[75,80,85],tick:t=>fmt(t,1),dates:['14 sept','12 dic'],tip:o.tip?['79,3 kg','12 dic']:null,summary:`Peso: 13 registros del 14 sept 2026 al 12 dic 2026; último ${latest}. Tendencia: media de 7 días, de 81,7 kg a 79,6 kg.${sentence}`,caption:'Datos de la gráfica de peso',head:['Fecha','Peso','Tendencia'],rows:[['12 dic','79,3 kg','79,6 kg'],['30 nov','79,6 kg','—'],['23 nov','79,9 kg','80,1 kg']]})}<div class="actions"><button class="btn primary" type="button">Añadir peso</button>${goal?'<button class="btn" type="button">Editar meta</button>':''}</div></section>`;
+}
+function waistCard(){return `<section class="card" aria-label="Cintura"><h3 class="eyebrow">Cintura</h3>${stat('12 dic 2026','86,5 cm','','−1,8 cm','',true)}${chart({label:'Gráfica de cintura en cm',name:'Cintura',values:[88.3,88.0,87.6,87.4,87.0,86.8,86.5],ticks:[86,88,90],tick:t=>fmt(t,1),dates:['14 sept','12 dic'],h:160,summary:'Cintura: 7 registros del 14 sept 2026 al 12 dic 2026; última 86,5 cm.',caption:'Datos de la gráfica de cintura',head:['Fecha','Cintura'],rows:[['12 dic','86,5 cm'],['23 nov','86,8 cm']]})}</section>`}
+function historyCard(){
+ const rows=[['12 dic 2026','79,3 kg','Cintura 86,5 cm',''],['30 nov 2026','79,6 kg','Sin cintura','Después de viajar'],['23 nov 2026','79,9 kg','Cintura 86,8 cm',''],['16 nov 2026','80,1 kg','Sin cintura','']];
+ return `<section class="card" aria-label="Historial"><h3>Historial</h3><ul class="list">${rows.map(r=>`<li><span class="text"><span class="title">${r[0]}</span><span class="meta"><span>${r[1]}</span><span>${r[2]}</span>${r[3]?`<span>${r[3]}</span>`:''}</span></span><button class="ib" type="button" aria-label="Editar el registro del ${r[0]}">${PEN}</button><button class="ib" type="button" aria-label="Eliminar el registro del ${r[0]}">${BIN}</button></li>`).join('')}</ul></section>`;
+}
+function seg(active){return `<nav class="seg" aria-label="Secciones de Progreso"><a href="#"${active==='cuerpo'?' aria-current="page"':''}>Cuerpo</a><a href="#"${active==='entreno'?' aria-current="page"':''}>Entreno</a></nav>`}
+function cuerpo(o){return `<div class="cols"><div class="col">${weightCard(o)}</div><div class="col">${waistCard()}${historyCard()}</div></div>`}
+function ring(n,max){const c=2*Math.PI*36,share=Math.min(n/max,1);return `<div class="ring" role="meter" aria-label="Sesiones esta semana" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${n}" aria-valuetext="${n} de ${max} sesiones"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="track" cx="42" cy="42" r="36"/><circle class="arc" cx="42" cy="42" r="36" stroke-dasharray="${(share*c).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 42 42)"/></svg><span class="fig" aria-hidden="true">${n}/${max}</span></div>`}
+function entreno(){
+ const vol=[21000,22400,21800,23900,24100,25300,24800,26200,27100,26600,27400,30589];
+ const card=[0,40,45,80,38,0,75,42,40,82,41,39];
+ const week=`<section class="card" aria-label="Entreno"><h2 class="eyebrow">Entreno</h2><p class="muted">Semana del 7 dic – 13 dic</p><div class="week">${ring(4,3)}<dl class="facts"><div><dt>Sesiones</dt><dd>4</dd></div><div><dt>Volumen</dt><dd>30.589 kg</dd></div></dl></div><p class="muted">Objetivo: 3 sesiones por semana</p></section>`;
+ const volume=`<section class="card" aria-label="Volumen semanal"><h3 class="eyebrow">Volumen semanal</h3>${stat('Esta semana','30.589','kg','+12 %','Esta semana frente a la anterior · fuerza',true)}${chart({bars:true,name:'Volumen',label:'Gráfica del volumen semanal en kg',values:vol,ticks:[0,20000,40000],tick:t=>t.toLocaleString('es-ES'),dates:['22 sept','8 dic'],h:180,summary:'12 de 12 semanas con sesiones. Semana con más volumen: la del 8 dic, con 30.589 kg.',caption:'Datos del volumen semanal',head:['Semana','Sesiones','Volumen'],rows:[['Semana del 8 dic','4','30.589 kg'],['Semana del 1 dic','3','27.400 kg']]})}</section>`;
+ const cardio=`<section class="card" aria-label="Cardio"><h3 class="eyebrow">Cardio</h3><div class="figs">${stat('Sesiones','14','','','',true)}${stat('Duración','9 h 5 min','','','',true)}${stat('Distancia','61,40 km','','','',true)}</div><p class="muted">Duración por semana. El volumen de fuerza no cambia y el cardio no suma récords.</p>${chart({bars:true,name:'Cardio',label:'Duración de cardio por semana, últimas 12 semanas',values:card,ticks:[0,50,100],tick:t=>t===0?'0':t===100?'1 h 40 min':t+' min',dates:['22 sept','8 dic'],h:160,summary:'Últimas 12 semanas: 14 sesiones, 9 h 5 min y 61,40 km',caption:'Cardio por semana',head:['Semana','Sesiones','Duración','Distancia'],rows:[['Semana del 8 dic','1','39 min','5,10 km'],['Semana del 1 dic','1','41 min','Sin registro']]})}</section>`;
+ const records=`<section class="card" aria-label="Récords"><h3 class="eyebrow">Récords</h3><ul class="list"><li><span class="text"><span class="title">Peso muerto</span><span class="meta"><span>130 kg × 3 repeticiones · 28 nov 2026</span></span></span></li><li><span class="text"><span class="title">Press banca</span><span class="meta"><span>72,5 kg × 5 repeticiones · 5 dic 2026</span></span></span></li><li><span class="text"><span class="title">Sentadilla</span><span class="meta"><span>100 kg × 4 repeticiones · 9 dic 2026</span></span></span></li><li><span class="text"><span class="title">Mejor sesión</span><span class="meta"><span>Pierna y glúteo · 9 dic 2026</span></span></span><span class="value">11.240 kg</span></li><li><span class="text"><span class="title">Racha más larga</span></span><span class="value">7 semanas</span></li></ul></section>`;
+ const prog=`<section class="card" aria-label="Progresión por ejercicio"><h3 class="eyebrow">Progresión por ejercicio</h3><label class="field">Ejercicio<span class="box select"><span>Sentadilla</span>${CHEV}</span></label>${stat('9 dic 2026','100','kg × 4','+15 kg en 11 semanas','',true)}${chart({name:'Peso máximo',label:'Gráfica del peso máximo por sesión de Sentadilla en kg',values:[85,87.5,87.5,90,90,92.5,92.5,95,95,97.5,97.5,100],ticks:[80,90,100],tick:t=>t.toLocaleString('es-ES'),dates:['20 sept','9 dic'],h:160,summary:'12 sesiones del 20 sept 2026 al 9 dic 2026. Mejor serie: 100 kg × 4 repeticiones, el 9 dic 2026.',caption:'Datos de la progresión de Sentadilla',head:['Fecha','Peso máximo','Repeticiones','Volumen'],rows:[['9 dic','100 kg','4','2400 kg'],['2 dic','97,5 kg','5','2925 kg']]})}</section>`;
+ return `<div class="cols"><div class="col">${week}${volume}${cardio}</div><div class="col">${records}${prog}</div></div>`;
+}
+function sheet(title,body,acts){return `<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="grab" aria-hidden="true"></div><h2 id="sheet-title">${title}</h2>${body}<div class="acts">${acts}</div></div></div>`}
+function field(label,value,unit,hint){return `<label class="field">${label}<span class="box"><input type="text" inputmode="decimal" value="${value}" aria-label="${label}">${unit?`<span class="u">${unit}</span>`:''}</span>${hint?`<span class="hint">${hint}</span>`:''}</label>`}
+const GOAL={value:77,label:'77,0 kg',left:'2,3 kg',share:.53};
+function content(state){
+ if(state==='entreno')return entreno();
+ if(state==='loading')return '<p role="status">Cargando tu progreso corporal…</p>';
+ if(state==='error')return `<div class="callout" role="alert">${ALERT}<p><b>Comprueba tu conexión e inténtalo de nuevo.</b></p><div class="acts"><button class="btn" type="button">Reintentar</button></div></div>`;
+ if(state==='sin-mediciones')return '<section class="card" aria-label="Registra tu primer peso"><h3>Registra tu primer peso</h3><p class="muted">Anota tu peso para ver cómo evoluciona. La cintura y una nota son opcionales.</p><div class="actions"><button class="btn primary" type="button">Añadir peso</button></div></section>';
+ if(state==='sin-meta'||state==='fijar-meta')return cuerpo({goal:null});
+ if(state==='meta-alcanzada')return cuerpo({goal:{value:77,label:'77,0 kg',reached:true},latest:'76,8 kg',change:'−5,1 kg'});
+ if(state==='meta-guardada')return cuerpo({goal:{value:75,label:'75,0 kg',left:'4,3 kg',share:.38}});
+ return cuerpo({goal:GOAL,tip:state==='cuerpo'});
+}
+function overlay(state){
+ if(state==='fijar-meta')return sheet('Meta de peso',field('Meta','','kg','Último peso: 79,3 kg. Se guarda como partida para medir lo que falta.'),'<button class="btn" type="button">Cancelar</button><button class="btn primary" type="button">Guardar meta</button>');
+ if(state==='editar-meta')return sheet('Meta de peso',field('Meta','77,0','kg','Partida: 81,9 kg (14 sept). Se mantiene al cambiar la meta; al quitarla y fijar otra, la partida es tu último peso.'),'<button class="btn" type="button">Cancelar</button><button class="btn danger" type="button">Quitar meta</button><button class="btn primary" type="button">Guardar meta</button>');
+ if(state==='anadir-peso')return sheet('Añadir peso',field('Peso (kg)','','','')+field('Cintura (cm), opcional','','','')+'<label class="field">Fecha<span class="box"><input type="date" value="2026-12-12" aria-label="Fecha"></span></label><label class="field">Nota, opcional<span class="box"><input type="text" aria-label="Nota, opcional"></span></label>','<button class="btn" type="button">Cancelar</button><button class="btn primary" type="button">Guardar</button>');
+ return '';
+}
+const main=document.getElementById('panels');
+for(const state of Object.keys(NOTES)){
+ const panel=document.createElement('div');
+ panel.dataset.state=state;panel.hidden=true;
+ panel.innerHTML=`<p class="note">${NOTES[state]}</p><div class="progreso"><h1>Progreso</h1>${seg(state==='entreno'?'entreno':'cuerpo')}${state==='entreno'?'':'<h2 class="sr">Cuerpo</h2>'}${content(state)}</div>${overlay(state)}`;
+ main.appendChild(panel);
+}
+let state=document.body.dataset.initialState;
+function show(){document.querySelectorAll('[data-state]').forEach(p=>{p.hidden=p.dataset.state!==state})}
+document.querySelectorAll('[data-select-state]').forEach(b=>b.addEventListener('click',()=>{state=b.dataset.selectState;show()}));
+document.querySelectorAll('button[data-theme]').forEach(b=>b.addEventListener('click',()=>document.documentElement.className=b.dataset.theme));
+show();</script>
+</body></html>

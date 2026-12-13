@@ -139,7 +139,7 @@ test('cuerpo_shows_the_figures_the_charts_and_the_history',async()=>{
  const hero=await screen.findByRole('region',{name:'Último peso'});
  expect(within(hero).getByText('78,4 kg')).toBeTruthy();expect(within(hero).getByText('−1,4 kg')).toBeTruthy();
  const chart=screen.getByRole('img',{name:'Gráfica de peso en kg'});
- expect(chart.querySelectorAll('circle')).toHaveLength(6);expect(chart.querySelector('polyline')).not.toBeNull();
+ expect(chart.querySelectorAll('circle')).toHaveLength(6);expect(chart.querySelector('path.ui-chart-trend')?.getAttribute('d')).toMatch(/^M[\d.]+ [\d.]+ C/);
  expect(document.getElementById(chart.getAttribute('aria-describedby')!)!.textContent).toMatch(/6 registros.*media de 14 días/);
  const weight=screen.getByRole('region',{name:'Peso'});expect(within(weight).getByRole('table',{name:'Datos de la gráfica de peso'})).toBeTruthy();
  expect(within(weight).getByText('80 kg')).toBeTruthy();expect(screen.queryByText('80,0 kg')).toBeNull();expect(formatWeight(80,'kg')).toBe('80 kg');
@@ -157,9 +157,21 @@ test('cuerpo_works_at_three_widths',async()=>{
  expect(await screen.findByText(/Sin tendencia todavía/)).toBeTruthy();expect(screen.queryByRole('region',{name:'Cintura'})).toBeNull();
  for(const cell of document.querySelectorAll('td'))expect(cell.getAttribute('data-label')).toBeTruthy();
  for(const th of document.querySelectorAll('th'))expect(th.getAttribute('scope')).toBe('col');
- const css=readCss('app/progress/body.css');
- expect(css.rules('.body-data thead',{media:'(max-width: 767px)',match:'exact'})).toContainEqual({display:'none'});
- expect(css.rules('.body-data :is(table,tbody,tr,td)',{media:'(max-width: 767px)',match:'exact'})).toContainEqual({display:'block'});
+ const css=readCss('app/progress/body.css'),ui=readCss('app/ui/ui.css');
+ expect(ui.rules('.ui-data-table thead',{media:'(max-width: 767px)',match:'exact'})).toContainEqual({display:'none'});
+ expect(ui.rules('.ui-data-table :is(table,tbody,tr,td)',{media:'(max-width: 767px)',match:'exact'})).toContainEqual({display:'block'});
+ // BDY-017: from 1024 px the weight card is in the first column and the waist and the history in the second; below, one column.
+ expect(css.find('.body-columns',{match:'exact'}).filter(rule=>rule.props['grid-template-columns']).map(rule=>[rule.media,rule.props['grid-template-columns']])).toEqual([[[],'minmax(0, 1.25fr) minmax(0, 1fr)'],[['@media (max-width: 1023px)'],'minmax(0, 1fr)']]);
+ const columns=[...document.querySelectorAll('.body-columns > .body-column')];expect(columns).toHaveLength(2);
+ expect(within(columns[0] as HTMLElement).getByRole('region',{name:'Peso'})).toBeTruthy();expect(within(columns[1] as HTMLElement).getByRole('region',{name:'Historial'})).toBeTruthy();
+ expect(columns[0].querySelector('[aria-label="Historial"],#body-history-title')).toBeNull();
+ cleanup();db=[m('1','2026-12-01',80,90),m('2','2026-12-05',79.5,89),m('3','2026-12-09',79,88)];summary=items=>({...basic(items),goal:{weight_kg:77,start_kg:80,set_on:'2026-12-01',remaining_kg:2,progress:0.33,reached:false}});
+ render(<Body/>);const waistColumn=(await screen.findByRole('region',{name:'Cintura'})).closest('.body-column')!;
+ expect(waistColumn).toBe(screen.getByRole('region',{name:'Historial'}).closest('.body-column'));expect(waistColumn).not.toBe(screen.getByRole('region',{name:'Peso'}).closest('.body-column'));
+ // The goal sheet is the shared sheet: a bottom sheet below 768 px.
+ fireEvent.click(screen.getByRole('button',{name:'Editar meta'}));expect(screen.getByRole('dialog',{name:'Meta de peso'}).className).toContain('ui-sheet');
+ expect(ui.rules('.ui-dialog',{media:'(max-width: 767px)',match:'exact'})).toContainEqual(expect.objectContaining({position:'fixed',inset:'auto 0 0 0',width:'100%'}));
+ cleanup();db=[];summary=basic;render(<Body/>);expect(await screen.findByRole('heading',{name:'Registra tu primer peso'})).toBeTruthy();expect(document.querySelector('.body-columns')).toBeNull();
  expect(css.declarations.filter(d=>d.prop==='overflow-x'||(d.prop==='white-space'&&d.value.startsWith('nowrap')))).toEqual([]);expect(css.colors('hex')).toEqual([]);
  expect(css.lengths(prop=>prop==='width'||(prop.endsWith('-width')&&prop!=='min-width'&&prop!=='max-width')).filter(length=>length.unit==='px').every(length=>length.number<=390)).toBe(true);
 });
@@ -190,4 +202,156 @@ test('body_forms_read_the_shared_decimal_formats',()=>{
  expect(ok('52,5').input?.weight_kg).toBe(52.5);
  expect(ok('1.234,5').errors.weight).toBe('Entre 20,0 y 500,0 kg');
  expect(ok('5,2,1').errors.weight).toBe('Escribe un número');
+});
+
+// The weight goal (BDY-R04): a small goal server over the measurement stub above. The start is the
+// latest weight when there is no goal and is kept on a change; remaining, progress and reached are
+// computed from the latest weight (no trend here), as the contract says.
+type Goal={weight_kg:number;start_kg:number;set_on:string};
+function goalServer(){
+ const server={goal:null as Goal|null,calls:[] as {method:string;body:unknown}[],fail:null as null|(()=>Response)};
+ const measurements=fetch as unknown as (url:string,init?:RequestInit)=>Promise<Response>;
+ const withGoal=(items:Measurement[]):BodySummary=>{
+  const base=summary(items);if(!server.goal)return {...base,goal:null};
+  const {weight_kg:target,start_kg:start}=server.goal,current=base.latest?.weight_kg;
+  if(current===undefined)return {...base,goal:{...server.goal,remaining_kg:null,progress:null,reached:false}};
+  const reached=target===start||(target<start?current<=target:current>=target);
+  const progress=reached?1:Math.round(Math.min(Math.max((start-current)/(start-target),0),1)*100)/100;
+  return {...base,goal:{...server.goal,remaining_kg:reached?0:Math.round(Math.abs(current-target)*10)/10,progress,reached}};
+ };
+ vi.stubGlobal('fetch',vi.fn(async(url:string,init?:RequestInit)=>{
+  const method=init?.method||'GET';
+  if(url==='/api/progress/body')return json(withGoal(db));
+  if(url!=='/api/body/goal')return measurements(url,init);
+  const body=init?.body?JSON.parse(String(init.body)):undefined;server.calls.push({method,body});
+  if(server.fail)return server.fail();
+  if(method==='DELETE'){server.goal=null;return new Response(null,{status:204});}
+  const latest=[...db].sort((a,b)=>a.date<b.date?1:-1)[0];
+  server.goal=server.goal?{...server.goal,weight_kg:body.weight_kg}:{weight_kg:body.weight_kg,start_kg:latest.weight_kg,set_on:latest.date};
+  return json(server.goal);
+ }));
+ return server;
+}
+
+test('the_goal_sheet_sets_changes_and_removes_the_goal',async()=>{
+ db=[m('a','2026-09-07',82.4),m('b','2026-09-14',81.9)];
+ const server=goalServer();
+ render(<Body/>);
+ const card=await screen.findByRole('region',{name:'Peso'});
+ expect(within(card).getByText('Sin meta de peso')).toBeTruthy();
+ // Fijar meta: a sheet with a decimal field and the latest weight as the future start.
+ fireEvent.click(within(card).getByRole('button',{name:'Fijar meta'}));
+ let sheet=screen.getByRole('dialog',{name:'Meta de peso'});
+ const field=within(sheet).getByLabelText(/^Meta/) as HTMLInputElement;
+ expect(field.getAttribute('inputmode')).toBe('decimal');expect(field.value).toBe('');
+ expect(sheet.textContent).toContain('Último peso: 81,9 kg. Se guarda como partida para medir lo que falta.');
+ expect(within(sheet).queryByRole('button',{name:'Quitar meta'})).toBeNull();
+ fireEvent.change(field,{target:{value:'77,0'}});
+ // While the PUT runs the sheet is busy and cannot be sent again.
+ let release=()=>{};
+ const pending=new Promise<void>(resolve=>{release=resolve;});
+ const original=fetch as unknown as (url:string,init?:RequestInit)=>Promise<Response>;
+ vi.stubGlobal('fetch',vi.fn(async(url:string,init?:RequestInit)=>{if(url==='/api/body/goal')await pending;return original(url,init);}));
+ fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
+ await waitFor(()=>expect(sheet.getAttribute('aria-busy')).toBe('true'));
+ expect((within(sheet).getByRole('button',{name:'Guardando…'}) as HTMLButtonElement).disabled).toBe(true);
+ fireEvent.click(within(sheet).getByRole('button',{name:'Guardando…'}));
+ release();
+ await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());
+ expect(server.calls).toEqual([{method:'PUT',body:{weight_kg:77}}]);
+ // The card shows the goal; the focus lands on Editar meta (Fijar meta is gone).
+ expect(await within(card).findByRole('meter',{name:'Meta 77,0 kg'})).toBeTruthy();
+ expect(card.textContent).toContain('Faltan 4,9 kg');expect(within(card).getByText(/Partida 81,9 kg · 14 sept/)).toBeTruthy();
+ await waitFor(()=>expect(document.activeElement).toBe(within(card).getByRole('button',{name:'Editar meta'})));
+ // Changing it says the start is kept, and keeps it.
+ fireEvent.click(within(card).getByRole('button',{name:'Editar meta'}));
+ sheet=screen.getByRole('dialog',{name:'Meta de peso'});
+ expect(sheet.textContent).toContain('Partida: 81,9 kg (14 sept). Se mantiene al cambiar la meta; al quitarla y fijar otra, la partida es tu último peso.');
+ expect((within(sheet).getByLabelText(/^Meta/) as HTMLInputElement).value).toBe('77,0');
+ fireEvent.change(within(sheet).getByLabelText(/^Meta/),{target:{value:'75,5'}});fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());
+ expect(server.calls.at(-1)).toEqual({method:'PUT',body:{weight_kg:75.5}});
+ expect(await within(card).findByRole('meter',{name:'Meta 75,5 kg'})).toBeTruthy();expect(within(card).getByText(/Partida 81,9 kg · 14 sept/)).toBeTruthy();
+ await waitFor(()=>expect(document.activeElement).toBe(within(card).getByRole('button',{name:'Editar meta'})));
+ // Quitar meta removes it; Fijar meta is offered again and takes the focus.
+ fireEvent.click(within(card).getByRole('button',{name:'Editar meta'}));
+ fireEvent.click(within(screen.getByRole('dialog',{name:'Meta de peso'})).getByRole('button',{name:'Quitar meta'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());
+ expect(server.calls.at(-1)).toEqual({method:'DELETE',body:undefined});
+ const fijar=await within(card).findByRole('button',{name:'Fijar meta'});
+ expect(within(card).queryByRole('meter')).toBeNull();
+ await waitFor(()=>expect(document.activeElement).toBe(fijar));
+ cleanup();
+ // A member who shows lb types and reads lb; kg is sent.
+ profile.value={timezone:'Europe/Madrid',units:'lb'};
+ const lb=goalServer();render(<Body/>);
+ const lbCard=await screen.findByRole('region',{name:'Peso'});
+ fireEvent.click(within(lbCard).getByRole('button',{name:'Fijar meta'}));
+ sheet=screen.getByRole('dialog',{name:'Meta de peso'});
+ expect(sheet.textContent).toContain('Último peso: 180,6 lb.');expect(sheet.querySelector('.ui-number-unit')!.textContent).toBe('lb');
+ fireEvent.change(within(sheet).getByLabelText(/^Meta/),{target:{value:'169,8'}});fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());
+ expect(lb.calls).toEqual([{method:'PUT',body:{weight_kg:77}}]);
+ expect(await within(lbCard).findByRole('meter',{name:'Meta 169,8 lb'})).toBeTruthy();expect(within(lbCard).getByText(/Partida 180,6 lb/)).toBeTruthy();
+ cleanup();profile.value={timezone:'Europe/Madrid',units:'kg'};
+ // Without measurements no goal is offered.
+ db=[];goalServer();render(<Body/>);
+ expect(await screen.findByRole('heading',{name:'Registra tu primer peso'})).toBeTruthy();
+ expect(screen.queryByRole('button',{name:/meta/i})).toBeNull();expect(screen.queryByText(/meta/i)).toBeNull();
+});
+
+test('cuerpo_draws_the_goal_and_what_remains',async()=>{
+ db=[m('1',week(0),81.9),m('2',week(1),81.2),m('3',week(2),80.6),m('4',week(3),80.1),m('5',week(4),79.6),m('6','2026-12-09',79.3)];
+ const goal={weight_kg:77,start_kg:81.9,set_on:'2026-09-14',remaining_kg:2.3,progress:0.53,reached:false};
+ summary=items=>({...basic(items),trend:[{date:week(2),weight_kg:81.2},{date:week(4),weight_kg:80.1},{date:'2026-12-09',weight_kg:79.3}],trend_window_days:14,change_kg:-1.9,goal});
+ render(<Body/>);
+ const card=await screen.findByRole('region',{name:'Peso'});
+ const chart=within(card).getByRole('img',{name:'Gráfica de peso en kg'});
+ // A dashed goal line inside the plot, labelled «Meta 77,0 kg».
+ const line=chart.querySelector('line.ui-chart-goal')!;const height=Number(chart.getAttribute('viewBox')!.split(' ')[3]);
+ const y=Number(line.getAttribute('y1'));expect(y).toBeGreaterThan(0);expect(y).toBeLessThan(height);expect(line.getAttribute('y2')).toBe(line.getAttribute('y1'));
+ expect(readCss('app/ui/ui.css').rules('.ui-chart-goal',{media:null,match:'exact'})[0]).toMatchObject({stroke:'var(--attention)','stroke-dasharray':'4 4'});
+ expect(card.querySelector('.ui-chart-goal-label')!.textContent).toBe('Meta 77,0 kg');
+ // The summary names the goal; the card shows what remains, the meter and the start with its date.
+ expect(document.getElementById(chart.getAttribute('aria-describedby')!)!.textContent).toContain('Meta 77,0 kg: faltan 2,3 kg.');
+ expect(card.textContent).toContain('Faltan 2,3 kg');
+ const meter=within(card).getByRole('meter',{name:'Meta 77,0 kg'});expect(meter.getAttribute('aria-valuenow')).toBe('0.53');expect(meter.getAttribute('aria-valuetext')).toBe('Faltan 2,3 kg');
+ expect((meter.querySelector('.ui-meter-fill') as HTMLElement).style.inlineSize).toBe('53%');
+ expect(within(card).getByText(/^Partida 81,9 kg · 14 sept$/)).toBeTruthy();
+ cleanup();
+ // A reached goal: «Meta alcanzada» with a full meter.
+ summary=items=>({...basic(items),goal:{...goal,remaining_kg:0,progress:1,reached:true}});
+ render(<Body/>);
+ const reached=await screen.findByRole('region',{name:'Peso'});
+ const full=within(reached).getByRole('meter',{name:'Meta 77,0 kg'});
+ expect(full.getAttribute('aria-valuetext')).toBe('Meta alcanzada');expect(reached.textContent).toContain('Meta alcanzada');expect(reached.textContent).not.toContain('Faltan');
+ expect((full.querySelector('.ui-meter-fill') as HTMLElement).style.inlineSize).toBe('100%');expect(full.closest('.ui-meter')!.classList.contains('ui-meter--reached')).toBe(true);
+ expect(document.getElementById(within(reached).getByRole('img').getAttribute('aria-describedby')!)!.textContent).toContain('Meta 77,0 kg alcanzada.');
+});
+
+test('the_goal_sheet_keeps_its_errors',async()=>{
+ db=[m('b','2026-09-14',81.9)];
+ const server=goalServer();render(<Body/>);
+ const card=await screen.findByRole('region',{name:'Peso'});
+ fireEvent.click(within(card).getByRole('button',{name:'Fijar meta'}));
+ const sheet=screen.getByRole('dialog',{name:'Meta de peso'});
+ // The typed value is checked first: one decimal, the allowed range.
+ fireEvent.change(within(sheet).getByLabelText(/^Meta/),{target:{value:'77,25'}});fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
+ expect(await within(sheet).findByText('Usa como máximo un decimal')).toBeTruthy();
+ fireEvent.change(within(sheet).getByLabelText(/^Meta/),{target:{value:'19,9'}});fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
+ expect(await within(sheet).findByText('Entre 20,0 y 500,0 kg')).toBeTruthy();expect(server.calls).toEqual([]);
+ // A 422 from the server stays in the sheet with the field's message.
+ server.fail=()=>json({error:{code:'invalid_goal',fields:[{field:'weight_kg',code:'range'}]}},422);
+ fireEvent.change(within(sheet).getByLabelText(/^Meta/),{target:{value:'77'}});fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
+ expect(await within(sheet).findByText('Fuera del rango permitido')).toBeTruthy();expect(screen.getByRole('dialog')).toBe(sheet);
+ // Any other failure shows a Callout in the sheet.
+ server.fail=()=>json({error:{code:'server_error'}},500);
+ fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
+ expect((await within(sheet).findAllByRole('alert')).some(node=>node.textContent!.includes('No se ha podido completar la solicitud'))).toBe(true);
+ // 409: the measurements are gone; the sheet closes, Cuerpo reloads and Añadir peso takes the focus.
+ server.fail=()=>{db=[];return json({error:{code:'no_measurements'}},409);};
+ fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());
+ expect(await screen.findByRole('heading',{name:'Registra tu primer peso'})).toBeTruthy();
+ await waitFor(()=>expect(document.activeElement).toBe(screen.getByRole('button',{name:'Añadir peso'})));
 });

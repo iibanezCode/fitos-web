@@ -118,3 +118,46 @@ test('the_body_summary_reads_the_weight_goal',async()=>{
  expect(formatGoalWeight(77,'kg')).toBe('77,0 kg');expect(formatGoalWeight(2.3,'kg')).toBe('2,3 kg');
  expect(formatGoalWeight(77,'lb')).toBe('169,8 lb');expect(formatGoalWeight(2.3,'lb')).toBe('5,1 lb');
 });
+
+// The weight goal of nature-overhaul (BDY-R04, progress-api «Weight goal»).
+const goalSummary=(goal:unknown)=>({from:'2026-09-12',to:'2026-12-10',count:2,latest:{date:'2026-09-14',weight_kg:81.9,waist_cm:null},change_kg:null,trend:null,trend_window_days:null,waist_chart:false,delta_14d_kg:null,goal});
+test('the_goal_is_set_and_read_from_the_body_summary',async()=>{
+ document.cookie='fitos_csrf=tok';
+ const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);
+ const answer=(body:unknown,status=200)=>fetcher.mockResolvedValueOnce(new Response(JSON.stringify(body),{status}));
+ // The member whose latest measurement is 81.9 kg on 14 September sets 77.0 kg.
+ answer({weight_kg:77,start_kg:81.9,set_on:'2026-09-14'});
+ expect(await bodyApi.setGoal(77)).toEqual({weight_kg:77,start_kg:81.9,set_on:'2026-09-14'});
+ expect(fetcher.mock.calls[0][0]).toBe('/api/body/goal');
+ expect(fetcher.mock.calls[0][1]).toMatchObject({method:'PUT',credentials:'same-origin',cache:'no-store',body:JSON.stringify({weight_kg:77}),headers:{'Content-Type':'application/json','X-CSRF-Token':'tok'}});
+ // Their summary returns that goal with what the server computes; another member's has none.
+ const goal={weight_kg:77,start_kg:81.9,set_on:'2026-09-14',remaining_kg:4.9,progress:0,reached:false};
+ answer(goalSummary(goal));expect((await bodyApi.summary()).goal).toEqual(goal);
+ answer(goalSummary(null));expect((await bodyApi.summary()).goal).toBeNull();
+ expect(fetcher.mock.calls.slice(1).map(call=>[call[1].method,call[0]])).toEqual([['GET','/api/progress/body'],['GET','/api/progress/body']]);
+ // Failures keep their code, status and fields; an answer that is not a goal is unexpected.
+ answer({error:{code:'no_measurements'}},409);await expect(bodyApi.setGoal(77)).rejects.toMatchObject({code:'no_measurements',status:409});
+ answer({error:{code:'invalid_goal',fields:[{field:'weight_kg',code:'decimals'}]}},422);
+ await expect(bodyApi.setGoal(77.25)).rejects.toMatchObject({code:'invalid_goal',status:422,fields:[{field:'weight_kg',code:'decimals'}]});
+ answer({weight_kg:77,start_kg:'81.9',set_on:'2026-09-14'});await expect(bodyApi.setGoal(77)).rejects.toMatchObject({code:'unexpected_error'});
+ answer({weight_kg:77,start_kg:81.9});await expect(bodyApi.setGoal(77)).rejects.toBeInstanceOf(BodyError);
+ document.cookie='fitos_csrf=;expires=Thu, 01 Jan 1970 00:00:00 GMT';
+});
+test('the_goal_is_removed',async()=>{
+ document.cookie='fitos_csrf=tok';
+ const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);
+ // A member with a goal and a member without one both get 204, and the summary has no goal.
+ for(let member=0;member<2;member++){
+  fetcher.mockResolvedValueOnce(new Response(null,{status:204}));
+  await expect(bodyApi.removeGoal()).resolves.toBeUndefined();
+  fetcher.mockResolvedValueOnce(new Response(JSON.stringify(goalSummary(null))));
+  expect((await bodyApi.summary()).goal).toBeNull();
+ }
+ expect(fetcher.mock.calls.map(call=>[call[1].method,call[0]])).toEqual([['DELETE','/api/body/goal'],['GET','/api/progress/body'],['DELETE','/api/body/goal'],['GET','/api/progress/body']]);
+ expect(fetcher.mock.calls[0][1]).toMatchObject({credentials:'same-origin',headers:{'X-CSRF-Token':'tok'}});
+ expect(fetcher.mock.calls[0][1].body).toBeUndefined();
+ // Without a session the delete fails with its status.
+ fetcher.mockResolvedValueOnce(new Response(JSON.stringify({error:{code:'not_authenticated'}}),{status:401}));
+ await expect(bodyApi.removeGoal()).rejects.toMatchObject({status:401});
+ document.cookie='fitos_csrf=;expires=Thu, 01 Jan 1970 00:00:00 GMT';
+});
