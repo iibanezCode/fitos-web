@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { Day } from '../app/nutrition/Day';
 import Nutricion from '../app/app/nutricion/page';
 import { TargetHistory } from '../app/nutrition/TargetHistory';
+import { TargetForm } from '../app/nutrition/TargetForm';
 import ObjetivoPage from '../app/app/nutricion/objetivo/page';
 
 const profile = vi.hoisted(() => ({ status: 'ready', profile: { timezone: 'Europe/Madrid' } }));
@@ -243,7 +244,7 @@ test('objetivo_and_the_d_a_summary_work_at_three_widths', async () => {
 test('the_day_summary_is_one_line_on_mobile', async () => {
   const css = readCss('app/nutrition/nutrition.css');
   expect(css.rules('.nutrition-summary')).toContainEqual(expect.objectContaining({ position: 'sticky', top: '0' }));
-  expect(css.blocks('(min-width: 768px)').map(block => block.list.map(rule => [rule.selector, rule.props]))).toContainEqual([['.nutrition-summary-line button', { display: 'none' }]]);
+  expect(css.blocks('(min-width: 768px)').map(block => block.list.map(rule => [rule.selector, rule.props]))).toContainEqual([['.nutrition-summary-toggle', { display: 'none' }]]);
   const mobile = css.blocks('(max-width: 767px)').find(block => block.uses('.nutrition-summary-title'))!;
   expect(mobile).toBeTruthy();
   const title = mobile.rules('.nutrition-summary .nutrition-summary-title');
@@ -268,7 +269,18 @@ test('the_day_summary_is_one_line_on_mobile', async () => {
 test('the_objetivo_route_loads_the_nutrition_styles', () => {
   expect(readSource('app/nutrition/Objetivo.tsx').imports).toContain('./nutrition.css');
   const css = readCss('app/nutrition/nutrition.css');
-  for (const selector of ['.nutrition-target-form input', '.nutrition-target-form button', '.nutrition-target-history li']) expect(css.uses(selector), selector).toBe(true);
+  for (const selector of ['.nutrition-target-form', '.nutrition-target-history li']) expect(css.uses(selector), selector).toBe(true);
+  // The form's fields and button come from app/ui (the lock forbids input and button selectors in nutrition.css).
+  const form = readSource('app/nutrition/TargetForm.tsx');
+  expect(form.imports).toContain('../ui');
+  expect(form.elementsNamed('NumberField').length).toBeGreaterThan(0);
+  expect(form.elementsNamed('Button').length).toBeGreaterThan(0);
+  expect([...form.elementsNamed('input'), ...form.elementsNamed('button')]).toEqual([]);
+  const { container } = render(<TargetForm target={null} onSaved={vi.fn()} />);
+  expect(container.querySelectorAll('.ui-number-field .ui-control')).toHaveLength(5);
+  const submit = screen.getByRole('button', { name: 'Guardar objetivo' });
+  expect(submit.classList.contains('ui-button')).toBe(true);
+  expect(submit.getAttribute('type')).toBe('submit');
 });
 
 test('the_target_history_separates_values_and_dates', () => {

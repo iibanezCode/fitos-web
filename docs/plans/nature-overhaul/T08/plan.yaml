@@ -1,0 +1,347 @@
+schema: 1
+phases:
+- id: day
+  goal: Día and Comidas on app/ui - carved meals with secondary Editar and danger
+    Eliminar, the sticky raised day summary that no longer shows the meals through
+    it, the carved date strip without sideways scroll, the shared Segmented for the
+    Nutrición segments, the label manager with Field, Button and IconButton, and the
+    pinned 44 px link check narrowed to the plain text links with its rules (product
+    owner, 2026-12-13)
+  review_depends_on:
+  - add-food
+  changes_data: false
+  paths:
+  - app/nutrition/Day.tsx
+  - app/nutrition/DaySummary.tsx
+  - app/nutrition/DateStrip.tsx
+  - app/nutrition/NutritionSegments.tsx
+  - app/nutrition/LabelManager.tsx
+  - app/nutrition/nutrition.css
+  - tests/tgt-target.test.tsx
+  - tests/nav.test.tsx
+  tests:
+  - tests/nut-day.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/nut-labels.test.tsx
+  - tests/tgt-target.test.tsx
+  - tests/rec-recipes.test.tsx
+  - tests/nav.test.tsx
+- id: objetivo
+  goal: Objetivo on app/ui - the carved active target, the target form with NumberField
+    and a primary Guardar objetivo, the coherence warning as a caution Callout and
+    the carved history with the Activo badge
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/Objetivo.tsx
+  - app/nutrition/TargetForm.tsx
+  - app/nutrition/TargetHistory.tsx
+  - app/nutrition/nutrition.css
+  - tests/tgt-target.test.tsx
+  tests:
+  - tests/tgt-target.test.tsx
+  - tests/acc.test.tsx
+- id: recipes
+  goal: Recetas on app/ui - list, detail with one primary Registrar and a danger Eliminar,
+    the editor with Field, NumberField, Select and a carved step track without text
+    on surface-sunken
+  review_depends_on:
+  - day
+  - add-food
+  changes_data: false
+  paths:
+  - app/nutrition/RecipeList.tsx
+  - app/nutrition/RecipeDetail.tsx
+  - app/nutrition/RecipeEditor.tsx
+  - app/nutrition/RecipeLogSheet.tsx
+  - app/nutrition/nutrition.css
+  tests:
+  - tests/rec-recipes.test.tsx
+  - tests/acc.test.tsx
+  - tests/off.test.tsx
+- id: add-food
+  goal: Añadir alimento on app/ui - the ways to log as one Segmented, the sources
+    as Tabs with ids, aria-controls, arrows and roving tab index, every food and Open
+    Food Facts form, detail, result and state on Field, Button, Card, ListRow, Badge,
+    Chip and Callout, no primary by position, and the dead nutrition dialog rules
+    deleted
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/nutrition/AddFood.tsx
+  - app/nutrition/FoodSearch.tsx
+  - app/nutrition/FoodDetail.tsx
+  - app/nutrition/FoodForm.tsx
+  - app/nutrition/QuickEntry.tsx
+  - app/nutrition/QuantityStep.tsx
+  - app/nutrition/OffSearch.tsx
+  - app/nutrition/OffProductDetail.tsx
+  - app/nutrition/OffCopyForm.tsx
+  - app/nutrition/FoodAttribution.tsx
+  - app/nutrition/nutrition.css
+  - app/ui/ui.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+  - tests/nut-foods.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/acc.test.tsx
+  - tests/ai-actions.test.tsx
+  - tests/rec-recipes.test.tsx
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+- id: scanner
+  goal: The scanner sheet - a starting indicator until the camera runs, the reticle
+    over the video in a carved frame, a camera failure inside the sheet with the typed-code
+    field focused, and the backdrop closing it and stopping the camera
+  review_depends_on:
+  - add-food
+  changes_data: false
+  paths:
+  - app/nutrition/ScanSheet.tsx
+  - app/nutrition/OffSearch.tsx
+  - app/nutrition/nutrition.css
+  - tests/off.test.tsx
+  tests:
+  - tests/off.test.tsx
+- id: lock
+  goal: The 19 T08 entries leave the consistency lock, nutrition.css is lock-clean
+    with one declaration per line, and the DSN-026 task contribution is tested
+  review_depends_on:
+  - day
+  - objetivo
+  - recipes
+  - add-food
+  - scanner
+  changes_data: false
+  paths:
+  - tests/consistency.test.ts
+  - tests/nut-design.test.tsx
+  - app/nutrition/nutrition.css
+  tests:
+  - tests/consistency.test.ts
+  - tests/nut-design.test.tsx
+  - tests/nav.test.tsx
+  - tests/off.test.tsx
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+verification_parts:
+- case: OFF-054
+  mode: automated
+  description: off.test.tsx renders Añadir alimento, focuses «Mis alimentos» and presses
+    ArrowRight and ArrowLeft; the selection and the focus move between the two tabs,
+    only the selected tab has tabIndex 0, each tab's aria-controls names its tabpanel
+    labelled by that tab and only the selected panel is shown with its source; the
+    ways to log are one group «Modo de registro» of three buttons where selecting
+    Entrada rápida makes it the only one pressed, no option has the primary class
+    and no nutrition.css rule with a positional pseudo-class sets a primary fill or
+    the halo.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_sources_are_tabs_and_the_ways_to_log_a_segmented_control
+- case: OFF-055
+  mode: automated
+  description: off.test.tsx with a simulated touch browser whose camera starts only
+    when the test resolves it shows the starting status (found by role) and no reticle
+    in the sheet, then the aria-hidden reticle in the same frame as the video; a press
+    on the backdrop closes the sheet, stops every track and the detector; with a failing
+    camera the sheet stays open with the reason in an alert and «Escribir código»
+    focused, and the backdrop closes it.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/off.test.tsx
+    name: the_scanner_sheet_shows_its_states
+- case: DSN-026
+  mode: automated
+  description: Task contribution only; the reviewer's pass at 390 and 1280 px in light
+    and dark belongs to delivery. nut-design.test.tsx renders Día with a target and
+    entries (carved meal Cards, Editar secondary and Eliminar danger), checks the
+    summary is a sticky, opaque, raised layer at --z-sticky, that invalid fields are
+    aria-invalid ui-control inputs outlined in --danger, that the recipe detail has
+    one primary action and differing Editar and Eliminar, and that nutrition.css colours
+    text only with text, action-text or attention-text roles, puts no text on surface-sunken,
+    has no sideways scroll, no literal z-index and no width of 100 px or more.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nut-design.test.tsx
+    name: nutrition_follows_the_v3_recipes
+repo: fitos-web
+task: T08
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: cb7ca72b517f23f28535bdcf3bea6eb188f3ed85
+agreement: d3b6b3e020c2083d8adf22d402e313141527867c785dc6ba207573a33c66acf9
+task_definition:
+  id: T08
+  repo: fitos-web
+  title: Nutrición on the shared components, source tabs and scanner sheet
+  priority: 13
+  depends_on:
+  - T07
+  cases:
+  - OFF-054
+  - OFF-055
+  - DSN-026
+review: {}
+state: implemented
+dependencies:
+  T07:
+    repo: fitos-web
+    commit: 606ff38f87e5fc248c0688b9d4a5112614c02012
+    tested: d728304b7dbb57474f614757927f76fc0ef2800f
+independent_review: &id001
+  examined:
+  - Revised plan.yaml and plan.md (request efb976620c26f7390f7b0bd3), diffed against
+    v2 (operation c031e0460c18492e)
+  - fitos-web cb7ca72 tests/nav.test.tsx the_interactive_controls_reach_44_px (346-372)
+    and tests/off.test.tsx the_search_screens_work_at_every_width_and_theme (412-420)
+  evidence:
+  - 'plan.yaml: tests/nav.test.tsx moved from the lock paths to the day paths, and
+    day still lists it among its tests. Lock keeps nav.test.tsx and off.test.tsx as
+    regression tests only. The day goal and the lock goal are adjusted to match.'
+  - 'plan.md: decision 11a, the pinned-assertion entry, Phase day and Phase lock now
+    say that day deletes `.nutrition-day a, …, .nutrition-primary` and `.nutrition-summary-link,
+    .nutrition-segments a, .nutrition-form a`, adds `.nutrition-recipe-list a, .nutrition-attribution
+    a` (44 px, padding-inline var(--space-md)) and the 44 px `.nutrition-strip a`
+    rule, and revises nav.test.tsx in the same phase.'
+  - Phase greenness. The nutrition entry of nav.test.tsx only reads nutrition.css
+    through readCss and css.rules (default 'includes' match), so it passes at the
+    end of day whether or not the recipe wrapper exists yet. recipes depends on day
+    and adds div.nutrition-recipe-list. off.test.tsx's `.nutrition-attribution a`
+    min-height 44px check matches the combined rule from day onward. No other test
+    pins `.nutrition-primary` or `.nutrition-summary-link` (git grep at cb7ca72 finds
+    them only in nav.test.tsx:355/360). RecipeList and RecipeDetail keep their unstyled
+    `.nutrition-primary` link class until phase recipes, which affects only the intermediate
+    look, not a test.
+  - 'Nothing else changed: the diff is limited to the day and lock goals and paths,
+    the revision note, decision 11a''s last paragraph, the pinned-assertion note and
+    the Phase day and Phase lock sections. Decisions, verification_parts, frozen test
+    names, lock entries and changes_data: false are unchanged from v2. No persisted-data
+    change.'
+  conclusion: 'The last finding is resolved: phase day makes the whole decision 11a
+    change, including the nav.test.tsx revision, so each phase''s declared tests can
+    pass at its end. Together with the earlier re-check, the plan covers OFF-054,
+    OFF-055 and the DSN-026 task contribution, and I have no open findings.'
+phase_reviews:
+  day:
+    fingerprint: a6c289137f352f114e5e576376d27de92879ff28acf514e03ec6be783a780d41
+    review: *id001
+  objetivo:
+    fingerprint: 1bc86c02196f07bebeda6f0a5bfaa99ea358ff9d23092759eed63c39d3fa7ce4
+    review: *id001
+  recipes:
+    fingerprint: 1c18f70f15a9b032c370bee0effac87f0df1f342349f7f4b63aed8d34363f833
+    review: *id001
+  add-food:
+    fingerprint: 3391a831786a0d908d740a71e57111155f15cddad3f8029dc724d28239093e32
+    review: *id001
+  scanner:
+    fingerprint: bf7654b32e1938e4201fa7b9d03319b1dfc4dcabe52a3281b731445b6a59cfdd
+    review: *id001
+  lock:
+    fingerprint: 7a59d605a72da1b49d6352e5fe8b14af29cf75636badc7858523402955b49577
+    review: *id001
+markdown_sha256: 2187a5279a7b60416b7e20100d4f7a52f68ac267ea68c04dc398fc0ce0d07447
+completed_phases:
+- day
+- objetivo
+- recipes
+- add-food
+- scanner
+- lock
+plan_check:
+  tested: 5c1641726b5061b1a380b26fa53dffb3ac19a0da
+  markdown_sha256: 2187a5279a7b60416b7e20100d4f7a52f68ac267ea68c04dc398fc0ce0d07447
+  review:
+    examined:
+    - 'Request 6ef9ee0c1d12ba368f8cba9d (operation ba1875b8f04f4e69): base cb7ca72,
+      tested 5c16417, suite attempt e51fed288c074161 (junit-0.xml)'
+    - 'Worktree /Users/igoribanez/.local/state/dsdd/tasks/2b3754e6bcd8dd6a0e10e261/nature-overhaul/T08/fitos-web:
+      git log and message bodies of 76e185c..5c16417, git diff 76e185c 5c16417 (stat
+      and full diff of app and tests)'
+    - My earlier assessment of 76e185c against the reviewed plan (operation 889a305e4689412f),
+      which covered every other phase
+    evidence:
+    - The diff touches only app/nutrition/DateStrip.tsx (+4/−4), app/nutrition/nutrition.css
+      (+20/−8) and tests/nut-design.test.tsx (+18). It is a single commit by Igor
+      Ibañez with no AI attribution.
+    - 'The finding is resolved. `.nutrition-date` is now a grid with `grid-template-columns:
+      auto minmax(0, 1fr) auto`. The 767 px block sets `grid-template-areas: "strip
+      strip strip" "previous picker next"` and the 768 px block sets `"previous strip
+      next" ". picker ."`. DateStrip renders the two arrow links (.nutrition-date-previous
+      and .nutrition-date-next), the strip nav and the picker directly inside .nutrition-date;
+      the old .nutrition-date-row is gone. At 390 px the strip spans all three columns,
+      so its width is the full 358 px of content. With `repeat(auto-fit, minmax(44px,
+      1fr))` and gap 0, eight days get 44.75 px and seven get about 51 px in one row,
+      with no wrap and no sideways scroll, as decision 7 planned. The second row (44
+      px arrow, picker capped at 20rem, 44 px arrow) also fits. The two media queries
+      cover every width, so the named areas always exist.'
+    - 'Nothing pinned regressed. `.nutrition-strip a` still has min-height 44px, padding-inline
+      0 and min-width 0, so the nav.test.tsx `.nutrition-strip a` entry holds. `.nutrition-recipe-list
+      a, .nutrition-attribution a` is unchanged. The single-rule 768 px block for
+      `.nutrition-summary-toggle` pinned by tgt-target.test.tsx is still its own block:
+      the new .nutrition-date rule went into the other 768 px block, the one with
+      .nutrition-fields. The 767 px block that uses .nutrition-summary-title only
+      gains a rule, which its assertions allow. The .nutrition-target-history 767
+      px block is untouched. The lock still holds: no .ui- or control selector, one
+      declaration per line, no new z-index.'
+    - 'nut-design.test.tsx nutrition_follows_the_v3_recipes now asserts the arrows
+      and the strip as children of .nutrition-date. It also checks that the 767 px
+      areas give the strip rows of their own containing only ''strip'' while placing
+      previous, next and picker, along with the strip grid declarations, the grid-area
+      rules and the 44 px padding-free strip links. Against 76e185c those assertions
+      fail: the arrows'' parent was .nutrition-date-row, and there was no grid-template-areas.'
+    - 'Suite attempt e51fed288c074161 is complete: junit-0.xml reports 76 test files,
+      526 tests, 0 failures and 0 errors, including nutrition_follows_the_v3_recipes
+      and the_interactive_controls_reach_44_px.'
+    conclusion: The tested change 5c16417 resolves the only open finding and changes
+      nothing outside the date strip. Together with the earlier assessment of 76e185c,
+      it covers every reviewed phase (day, objetivo, recipes, add-food, scanner, lock)
+      and their tests, and the full suite passes. No missing work.
+tested: 5c1641726b5061b1a380b26fa53dffb3ac19a0da
+configuration_specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+local_attempts:
+- attempt: e51fed288c074161
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 5c1641726b5061b1a380b26fa53dffb3ac19a0da
+    contracts:
+      contracts: {}
+      points:
+        OFF-054/task-part: 3ee03c66489c2b5b9c9363f9ff5e3ccd3234df18ce7b14f1cfd74316a834bb94
+        OFF-055/task-part: e2a6c8e441e3bad503262cd69079097f6ace2cd2d844d82e93a93d8d1b02e405
+        DSN-026/task-part: a0059247642ef3e9af20730d8d724d50058f8a032f2c4ced276a07aa2e2ce7f0
+    environment: {}
+  reports:
+    junit-0.xml: e16a6064bc583eecd0caa788e04674c82992ba3eeee3b267c8f595641a819ca3
+  log: 4f52f04097a968105521bc8c2f448b9c0943c2afaf77bc9897fe922d9b35ee8a
+  specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T08-fitos-web/2cb0892757cc0e3d02ec9099ac6c11089bcf3c1aac338fe1074d03b9c2f2e1c2/e51fed288c074161

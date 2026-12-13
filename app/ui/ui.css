@@ -682,6 +682,7 @@
 .ui-segmented,
 .ui-tabs-list {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-xs);
   padding: var(--space-xs);
   border-radius: var(--radius-lg);

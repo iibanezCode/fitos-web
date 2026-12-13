@@ -328,8 +328,13 @@ test('the_camera_always_stops',async()=>{
 test('a_denied_camera_falls_back_to_typing',async()=>{
  const phone=rig();phone.getUserMedia.mockRejectedValueOnce(Object.assign(new Error('denied'),{name:'NotAllowedError'}));
  await openScan();await tap();await flush();
- expect(screen.getByText('No tenemos permiso para usar la cámara. Escribe el código.')).toBeTruthy();
- expect(screen.queryByRole('dialog')).toBeNull();expect(document.activeElement).toBe(screen.getByLabelText('Código de barras'));
+ // OFF-R10 (nature-overhaul): the failure stays inside the sheet with its typed-code field focused.
+ const sheet=screen.getByRole('dialog',{name:'Escanear código de barras'});
+ expect(screen.getAllByText('No tenemos permiso para usar la cámara. Escribe el código.')).toHaveLength(1);
+ expect(within(sheet).getByText('No tenemos permiso para usar la cámara. Escribe el código.')).toBeTruthy();
+ expect(document.activeElement).toBe(within(sheet).getByLabelText('Escribir código'));
+ fireEvent.click(within(sheet).getByRole('button',{name:'Cerrar'}));await flush();
+ expect(screen.queryByRole('dialog')).toBeNull();expect(screen.getAllByText('No tenemos permiso para usar la cámara. Escribe el código.')).toHaveLength(1);
  fetcher.mockResolvedValueOnce(json({...avena,cached:false}));typeCode('8410000001013');await flush();
  expect(fetcher.mock.calls[0][0]).toBe('/api/nutrition/off/products/8410000001013');expect(screen.getByText('Avena integral')).toBeTruthy();
 });
@@ -412,9 +417,16 @@ test('ajustes_shows_the_attribution',()=>{
 test('the_search_screens_work_at_every_width_and_theme',()=>{
  const nut=readCss('app/nutrition/nutrition.css'),acc=readCss('app/account/account.css');
  const has=(css:Stylesheet,selector:string,prop:string,value:string)=>css.rules(selector).some(props=>props[prop]===value);
- expect(has(nut,'.nutrition-dialog','max-height','90dvh')).toBe(true);expect(has(nut,'.nutrition-dialog','overflow-y','auto')).toBe(true);
+ // The nutrition sheets are the shared Sheet (T05); its surface scrolls within the viewport (finding fitos-web-T05-F90fb6dcb7a164735b5997d31bfcfbe69).
+ const ui=readCss('app/ui/ui.css');
+ for(const name of ['EntrySheet.tsx','RecipeLogSheet.tsx','ScanSheet.tsx'])expect(readSource(`app/nutrition/${name}`).elementsNamed('Sheet').length,name).toBe(1);
+ expect(ui.rules('.ui-dialog-surface',{media:null})).toContainEqual(expect.objectContaining({'overflow-y':'auto'}));
+ for(const media of ['(max-width: 767px)','(min-width: 768px)'])expect(ui.rules('.ui-dialog-surface',{media}).some(props=>/100dvh/.test(props['max-height']??'')),media).toBe(true);
+ expect(nut.uses('.nutrition-dialog')).toBe(false);
  expect(has(nut,'.nutrition-attribution a','min-height','44px')).toBe(true);
- expect(has(nut,'.nutrition-tabs','flex-wrap','wrap')).toBe(true);
+ // The sources are the shared Tabs (OFF-054), whose track wraps on a narrow screen.
+ expect(readSource('app/nutrition/AddFood.tsx').elementsNamed('Tabs')).toHaveLength(1);
+ expect(has(ui,'.ui-tabs-list','flex-wrap','wrap')).toBe(true);
  expect(nut.declarations.some(d=>d.prop==='overflow-wrap'&&d.value==='anywhere')).toBe(true);
  expect(acc.rules('.account .account-attribution-links a',{media:null,match:'exact'})).toContainEqual({display:'inline-flex','align-items':'center','min-height':'44px'});
  for(const css of[nut,acc]){expect(css.lengths(['width']).filter(length=>length.unit==='px'&&length.number>=100)).toEqual([]);expect(css.colors('hex')).toEqual([]);}
@@ -485,4 +497,65 @@ test('the_open_food_facts_copy_shows_rounded_values',async()=>{
  fireEvent.click(screen.getByRole('button',{name:'Guardar copia'}));
  await waitFor(()=>expect(save).toHaveBeenCalled());
  expect(save.mock.calls[0][1]).toMatchObject({protein:6.3,carbs:58.7,fat:7});
+});
+
+// nature-overhaul T08: the sources as tabs, the ways to log as one segmented control (OFF-054)
+// and the states of the scanner sheet (OFF-055).
+test('the_sources_are_tabs_and_the_ways_to_log_a_segmented_control',async()=>{
+ render(<AddFood selectedDate="2026-12-01"/>);
+ const mine=await screen.findByRole('tab',{name:'Mis alimentos'}),openFoodFacts=screen.getByRole('tab',{name:'Open Food Facts'});
+ const panelOf=(tab:HTMLElement)=>{const panel=document.getElementById(tab.getAttribute('aria-controls')??'')!;expect(panel.getAttribute('role')).toBe('tabpanel');expect(panel.getAttribute('aria-labelledby')).toBe(tab.id);return panel;};
+ const expectSelected=(selected:HTMLElement,other:HTMLElement,field:string)=>{
+  expect(selected.getAttribute('aria-selected')).toBe('true');expect(other.getAttribute('aria-selected')).toBe('false');
+  expect(selected.tabIndex).toBe(0);expect(other.tabIndex).toBe(-1);expect(document.activeElement).toBe(selected);
+  expect(screen.getAllByRole('tab').filter(tab=>tab.tabIndex===0)).toEqual([selected]);
+  expect(panelOf(selected).hidden).toBe(false);expect(panelOf(other).hidden).toBe(true);
+  expect(within(panelOf(selected)).getByLabelText(field)).toBeTruthy();
+ };
+ expect(mine.id).not.toBe(openFoodFacts.id);expect(panelOf(mine)).not.toBe(panelOf(openFoodFacts));
+ mine.focus();expect(document.activeElement).toBe(mine);
+ fireEvent.keyDown(mine,{key:'ArrowRight'});expectSelected(openFoodFacts,mine,'Buscar por nombre o marca');
+ fireEvent.keyDown(openFoodFacts,{key:'ArrowLeft'});expectSelected(mine,openFoodFacts,'Buscar alimento');
+ const ways=screen.getByRole('group',{name:'Modo de registro'}),options=within(ways).getAllByRole('button');
+ expect(options.map(option=>option.textContent)).toEqual(['Buscar alimento','Crear alimento manual','Entrada rápida']);
+ expect(options.map(option=>option.getAttribute('aria-pressed'))).toEqual(['true','false','false']);
+ fireEvent.click(within(ways).getByRole('button',{name:'Entrada rápida'}));
+ expect(within(ways).getAllByRole('button').map(option=>option.getAttribute('aria-pressed'))).toEqual(['false','false','true']);
+ expect(screen.getByRole('heading',{name:'Entrada rápida'})).toBeTruthy();expect(screen.getByRole('button',{name:'Registrar entrada rápida'})).toBeTruthy();
+ expect(within(ways).getAllByRole('button').every(option=>!/primary/.test(option.className))).toBe(true);
+ // No rule of the screen paints a button primary by its position.
+ const positional=readCss('app/nutrition/nutrition.css').list.filter(rule=>rule.selectors.some(selector=>/:(first-child|last-child|nth-|first-of-type|last-of-type)/.test(selector)));
+ expect(positional.filter(rule=>rule.declarations.some(({value})=>/--action-primary|--shadow-halo/.test(value)))).toEqual([]);
+});
+test('the_scanner_sheet_shows_its_states',async()=>{
+ // A camera that takes a moment to start.
+ const phone=rig();
+ let started!:()=>void;
+ phone.getUserMedia.mockImplementationOnce(()=>new Promise(done=>{started=()=>done({getTracks:()=>phone.tracks} as never);}));
+ await openScan();await tap();
+ const sheet=screen.getByRole('dialog',{name:'Escanear código de barras'});
+ expect(within(sheet).getByRole('status').textContent).toBeTruthy();
+ expect(sheet.querySelector('.nutrition-scan-reticle')).toBeNull();
+ await act(async()=>{started();});await flush();
+ expect(within(sheet).queryByRole('status')).toBeNull();
+ const reticle=sheet.querySelector<HTMLElement>('.nutrition-scan-reticle')!,video=sheet.querySelector('video')!;
+ expect(reticle).toBeTruthy();expect(reticle.getAttribute('aria-hidden')).toBe('true');expect(reticle.parentElement).toBe(video.parentElement);
+ const css=readCss('app/nutrition/nutrition.css');
+ expect(css.rules('.nutrition-scan-frame')).toContainEqual(expect.objectContaining({position:'relative'}));
+ expect(css.rules('.nutrition-scan-reticle')).toContainEqual(expect.objectContaining({position:'absolute'}));
+ await flush(250);const reads=phone.detect.mock.calls.length;expect(reads).toBeGreaterThan(0);
+ fireEvent.click(sheet);await flush();
+ expect(screen.queryByRole('dialog')).toBeNull();
+ phone.tracks.forEach(track=>expect(track.stop).toHaveBeenCalled());
+ await flush(1000);expect(phone.detect.mock.calls.length).toBe(reads);
+ cleanup();while(restore.length)restore.pop()!();
+ // A camera that fails.
+ const failing=rig();failing.getUserMedia.mockRejectedValueOnce(Object.assign(new Error('failed'),{name:'NotReadableError'}));
+ await openScan();await tap();await flush();
+ const failed=screen.getByRole('dialog',{name:'Escanear código de barras'});
+ expect(within(failed).getByRole('alert').textContent).toBe('No se ha podido abrir la cámara. Escribe el código.');
+ expect(failed.querySelector('video')).toBeNull();
+ expect(document.activeElement).toBe(within(failed).getByLabelText('Escribir código'));
+ fireEvent.click(failed);await flush();
+ expect(screen.queryByRole('dialog')).toBeNull();
 });
