@@ -1,0 +1,244 @@
+schema: 1
+phases:
+- id: theme-tokens
+  goal: The measured wood and charcoal palette and the depth tokens (shadows, halo,
+    scrim) with identical names in every theme block of tokens.css
+  review_depends_on:
+  - scale-base
+  changes_data: false
+  paths:
+  - app/design/tokens.css
+  - tests/tokens.test.ts
+  tests:
+  - tests/tokens.test.ts
+- id: scale-base
+  goal: Theme-independent scale tokens in scale.css and the base element rules (Figtree
+    body, Fraunces headings and figures with tabular numbers, focus ring, sr-only,
+    reduced motion), with the motion check
+  review_depends_on:
+  - theme-tokens
+  - fonts-identity
+  changes_data: false
+  paths:
+  - app/design/scale.css
+  - app/design/base.css
+  - tests/design-system.test.ts
+  tests:
+  - tests/design-system.test.ts
+  - tests/tokens.test.ts
+- id: fonts-identity
+  goal: Fraunces and Figtree through next/font/google, viewport with viewport-fit
+    cover, color scheme and one theme color per theme, the favicon and the apple touch
+    icon, no manifest
+  review_depends_on:
+  - theme-tokens
+  - scale-base
+  changes_data: false
+  paths:
+  - app/layout.tsx
+  - app/icon.svg
+  - app/apple-icon.png
+  - tests/design-system.test.ts
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-system.test.ts
+  - tests/design-gates.test.ts
+- id: concepts-01-fonts
+  goal: The nine concepts of docs/design/concepts/01 load Fraunces and Figtree and
+    define the new font variables instead of Geist and Newsreader
+  review_depends_on:
+  - scale-base
+  changes_data: false
+  paths:
+  - docs/design/concepts/01
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+- id: feature-css-tokens
+  goal: Every var() in app CSS names a defined token and no feature CSS holds a raw
+    color
+  review_depends_on:
+  - theme-tokens
+  - scale-base
+  - fonts-identity
+  changes_data: false
+  paths:
+  - app/assistant/assistant.css
+  - app/progress/body.css
+  - app/progress/progress.css
+  - app/nutrition/nutrition.css
+  - tests/design-system.test.ts
+  tests:
+  - tests/design-system.test.ts
+verification_parts:
+- case: DSN-001
+  mode: automated
+  description: tokens.test.ts checks the 24 roles as six-digit hex in every theme
+    block, the 42 documented pairs per theme against their minimum and their measured
+    ratio, and that no light role is white.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tokens.test.ts
+    name: the_palette_meets_the_measured_contrasts
+- case: DSN-002
+  mode: automated
+  description: tokens.test.ts checks the same seven depth names in every theme block
+    and the scale tokens defined once in the top-level :root of scale.css and nowhere
+    in tokens.css.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/tokens.test.ts
+    name: both_themes_define_the_same_depth_tokens
+- case: DSN-003
+  mode: automated
+  description: design-system.test.ts resolves every var() of every app CSS file against
+    tokens.css, scale.css, ui.css (when present) and the next/font variables of the
+    layout, and rejects raw colors outside tokens.css; a fixture proves the check
+    fails.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-system.test.ts
+    name: feature_css_uses_only_defined_tokens
+- case: DSN-004
+  mode: automated
+  description: design-system.test.ts renders the root layout with next/font/google
+    mocked and checks the two font variables on html, the loader options, the scale.css
+    mapping, the base.css rules and the absence of Geist and Newsreader.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-system.test.ts
+    name: the_layout_loads_only_fraunces_and_figtree
+- case: DSN-005
+  mode: automated
+  description: design-gates.test.ts parses the nine 01 concepts and checks the Fraunces
+    and Figtree link, the --font-fraunces and --font-figtree definitions, no Geist
+    or Newsreader load or variable, and no redefinition of --font-display or --font-body;
+    the existing gates test still passes.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_01_concepts_use_the_new_font_variables
+- case: DSN-006
+  mode: automated
+  description: design-system.test.ts checks every transition and animation declaration
+    of app CSS for a no-preference query or a same-selector cancel under reduce and
+    for motion tokens, the base reduced-motion rule, and fixtures that pass and fail.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-system.test.ts
+    name: motion_stops_under_reduced_motion
+- case: DSN-018
+  mode: automated
+  description: design-system.test.ts reads the exported viewport and metadata of the
+    root layout and the app folder listing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-system.test.ts
+    name: the_document_declares_the_theme_color_viewport_and_icons
+repo: fitos-web
+task: T02
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: 535a957d27f8b77cdcd7b01d0cbbc7936b476bc9
+agreement: 5289299958ce167b37146ec6c844efabe4dd62188173fccd6966c7b098a500c1
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: 'Foundations: palette and depth tokens, scale, Fraunces and Figtree, base,
+    metadata and icons'
+  priority: 19
+  depends_on:
+  - T01
+  cases:
+  - DSN-001
+  - DSN-002
+  - DSN-003
+  - DSN-004
+  - DSN-005
+  - DSN-006
+  - DSN-018
+review: {}
+state: planned
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: 9870dbfdfec57eb2a402e3aa64b7d7d617f1398c
+    tested: 27a88685a4cd6cc43c575ab7532990e968b6097b
+independent_review: &id001
+  examined:
+  - Revised plan.yaml and plan.md (request 1e533ad5450203886b1c0585), diffed line
+    by line against the plan.yaml and plan.md of request a82a5332e422d3eab16ebf52
+  - 'fitos-web 535a957: app/progress/progress.css, app/nutrition/nutrition.css, app/design/base.css,
+    and the tests that read base.css or evaluate reduced-motion media (none)'
+  - assets/design-overhaul-inventario/logo/fitos-app-icon-light.svg (sha256, glyph
+    path bounds, the rect element)
+  - A scratchpad reproduction of the planned apple-icon.png steps and a render of
+    the planned app/icon.svg markup with headless Chrome
+  evidence:
+  - 'Finding 1 (DSN-003) is resolved. plan.yaml adds app/progress/progress.css to
+    the feature-css-tokens paths, and that is the only YAML change: verification_parts
+    and test names are unchanged. The audit, Decision 9 and the phase section now
+    list 3 uses in nutrition.css plus 1 in progress.css:24 (.target-sheet input[aria-invalid=true]
+    changes to var(--danger)). A count at 535a957 confirms 3 and 1, and no other undefined
+    var() name or raw colour is left outside the plan.'
+  - 'Finding 2 (DSN-004) is resolved. Decision 5 keeps `margin: 0` on body, which
+    is the only body margin reset in app CSS at 535a957.'
+  - 'Finding 3 (DSN-018) is resolved, and the steps are reproducible and invent no
+    artwork:'
+  - (a) The sha256 of fitos-app-icon-light.svg is 730c09cd384310a0b4f06c916ec53e1ac4c073c1ead68804135ade254ed2e7cd,
+    matching the plan.
+  - (b) The glyph path's coordinates span x 23.42–41.72 and y 20.09–44.50 (centre
+    32.57, 32.295), matching the plan. translate(32 32) scale(1.6) translate(-32.57
+    -32.3) centres it 39 px tall inside the 64 px tile.
+  - (c) The rect element named in the plan appears exactly once in the source, so
+    the single rx 14 to 0 edit is unambiguous; a diff shows it is the only change.
+  - '(d) Running the plan''s render.html and Chrome command exactly as written produced
+    a 180x180 RGB PNG (5686 bytes): the approved ring and F centred on a full-bleed
+    sage square.'
+  - (e) The planned icon.svg uses the approved d unchanged, action-primary and on-action
+    colours per theme and no ring (D08). Headless Chrome rendered its dark variant
+    (dark F on light sage) centred and legible.
+  - 'Reduced-motion backstop: the `!important` on the universal reduce rule does not
+    make DSN-006 pass vacuously. Decision 10 still excludes the universal base rule
+    from the same-selector cancel and checks every other transition or animation for
+    no-preference gating and motion tokens, with the failing and passing fixtures
+    unchanged. No existing test reads base.css, and jsdom does not evaluate prefers-reduced-motion,
+    so no existing test is affected. The base-rule assertion (animation: none, transition:
+    none) still holds, because the style helper records !important separately from
+    the value.'
+  - 'Other revisions: the concept count is now 26 other concepts (35 in total), which
+    matches git ls-tree. Leaving theme-color to follow the chosen theme to T03 is
+    consistent with DSN-018 as frozen and with D23''s T03 boundary. Everything else,
+    including the palette, depth and scale tokens, fonts, metadata, concepts and test
+    names, is unchanged from the version checked in the previous review.'
+  conclusion: 'The revised plan covers all of T02 (DSN-001..006 and DSN-018) with
+    the exact frozen test names. It resolves the three earlier findings (progress.css
+    in scope, body margin kept, reproducible icon steps checked by re-running them)
+    and introduces no regression. No undeclared persisted-data change: the inspection
+    covered app CSS, the layout, the icons, the concepts and the tests, and none touches
+    stored data.'
+phase_reviews:
+  theme-tokens:
+    fingerprint: 1a012ca85bd185b6cc3c89974ab84fa3cd57f2392fabb08ec4258196cd499c3c
+    review: *id001
+  scale-base:
+    fingerprint: 1a012ca85bd185b6cc3c89974ab84fa3cd57f2392fabb08ec4258196cd499c3c
+    review: *id001
+  fonts-identity:
+    fingerprint: 1a012ca85bd185b6cc3c89974ab84fa3cd57f2392fabb08ec4258196cd499c3c
+    review: *id001
+  concepts-01-fonts:
+    fingerprint: b02650e0db4dcbac060886e936e25384afe85ef1ae71f84b918a4319866ea150
+    review: *id001
+  feature-css-tokens:
+    fingerprint: 885108459ebda887452450b350b17ecca70ab7f90e956ee9b599c26b10621ac0
+    review: *id001
+markdown_sha256: 14d656fe7b78786de48b0c886cda4e55980b55ba1f1907693619b13258da97ee
+completed_phases: []
