@@ -165,7 +165,7 @@ task_definition:
   - DSN-006
   - DSN-018
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T01:
     repo: fitos-web
@@ -241,4 +241,158 @@ phase_reviews:
     fingerprint: 885108459ebda887452450b350b17ecca70ab7f90e956ee9b599c26b10621ac0
     review: *id001
 markdown_sha256: 14d656fe7b78786de48b0c886cda4e55980b55ba1f1907693619b13258da97ee
-completed_phases: []
+completed_phases:
+- theme-tokens
+- scale-base
+- fonts-identity
+- concepts-01-fonts
+- feature-css-tokens
+plan_check:
+  tested: 40851c05ad638c3e7059aa58589ba663a220ff7e
+  markdown_sha256: 14d656fe7b78786de48b0c886cda4e55980b55ba1f1907693619b13258da97ee
+  review:
+    examined:
+    - 'Request 50e25fa8e5c7e9448a94ab4d: the reviewed plan.md artifact, the plan phases
+      and verification_parts, changed_paths, and suite attempt 2aa77a9d14704c6e (junit-0.xml
+      sha256 7b96ac28…, suite.log)'
+    - 'Task worktree commits f134fcb, b7c539d and 40851c0, diffed against base 535a957:
+      app/design/tokens.css, scale.css and base.css, app/layout.tsx, app/icon.svg,
+      app/apple-icon.png, the four feature CSS files, docs/design/concepts/01/*.html,
+      tests/tokens.test.ts, design-gates.test.ts and design-system.test.ts, commit
+      messages and author'
+    - 'Sources of truth: paleta-final.json, DESIGN.md v3.0 (front matter, Measured
+      contrast, Depth system, Typography, Motion, Layers and Identity) and logo/fitos-app-icon-light.svg'
+    - My independent render of the reviewed apple-icon steps from the plan verification
+      (scratchpad web-T02-verify/icon/apple-icon.png)
+    evidence:
+    - 'Changed paths: only the planned phase paths plus docs/plans/nature-overhaul/T02/plan.{md,yaml}.
+      The worktree is clean, the commits are authored by Igor Ibañez with no AI attribution,
+      and a search of the diff and commit messages for claude, co-authored and generated
+      found nothing.'
+    - 'theme-tokens: a script compared all four blocks of tokens.css (:root, the @media
+      (prefers-color-scheme: dark) :root:not(.light) block kept per D23, .dark and
+      .light) with paleta-final.json. Every block holds exactly the 24 hex roles of
+      its theme and exactly the seven depth tokens (--shadow-carved, -carved-sm, -raised,
+      -raised-sm, -halo, -pressed, --scrim), with the DESIGN.md recipes and the shade,
+      rim, drop and scrim tones of each theme. The file has one declaration per line.'
+    - 'scale-base: scale.css is a single top-level :root with each token declared
+      once and the planned values. base.css (one declaration per line) has:'
+    - '  - body with margin 0, --bg-canvas, --text-primary, --font-body, --text-body,
+      weight 400 and line height 1.375rem;'
+    - '  - h1, h2, h3 and .figure in --font-display, weight 500, with tabular-nums;'
+    - '  - h1, h2 and h3 sizes from the tokens, and a 767px h1 override with --text-h1-mobile;'
+    - '  - .tabular-nums, links, :focus-visible and .sr-only;'
+    - '  - a reduce block on `*, *::before, *::after` setting animation, transition
+      and scroll-behavior with !important.'
+    - 'fonts-identity: layout.tsx loads only Fraunces (axes opsz) and Figtree with
+      variables --font-fraunces and --font-figtree and display swap, and puts both
+      .variable classes on <html lang=es>. viewport has width, initialScale 1, viewportFit
+      cover, colorScheme ''light dark'' and themeColor #C8AC86 (light) and #262723
+      (dark). metadata is unchanged ({title}, no manifest or icons).'
+    - 'Icons: app/icon.svg is the reviewed markup (tile and glyph classes, dark media
+      swap, rect rx 14, transform translate(32 32) scale(1.6) translate(-32.57 -32.3)),
+      and its glyph d matches the approved fitos-app-icon-light.svg exactly. app/apple-icon.png
+      is byte-identical (sha256 d488b7d1…0175) to the PNG I produced independently
+      by following the reviewed steps.'
+    - 'concepts-01-fonts: only the nine docs/design/concepts/01 files change, each
+      by exactly two lines: the Google Fonts link now loads Fraunces opsz,wght 400–600
+      and Figtree wght 400–600, and the :root line defines --font-fraunces and --font-figtree.
+      No other concept folder changes (D07).'
+    - 'feature-css-tokens: a token-level diff shows value-only edits with unchanged
+      line counts and no reformatting:'
+    - '  - nutrition.css: 3× var(--status-error) → var(--danger) and the backdrop
+      → var(--scrim);'
+    - '  - progress.css:24: var(--status-error) → var(--danger);'
+    - '  - assistant.css: the backdrop → var(--scrim), and .assistant-action now uses
+      --border-subtle, --surface-card and --text-primary without fallbacks;'
+    - '  - body.css: the backdrop → var(--scrim).'
+    - 'Tests: the seven frozen names exist once each in their planned files, are not
+      parametrized, and appear in the junit report with the planned classnames. The
+      suite ran 476 tests with 0 failures and 0 errors (attempt complete). What each
+      test checks:'
+    - '  - DSN-001 checks the 24 hex roles per theme block, every block equal to :root
+      or .dark, the 42 DESIGN.md pairs × 2 themes against their minimum and within
+      0.006 of the documented ratio (a script confirmed the table equals DESIGN.md),
+      and no white light role.'
+    - '  - DSN-002 checks the exact seven depth names per block, no scale token in
+      tokens.css, and scale.css with one rule, no at-rules and each token once.'
+    - '  - DSN-003 builds the defined set from tokens.css, scale.css, ui.css when
+      present and the layout''s --font-* strings, and scans every app CSS file. A
+      fixture proves the check reports both undefined names and both colours.'
+    - '  - DSN-004 renders RootLayout, checks both classes on <html>, the loader calls
+      with their variables, the scale.css mapping, the base.css rules and that Geist
+      and Newsreader are absent.'
+    - '  - DSN-005 checks the font link families, no Geist or Newsreader anywhere,
+      the :root definitions, no --font-display or --font-body redefinition, and the
+      gates still pass.'
+    - '  - DSN-006 runs the checker over all app CSS plus fixtures, and checks the
+      base backstop''s values and !important.'
+    - '  - DSN-018 checks the viewport, the theme colours against --bg-canvas read
+      from tokens.css, no manifest, app/ listing icon.svg and apple-icon.png, and
+      no manifest under public/.'
+    - 'Declared deviation in DSN-004: the font loader mocks record calls in a hoisted
+      plain array instead of vi.fn. The test asserts the exact ordered list [[Fraunces,
+      --font-fraunces], [Figtree, --font-figtree]], which is as strict as toHaveBeenCalledWith
+      and also pins the call count and order.'
+    - 'Existing tests: no test name is removed or renamed; the diff adds only the
+      seven new tests. The only removed lines are the two geist and newsreader references
+      (replaced by fraunces and figtree) and the old pair table of documented_text_pairs_meet_wcag_aa,
+      which keeps both assertions (at least 4.5 and at least the documented ratio
+      minus 0.1) with 22 v3.0 text pairs whose ratios match DESIGN.md. the_color_scheme_follows_the_system_preference
+      keeps its media, .dark and .light assertions.'
+    - 'T01 guard: design-system.test.ts reads app files only through readCss and readSource,
+      readdirSync(''app'') and module imports (../app/layout, vi.mock of next/font/google).
+      The other path strings (''ui/ui.css'', ''public'') are not app paths. the_helper_reads_minified_and_expanded_css_alike
+      passed in the attempt.'
+    conclusion: The tested commit 40851c0 implements all five reviewed phases as planned
+      and covers DSN-001..006 and DSN-018 with their frozen tests, all passing in
+      the full suite (476 tests, 0 failures). No work is missing and no assertion
+      is weakened; the changes stay within the planned paths and touch no persisted
+      data.
+tested: 40851c05ad638c3e7059aa58589ba663a220ff7e
+configuration_specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+local_attempts:
+- attempt: 2aa77a9d14704c6e
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 40851c05ad638c3e7059aa58589ba663a220ff7e
+    contracts:
+      contracts: {}
+      points:
+        DSN-001/task-part: 7df0e1e849e9c6a2d0dc621d64e21b6080699d2f3bf416f320c90ee9509ff58f
+        DSN-002/task-part: 2c9feacb21998551d9642d8ae32fdc58c591b188816f28f5957f4173286172ae
+        DSN-003/task-part: ead834bfc4cb692f7197df6ae07b2525a8c62d6902dc3bc4a32b8b1d34f7b0c6
+        DSN-004/task-part: f1d8a15d6d9fbd55fb67329c27ec33efb249a0c8a1dd9db29841863191ca373f
+        DSN-005/task-part: 6864e032eb22f8eb3d3852402cc0565d1811824f25890ad1aaff4af1fda1b1a6
+        DSN-006/task-part: fce7df54fa19452e89bfee10099711a4082caf078ad8510b78971272c92efafa
+        DSN-018/task-part: d8d893b7cfc9dc6eb543a1122016b0a680f30494ac5a4aad044ddc4495413d40
+    environment: {}
+  reports:
+    junit-0.xml: 7b96ac2808b316948cca6e1827ac6454079983200ea5b65db06a19dc7a7cb9d7
+  log: 0595751964ca64c9f97854b542cc6ac31c3aa01056760dc745e9c92bf7a69583
+  specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T02-fitos-web/1ce4ecd08b8090f16afeee80f5fbdb6511158511d35d77fcf1caa69a038cfd3c/2aa77a9d14704c6e
