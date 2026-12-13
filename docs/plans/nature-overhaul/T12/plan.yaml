@@ -111,7 +111,7 @@ task_definition:
   cases:
   - DSN-030
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T11:
     repo: fitos-web
@@ -163,4 +163,101 @@ phase_reviews:
     fingerprint: ee2a9f870dd7d307784b46758c783b53a4c5d4227256d49b943d38ce53fadd0a
     review: *id001
 markdown_sha256: f23040485529c4a4c3e9d3b9b658add6e8e681360f038017bd1978e4db3e2ac1
-completed_phases: []
+completed_phases:
+- avatar
+- community
+- design
+plan_check:
+  tested: 7da10427e1933a7a3fedf19f0ed69df23f4725a5
+  markdown_sha256: f23040485529c4a4c3e9d3b9b658add6e8e681360f038017bd1978e4db3e2ac1
+  review:
+    examined:
+    - 'git diff 188dd68..7da1042 (25 files): app/ui (Avatar, variants, ui.css), app/catalog,
+      the ten community screens plus ReportSheet, ProfileFigures, community.css, tests
+      com.test, com-design (new), consistency, nav.test.tsx, ui.test.tsx, findings.yaml'
+    - reviewed plan.md and plan.yaml (decisions 1-12, pinned assertions that change,
+      new tests, implementer notes)
+    - commit authorship and messages; the helper's full-suite attempt 8f40cddd1114454a
+      (559 tests, 0 failures)
+    evidence:
+    - 'Avatar: AVATAR_SIZES md|lg (40/64 through svg width/height with the same viewBox,
+      class ui-avatar--md/lg), opt-in `initials`; the top bar call is unchanged. The
+      one-line ui.css change is the ListRow column, not the Avatar. Owned test the_avatar_has_a_profile_size_and_given_initials
+      added; catalog item «Perfil, 64 px». Preview avatar tone from display_name else
+      the initials: a harmless departure.'
+    - 'Community: every screen on Button, Card, Callout, Badge, Field/Textarea/Select,
+      ButtonLink, Segmented; Blocked and notification rows are ListRows; friend and
+      request rows stay raw li with Avatar, IconButton and Button (the declared DSN-R04
+      deviation, recorded as finding fitos-web-T12-F604da05b2a8d4bbdb31fdfa28eeef121
+      item c). Aceptar secondary, Rechazar tertiary, Cancelar secondary; Quitar amigo
+      and Bloquear danger; one primary per card; Reintentar primary only on the public
+      page''s busy/error. Aceptar/Rechazar as direct children of the li is fine (flex
+      row with wrap, 44 px).'
+    - '`.ui-list-row-text` gets grid-template-columns minmax(0, 1fr); `.community-list
+      .community-handle` gains display:block; the owned test renders a 30-character
+      handle and reads both rules.'
+    - 'Status containers: Comunidad, Notificaciones and the public notice use a mounted
+      div.community-live[role=status] whose content changes; AddFriend and Privacy
+      use a mounted .community-status span. The :empty negative margins only give
+      back the layout gap of an empty region. Button `busy` instead of `disabled`
+      is an acceptable shared-component choice.'
+    - 'Lock: the 11 T12 entries are removed from EXCEPTIONS; community.css joins the
+      nav.test.tsx styled() block. DIALOG_CSS_ALLOWED and its use are removed, and
+      the backdrop assertion now requires ui/ui.css to be the only stylesheet with
+      ::backdrop. community.css has no .community-sheet, ::backdrop, outline, a/button/select
+      or .ui-* selector, and is one declaration per line.'
+    - 'Pinned changes in the diff against 188dd68 are exactly the declared ones: com.test
+      476/525 (ui.css .ui-dialog-title plus the live title), the comunidad_works_at_every_width_and_theme
+      revisions (44 px through --control-height, no outline, shared dialog rules),
+      nav.test.tsx (.community-button line removed, community.css into the block)
+      and consistency.test.ts (entries, allowance, assertion). The pinned layout rules
+      for rows, avatar, handle, date and main stay. No test was renamed or weakened.'
+    - 'I ran com-design, com and consistency test files in the worktree: 3 files,
+      32 tests, all passed. The catalog and ai-assistant tests are unchanged and covered
+      by the helper''s full-suite attempt.'
+    - 'Commits: 58d1197, 3197dfb, cf2cb5e and 7da1042 are all authored by Igor Ibañez
+      with no AI attribution. The finding is non-blocking (blocks: false) and sits
+      in fitos-docs scope.'
+    conclusion: The tested commit implements all reviewed plan phases and their tests,
+      with only declared pinned changes and acceptable departures. No unresolved findings.
+tested: 7da10427e1933a7a3fedf19f0ed69df23f4725a5
+configuration_specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+local_attempts:
+- attempt: 8f40cddd1114454a
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 7da10427e1933a7a3fedf19f0ed69df23f4725a5
+    contracts:
+      contracts: {}
+      points:
+        DSN-030/task-part: 0e2d30fb9156e226fcaa8a6ce11306143653a56fdd713dc8c266f3f3bcef3fd7
+    environment: {}
+  reports:
+    junit-0.xml: 8b72c05ac8116117901203c99c8cd44808d4455e11a9ba2c1ac7b98c8e96fd76
+  log: 1a473b7fdd978e7e3ebe0dc6efc7f8bb48f3a16f39e8b0e888e0f8d3384ce52a
+  specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T12-fitos-web/85cd8bf96d25ad3af596d07ed49a4f445f9f283882ca4dd9809e4fb362b087bf/8f40cddd1114454a
