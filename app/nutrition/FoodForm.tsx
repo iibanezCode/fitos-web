@@ -1,5 +1,5 @@
 'use client';
-import{useState}from'react';import{nutrition,NutritionError,nutritionMessage}from'./api';import type{Food}from'./types';import{DecimalInput}from'../shared/DecimalInput';import{parseDecimal,formatDecimal}from'../shared/decimal';
+import{useState}from'react';import{nutrition,NutritionError,nutritionMessage}from'./api';import type{Food}from'./types';import{DecimalInput}from'../ui/DecimalInput';import{parseDecimal,formatDecimal}from'../shared/decimal';
 const required=['kcal','protein','carbs','fat'] as const;
 export function FoodForm({onCreated}:{onCreated:(food:Food)=>void}){
  const[values,setValues]=useState<Record<string,string>>({name:'',basis:'g',kcal:'',protein:'',carbs:'',fat:'',fiber:'',serving_size:''}),[fields,setFields]=useState<string[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);

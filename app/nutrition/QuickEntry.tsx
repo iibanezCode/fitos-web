@@ -1,5 +1,5 @@
 'use client';
-import{useState}from'react';import Link from'next/link';import{nutrition,NutritionError,nutritionMessage}from'./api';import type{MealLabel}from'./types';import{DecimalInput}from'../shared/DecimalInput';import{parseDecimal,formatDecimal}from'../shared/decimal';
+import{useState}from'react';import Link from'next/link';import{nutrition,NutritionError,nutritionMessage}from'./api';import type{MealLabel}from'./types';import{DecimalInput}from'../ui/DecimalInput';import{parseDecimal,formatDecimal}from'../shared/decimal';
 export function QuickEntry({date,meals,initialMeal,onSaved,onFuture}:{date:string;meals:MealLabel[];initialMeal?:string;onSaved:()=>void;onFuture:()=>void}){
  const[values,setValues]=useState<Record<string,string>>({kcal:'',protein:'',carbs:'',fat:'',fiber:'',label:''}),[meal,setMeal]=useState(initialMeal&&meals.some(m=>m.id===initialMeal)?initialMeal:meals[0]?.id||''),[fields,setFields]=useState<string[]>([]),[error,setError]=useState(''),[warning,setWarning]=useState(false),[busy,setBusy]=useState(false);
  const change=(key:string,value:string)=>setValues(old=>({...old,[key]:value}));

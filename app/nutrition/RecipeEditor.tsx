@@ -5,7 +5,7 @@ import {nutrition,NutritionError,nutritionMessage} from './api';
 import {kcal,macro} from './format';
 import {eligibleFood,recipePreview,recipeProblems,type DraftIngredient} from './recipePreview';
 import type {Food,RecipeUnit} from './types';
-import {DecimalInput} from '../shared/DecimalInput';
+import {DecimalInput} from '../ui/DecimalInput';
 import {formatDecimal,parseDecimal} from '../shared/decimal';
 import './nutrition.css';
 

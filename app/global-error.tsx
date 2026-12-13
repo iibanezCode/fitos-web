@@ -2,6 +2,7 @@
 
 import { Mark } from "./shell/Logo";
 import { THEME_COOKIE, type Theme } from "./design/theme";
+import { Button } from "./ui";
 import "./styles.css";
 import "./status/status.css";
 
@@ -24,7 +25,7 @@ export default function GlobalError(_: { error: unknown }) {
           <Mark />
           <h1>Algo ha fallado</h1>
           <p>FitOS no ha podido mostrar esta página. Recarga para volver a intentarlo.</p>
-          <button className="status-button primary" type="button" onClick={() => window.location.reload()}>Recargar</button>
+          <Button variant="primary" onClick={() => window.location.reload()}>Recargar</Button>
         </main>
       </body>
     </html>

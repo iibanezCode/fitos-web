@@ -1,0 +1,332 @@
+"use client";
+
+import { Search, Sparkles, Trash2 } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import {
+  BADGE_TONES,
+  BUTTON_VARIANTS,
+  CALLOUT_TONES,
+  CARD_VARIANTS,
+  ICON_BUTTON_VARIANTS,
+  STAT_SIZES,
+  Badge,
+  Button,
+  ButtonLink,
+  Callout,
+  Card,
+  Chip,
+  Field,
+  IconButton,
+  ListRow,
+  Meter,
+  NumberField,
+  Ring,
+  Segmented,
+  Select,
+  Spinner,
+  Stat,
+  Tabs,
+  Textarea,
+} from "../ui";
+import "./catalog.css";
+
+// The component catalog of /app/design (DSN-R05): every app/ui component with its variants and
+// states, once on a light panel and once on a dark one. Specimen text names the component, the
+// variant and the state; the figures are the examples of the accepted mockups, never member data.
+
+function Specimen({ name, children }: { name: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section className="catalog-specimen" data-component={name} aria-labelledby={id}>
+      <h3 id={id}>{name}</h3>
+      <div className="catalog-row">{children}</div>
+    </section>
+  );
+}
+
+function Item({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="catalog-item">
+      {children}
+      <span className="catalog-caption">{label}</span>
+    </div>
+  );
+}
+
+const VARIANT_NAMES: Record<string, string> = {
+  primary: "Primario",
+  secondary: "Secundario",
+  tertiary: "Terciario",
+  danger: "Peligro",
+  raised: "Elevado",
+  quiet: "Discreto",
+  carved: "Tallada",
+  flat: "Plana",
+  hero: "Destacada",
+  compact: "Compacta",
+  positive: "Positivo",
+  estimate: "Estimación",
+  caution: "Aviso",
+  neutral: "Neutro",
+  error: "Error",
+  count: "Contador",
+  info: "Información",
+};
+
+function Specimens() {
+  const [segment, setSegment] = useState("dia");
+  const [chips, setChips] = useState(["Todos"]);
+  const [text, setText] = useState("72,4");
+  const [weight, setWeight] = useState<number | null>(76.8);
+  const [badText, setBadText] = useState("7,2,4");
+  const toggle = (chip: string) => setChips((current) => (current.includes(chip) ? current.filter((item) => item !== chip) : [...current, chip]));
+  return (
+    <>
+      <Specimen name="Button">
+        {BUTTON_VARIANTS.map((variant) => (
+          <Item key={variant} label={VARIANT_NAMES[variant]}>
+            <Button variant={variant}>{VARIANT_NAMES[variant]}</Button>
+          </Item>
+        ))}
+        <Item label="Ocupado">
+          <Button variant="primary" busy>Guardar</Button>
+        </Item>
+        <Item label="Desactivado">
+          <Button disabled>Guardar</Button>
+        </Item>
+        <Item label="Ancho completo">
+          <Button variant="primary" wide>Guardar</Button>
+        </Item>
+      </Specimen>
+
+      <Specimen name="ButtonLink">
+        {BUTTON_VARIANTS.map((variant) => (
+          <Item key={variant} label={VARIANT_NAMES[variant]}>
+            <ButtonLink variant={variant} href="/app/design">{VARIANT_NAMES[variant]}</ButtonLink>
+          </Item>
+        ))}
+      </Specimen>
+
+      <Specimen name="IconButton">
+        {ICON_BUTTON_VARIANTS.map((variant) => (
+          <Item key={variant} label={VARIANT_NAMES[variant]}>
+            <IconButton variant={variant} label={`Buscar (${VARIANT_NAMES[variant].toLowerCase()})`} icon={<Search />} />
+          </Item>
+        ))}
+        <Item label="Desactivado">
+          <IconButton label="Eliminar (desactivado)" icon={<Trash2 />} disabled />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Spinner">
+        <Item label="En un botón">
+          <Spinner />
+        </Item>
+        <Item label="Espera en línea">
+          <Spinner label="Cargando…" />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Card">
+        {CARD_VARIANTS.map((variant) => (
+          <Item key={variant} label={VARIANT_NAMES[variant]}>
+            <Card variant={variant}>
+              <p className="catalog-text">Tarjeta {VARIANT_NAMES[variant].toLowerCase()}</p>
+            </Card>
+          </Item>
+        ))}
+      </Specimen>
+
+      <Specimen name="ListRow">
+        <Item label="Filas">
+          <Card as="ul" aria-label="Lista de ejemplo">
+            <ListRow title="Fila" detail="Detalle" value="76,8 kg" />
+            <ListRow title="Con acción" detail="Detalle" action={<IconButton variant="quiet" label="Eliminar fila" icon={<Trash2 />} />} />
+            <ListRow title="Con enlace" detail="Toda la fila es un enlace" href="/app/design" />
+            <ListRow title="Seleccionada" detail="Elevada" selected />
+          </Card>
+        </Item>
+      </Specimen>
+
+      <Specimen name="Stat">
+        {STAT_SIZES.map((size) => (
+          <Item key={size} label={VARIANT_NAMES[size]}>
+            <Stat size={size} label="Peso" value="76,8" unit="kg" change="−0,4 kg" goal="Meta 77,0 kg" />
+          </Item>
+        ))}
+        <Item label="Vacía">
+          <Stat label="Peso" value={null} unit="kg" />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Meter">
+        <Item label="Dentro del objetivo">
+          <Meter label="Energía" value={1480} max={2180} valueText="1.480 de 2.180 kcal" />
+        </Item>
+        <Item label="Por encima del objetivo">
+          <Meter label="Sesiones" value={4} max={3} valueText="4 de 3 sesiones" />
+        </Item>
+        <Item label="Vacío">
+          <Meter label="Energía" value={null} max={2180} valueText="sin registro" />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Ring">
+        <Item label="Dentro del objetivo">
+          <Ring label="Sesiones esta semana" value={2} max={3} valueText="2 de 3 sesiones" figure="2/3" />
+        </Item>
+        <Item label="Por encima del objetivo">
+          <Ring label="Sesiones esta semana" value={4} max={3} valueText="4 de 3 sesiones" figure="4/3" />
+        </Item>
+        <Item label="Vacío">
+          <Ring label="Sesiones esta semana" value={null} max={3} valueText="sin registro" />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Field">
+        <Item label="Con ayuda">
+          <Field label="Campo" hint="Ayuda bajo el campo" defaultValue="Texto" />
+        </Item>
+        <Item label="Con error">
+          <Field label="Campo" error="Mensaje de error" defaultValue="Texto" />
+        </Item>
+        <Item label="Desactivado">
+          <Field label="Campo" defaultValue="Texto" disabled />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Select">
+        <Item label="Con ayuda">
+          <Select label="Selector" hint="Ayuda bajo el campo" defaultValue="kg">
+            <option value="kg">kg</option>
+            <option value="lb">lb</option>
+          </Select>
+        </Item>
+        <Item label="Con error">
+          <Select label="Selector" error="Mensaje de error" defaultValue="kg">
+            <option value="kg">kg</option>
+          </Select>
+        </Item>
+        <Item label="Desactivado">
+          <Select label="Selector" defaultValue="kg" disabled>
+            <option value="kg">kg</option>
+          </Select>
+        </Item>
+      </Specimen>
+
+      <Specimen name="Textarea">
+        <Item label="Crece con el texto">
+          <Textarea label="Texto largo" hint="Ayuda bajo el campo" grow defaultValue="Varias líneas de texto" />
+        </Item>
+        <Item label="Con error">
+          <Textarea label="Texto largo" error="Mensaje de error" defaultValue="Texto" />
+        </Item>
+        <Item label="Desactivado">
+          <Textarea label="Texto largo" defaultValue="Texto" disabled />
+        </Item>
+      </Specimen>
+
+      <Specimen name="NumberField">
+        <Item label="Texto decimal">
+          <NumberField label="Peso" unit="kg" value={text} onChange={setText} hint="Coma decimal" />
+        </Item>
+        <Item label="Número">
+          <NumberField label="Peso" unit="kg" value={weight} onValue={setWeight} />
+        </Item>
+        <Item label="Con error">
+          <NumberField label="Peso" unit="kg" value={badText} onChange={setBadText} error="Mensaje de error" />
+        </Item>
+        <Item label="Desactivado">
+          <NumberField label="Peso" unit="kg" value="76,8" onChange={() => {}} disabled />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Segmented">
+        <Item label="Botones">
+          <Segmented
+            label="Vista de ejemplo"
+            value={segment}
+            onChange={setSegment}
+            options={[
+              { value: "dia", label: "Día" },
+              { value: "semana", label: "Semana" },
+            ]}
+          />
+        </Item>
+        <Item label="Enlaces">
+          <Segmented
+            label="Secciones de ejemplo"
+            value="catalogo"
+            options={[
+              { value: "catalogo", label: "Catálogo", href: "/app/design" },
+              { value: "hoy", label: "Hoy", href: "/app/hoy" },
+            ]}
+          />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Tabs">
+        <Item label="Flechas, Inicio y Fin">
+          <Tabs
+            label="Pestañas de ejemplo"
+            items={[
+              { id: "buscar", label: "Buscar", content: <p className="catalog-text">Panel Buscar</p> },
+              { id: "escanear", label: "Escanear", content: <p className="catalog-text">Panel Escanear</p> },
+              { id: "manual", label: "Manual", content: <p className="catalog-text">Panel Manual</p> },
+            ]}
+          />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Badge">
+        {BADGE_TONES.map((tone) => (
+          <Item key={tone} label={VARIANT_NAMES[tone]}>
+            <Badge tone={tone}>{tone === "count" ? "3" : VARIANT_NAMES[tone]}</Badge>
+          </Item>
+        ))}
+      </Specimen>
+
+      <Specimen name="Chip">
+        <Item label="Estático">
+          <Chip icon={<Sparkles />}>Fuente</Chip>
+        </Item>
+        {["Todos", "Propios"].map((chip) => (
+          <Item key={chip} label={chips.includes(chip) ? "Seleccionable, elegido" : "Seleccionable"}>
+            <Chip selected={chips.includes(chip)} onClick={() => toggle(chip)}>{chip}</Chip>
+          </Item>
+        ))}
+        <Item label="Desactivado">
+          <Chip disabled onClick={() => {}}>Archivados</Chip>
+        </Item>
+      </Specimen>
+
+      <Specimen name="Callout">
+        {CALLOUT_TONES.map((tone) => (
+          <Item key={tone} label={VARIANT_NAMES[tone]}>
+            <Callout tone={tone} title={VARIANT_NAMES[tone]} actions={tone === "error" ? <Button>Reintentar</Button> : undefined}>
+              Una frase sobre lo que ha pasado.
+            </Callout>
+          </Item>
+        ))}
+      </Specimen>
+    </>
+  );
+}
+
+export function Catalog() {
+  return (
+    <div className="catalog">
+      <h1>Catálogo de componentes</h1>
+      <div className="catalog-panels">
+        <section className="catalog-panel light" aria-label="Claro">
+          <h2>Claro</h2>
+          <Specimens />
+        </section>
+        <section className="catalog-panel dark" aria-label="Oscuro">
+          <h2>Oscuro</h2>
+          <Specimens />
+        </section>
+      </div>
+    </div>
+  );
+}

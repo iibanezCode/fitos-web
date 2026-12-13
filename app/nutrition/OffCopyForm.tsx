@@ -1,5 +1,5 @@
 'use client';
-import{useState}from'react';import{off,OffError}from'./off';import type{OffProduct,OffOverrides}from'./off';import{nutritionMessage}from'./api';import type{Food}from'./types';import{DecimalInput}from'../shared/DecimalInput';import{parseDecimal,formatDecimal}from'../shared/decimal';
+import{useState}from'react';import{off,OffError}from'./off';import type{OffProduct,OffOverrides}from'./off';import{nutritionMessage}from'./api';import type{Food}from'./types';import{DecimalInput}from'../ui/DecimalInput';import{parseDecimal,formatDecimal}from'../shared/decimal';
 const NUM=['kcal','protein','carbs','fat','fiber','serving_size'] as const;
 const LABEL={kcal:'kcal por 100',protein:'Proteína por 100',carbs:'Carbohidratos por 100',fat:'Grasa por 100',fiber:'Fibra por 100 (opcional)',serving_size:'Tamaño de ración (opcional)'};
 const text=(n:number|null)=>n===null?'':formatDecimal(n,1);

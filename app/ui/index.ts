@@ -1,0 +1,14 @@
+// The shared component layer (DSN-R04, DESIGN.md «Component layer»). Screens build their
+// controls only from these exports; every export appears in the /app/design catalog.
+export { Button, ButtonLink, IconButton } from "./Button";
+export type { ButtonProps, ButtonLinkProps, IconButtonProps } from "./Button";
+export { Spinner } from "./Spinner";
+export { Card, ListRow, Stat } from "./Card";
+export { Meter, Ring } from "./Meter";
+export { Field, Select, Textarea, NumberField } from "./Field";
+export type { FieldType } from "./Field";
+export { Segmented, Tabs } from "./Segmented";
+export type { SegmentedOption, TabItem } from "./Segmented";
+export { Badge, Chip } from "./Badge";
+export { Callout } from "./Callout";
+export * from "./variants";

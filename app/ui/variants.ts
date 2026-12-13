@@ -1,0 +1,35 @@
+// Variant names of the shared components. The prop types derive from these arrays, so the
+// catalog (app/catalog) renders every variant. Kept apart from the client components so that
+// server modules can read them.
+export const BUTTON_VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
+export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
+
+export const ICON_BUTTON_VARIANTS = ["raised", "quiet"] as const;
+export type IconButtonVariant = (typeof ICON_BUTTON_VARIANTS)[number];
+
+export const CARD_VARIANTS = ["carved", "raised", "flat"] as const;
+export type CardVariant = (typeof CARD_VARIANTS)[number];
+
+export const LIST_ROW_VARIANTS = ["plain", "action", "link", "selected"] as const;
+export type ListRowVariant = (typeof LIST_ROW_VARIANTS)[number];
+
+export const STAT_SIZES = ["hero", "compact"] as const;
+export type StatSize = (typeof STAT_SIZES)[number];
+
+/** Within or over the maximum; over turns the fill to the attention color (the caller's text says so). */
+export const METER_VARIANTS = ["within", "over"] as const;
+export type MeterVariant = (typeof METER_VARIANTS)[number];
+
+/** Links navigate (aria-current); buttons switch a view (aria-pressed). */
+export const SEGMENTED_VARIANTS = ["buttons", "links"] as const;
+export type SegmentedVariant = (typeof SEGMENTED_VARIANTS)[number];
+
+export const BADGE_TONES = ["positive", "estimate", "caution", "neutral", "error", "count"] as const;
+export type BadgeTone = (typeof BADGE_TONES)[number];
+
+/** Static for sources and change pills; selectable for filters. */
+export const CHIP_VARIANTS = ["static", "selectable"] as const;
+export type ChipVariant = (typeof CHIP_VARIANTS)[number];
+
+export const CALLOUT_TONES = ["info", "caution", "error", "estimate"] as const;
+export type CalloutTone = (typeof CALLOUT_TONES)[number];
