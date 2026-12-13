@@ -1,22 +1,65 @@
-.auth-page { min-height:100vh; background:var(--bg-canvas); color:var(--text-primary); }
+.auth-page {
+  min-height: 100vh;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
 .auth-brand {
-  max-width: 1100px;
+  max-width: 68.75rem;
   margin: auto;
-  padding: 28px 24px;
+  padding: var(--space-lg);
 }
+
 .auth-brand .logo-mark {
-  width: 48px;
+  width: 3rem;
 }
-.auth-main { max-width:460px; margin:6vh auto; padding:0 20px 70px; }
-.auth-eyebrow { color:var(--action-text); text-transform:uppercase; letter-spacing:.12em; font-size:12px; font-weight:700; }
-.auth-main h1 { font:400 38px/1.1 var(--font-display); margin:12px 0 16px; }
-.auth-main p { color:var(--text-secondary); }
-.auth-card { background:var(--surface-card); border:1px solid var(--border-subtle); border-radius:20px; padding:28px; margin-top:28px; }
-.auth-card label { display:block; font-size:14px; font-weight:600; margin:18px 0; }
-.auth-card input { display:block; width:100%; min-height:48px; margin-top:7px; padding:12px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface-card); color:var(--text-primary); font:inherit; }
-.auth-card button, .auth-card .auth-button { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; border:0; border-radius:10px; background:var(--action-primary); color:var(--on-action); font:600 16px var(--font-body); cursor:pointer; text-decoration:none; }
-.auth-card button:disabled { opacity:.65; cursor:wait; }
-.auth-card a, .auth-main a { color:var(--action-text); font-weight:600; }
-.auth-card .auth-error { color:var(--danger); }
-.auth-card :focus-visible, .auth-main a:focus-visible { outline:2px solid var(--focus-ring); outline-offset:3px; }
-@media (max-width:500px) { .auth-brand { padding:24px 20px; } .auth-main { margin:3vh auto; } .auth-main h1 { font-size:32px; } .auth-card { padding:22px; } }
+
+.auth-main {
+  max-width: 28.75rem;
+  margin: 6vh auto;
+  padding: 0 var(--space-md) var(--space-xxl);
+}
+
+.auth-main h1 {
+  margin: var(--space-sm) 0 var(--space-md);
+}
+
+.auth-eyebrow {
+  color: var(--action-text);
+  font-size: var(--text-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.auth-intro {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.auth-card {
+  margin-top: var(--space-lg);
+}
+
+.auth-form {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.auth-feedback {
+  margin-top: var(--space-md);
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.auth-guard {
+  max-width: 28.75rem;
+  margin: var(--space-xl) auto;
+  padding: 0 var(--space-md);
+}

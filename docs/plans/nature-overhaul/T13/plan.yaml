@@ -1,0 +1,239 @@
+schema: 1
+phases:
+- id: auth
+  goal: Login, registro, check your email, password recovery, email verification,
+    onboarding and the SessionGuard error on app/ui - a carved Card under the mark,
+    Field with hints and errors, one wide primary per card, tertiary ButtonLinks for
+    the secondary links, error Callouts placed after the card in the existing alert
+    regions, auth.css lock-clean with one declaration per line, onboarding.css deleted,
+    and the 9 auth and onboarding lock entries removed
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/auth/AuthFrame.tsx
+  - app/auth/LoginForm.tsx
+  - app/auth/RegisterForm.tsx
+  - app/auth/ForgotPassword.tsx
+  - app/auth/ResetPassword.tsx
+  - app/auth/VerifyEmail.tsx
+  - app/auth/SessionGuard.tsx
+  - app/auth/auth.css
+  - app/account/Onboarding.tsx
+  - app/account/onboarding.css
+  - tests/consistency.test.ts
+  tests:
+  - tests/aut.test.ts
+  - tests/register.test.tsx
+  - tests/recovery.test.tsx
+  - tests/verify.test.tsx
+  - tests/auth-design.test.tsx
+  - tests/onboarding.test.tsx
+  - tests/session.test.tsx
+  - tests/settings-a11y.test.tsx
+  - tests/profile-provider.test.tsx
+  - tests/acc.test.ts
+  - tests/theme.test.tsx
+  - tests/nav.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/error-pages.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: cuenta
+  goal: Ajustes and its four screens on app/ui - carved Cards, Field, Select and RadioGroup,
+    one primary per card, the menu as ListRows, sessions as ListRows with a Badge,
+    error Callouts above the cards with retry, info Callouts for saved notices, the
+    shared read-only field state, account.css lock-clean with one declaration per
+    line and its dead rules deleted with the tests that read them (product owner,
+    2026-12-13), and the 5 remaining T13 lock entries removed
+  review_depends_on:
+  - auth
+  changes_data: false
+  paths:
+  - app/account/SettingsFrame.tsx
+  - app/account/ProfileForm.tsx
+  - app/account/Preferences.tsx
+  - app/account/Security.tsx
+  - app/account/DataPrivacy.tsx
+  - app/account/account.css
+  - app/app/ajustes/page.tsx
+  - app/ui/ui.css
+  - app/catalog/Catalog.tsx
+  - tests/shell.test.tsx
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  tests:
+  - tests/profile.test.tsx
+  - tests/preferences.test.tsx
+  - tests/security.test.tsx
+  - tests/privacy.test.tsx
+  - tests/settings.test.tsx
+  - tests/settings-a11y.test.tsx
+  - tests/session.test.tsx
+  - tests/acc.test.ts
+  - tests/theme.test.tsx
+  - tests/shell.test.tsx
+  - tests/nav.test.tsx
+  - tests/off.test.tsx
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: design
+  goal: The DSN-031 task contribution - an owned test that renders the auth screens,
+    onboarding, the SessionGuard error and the five Ajustes screens and checks the
+    v3.0 recipes on the markup and on auth.css and account.css
+  review_depends_on:
+  - auth
+  - cuenta
+  changes_data: false
+  paths:
+  - tests/auth-cuenta-design.test.tsx
+  tests:
+  - tests/auth-cuenta-design.test.tsx
+verification_parts:
+- case: DSN-031
+  mode: automated
+  description: Task contribution only; the reviewer's pass at 390 and 1280 px in light
+    and dark belongs to delivery. auth-cuenta-design.test.tsx renders login, registro,
+    check your email, password recovery, email verification, onboarding, the SessionGuard
+    error and the five Ajustes screens; it checks that no raw control remains outside
+    the shared layer, each card has at most one primary and the named primaries, cards
+    are carved and never nested, fields are the carved ui-control with the border-strong
+    outline, the primary carries the halo, the mark is in the auth header, every link
+    is a shared ButtonLink or a menu or attribution link, and that auth.css and account.css
+    colour text only with text roles, use no surface-sunken, no .ui- or control selector,
+    no outline, no px width over 390 and one declaration per line.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/auth-cuenta-design.test.tsx
+    name: auth_onboarding_and_cuenta_follow_the_v3_recipes
+repo: fitos-web
+task: T13
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: 092d573b35ab42511b5eee43b0e400cb9b6265d8
+agreement: d9bb2ffa1b90e8ecf5c6a25fc0c1746aca99597041030ee450fd62e1a59ceea7
+task_definition:
+  id: T13
+  repo: fitos-web
+  title: Auth, onboarding and Cuenta on the shared components
+  priority: 8
+  depends_on:
+  - T12
+  cases:
+  - DSN-031
+review: {}
+state: implemented
+dependencies:
+  T12:
+    repo: fitos-web
+    commit: 0d490d5415157bc382ddb076be7c95c99b20137f
+    tested: 7da10427e1933a7a3fedf19f0ed69df23f4725a5
+independent_review: &id001
+  examined:
+  - diff of plan.yaml and plan.md between the first and revised T13 plan
+  - decisions 3, 5, 6, 10, the pinned-changes section, the owned test and Impact
+  - 'code and pins: onboarding.test (Todo listo, disabled submit), register.test (resend
+    status), auth-design (one alert on ForgotPassword), privacy.test (parentElement
+    aria-disabled), security.test'
+  evidence:
+  - 'Finding 1 resolved: AuthFrame gets a `feedback` slot after the Card (div.auth-feedback
+    keeps its id and role=alert; the Callout inside has no role, so one alert). Onboarding
+    errors and the saved view render without a Card; Ajustes errors and the list error
+    render above their Cards; saved notices stay in SettingsFrame''s status after
+    the cards. The owned test now checks no Callout inside a Card and one alert per
+    error. The pinned ids, ''Todo listo'' text and register resend status still resolve.'
+  - 'Finding 2 resolved: sessions are ListRows of a Card as ul (device, date, Badge
+    or secondary button as action); the DataPrivacy rows stay raw div.account-row[aria-disabled],
+    declared as a DSN-R04 deviation with the privacy.test.tsx reason and listed in
+    the fitos-docs finding.'
+  - 'Finding 3 resolved: no next start smoke; tsc and the production build only; the
+    pinned changes mark which checks fail at base and which already hold.'
+  - 'Finding 4 resolved: the T01 guard is stated in the owned test; auth.css is imported
+    by SessionGuard; decision 10 lists the remaining selectors of auth.css and account.css.'
+  - No new copy, no data change; phases, paths, lock entries and tests are unchanged
+    apart from wording.
+  conclusion: The T13 plan covers DSN-031 and the 14 lock entries with forced, declared
+    pinned changes and follows the implementation rules. No unresolved findings.
+phase_reviews:
+  auth:
+    fingerprint: 2fa5bc49fbd9974fcf52797969a0607b63a03ef58363455a860920a451e064d1
+    review: *id001
+  cuenta:
+    fingerprint: f621c824fe8e86e1c8843a39b3ace15dcabfadb73f1fcd1f94297ddfdde9b88f
+    review: *id001
+  design:
+    fingerprint: f6eadcce74d048545f272f0ef6488ebe73ed8548b6f66907242dc2a9be461713
+    review: *id001
+markdown_sha256: 98530e0c02bcf49532dc3b0304407267c5978f7f106eed585615b22941a5c829
+completed_phases:
+- auth
+- cuenta
+- design
+plan_check:
+  tested: 8deee540e708ad4976a857dd703c390e3159ae5a
+  markdown_sha256: 98530e0c02bcf49532dc3b0304407267c5978f7f106eed585615b22941a5c829
+  review:
+    examined:
+    - git diff 6d2598d..8deee54 (one file), git status and HEAD of the T13 worktree
+    - 'helper full-suite attempt for 8deee54 (junit: 560 tests, 0 failures); local
+      run of auth-cuenta-design, style-helper and consistency tests'
+    - the earlier assessment (operation 84d1b738afe24219) and the approved plan
+    evidence:
+    - 'Only tests/auth-cuenta-design.test.tsx changed: appCssFiles is gone; auth.css
+      and account.css are read through injectStyles for the one-declaration-per-line
+      check, and onboarding.css being deleted is checked by injectStyles throwing.
+      All paths are built inside the call (T01 guard). style-helper.test.ts passes
+      again, and no app file or frozen test changed.'
+    - The worktree is clean and HEAD is 8deee54 exactly, so the committed tree is
+      what was tested. The stash entries listed belong to other proposals' branches
+      (shared repo stash list), not T13.
+    - 'Full suite: 560 tests, 0 failures. Everything I judged acceptable before (the
+      three declared deviations, the empty exceptions list, no raw control or link-as-button)
+      is unchanged. Commit authored by Igor Ibañez, no AI attribution.'
+    conclusion: The implementation covers all approved plan phases and their tests,
+      and my previous finding is resolved. No unresolved findings.
+tested: 8deee540e708ad4976a857dd703c390e3159ae5a
+configuration_specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+local_attempts:
+- attempt: 7e42c790020c4432
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 8deee540e708ad4976a857dd703c390e3159ae5a
+    contracts:
+      contracts: {}
+      points:
+        DSN-031/task-part: 314ae6e7f5e14c75814b344a3e5a4f03de1f29248add41da2ed372db3d75dfb7
+    environment: {}
+  reports:
+    junit-0.xml: d4ddbe1ca550d70ea56fff8c13503eb9bf6524cc7decea20697dc4bf60680566
+  log: f1f1812d9545510058d96676a87354649f0c9af056b909bfb58da0e4c55e4cd5
+  specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T13-fitos-web/7c851380943d7354ba24d7d2fbdf8e05a5364652a102acfe273ae6affe271c7c/7e42c790020c4432

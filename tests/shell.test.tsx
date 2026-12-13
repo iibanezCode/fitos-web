@@ -120,9 +120,15 @@ test("the_shell_and_ajustes_follow_the_v3_recipes", async () => {
 
   // Ajustes: the menu is a carved list of full-width rows and Cerrar sesión is the last control.
   const account = readCss("app/account/account.css");
-  expect(account.rules(".account-menu", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ background: "var(--surface-card)", "box-shadow": "var(--shadow-carved)" }));
-  expect(account.rules(".account-menu", { media: null, match: "exact" })[0].border).toBeUndefined();
-  expect(account.rules(".account .account-menu a", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ display: "flex", color: "var(--text-primary)" }));
+  const menu = screen.getByRole("navigation", { name: "Secciones de ajustes" }).querySelector("ul")!;
+  expect(menu.classList.contains("ui-card")).toBe(true);
+  expect(menu.classList.contains("ui-card--carved")).toBe(true);
+  expect(menu.querySelectorAll(":scope > li.ui-list-row--link > a.ui-list-row-link")).toHaveLength(4);
+  const shared = readCss("app/ui/ui.css");
+  expect(shared.rules(".ui-card--carved", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ background: "var(--surface-card)", "box-shadow": "var(--shadow-carved)" }));
+  expect(shared.rules(".ui-card--carved", { media: null, match: "exact" })[0].border).toBeUndefined();
+  expect(shared.rules(".ui-list-row-body, .ui-list-row-link", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ display: "flex", color: "inherit" }));
+  expect(account.find(".account-menu", { match: "mentions" })).toEqual([]);
   const main = document.querySelector("main.shell-content") as HTMLElement;
   const controls = [...main.querySelectorAll("a, button")];
   expect(controls.map((control) => control.textContent?.replace("→", "").trim())).toEqual(["Perfil", "Preferencias", "Seguridad y sesiones", "Datos y privacidad", "Cerrar sesión"]);
