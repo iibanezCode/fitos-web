@@ -17,3 +17,22 @@ findings:
   blocks: false
   actor: Igor Ibañez
   phase: theme-cookie
+- id: fitos-web-T03-Fcedb1a8d681e4c52939f7761e0167a01
+  summary: DESIGN.md generatedConcepts needs its own line for fitos-web docs/design/concepts/nature-overhaul/concept-01.html
+    (error, not-found, loading and proxy pages; 390 and 1280 px, light and dark; built
+    from mockup 06 accepted 2026-12-12). The line lives in fitos-docs, outside this
+    task.
+  evidence: NAV-049 requires DESIGN.md generatedConcepts to list each overhaul concept;
+    the manifest's first deviation states the registration (propose nature-overhaul,
+    aceptado por Igor el 2026-12-12) as earlier proposals do; DESIGN.md pendingConcepts
+    says each concept is added by the task that builds its screen, but this task is
+    fitos-web only.
+  repo: fitos-web
+  task: T03
+  source: 8db4a968066b5f83b0e58de4d6923216a96db4d0
+  affected:
+  - - T03
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: concept-errores
