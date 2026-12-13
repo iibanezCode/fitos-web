@@ -187,7 +187,7 @@ task_definition:
   - OFF-055
   - DSN-026
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T07:
     repo: fitos-web
@@ -246,4 +246,102 @@ phase_reviews:
     fingerprint: 7a59d605a72da1b49d6352e5fe8b14af29cf75636badc7858523402955b49577
     review: *id001
 markdown_sha256: 2187a5279a7b60416b7e20100d4f7a52f68ac267ea68c04dc398fc0ce0d07447
-completed_phases: []
+completed_phases:
+- day
+- objetivo
+- recipes
+- add-food
+- scanner
+- lock
+plan_check:
+  tested: 5c1641726b5061b1a380b26fa53dffb3ac19a0da
+  markdown_sha256: 2187a5279a7b60416b7e20100d4f7a52f68ac267ea68c04dc398fc0ce0d07447
+  review:
+    examined:
+    - 'Request 6ef9ee0c1d12ba368f8cba9d (operation ba1875b8f04f4e69): base cb7ca72,
+      tested 5c16417, suite attempt e51fed288c074161 (junit-0.xml)'
+    - 'Worktree /Users/igoribanez/.local/state/dsdd/tasks/2b3754e6bcd8dd6a0e10e261/nature-overhaul/T08/fitos-web:
+      git log and message bodies of 76e185c..5c16417, git diff 76e185c 5c16417 (stat
+      and full diff of app and tests)'
+    - My earlier assessment of 76e185c against the reviewed plan (operation 889a305e4689412f),
+      which covered every other phase
+    evidence:
+    - The diff touches only app/nutrition/DateStrip.tsx (+4/−4), app/nutrition/nutrition.css
+      (+20/−8) and tests/nut-design.test.tsx (+18). It is a single commit by Igor
+      Ibañez with no AI attribution.
+    - 'The finding is resolved. `.nutrition-date` is now a grid with `grid-template-columns:
+      auto minmax(0, 1fr) auto`. The 767 px block sets `grid-template-areas: "strip
+      strip strip" "previous picker next"` and the 768 px block sets `"previous strip
+      next" ". picker ."`. DateStrip renders the two arrow links (.nutrition-date-previous
+      and .nutrition-date-next), the strip nav and the picker directly inside .nutrition-date;
+      the old .nutrition-date-row is gone. At 390 px the strip spans all three columns,
+      so its width is the full 358 px of content. With `repeat(auto-fit, minmax(44px,
+      1fr))` and gap 0, eight days get 44.75 px and seven get about 51 px in one row,
+      with no wrap and no sideways scroll, as decision 7 planned. The second row (44
+      px arrow, picker capped at 20rem, 44 px arrow) also fits. The two media queries
+      cover every width, so the named areas always exist.'
+    - 'Nothing pinned regressed. `.nutrition-strip a` still has min-height 44px, padding-inline
+      0 and min-width 0, so the nav.test.tsx `.nutrition-strip a` entry holds. `.nutrition-recipe-list
+      a, .nutrition-attribution a` is unchanged. The single-rule 768 px block for
+      `.nutrition-summary-toggle` pinned by tgt-target.test.tsx is still its own block:
+      the new .nutrition-date rule went into the other 768 px block, the one with
+      .nutrition-fields. The 767 px block that uses .nutrition-summary-title only
+      gains a rule, which its assertions allow. The .nutrition-target-history 767
+      px block is untouched. The lock still holds: no .ui- or control selector, one
+      declaration per line, no new z-index.'
+    - 'nut-design.test.tsx nutrition_follows_the_v3_recipes now asserts the arrows
+      and the strip as children of .nutrition-date. It also checks that the 767 px
+      areas give the strip rows of their own containing only ''strip'' while placing
+      previous, next and picker, along with the strip grid declarations, the grid-area
+      rules and the 44 px padding-free strip links. Against 76e185c those assertions
+      fail: the arrows'' parent was .nutrition-date-row, and there was no grid-template-areas.'
+    - 'Suite attempt e51fed288c074161 is complete: junit-0.xml reports 76 test files,
+      526 tests, 0 failures and 0 errors, including nutrition_follows_the_v3_recipes
+      and the_interactive_controls_reach_44_px.'
+    conclusion: The tested change 5c16417 resolves the only open finding and changes
+      nothing outside the date strip. Together with the earlier assessment of 76e185c,
+      it covers every reviewed phase (day, objetivo, recipes, add-food, scanner, lock)
+      and their tests, and the full suite passes. No missing work.
+tested: 5c1641726b5061b1a380b26fa53dffb3ac19a0da
+configuration_specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+local_attempts:
+- attempt: e51fed288c074161
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 5c1641726b5061b1a380b26fa53dffb3ac19a0da
+    contracts:
+      contracts: {}
+      points:
+        OFF-054/task-part: 3ee03c66489c2b5b9c9363f9ff5e3ccd3234df18ce7b14f1cfd74316a834bb94
+        OFF-055/task-part: e2a6c8e441e3bad503262cd69079097f6ace2cd2d844d82e93a93d8d1b02e405
+        DSN-026/task-part: a0059247642ef3e9af20730d8d724d50058f8a032f2c4ced276a07aa2e2ce7f0
+    environment: {}
+  reports:
+    junit-0.xml: e16a6064bc583eecd0caa788e04674c82992ba3eeee3b267c8f595641a819ca3
+  log: 4f52f04097a968105521bc8c2f448b9c0943c2afaf77bc9897fe922d9b35ee8a
+  specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T08-fitos-web/2cb0892757cc0e3d02ec9099ac6c11089bcf3c1aac338fe1074d03b9c2f2e1c2/e51fed288c074161
