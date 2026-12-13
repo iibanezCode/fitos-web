@@ -1,5 +1,5 @@
-import { createElement, type ReactNode } from "react";
-import { readCss } from "./style-helper";
+import { createElement, type ReactElement, type ReactNode } from "react";
+import { normalizeAtRule, readCss } from "./style-helper";
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Hoy } from "../app/hoy/Hoy";
@@ -19,6 +19,15 @@ import { CardioLogger } from "../app/sessions/CardioLogger";
 import { RoutineDetail } from "../app/routines/RoutineDetail";
 import { AuthError, auth } from "../app/auth/api";
 import AppLayout from "../app/app/layout";
+import AjustesPage from "../app/app/ajustes/page";
+import HoyPage from "../app/app/hoy/page";
+import EntrenoPage from "../app/app/entreno/page";
+import NutricionPage from "../app/app/nutricion/page";
+import ProgresoPage from "../app/app/progreso/page";
+import AsistentePage from "../app/app/asistente/page";
+import ComunidadPage from "../app/app/comunidad/page";
+import { LoginForm } from "../app/auth/LoginForm";
+import { PublicProfile } from "../app/community/PublicProfile";
 import { RoutineEditor } from "../app/routines/RoutineEditor";
 import { ArchivedRoutines } from "../app/routines/ArchivedRoutines";
 import { exerciseCount } from "../app/shared/plural";
@@ -317,14 +326,18 @@ test("the_cardio_screen_keeps_one_back_link_while_focused", async () => {
 });
 
 test("cerrar_sesi_n_is_a_styled_secondary_button", async () => {
+  // Cerrar sesión lives at the end of Ajustes (NAV-035, D20) and is the shared secondary Button.
   quietFetch();
-  nav.path = "/app/hoy";
+  nav.path = "/app/ajustes";
   const logout = vi.spyOn(auth, "logout").mockResolvedValue(undefined as never);
-  render(createElement(Shell, null, "Contenido"));
+  render(createElement(AjustesPage));
   const button = screen.getByRole("button", { name: "Cerrar sesión" });
-  expect(button.className).toBe("logout-button");
-  const css = readCss("app/shell/shell.css");
-  expect(css.rules(".logout-button")).toContainEqual(expect.objectContaining({ "min-height": "44px", border: "1px solid var(--border-strong)", font: "inherit" }));
+  expect(button.classList.contains("ui-button")).toBe(true);
+  expect(button.classList.contains("ui-button--secondary")).toBe(true);
+  expect(button.className).not.toMatch(/primary/);
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-button", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "var(--control-height)", "font-family": "var(--font-body)", background: "var(--surface-raised)", "box-shadow": "var(--shadow-raised-sm)" }));
+  expect(readCss("app/design/scale.css").rules(":root")).toContainEqual(expect.objectContaining({ "--control-height": "44px" }));
   fireEvent.click(button);
   await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
   nav.path = "/app/entreno";
@@ -470,4 +483,195 @@ test("moving_between_screens_keeps_the_shell", async () => {
   nav.path = "/app/entreno";
   nav.search = "";
   nav.router.replace.mockClear();
+});
+
+// ---------------------------------------------------------------- the shell on DESIGN.md v3.0 (nature-overhaul T06)
+
+// Requests that never answer: every screen stays in its loading state, whose headings do not depend on data.
+const pendingFetch = () => vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+const noSearch = { searchParams: Promise.resolve({}) };
+const SHELL_QUERIES = ["(min-width: 768px) and (max-width: 1023px) and (min-height: 600px)", "(min-width: 1024px)"];
+const atWidth = (width: number) => Object.defineProperty(window, "innerWidth", { value: width, configurable: true });
+// What the top bar shows outside its back link and its controls: no section title.
+const topBarTitle = () => [...header().childNodes].filter((node) => !(node instanceof Element && (node.classList.contains("back-link") || node.classList.contains("top-bar-actions")))).map((node) => node.textContent).join("");
+
+test("the_bottom_bar_floats_inside_the_safe_area", () => {
+  quietFetch();
+  atWidth(390);
+  nav.path = "/app/entreno";
+  const rows = Array.from({ length: 60 }, (_, index) => createElement("p", { key: index }, `Fila ${index + 1}`));
+  render(createElement(Shell, null, createElement("section", null, ...rows, createElement("a", { key: "last", href: "/app/entreno/rutinas/nueva" }, "Último enlace"))));
+  const bar = screen.getByRole("navigation", { name: "Navegación inferior" });
+  expect(within(bar).getByRole("link", { name: "Entreno" }).getAttribute("aria-current")).toBe("page");
+  for (const name of ["Hoy", "Progreso", "Nutrición"]) expect(within(bar).getByRole("link", { name }).getAttribute("aria-current")).toBeNull();
+  // The bar is its own layer, outside the content; the last content lives in the padded content area.
+  const last = screen.getByRole("link", { name: "Último enlace" });
+  expect(last.closest("main.shell-content")).not.toBeNull();
+  expect(bar.closest("main")).toBeNull();
+
+  const css = readCss("app/shell/shell.css");
+  expect(css.rules(".bottom-bar", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({
+    position: "fixed",
+    "z-index": "var(--z-nav)",
+    left: "calc(12px + env(safe-area-inset-left))",
+    right: "calc(12px + env(safe-area-inset-right))",
+    bottom: "calc(12px + env(safe-area-inset-bottom))",
+    padding: "var(--space-xs)",
+    background: "var(--surface-raised)",
+    "box-shadow": "var(--shadow-raised)",
+    "border-radius": "var(--radius-2xl)",
+  }));
+  expect(css.rules(".bottom-bar a", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "56px", color: "var(--text-secondary)" }));
+  expect(css.rules(".bottom-bar a[aria-current]", { media: null, match: "exact" })).toContainEqual({ background: "var(--surface-card)", "box-shadow": "var(--shadow-carved)", color: "var(--text-primary)" });
+  // 56 px tabs plus 2 × --space-xs (4 px) of padding: a 64 px bar, 12 px above the safe area.
+  expect(readCss("app/design/scale.css").rules(":root")).toContainEqual(expect.objectContaining({ "--space-xs": "0.25rem", "--z-nav": "20" }));
+  // The content reserves the bar, its offset and the safe area in the default rule (the bar also shows
+  // from 768 to 1023 px under 600 px tall); only the rail and sidebar queries reset it and hide the bar.
+  expect(css.rules(".shell-content", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "padding-bottom": "calc(64px + 12px + var(--space-lg) + env(safe-area-inset-bottom))" }));
+  expect(css.rules(".focused .shell-content", { media: null, match: "exact" })).toContainEqual({ "padding-bottom": "calc(var(--space-lg) + env(safe-area-inset-bottom))" });
+  const queries = SHELL_QUERIES.map((query) => normalizeAtRule(query));
+  for (const rule of css.find(".shell-content", { match: "exact" }).filter((item) => item.media.length)) expect(queries, rule.media.join(" ")).toContain(rule.media[0]);
+  for (const query of SHELL_QUERIES) {
+    expect(css.rules(".bottom-bar, .top-bar-mark", { media: query, match: "exact" })).toContainEqual({ display: "none" });
+    expect(css.rules(".shell-content", { media: query, match: "exact" })).toContainEqual({ padding: "var(--space-xl)" });
+  }
+  nav.path = "/app/entreno";
+});
+
+test("each_screen_shows_its_title_once", async () => {
+  pendingFetch();
+  const screens: [string, string, () => ReactElement | Promise<ReactElement>][] = [
+    ["/app/hoy", "Hoy", () => createElement(HoyPage)],
+    ["/app/entreno", "Entreno", () => EntrenoPage(noSearch)],
+    ["/app/nutricion", "Nutrición", () => NutricionPage(noSearch)],
+    ["/app/progreso", "Progreso", () => ProgresoPage(noSearch)],
+    ["/app/asistente", "Asistente", () => createElement(AsistentePage)],
+    ["/app/comunidad", "Comunidad", () => createElement(ComunidadPage)],
+    ["/app/ajustes", "Ajustes", () => createElement(AjustesPage)],
+  ];
+  for (const [path, title, page] of screens) {
+    nav.path = path;
+    const view = render(createElement(Shell, null, await page()));
+    await act(async () => { await Promise.resolve(); });
+    const titles = screen.getAllByRole("heading", { level: 1 });
+    expect(titles.map((heading) => heading.textContent), path).toEqual([title]);
+    expect(titles[0].closest("main.shell-content"), path).not.toBeNull();
+    expect(header().querySelector("h1, h2, h3, h4, h5, h6"), path).toBeNull();
+    expect(topBarTitle(), path).toBe("");
+    if (path === "/app/hoy") expect(screen.getAllByRole("heading", { name: "Hoy" }), path).toHaveLength(1);
+    view.unmount();
+  }
+  nav.path = "/app/entreno";
+});
+
+test("cerrar_sesion_lives_at_the_end_of_ajustes", async () => {
+  pendingFetch();
+  for (const width of [390, 768, 1280]) {
+    atWidth(width);
+    // Hoy and Entreno no longer show it at their foot.
+    for (const [path, page] of [["/app/hoy", () => createElement(HoyPage)], ["/app/entreno", () => EntrenoPage(noSearch)]] as const) {
+      nav.path = path;
+      const view = render(createElement(Shell, null, await page()));
+      expect(screen.queryByRole("button", { name: /Cerrar sesión/ }), `${path} ${width}`).toBeNull();
+      expect(screen.queryByText(/Cerrar sesión/), `${path} ${width}`).toBeNull();
+      view.unmount();
+    }
+    // Ajustes: one, after the menu, the last control of the screen, the shared secondary button.
+    nav.path = "/app/ajustes";
+    const view = render(createElement(Shell, null, createElement(AjustesPage)));
+    const buttons = screen.getAllByRole("button", { name: "Cerrar sesión" });
+    expect(buttons, `${width}`).toHaveLength(1);
+    const button = buttons[0];
+    const main = button.closest("main.shell-content")!;
+    expect(main).not.toBeNull();
+    const controls = [...main.querySelectorAll("a, button, input, select, textarea")];
+    expect(controls[controls.length - 1]).toBe(button);
+    expect(screen.getByRole("navigation", { name: "Secciones de ajustes" }).compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(button.classList.contains("ui-button")).toBe(true);
+    expect(button.classList.contains("ui-button--secondary")).toBe(true);
+    expect(button.className).not.toMatch(/primary/);
+    view.unmount();
+  }
+  // At least 44 px, the shell typography and the raised secondary look come from the shared recipe.
+  expect(readCss("app/ui/ui.css").rules(".ui-button", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({
+    "min-height": "var(--control-height)",
+    "font-family": "var(--font-body)",
+    "font-size": "var(--text-label)",
+    "font-weight": "600",
+    background: "var(--surface-raised)",
+    "box-shadow": "var(--shadow-raised-sm)",
+    color: "var(--text-primary)",
+  }));
+  expect(readCss("app/design/scale.css").rules(":root")).toContainEqual(expect.objectContaining({ "--control-height": "44px" }));
+  // No account.css rule reaches the shared button or its error callout inside .account.
+  for (const rule of readCss("app/account/account.css").list) {
+    for (const selector of rule.selectors) {
+      if (/(^|[\s>+~])button\b/.test(selector)) expect(selector).toContain(":not(.ui-button)");
+      if (/\[role=["']?alert["']?\]/.test(selector)) expect(selector).toContain(":not(.ui-callout)");
+    }
+  }
+
+  // Pressing it ends the session; a failure shows why and leaves the button usable.
+  const logout = vi.spyOn(auth, "logout").mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined as never);
+  profileStore.clear.mockClear();
+  render(createElement(Shell, null, createElement(AjustesPage)));
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+  const alert = await screen.findByRole("alert");
+  expect(alert.classList.contains("ui-callout--error")).toBe(true);
+  expect(alert.textContent).not.toBe("");
+  expect(nav.router.replace).not.toHaveBeenCalledWith("/login");
+  const again = screen.getByRole("button", { name: "Cerrar sesión" });
+  expect(again.getAttribute("aria-busy")).toBeNull();
+  fireEvent.click(again);
+  await waitFor(() => expect(nav.router.replace).toHaveBeenCalledWith("/login"));
+  expect(logout).toHaveBeenCalledTimes(2);
+  expect(profileStore.clear).toHaveBeenCalledTimes(1);
+  nav.router.replace.mockClear();
+  nav.path = "/app/entreno";
+});
+
+test("the_shell_and_public_screens_show_the_logo", async () => {
+  quietFetch();
+  nav.path = "/app/hoy";
+  for (const width of [1280, 390]) {
+    atWidth(width);
+    const view = render(createElement(Shell, null, "Contenido"));
+    const sidebar = document.querySelector("aside.sidebar") as HTMLElement;
+    const rail = document.querySelector("aside.rail") as HTMLElement;
+    expect(within(sidebar).getByRole("img", { name: "FitOS" }).getAttribute("viewBox"), `${width}`).toBe("0 0 184 64");
+    expect(within(rail).getByRole("img", { name: "FitOS" }).getAttribute("viewBox"), `${width}`).toBe("0 0 64 64");
+    expect(within(header()).getByRole("img", { name: "FitOS" }).getAttribute("viewBox"), `${width}`).toBe("0 0 64 64");
+    // No text wordmark: nothing but the logo and the navigation in the sidebar and the rail.
+    expect(document.querySelector(".wordmark")).toBeNull();
+    for (const aside of [sidebar, rail]) expect([...aside.childNodes].filter((node) => node.nodeName !== "NAV").map((node) => node.textContent).join("")).toBe("");
+    expect(topBarTitle()).toBe("");
+    view.unmount();
+  }
+  // The mobile top bar shows the mark; the rail and the sidebar carry the logo from 768 px.
+  const css = readCss("app/shell/shell.css");
+  expect(css.find(".wordmark", { match: "mentions" })).toEqual([]);
+  expect(css.rules(".top-bar-mark", { match: "mentions" }).filter((props) => props.display === "none")).toHaveLength(SHELL_QUERIES.length);
+  for (const query of SHELL_QUERIES) expect(css.rules(".bottom-bar, .top-bar-mark", { media: query, match: "exact" })).toContainEqual({ display: "none" });
+  // A nested screen shows its back link where the mark was.
+  nav.path = "/app/ajustes/perfil";
+  const nested = render(createElement(Shell, null, "Contenido"));
+  expect(within(header()).queryByRole("img", { name: "FitOS" })).toBeNull();
+  expect(within(header()).getByRole("link", { name: "Volver a Ajustes" })).toBeTruthy();
+  nested.unmount();
+
+  // A visitor on login, and on a public profile: the mark, no text wordmark.
+  pendingFetch();
+  nav.path = "/login";
+  const login = render(createElement(LoginForm));
+  const brand = document.querySelector("header.auth-brand") as HTMLElement;
+  expect(within(brand).getByRole("img", { name: "FitOS" }).getAttribute("viewBox")).toBe("0 0 64 64");
+  expect(screen.getAllByRole("img", { name: "FitOS" })).toHaveLength(1);
+  expect(document.body.textContent).not.toMatch(/FitOS/);
+  login.unmount();
+  nav.path = "/u/bea";
+  render(createElement(PublicProfile, { handle: "bea" }));
+  const top = document.querySelector("header.community-public-header") as HTMLElement;
+  expect(within(top).getByRole("img", { name: "FitOS" }).getAttribute("viewBox")).toBe("0 0 64 64");
+  expect(document.body.textContent).not.toMatch(/FitOS/);
+  nav.path = "/app/entreno";
 });

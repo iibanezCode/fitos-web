@@ -14,5 +14,8 @@ export { Callout } from "./Callout";
 export { Dialog, ConfirmDialog, Sheet } from "./Dialog";
 export type { DialogProps, ConfirmDialogProps } from "./Dialog";
 export { RadioGroup } from "./RadioGroup";
+export { Avatar } from "./Avatar";
+export { IconFace } from "./IconFace";
+export { Tooltip } from "./Tooltip";
 export type { RadioOption } from "./RadioGroup";
 export * from "./variants";

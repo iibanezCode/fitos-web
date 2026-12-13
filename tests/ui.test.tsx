@@ -3,7 +3,9 @@ import { createElement, useState } from "react";
 import { expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Search } from "lucide-react";
-import { Button, ButtonLink, ConfirmDialog, Field, Meter, NumberField, RadioGroup, Ring, Tabs } from "../app/ui";
+import { AVATAR_TONES, Avatar, Button, ButtonLink, ConfirmDialog, Field, IconFace, Meter, NumberField, RadioGroup, Ring, Tabs, Tooltip } from "../app/ui";
+import { avatarTone, initials } from "../app/ui/Avatar";
+import { readCss } from "./style-helper";
 import { DECIMAL_MESSAGE } from "../app/shared/decimal";
 
 test("a_busy_button_keeps_its_name_and_ignores_clicks", () => {
@@ -195,4 +197,79 @@ test("a_confirm_dialog_orders_and_focuses_its_actions", () => {
   expect((screen.getByRole("button", { name: "Cancelar" }) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.keyDown(dialog, { key: "Escape" });
   expect(cancel).toHaveBeenCalledTimes(1);
+});
+
+const MOTION = "(prefers-reduced-motion: no-preference)";
+
+test("the_avatar_shows_initials_on_a_stable_tone", () => {
+  expect(initials("Valentina Ruiz")).toBe("VR");
+  expect(initials("Ana")).toBe("A");
+  expect(initials("  álex   de la  díaz ")).toBe("ÁD");
+  // The tone follows from the name: the same name, the same tone; every tone is reachable.
+  for (const name of ["Ana", "Valentina Ruiz", "Luis Pérez"]) {
+    expect(AVATAR_TONES).toContain(avatarTone(name));
+    expect(avatarTone(name)).toBe(avatarTone(name));
+  }
+  expect(new Set(["Luis Pérez", "Ana López", "Elena Vidal"].map(avatarTone))).toEqual(new Set(AVATAR_TONES));
+  const { container } = render(createElement(Avatar, { name: "Valentina Ruiz" }));
+  const svg = container.querySelector("svg")!;
+  expect(svg.getAttribute("width")).toBe("40");
+  expect(svg.getAttribute("aria-hidden")).toBe("true");
+  expect(svg.classList.contains(`ui-avatar--${avatarTone("Valentina Ruiz")}`)).toBe(true);
+  expect(svg.textContent).toBe("VR");
+  cleanup();
+  // Initials in text-primary on each fill (no pair near the AA limit), raised small.
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-avatar-initials")).toContainEqual(expect.objectContaining({ fill: "var(--text-primary)", "font-family": "var(--font-body)", "font-weight": "600" }));
+  const fills = { sage: "var(--action-pill)", terracotta: "var(--attention-soft)", sand: "var(--caution-soft)" };
+  for (const tone of AVATAR_TONES) expect(css.rules(`.ui-avatar--${tone} .ui-avatar-fill`)).toContainEqual({ fill: fills[tone] });
+  expect(css.rules(".ui-avatar")).toContainEqual(expect.objectContaining({ "box-shadow": "var(--shadow-raised-sm)" }));
+});
+
+test("an_icon_face_is_a_raised_circle_inside_its_control", () => {
+  render(createElement("a", { href: "/app/hoy", "aria-label": "Buscar" }, createElement(IconFace, { icon: createElement(Search, { size: 24 }) })));
+  const link = screen.getByRole("link", { name: "Buscar" });
+  const face = link.querySelector(".ui-icon-face")!;
+  expect(face.getAttribute("aria-hidden")).toBe("true");
+  expect(link.querySelector("svg")!.getAttribute("width")).toBe("24");
+  expect(face.textContent).toBe("");
+  cleanup();
+  const css = readCss("app/ui/ui.css");
+  // The same raised circle as the icon button, in one rule.
+  expect(css.rules(".ui-icon-button, .ui-icon-face", { match: "exact" })).toContainEqual(expect.objectContaining({ width: "var(--control-height)", height: "var(--control-height)", "border-radius": "var(--radius-full)", background: "var(--surface-raised)", "box-shadow": "var(--shadow-raised-sm)" }));
+  expect(css.rules(":active > .ui-icon-face", { media: null })).toContainEqual({ "box-shadow": "var(--shadow-pressed)" });
+  expect(css.rules('[aria-current="page"] > .ui-icon-face')).toContainEqual({ background: "var(--surface-card)", "box-shadow": "var(--shadow-carved)" });
+  // Lift and press move only without reduced motion.
+  expect(css.rules(":hover > .ui-icon-face", { media: MOTION })).toContainEqual({ transform: "translateY(-1px)" });
+  expect(css.rules(":hover > .ui-icon-face", { media: null })).toEqual([]);
+  expect(css.declarations.filter((declaration) => declaration.prop === "transform" && declaration.selectors.some((selector) => selector.includes("ui-icon-face")) && !declaration.media.length)).toEqual([]);
+});
+
+test("a_tooltip_shows_on_hover_and_focus_only", () => {
+  render(createElement("a", { href: "/app/hoy", "aria-label": "Hoy" }, "·", createElement(Tooltip, null, "Hoy")));
+  const link = screen.getByRole("link", { name: "Hoy" });
+  const tip = link.querySelector(".ui-tooltip")!;
+  expect(tip.getAttribute("aria-hidden")).toBe("true");
+  expect(tip.textContent).toBe("Hoy");
+  // Escape hides it without moving the pointer or the focus; leaving or coming back resets it.
+  fireEvent.pointerEnter(link);
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(tip.classList.contains("ui-tooltip--dismissed")).toBe(true);
+  fireEvent.pointerLeave(link);
+  expect(tip.classList.contains("ui-tooltip--dismissed")).toBe(false);
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(tip.classList.contains("ui-tooltip--dismissed")).toBe(true);
+  fireEvent.focusIn(link);
+  expect(tip.classList.contains("ui-tooltip--dismissed")).toBe(false);
+  fireEvent.keyDown(document, { key: "Escape" });
+  fireEvent.focusOut(link);
+  expect(tip.classList.contains("ui-tooltip--dismissed")).toBe(false);
+  fireEvent.keyDown(document, { key: "Enter" });
+  expect(tip.classList.contains("ui-tooltip--dismissed")).toBe(false);
+  cleanup();
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-tooltip", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ position: "absolute", visibility: "hidden", opacity: "0", "z-index": "var(--z-tooltip)", background: "var(--surface-raised)", "box-shadow": "var(--shadow-raised-sm)", "border-radius": "var(--radius-md)" }));
+  expect(css.rules(":hover > .ui-tooltip:not(.ui-tooltip--dismissed), :focus-visible > .ui-tooltip:not(.ui-tooltip--dismissed)", { match: "exact" })).toContainEqual({ visibility: "visible", opacity: "1" });
+  expect(css.rules(".ui-tooltip", { media: MOTION, match: "exact" })).toContainEqual({ transition: expect.stringMatching(/^opacity var\(--duration-fast\) var\(--ease-out\)/) });
+  expect(css.declarations.filter((declaration) => declaration.prop === "transition" && declaration.selectors.includes(".ui-tooltip") && !declaration.media.length)).toEqual([]);
 });

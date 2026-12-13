@@ -9,6 +9,7 @@ import {fireEvent,waitFor,within} from '@testing-library/react';
 import {readFileSync} from 'node:fs';
 import {readCss,readSource} from './style-helper';
 import {Shell} from '../app/shell/Shell';
+import {Comunidad} from '../app/community/Comunidad';
 import {destinations,tabForPath,titleForPath} from '../app/shell/destinations';
 import {progress} from '../app/progress/api';
 import {history} from '../app/history/api';
@@ -79,7 +80,7 @@ test('hoy_without_measurements_says_so',async()=>{
 const communityFetch=()=>vi.stubGlobal('fetch',vi.fn((url:string)=>Promise.resolve(new Response(JSON.stringify(url.endsWith('/unread-count')?{unread_count:2}:url.includes('friend')?{items:[{handle:'bea'}],incoming:[{id:'r1'}]}:{error:{code:'not_found'}}),{status:url.endsWith('/unread-count')?200:404}))));
 test('the_top_bar_opens_comunidad_and_the_bell',async()=>{
  communityFetch();nav.path='/app/comunidad';
- mount(createElement(Shell,null,'Contenido'));
+ mount(createElement(Shell,null,createElement(Comunidad)));
  const header=document.querySelector('header.top-bar') as HTMLElement;
  const links=within(header).getAllByRole('link');
  const names=links.map(l=>l.getAttribute('aria-label'));
@@ -88,7 +89,11 @@ test('the_top_bar_opens_comunidad_and_the_bell',async()=>{
  expect(within(header).getByRole('link',{name:'Comunidad'}).getAttribute('href')).toBe('/app/comunidad');
  const bell=await within(header).findByRole('link',{name:'Notificaciones, 2 sin leer'});
  expect(bell.getAttribute('href')).toBe('/app/notificaciones');expect(bell.textContent).toBe('2');
- expect(header.querySelector('span')?.textContent).toBe('Comunidad');expect(titleForPath('/app/comunidad')).toBe('Comunidad');
+ // The title is the screen's own h1 «Comunidad»; the top bar repeats no section title (NAV-R01, NAV-048).
+ expect(screen.getAllByRole('heading',{level:1}).map(h=>h.textContent)).toEqual(['Comunidad']);
+ const outsideControls=[...header.childNodes].filter(n=>!(n instanceof Element&&(n.classList.contains('back-link')||n.classList.contains('top-bar-actions'))));
+ expect(outsideControls.map(n=>n.textContent).join('')).toBe('');expect(header.querySelector('h1,h2,h3')).toBeNull();
+ expect(titleForPath('/app/comunidad')).toBe('Comunidad');
  for(const name of ['Navegación lateral','Navegación compacta','Navegación inferior']){
   const tabs=within(screen.getByRole('navigation',{name}));
   expect(tabs.queryByRole('link',{name:/Comunidad/})).toBeNull();

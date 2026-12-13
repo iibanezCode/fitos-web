@@ -109,21 +109,39 @@
   box-shadow: var(--shadow-pressed);
 }
 
-/* ---------------------------------------------------------------- IconButton */
+/* ---------------------------------------------------------------- IconButton, IconFace */
 
-.ui-icon-button {
+/* One raised 44 px circle for the icon button and for the face of an icon control the caller owns. */
+.ui-icon-button,
+.ui-icon-face {
   display: inline-grid;
   place-items: center;
   flex: none;
   width: var(--control-height);
   height: var(--control-height);
-  padding: 0;
-  border: 0;
   border-radius: var(--radius-full);
   background: var(--surface-raised);
   box-shadow: var(--shadow-raised-sm);
+}
+
+.ui-icon-button {
+  padding: 0;
+  border: 0;
   color: var(--text-primary);
   cursor: pointer;
+}
+
+.ui-icon-face {
+  color: var(--action-text);
+}
+
+:active > .ui-icon-face {
+  box-shadow: var(--shadow-pressed);
+}
+
+[aria-current="page"] > .ui-icon-face {
+  background: var(--surface-card);
+  box-shadow: var(--shadow-carved);
 }
 
 .ui-icon-button--quiet {
@@ -155,6 +173,67 @@
   box-shadow: none;
   color: var(--text-tertiary);
   cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------- Avatar */
+
+.ui-avatar {
+  display: block;
+  flex: none;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-raised-sm);
+}
+
+.ui-avatar--sage .ui-avatar-fill {
+  fill: var(--action-pill);
+}
+
+.ui-avatar--terracotta .ui-avatar-fill {
+  fill: var(--attention-soft);
+}
+
+.ui-avatar--sand .ui-avatar-fill {
+  fill: var(--caution-soft);
+}
+
+.ui-avatar-initials {
+  fill: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+:any-link:active > .ui-avatar {
+  box-shadow: var(--shadow-pressed);
+}
+
+/* ---------------------------------------------------------------- Tooltip */
+
+.ui-tooltip {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--space-sm));
+  z-index: var(--z-tooltip);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised-sm);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1rem;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  visibility: hidden;
+  opacity: 0;
+}
+
+:hover > .ui-tooltip:not(.ui-tooltip--dismissed),
+:focus-visible > .ui-tooltip:not(.ui-tooltip--dismissed) {
+  visibility: visible;
+  opacity: 1;
 }
 
 /* ---------------------------------------------------------------- Spinner */
@@ -955,8 +1034,24 @@
 @media (prefers-reduced-motion: no-preference) {
   .ui-button,
   .ui-icon-button,
+  .ui-icon-face,
+  .ui-avatar,
   .ui-chip {
     transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .ui-tooltip {
+    transition: opacity var(--duration-fast) var(--ease-out), visibility var(--duration-fast) var(--ease-out);
+  }
+
+  :hover > .ui-icon-face,
+  :any-link:hover > .ui-avatar {
+    transform: translateY(-1px);
+  }
+
+  :active > .ui-icon-face,
+  :any-link:active > .ui-avatar {
+    transform: translateY(1px);
   }
 
   .ui-button--primary:hover:not(:disabled),

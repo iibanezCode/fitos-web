@@ -53,6 +53,9 @@ const COMPONENTS: Record<string, { variants?: readonly string[]; variantClass?: 
   Dialog: { states: [], opens: { "": "Abrir Dialog" } },
   ConfirmDialog: { variants: ui.CONFIRM_TONES, states: [], opens: { danger: "Abrir ConfirmDialog Peligro", primary: "Abrir ConfirmDialog Primario" } },
   Sheet: { states: [], opens: { "": "Abrir Sheet" } },
+  Avatar: { variants: ui.AVATAR_TONES, states: [] },
+  IconFace: { states: [] },
+  Tooltip: { states: [] },
 };
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter, index) => (index ? "-" : "") + letter.toLowerCase());
 
