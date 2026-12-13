@@ -1,6 +1,6 @@
 import {nutritionMessage} from '../nutrition/api';
 import type {NutritionDay} from '../nutrition/types';
-import {ButtonLink, MacroLine, Meter, Ring} from '../ui';
+import {ButtonLink, MacroLine, Meter, Ring, Skeleton} from '../ui';
 import {CardError} from './CardError';
 import {HoyCard} from './HoyCard';
 import {grouped} from './format';
@@ -22,7 +22,7 @@ export function NutritionCard({loading, day, error, expired, onRetry}: {loading:
   );
   return (
     <HoyCard title="Nutrición" href="/app/nutricion" actions={actions}>
-      {loading ? <p className="hoy-note">Cargando…</p> : !ready ? null : target ? (
+      {loading ? <Skeleton variant="lines" label="Cargando…" status={false} /> : !ready ? null : target ? (
         <>
           <div className="hoy-split">
             <Ring label="Energía" value={totals?.kcal ?? 0} max={target.kcal} valueText={`${grouped(totals?.kcal ?? 0)} de ${grouped(target.kcal)} kcal`} figure={grouped(totals?.kcal ?? 0)} />

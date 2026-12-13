@@ -1,7 +1,7 @@
 "use client";
 import {useEffect, useId, useState} from 'react';
 import {routines} from '../routines/api';
-import {Button, ButtonLink, Callout, Card, Field, Figure, Select, Textarea} from '../ui';
+import {Button, ButtonLink, Callout, Card, Field, Figure, Select, Skeleton, Textarea} from '../ui';
 import type {Exercise} from '../routines/types';
 import {formatDuration, formatKm, NO_RECORD} from '../exercises/format';
 import {sessions, SessionError} from './api';
@@ -56,7 +56,7 @@ export function CardioManualForm() {
  const saving = status === 'saving';
  return <form className="cardio-form" noValidate onSubmit={e => {e.preventDefault(); void save();}}>
   <p className="cardio-muted">Este formulario guarda una sesión terminada y no toca tu borrador: puedes usarlo aunque tengas una sesión de fuerza en curso.</p>
-  {saving && <div role="status" aria-label="Guardando el cardio"><p>Guardando tu cardio…</p><div className="cardio-skeleton"/></div>}
+  {saving && <><p>Guardando tu cardio…</p><Skeleton variant="lines" label="Guardando el cardio" /></>}
   <Field label="Nombre de la sesión" value={values.name} placeholder={'Cardio ' + new Date().getDate() + ' ' + ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][new Date().getMonth()]} disabled={saving} error={errors.name} onChange={e => set({name: e.target.value})}/>
   {catalog === undefined ? <Select label="Actividad" disabled><option>Cargando…</option></Select> : <Select label="Actividad" value={values.exerciseId} disabled={saving || !catalog?.length} onChange={e => set({exerciseId: e.target.value})}>{(catalog ?? []).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>}
   {catalog === null && <Callout tone="error" alert title="No se han podido cargar las actividades." actions={<Button onClick={loadCatalog}>Reintentar</Button>}/>}

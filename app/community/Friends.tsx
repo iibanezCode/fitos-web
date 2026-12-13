@@ -1,11 +1,11 @@
 'use client';
 import { useRef, useState } from 'react';
-import { Ellipsis } from 'lucide-react';
+import { Ellipsis, Users } from 'lucide-react';
 import { community, CommunityError, type Friend } from './api';
 import { friendMessage } from './messages';
 import { BlockSheet } from './BlockSheet';
 import { ReportSheet } from './ReportSheet';
-import { Avatar, Button, Card, ConfirmDialog, IconButton } from '../ui';
+import { Avatar, Button, Card, ConfirmDialog, IconButton, EmptyState } from '../ui';
 
 function line(f: Friend) {
   const p = f.profile;
@@ -39,7 +39,7 @@ export function Friends({ friends, onChanged }: { friends: Friend[]; onChanged: 
   return <Card as="section" aria-labelledby="friends-title">
     <h2 id="friends-title">Amigos</h2>
     {friends.length === 0
-      ? <><p><strong>Aún no tienes amigos</strong></p><p className="community-muted">Cuando alguien acepte tu solicitud aparecerá aquí.</p></>
+      ? <EmptyState icon={Users} title="Aún no tienes amigos">Cuando alguien acepte tu solicitud aparecerá aquí.</EmptyState>
       : <><p className="community-muted">Ordenados por nombre de usuario. Solo ves lo que cada amigo decide compartir.</p>
         <ul className="community-list">{friends.map(f => <li key={f.handle} className="community-friend">
           <span className="community-avatar" aria-hidden="true"><Avatar name={f.profile.display_name ?? f.handle} initials={f.profile.initials ?? f.handle.charAt(0).toUpperCase()} /></span>

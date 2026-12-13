@@ -5,7 +5,7 @@ import {formatVolume} from '../history/format';
 import {progressMessage} from '../progress/api';
 import {TargetReadout} from '../progress/TargetReadout';
 import type {TrainingProgress, WeekProgress} from '../progress/types';
-import {Button, Ring} from '../ui';
+import {Button, Ring, Skeleton} from '../ui';
 import {CardError} from './CardError';
 import {HoyCard} from './HoyCard';
 import {sessions as sessionsLabel} from './format';
@@ -38,7 +38,7 @@ export function EntrenoCard({loading, week, error, expired, training, units, onR
         </>
       )}
     >
-      {loading ? <p className="hoy-note">Cargando…</p> : failed ? <p className="hoy-note">No disponible</p> : (
+      {loading ? <Skeleton variant="lines" label="Cargando…" status={false} /> : failed ? <p className="hoy-note">No disponible</p> : (
         <div className="hoy-split">
           {target !== undefined && (
             <Ring goal label="Sesiones esta semana" value={count} max={target} valueText={`${count} de ${sessionsLabel(target)}`} figure={`${count}/${target}`} />

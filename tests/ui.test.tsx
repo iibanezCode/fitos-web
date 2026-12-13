@@ -2,8 +2,8 @@
 import { Fragment, createElement, useState } from "react";
 import { expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { Search } from "lucide-react";
-import { AVATAR_SIZES, AVATAR_TONES, ActionBar, Avatar, Button, ButtonLink, Callout, Card, Checkbox, ConfirmDialog, Field, Figure, IconButton, IconFace, ListRow, MacroLine, Meter, NumberField, RadioGroup, Ring, Select, Sparkline, Stat, Tabs, Textarea, Tooltip } from "../app/ui";
+import { Dumbbell, Search } from "lucide-react";
+import { AVATAR_SIZES, AVATAR_TONES, ActionBar, Avatar, Button, ButtonLink, Callout, Card, Checkbox, ConfirmDialog, EmptyState, Field, Figure, IconButton, IconFace, ListRow, MacroLine, Meter, NumberField, PageHeader, RadioGroup, Ring, Select, SKELETON_VARIANTS, Skeleton, Sparkline, Stat, Tabs, Textarea, Tooltip } from "../app/ui";
 import { linearScale, smoothPath } from "../app/ui/chart";
 import { avatarTone, initials } from "../app/ui/Avatar";
 import { readCss } from "./style-helper";
@@ -591,5 +591,60 @@ test("a_textarea_can_hide_its_label_and_count", () => {
   expect(document.querySelector("label")!.className).not.toContain("sr-only");
   const css = readCss("app/ui/ui.css");
   expect(css.rules(".ui-textarea .ui-control--grow", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "var(--control-height-lg)", "max-height": "12rem", "overflow-y": "auto" }));
+  cleanup();
+});
+
+test("a_skeleton_names_its_status_and_hides_its_blocks", () => {
+  for (const variant of SKELETON_VARIANTS) {
+    render(createElement(Skeleton, { variant, label: "Cargando tus sesiones…" }));
+    // One status, named by its own text (a status takes no name from content), blocks hidden from readers.
+    const status = screen.getByRole("status", { name: "Cargando tus sesiones…" });
+    expect(status.textContent, variant).toBe("Cargando tus sesiones…");
+    expect(status.classList.contains("sr-only"), variant).toBe(true);
+    const blocks = [...document.querySelectorAll(".ui-skeleton-block")];
+    expect(blocks.length, variant).toBeGreaterThanOrEqual(2);
+    for (const block of blocks) expect(block.closest('[aria-hidden="true"]'), variant).not.toBeNull();
+    expect(document.querySelector(`.ui-skeleton--${variant}`), variant).not.toBeNull();
+    cleanup();
+  }
+  // The page follows its final layout: a title and two carved cards; no card nests another.
+  render(createElement(Skeleton, { variant: "page", label: "Cargando…" }));
+  expect(document.querySelectorAll(".ui-skeleton-card")).toHaveLength(2);
+  expect(document.querySelectorAll(".ui-skeleton-card .ui-skeleton-card")).toHaveLength(0);
+  cleanup();
+  // Without a status the text stays for readers but nothing announces.
+  render(createElement(Skeleton, { label: "Cargando…", status: false }));
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(document.querySelector(".sr-only")!.textContent).toBe("Cargando…");
+  cleanup();
+});
+
+test("an_empty_state_keeps_its_title_and_one_action", () => {
+  render(createElement(EmptyState, { icon: Dumbbell, title: "Crea tu primera rutina", level: 3, action: createElement(ButtonLink, { href: "/app/entreno/rutinas/nueva", variant: "primary" }, "Crear rutina") }, "Reúne tus ejercicios en una rutina."));
+  expect(screen.getByRole("heading", { level: 3, name: "Crea tu primera rutina" })).toBeTruthy();
+  expect(screen.getByText("Reúne tus ejercicios en una rutina.").tagName).toBe("P");
+  expect(screen.getAllByRole("link")).toHaveLength(1);
+  expect(document.querySelector(".ui-empty-state-icon")!.getAttribute("aria-hidden")).toBe("true");
+  cleanup();
+  // Without a level the title is a paragraph, and nothing else is added.
+  render(createElement(EmptyState, { title: "No tienes notificaciones" }));
+  expect(screen.queryByRole("heading")).toBeNull();
+  expect(screen.getByText("No tienes notificaciones").tagName).toBe("P");
+  expect(document.querySelector(".ui-empty-state-icon, .ui-empty-state-text, .ui-empty-state-action")).toBeNull();
+  cleanup();
+});
+
+test("the_page_header_holds_the_only_h1", () => {
+  // Only a title: the bare heading, so the screen's own wrappers and selectors keep matching.
+  const { container } = render(createElement("section", { className: "screen" }, createElement(PageHeader, { title: "Progreso" })));
+  expect(container.querySelector(".screen > h1.ui-page-header-title")!.textContent).toBe("Progreso");
+  expect(container.querySelector("header")).toBeNull();
+  cleanup();
+  // With an eyebrow, a subtitle and an action: one header holding the single h1 and the slot.
+  render(createElement(PageHeader, { title: "Entreno", eyebrow: "Lunes", subtitle: "Objetivo: 3 sesiones por semana" }, createElement(Button, null, "Editar objetivo")));
+  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  const header = document.querySelector("header.ui-page-header")!;
+  expect([...header.children].map((child) => child.className)).toEqual(["ui-page-header-eyebrow", "ui-page-header-title", "ui-page-header-subtitle", "ui-page-header-slot"]);
+  expect(within(header as HTMLElement).getByRole("button", { name: "Editar objetivo" })).toBeTruthy();
   cleanup();
 });

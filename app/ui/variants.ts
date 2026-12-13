@@ -55,3 +55,7 @@ export type AvatarSize = (typeof AVATAR_SIZES)[number];
 /** What a Timer shows: running (with the static dot), paused, or not started. */
 export const TIMER_STATES = ["running", "paused", "idle"] as const;
 export type TimerState = (typeof TIMER_STATES)[number];
+
+/** The shape a skeleton follows: a whole page, one card, a list of rows or two lines of text. */
+export const SKELETON_VARIANTS = ["page", "card", "list", "lines"] as const;
+export type SkeletonVariant = (typeof SKELETON_VARIANTS)[number];

@@ -1,8 +1,8 @@
 'use client';
-import { Plus } from 'lucide-react';
+import { Plus, Utensils } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useProfile } from '../account/ProfileProvider';
-import { Badge, Button, ButtonLink, Callout, Card } from '../ui';
+import { Badge, Button, ButtonLink, Callout, Card, Skeleton, EmptyState} from '../ui';
 import { nutrition, NutritionError, nutritionMessage } from './api';
 import { DateStrip } from './DateStrip';
 import { DaySummary } from './DaySummary';
@@ -33,7 +33,7 @@ export function Day({ selectedDate }: { selectedDate?: string }) {
   }
   const unauthorized = state.error instanceof NutritionError && state.error.status === 401, day = state.day;
   return <section className="nutrition-day" aria-label="Día de nutrición">
-    {profile.status !== 'ready' && profile.status !== 'error' || state.loading ? <p role="status">Cargando nutrición…</p>
+    {profile.status !== 'ready' && profile.status !== 'error' || state.loading ? <Skeleton variant="list" label="Cargando nutrición…"/>
       : state.error ? <Callout tone="error" alert title={nutritionMessage(state.error)} actions={unauthorized ? <ButtonLink href="/login">Iniciar sesión</ButtonLink> : <Button onClick={reload}>Volver a cargar</Button>} />
         : day && <>
           <DateStrip selected={day.date} zone={zone} />
@@ -41,7 +41,7 @@ export function Day({ selectedDate }: { selectedDate?: string }) {
           <DaySummary totals={day.totals} target={day.target} remaining={day.remaining} />
           {actionError && <Callout tone="error" alert title={actionError} />}
           <div className="nutrition-day-links"><ButtonLink variant="tertiary" href="/app/nutricion/comidas">Gestionar comidas</ButtonLink></div>
-          {!day.readonly && day.totals === null && <Card><p className="nutrition-empty-text">Aún no hay comidas</p><ButtonLink variant="primary" href={`/app/nutricion/anadir?fecha=${day.date}`}>Añadir alimento</ButtonLink></Card>}
+          {!day.readonly && day.totals === null && <Card><EmptyState icon={Utensils} title="Aún no hay comidas" action={<ButtonLink variant="primary" href={`/app/nutricion/anadir?fecha=${day.date}`}>Añadir alimento</ButtonLink>} /></Card>}
           {day.meals.map(meal => <section className="nutrition-meal" key={meal.meal_id} aria-label={meal.name}>
             <Card>
               <header className="nutrition-meal-header"><h2>{meal.name}</h2>{!day.readonly && <ButtonLink icon={<Plus />} href={`/app/nutricion/anadir?fecha=${day.date}&comida=${encodeURIComponent(meal.meal_id)}`}>Añadir alimento</ButtonLink>}</header>

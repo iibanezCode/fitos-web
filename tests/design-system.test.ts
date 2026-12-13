@@ -145,6 +145,28 @@ test("motion_stops_under_reduced_motion", () => {
   expect(base.declarations.filter((declaration) => declaration.media.includes(REDUCE) && isMotion(declaration.prop)).every((declaration) => declaration.important)).toBe(true);
 
   for (const { path, sheet } of sheets) expect(motionProblems(sheet), path).toEqual([]);
+
+  // The real motion of DESIGN.md «Motion»: each stands under no-preference on its token, and the skeleton
+  // pulse lives in ui.css.
+  const shared = readCss("app/ui/ui.css");
+  const gated = shared.declarations.filter((declaration) => isMotion(declaration.prop) && declaration.media.includes(NO_PREFERENCE));
+  const MOTIONS: [string, string, string][] = [
+    [".ui-button", "--duration-base", "--ease-out"],
+    [".ui-tooltip", "--duration-fast", "--ease-out"],
+    [".ui-dialog[open] .ui-dialog-surface", "--duration-medium", "--ease-out"],
+    [".ui-chart-line", "--duration-draw", "--ease-out"],
+    [".ui-chart-bar", "--duration-grow", "--ease-out"],
+    [".ui-skeleton-block", "--duration-pulse", "--ease-in-out"],
+  ];
+  for (const [selector, duration, easing] of MOTIONS) {
+    const found = gated.filter((declaration) => declaration.selectors.includes(selector));
+    expect(found.length, selector).toBeGreaterThan(0);
+    expect(found.some((declaration) => declaration.value.includes(`var(${duration})`) && declaration.value.includes(`var(${easing})`)), `${selector} ${duration}`).toBe(true);
+  }
+  const used = gated.flatMap((declaration) => declaration.value.match(/--duration-[\w-]+/g) ?? []);
+  const defined = readCss("app/design/scale.css").declarations.map((declaration) => declaration.prop).filter((prop) => prop.startsWith("--duration-"));
+  expect(defined.length).toBeGreaterThan(0);
+  for (const token of defined) expect(used, token).toContain(token);
 });
 
 // ---------------------------------------------------------------- DSN-018

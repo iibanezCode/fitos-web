@@ -1,0 +1,385 @@
+schema: 1
+phases:
+- id: states-layer
+  goal: Skeleton, EmptyState and PageHeader in app/ui with ui.css rules, the gated
+    skeleton pulse, catalog specimens and catalog rows, owned ui tests, and the real-motion
+    checks of DSN-006
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/ui/Skeleton.tsx
+  - app/ui/EmptyState.tsx
+  - app/ui/PageHeader.tsx
+  - app/ui/variants.ts
+  - app/ui/index.ts
+  - app/ui/ui.css
+  - app/catalog/Catalog.tsx
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/design-system.test.ts
+  tests:
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/design-system.test.ts
+  - tests/consistency.test.ts
+  - tests/style-helper.test.ts
+- id: route-states
+  goal: The route loading page, the Suspense fallback, the session check and the reset
+    wait on Skeleton; the status and auth titles on PageHeader; status.css skeleton
+    rules deleted with the pinned loading test revised
+  review_depends_on:
+  - states-layer
+  changes_data: false
+  paths:
+  - app/app/loading.tsx
+  - app/app/layout.tsx
+  - app/status
+  - app/global-error.tsx
+  - app/auth
+  - tests/error-pages.test.tsx
+  tests:
+  - tests/error-pages.test.tsx
+  - tests/nav.test.tsx
+  - tests/session.test.tsx
+  - tests/recovery.test.tsx
+  - tests/auth-design.test.tsx
+  - tests/auth-cuenta-design.test.tsx
+  - tests/design-system.test.ts
+  - tests/consistency.test.ts
+  - tests/style-helper.test.ts
+- id: entreno
+  goal: Entreno screens with Skeleton loading, EmptyState empties and PageHeader titles;
+    dead skeleton, empty-card and title rules deleted with the tests that read them
+  review_depends_on:
+  - states-layer
+  changes_data: false
+  paths:
+  - app/app/entreno
+  - app/sessions
+  - app/routines
+  - app/exercises
+  - app/history
+  - tests/routine-list.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/session-history.test.tsx
+  - tests/entreno-design.test.tsx
+  - tests/nav.test.tsx
+  tests:
+  - tests/entreno-design.test.tsx
+  - tests/routine-list.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/rtn.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/routine-a11y.test.tsx
+  - tests/exc.test.tsx
+  - tests/session-history.test.tsx
+  - tests/session-detail.test.tsx
+  - tests/session-logger.test.tsx
+  - tests/ses.test.tsx
+  - tests/car.test.tsx
+  - tests/his.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: nutricion
+  goal: Nutricion screens with Skeleton loading, EmptyState empties and PageHeader
+    titles; dead rules deleted with the tests that read them
+  review_depends_on:
+  - states-layer
+  changes_data: false
+  paths:
+  - app/app/nutricion
+  - app/nutrition
+  - tests/nav.test.tsx
+  tests:
+  - tests/nut-day.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/nut-foods.test.tsx
+  - tests/nut-labels.test.tsx
+  - tests/nut-design.test.tsx
+  - tests/off.test.tsx
+  - tests/rec-recipes.test.tsx
+  - tests/tgt-target.test.tsx
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: progreso-hoy
+  goal: Progreso and Hoy with Skeleton loading, EmptyState empties and PageHeader
+    titles; dead rules deleted with the tests that read them
+  review_depends_on:
+  - states-layer
+  changes_data: false
+  paths:
+  - app/app/progreso
+  - app/app/hoy
+  - app/progress
+  - app/hoy
+  - tests/hoy.test.tsx
+  - tests/nav.test.tsx
+  tests:
+  - tests/hoy.test.tsx
+  - tests/trp.test.tsx
+  - tests/bdy.test.tsx
+  - tests/progress-view.test.tsx
+  - tests/progress-design.test.tsx
+  - tests/ui-charts.test.tsx
+  - tests/nav.test.ts
+  - tests/nav.test.tsx
+  - tests/design-gates.test.ts
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: social-cuenta
+  goal: Comunidad, notificaciones, the public profile, Asistente, Ajustes and onboarding
+    with Skeleton loading, EmptyState empties and PageHeader titles; dead rules deleted
+    with the tests that read them
+  review_depends_on:
+  - states-layer
+  changes_data: false
+  paths:
+  - app/app/comunidad
+  - app/app/notificaciones
+  - app/app/asistente
+  - app/app/ajustes
+  - app/u
+  - app/onboarding
+  - app/community
+  - app/assistant
+  - app/account
+  - tests/com.test.tsx
+  - tests/com-design.test.tsx
+  - tests/nav.test.tsx
+  tests:
+  - tests/com-design.test.tsx
+  - tests/auth-cuenta-design.test.tsx
+  - tests/com.test.tsx
+  - tests/ai-assistant.test.tsx
+  - tests/ai-chat.test.tsx
+  - tests/ai-actions.test.tsx
+  - tests/settings.test.tsx
+  - tests/settings-a11y.test.tsx
+  - tests/profile.test.tsx
+  - tests/preferences.test.tsx
+  - tests/security.test.tsx
+  - tests/privacy.test.tsx
+  - tests/onboarding.test.tsx
+  - tests/shell.test.tsx
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: lock-and-pass
+  goal: DSN-009 no_exception_remains and the DSN-032 task contribution over every
+    route's sources and stylesheets
+  review_depends_on:
+  - states-layer
+  - route-states
+  - entreno
+  - nutricion
+  - progreso-hoy
+  - social-cuenta
+  changes_data: false
+  paths:
+  - tests/consistency.test.ts
+  - tests/visual-pass.test.tsx
+  tests:
+  - tests/consistency.test.ts
+  - tests/visual-pass.test.tsx
+verification_parts:
+- case: DSN-009
+  mode: automated
+  description: 'consistency.test.ts no_exception_remains: the exceptions list is empty
+    and the lock and the dialog check find nothing in any app file outside app/ui.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/consistency.test.ts
+    name: no_exception_remains
+- case: DSN-006
+  mode: automated
+  description: design-system.test.ts motion_stops_under_reduced_motion with the real
+    motion of ui.css (lift and press, tooltip fade, dialog and sheet entry, chart
+    draw and grow, skeleton pulse) gated under no-preference on motion tokens, and
+    every duration token in use.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-system.test.ts
+    name: motion_stops_under_reduced_motion
+- case: DSN-032
+  mode: automated
+  description: 'Task contribution only; the reviewer''s pass over the 43 routes at
+    390 and 1280 px in light and dark belongs to delivery. visual-pass.test.tsx checks
+    every app source and stylesheet for the v3.0 recipes: titles only through PageHeader,
+    loading only through Skeleton, empties through EmptyState, text only in text roles,
+    no surface-sunken, no outline removal, no literal z-index, no px width over 390
+    and one declaration per line.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/visual-pass.test.tsx
+    name: every_route_follows_the_v3_recipes
+repo: fitos-web
+task: T14
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: afc7404604f070e834231df6f61a06b72726e245
+agreement: 7c6ffb72681c33d48e972d6db6fe8e92ffa520abb62b140939d4a68cf92fa870
+task_definition:
+  id: T14
+  repo: fitos-web
+  title: Empty, loading and error states with motion, and the empty exceptions list
+  priority: 7
+  depends_on:
+  - T13
+  cases:
+  - DSN-009
+  - DSN-006
+  - DSN-032
+review: {}
+state: implemented
+dependencies:
+  T13:
+    repo: fitos-web
+    commit: c0618196fe4382e328a23e925787a78138e5dca6
+    tested: 8deee540e708ad4976a857dd703c390e3159ae5a
+independent_review: &id001
+  examined:
+  - diff of plan.yaml and plan.md against the version I reviewed (operation 04dc9d6a9ad542fe)
+    and against plan.v2.md
+  - plan.md heading of the pinned-assertions section and the Impact paragraph
+  evidence:
+  - 'plan.yaml is identical. plan.md differs only in two places: the pinned-assertions
+    heading now reads «each revised check is at least as strong; which checks fail
+    at base is listed under Tests», and Impact no longer orders a `next start` smoke
+    (full suite, tsc and the production build only, noting error-pages.test.tsx covers
+    `/` and the 404).'
+  - No other decision, phase, path or test changed, so my earlier acceptance of the
+    h1 rules, Skeleton names, T01 guard and the `/` exclusion stands.
+  conclusion: The T14 plan covers DSN-009, DSN-006 and DSN-032 and follows the implementation
+    rules. No unresolved findings or questions.
+phase_reviews:
+  states-layer:
+    fingerprint: 8a1063c44c014a67190a9d1f39338f5d13287f76b696b1f518d28b4ce3330202
+    review: *id001
+  route-states:
+    fingerprint: cc332a0853aa47368d1d75364a6149a8180a20ca9a7a41045bb24295fa06e76b
+    review: *id001
+  entreno:
+    fingerprint: e68e9d6a5918ffe1b63577d788824dcc7a72a5a18f5c61ed9d70073cb66d3f6e
+    review: *id001
+  nutricion:
+    fingerprint: 2a4a5ae23314ffef43cc802c5d6158e8807829525c137e0d2b89709a508e044c
+    review: *id001
+  progreso-hoy:
+    fingerprint: 661ef41d89653d83b8d88a43201469bcfa57f23c109a3e5ce90218542487e245
+    review: *id001
+  social-cuenta:
+    fingerprint: 4520955865c4d31cec3f2e2ff5114f098e856c885e6c5abb4c1526466cbbb933
+    review: *id001
+  lock-and-pass:
+    fingerprint: 6af2ce0d6d351e6dafefde430b39bc218e4c7af3c3b5ca009e08b6b4fa46313c
+    review: *id001
+markdown_sha256: 68ea341b72ab136563263d90b3149c619603cd6d08e64714e732d45ddace556b
+completed_phases:
+- states-layer
+- route-states
+- entreno
+- nutricion
+- progreso-hoy
+- social-cuenta
+- lock-and-pass
+plan_check:
+  tested: 279111add7ecd36b82593a67c97c0071930dc848
+  markdown_sha256: 68ea341b72ab136563263d90b3149c619603cd6d08e64714e732d45ddace556b
+  review:
+    examined:
+    - git diff afc7404..279111a (82 files in app and tests), the new ui components
+      Skeleton, EmptyState and PageHeader, ui.css additions, status.css, sessions/community/nutrition/progress/assistant
+      css removals
+    - 'tests changed: consistency (no_exception_remains), design-system (DSN-006 real
+      motion), error-pages, entreno-design, com-design, ui, ui-catalog, new visual-pass'
+    - helper full-suite attempt for 279111a (junit 566 tests, 0 failures); commit
+      authorship
+    evidence:
+    - 'Suite green: 566 tests, 0 failures. `appCssFiles` appears in no new or revised
+      test (the diff has no occurrence; visual-pass enumerates with readdirSync and
+      reads through readSource/readCss/injectStyles with the app path built inside
+      the call).'
+    - 'Titles: the only `<h1>` left outside app/ui is `/` (app/page.tsx, kept by the
+      T06 answer). Every other title goes through PageHeader; no h1 CSS rule was touched
+      (the diff removes only `.assistant-list-empty`, `.community-skeleton(.tall)`,
+      `.nutrition-empty-text`, `.progress-empty p`, `.cardio-skeleton` and the status.css
+      skeleton family, all unused after the swaps). PageHeader renders the bare h1
+      when only a title is given, as planned.'
+    - 'Skeleton: `div.ui-skeleton` with an aria-hidden shape and one sr-only label;
+      with status (default) the label element is `role=status` with `aria-label` equal
+      to the label, otherwise a plain sr-only text (Hoy card waits use status={false});
+      the long visible sentences of Comunidad, PublicProfile and Notificaciones stay
+      beside it. The carved `ui-skeleton-card` shapes (page and card variants) are
+      used only outside Cards (route, section and screen level); inside cards only
+      the `lines` and `list` variants (carved-small blocks) are used, so nothing carved
+      is nested.'
+    - 'Lock: EXCEPTIONS is `{}` and `no_exception_remains` is present (checks `check`
+      and `dialogCheck` over every app file). DSN-006 additions and the three ui tests,
+      catalog rows and visual-pass are present; the revised error-pages test and the
+      two sunken-allowance revisions match the plan.'
+    - 'Deviations: (1) no icon on CardioProgress and OffSearch empty states is acceptable
+      (pinned tests forbid svg there and OFF-041 forbids lucide-react in OffSearch);
+      (2) SessionLogger''s no-session page, EntrenoHero''s invitation, the Hoy card
+      notes and short notes in filled rows are a hero/page state or inline notes,
+      which decision 3 keeps as text, acceptable; (3) the «not enough data» sentences
+      beside charts are inline notes, acceptable; (4) one h1 per catalog specimen
+      panel is a consequence of PageHeader rendering the h1 in a specimen page and
+      `catalog/` is outside the screen checks, acceptable; (5) PageHeader''s `id`
+      prop is a harmless opt-in needed to keep an existing heading id.'
+    - Commits 56f0f0f, 2c60cad and 279111a are authored by Igor Ibañez with no AI
+      attribution.
+    conclusion: The tested commit implements all reviewed T14 phases and their tests,
+      with acceptable declared deviations. No unresolved findings.
+tested: 279111add7ecd36b82593a67c97c0071930dc848
+configuration_specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+local_attempts:
+- attempt: 03555026b9cd4411
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 279111add7ecd36b82593a67c97c0071930dc848
+    contracts:
+      contracts: {}
+      points:
+        DSN-009/task-part: 65b8ac5d65456d607e3b13e45067be36be6033166bb8095437144056dfb0ca0d
+        DSN-006/task-part: a56faa12fb5019cead4bf5de7a0142a970ddfb14cc51493579c709cb3fdfea62
+        DSN-032/task-part: 1497ddef558905f2f8e7fd01345288ee91c0a1d398b25f57d144362117110805
+    environment: {}
+  reports:
+    junit-0.xml: 707a15dc36129623ddb9b7fcda71a59a0bb32eca308e9c046f7d050af560689f
+  log: 9961e9ac9eae876c3a7dd70fe275ed3bc13bff0e68f20c0979334c58377258a2
+  specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T14-fitos-web/a92d7da4e8ed0af250ab8ff7ae5bff4236db296308c13ee8058aadfb49f456c2/03555026b9cd4411

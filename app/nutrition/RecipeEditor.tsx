@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Button, Callout, Card, Field, NumberField, Select } from '../ui';
+import { Button, Callout, Card, Field, NumberField, Select, Skeleton} from '../ui';
 import { formatDecimal, parseDecimal } from '../shared/decimal';
 import { nutrition, NutritionError, nutritionMessage } from './api';
 import { kcal, macro } from './format';
@@ -58,7 +58,7 @@ export function RecipeEditor({ recipeId }: { recipeId?: string }) {
       else setError(nutritionMessage(cause));
     } finally { setSaving(false); }
   }
-  if (loading) return <section className="nutrition-recipe-editor" aria-label="Editor de receta"><p role="status">Cargando receta…</p></section>;
+  if (loading) return <section className="nutrition-recipe-editor" aria-label="Editor de receta"><Skeleton variant="card" label="Cargando receta…"/></section>;
   if (loadingError) {
     const unauthorized = loadingError instanceof NutritionError && loadingError.status === 401;
     return <section className="nutrition-recipe-editor" aria-label="Editor de receta"><Callout tone="error" alert title={recipeId ? nutritionMessage(loadingError) : 'No se han podido cargar los alimentos. Inténtalo de nuevo.'} actions={unauthorized ? undefined : <Button onClick={() => setAttempt(value => value + 1)}>Volver a cargar</Button>} /></section>;

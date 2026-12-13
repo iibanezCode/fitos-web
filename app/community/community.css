@@ -261,18 +261,6 @@
 
 /* ---------------------------------------------------------------- loading */
 
-.community-skeleton {
-  height: 20px;
-  margin: var(--space-sm) 0;
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
-  box-shadow: var(--shadow-carved-sm);
-}
-
-.community-skeleton.tall {
-  height: 64px;
-}
-
 /* ---------------------------------------------------------------- public profile */
 
 .community-public {

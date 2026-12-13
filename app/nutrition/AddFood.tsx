@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useProfile } from '../account/ProfileProvider';
 import { assistant, actionMessage } from '../assistant/api';
 import type { MealAction } from '../assistant/types';
-import { Button, Callout, Card, Segmented, Tabs } from '../ui';
+import { Button, Callout, Card, Segmented, Tabs, PageHeader, Skeleton} from '../ui';
 import { todayIn } from './date';
 import { nutrition, nutritionMessage } from './api';
 import { FoodSearch } from './FoodSearch';
@@ -85,8 +85,8 @@ export function AddFood({ selectedDate, initialMeal, actionId }: { selectedDate?
     : offStep === 'saved' && offFood ? <Card as="section" aria-label="Copia guardada"><h2>Copia guardada</h2><p>{offFood.name}</p><div className="nutrition-food-actions"><Button variant="primary" onClick={() => logOff(offFood)}>Añadir al día</Button><Button onClick={() => setOffStep('copy')}>Ver mi copia</Button></div></Card>
       : offStep === 'form' ? <OffCopyForm product={offProduct} onSaved={item => { setOffFood(item); setOffStep('saved'); setOffProduct(old => old && { ...old, saved_food_id: item.id }); }} onExists={id => void viewCopy(id)} onBack={() => setOffStep('detail')} />
         : <>{offNotice && <Callout tone="error" alert title={offNotice} />}<OffProductDetail product={offProduct} onBack={() => openOff(null)} onLog={logOff} onCorrect={() => setOffStep('form')} onViewCopy={id => void viewCopy(id)} /></>)}</>;
-  return <section className="nutrition-add"><h1>Añadir alimento</h1><p className="nutrition-muted">{date}{meal && meals.find(item => item.id === meal) && ` · ${meals.find(item => item.id === meal)?.name}`}</p>
-    {future ? <Callout tone="info" title="Día futuro · Solo lectura" /> : loading ? <p role="status">Cargando comidas…</p> : error ? <Callout tone="error" alert title={error} actions={<Button onClick={() => setAttempt(n => n + 1)}>Volver a cargar</Button>} /> : actionId ? <>
+  return <section className="nutrition-add"><PageHeader title="Añadir alimento" /><p className="nutrition-muted">{date}{meal && meals.find(item => item.id === meal) && ` · ${meals.find(item => item.id === meal)?.name}`}</p>
+    {future ? <Callout tone="info" title="Día futuro · Solo lectura" /> : loading ? <Skeleton variant="list" label="Cargando comidas…"/> : error ? <Callout tone="error" alert title={error} actions={<Button onClick={() => setAttempt(n => n + 1)}>Volver a cargar</Button>} /> : actionId ? <>
       {action?.status !== 'pending' ? <p role="status">{action?.status === 'accepted' ? 'Esta propuesta ya está guardada.' : 'Esta propuesta está descartada.'}</p> : <>
         <h2>Revisar propuesta de comida</h2>{unmatched.length > 0 && <p>Sin identificar o no disponible: {unmatched.join(', ')}. Añádelos manualmente si lo deseas.</p>}
         {outstanding.length > 0 ? <Callout tone="caution" alert title="Hay entradas que podrían estar guardadas. Confirma cada una antes de continuar para evitar duplicados.">{outstanding.map(item => <div key={item.id} className="nutrition-match"><span>{item.name}</span><Button onClick={() => { const done = [...confirmed, item.index]; setConfirmed(done); setSavedIds(old => [...old, item.id]); if (matches.every(match => done.includes(match.index))) setIndex(nextUnconfirmed(0, done)); }}>Ya está guardada</Button><Button variant="danger" onClick={async () => { await nutrition.deleteEntry(item.id); setMatches(old => old.filter(match => match.id !== item.id)); }}>Eliminar del día</Button></div>)}</Callout>

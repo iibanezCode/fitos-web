@@ -6,7 +6,7 @@ import {nutrition,NutritionError} from './api';
 import {todayIn} from './date';
 import {kcal,macro} from './format';
 import type {MealLabel,RecipeDetail,RecipeNutrients} from './types';
-import {Button,Callout,NumberField,Select,Sheet} from '../ui';
+import {Button,Callout,NumberField,Select,Sheet, Skeleton} from '../ui';
 import {parseDecimal} from '../shared/decimal';
 import './nutrition.css';
 
@@ -28,7 +28,7 @@ export function RecipeLogSheet({recipe,onClose}:{recipe:RecipeDetail;onClose:()=
  }
  return <Sheet title={`Registrar ${recipe.name}`} label="Registrar receta" busy={busy} onClose={onClose}
   actions={<><Button data-autofocus onClick={onClose}>Cancelar</Button><Button variant="primary" disabled={busy||loading||!meal||!preview} onClick={()=>void save()}>{busy?'Registrando…':'Guardar en el día'}</Button></>}>
-  {loading?<p role="status">Cargando comidas…</p>:<>
+  {loading?<Skeleton variant="list" label="Cargando comidas…"/>:<>
    <p className="nutrition-muted">Fecha: {date}</p>
    <NumberField label="Raciones" value={servings} error={fieldError?'Introduce unas raciones mayores que cero':undefined} onChange={text=>{setServings(text);setFieldError(false);}}/>
    <Select label="Comida" value={meal} onChange={event=>setMeal(event.target.value)}>{meals.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</Select>

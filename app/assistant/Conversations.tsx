@@ -1,7 +1,7 @@
 "use client";
 import { useId } from 'react';
-import { ChevronLeft, Trash2 } from 'lucide-react';
-import { Card, IconButton, ListRow } from '../ui';
+import { ChevronLeft, Sparkles, Trash2 } from 'lucide-react';
+import { Card, IconButton, ListRow, EmptyState } from '../ui';
 import type { ConversationSummary } from './types';
 import { formatTimestamp } from './format';
 
@@ -24,7 +24,7 @@ export function Conversations({ id, backId, rows, selected, busy, timezone, onSe
       <span className="assistant-only-mobile"><IconButton id={backId} label="Volver" icon={<ChevronLeft />} onClick={onBack} /></span>
       <h2>Conversaciones</h2>
     </div>
-    {rows.length === 0 ? <p className="assistant-list-empty">Aún no hay conversaciones.</p> : <div className="assistant-list">
+    {rows.length === 0 ? <EmptyState icon={Sparkles} title="Aún no hay conversaciones." /> : <div className="assistant-list">
       <Card as="ul">{rows.map(row => <Row key={row.id} row={row} selected={selected === row.id} busy={busy} timezone={timezone} onSelect={onSelect} onDelete={onDelete} />)}</Card>
     </div>}
   </aside>;

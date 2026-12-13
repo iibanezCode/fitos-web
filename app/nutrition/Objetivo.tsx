@@ -1,6 +1,7 @@
 'use client';
+import { Utensils } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Button, ButtonLink, Callout, Card } from '../ui';
+import { Button, ButtonLink, Callout, Card, Skeleton, EmptyState} from '../ui';
 import { nutrition, NutritionError, targetMessage } from './api';
 import { date, kcal, macro } from './format';
 import { TargetForm } from './TargetForm';
@@ -20,7 +21,7 @@ export function Objetivo() {
     setState(old => old.status === 'ready' ? { status: 'ready', target, history: old.history } : { status: 'ready', target, history: [] });
     try { const [current, history] = await Promise.all([nutrition.target(), nutrition.targets()]); setState({ status: 'ready', target: current.target ?? target, history }); } catch { }
   }
-  if (state.status === 'loading') return <p role="status">Cargando tu objetivo…</p>;
+  if (state.status === 'loading') return <Skeleton variant="card" label="Cargando tu objetivo…"/>;
   if (state.status === 'error') {
     const unauthorized = state.error instanceof NutritionError && state.error.status === 401;
     return <Callout tone="error" alert title={targetMessage(state.error)} actions={unauthorized ? <ButtonLink href="/login">Iniciar sesión</ButtonLink> : <Button onClick={reload}>Volver a cargar</Button>} />;
@@ -29,7 +30,7 @@ export function Objetivo() {
   return <section className="nutrition-goal">
     <Card as="section" aria-label="Objetivo activo">
       <h2>Objetivo activo</h2>
-      {target ? <><p className="nutrition-target-values"><strong>{kcal(target.kcal)} kcal</strong> · P {macro(target.protein)} g · C {macro(target.carbs)} g · G {macro(target.fat)} g{target.fiber !== null && ` · Fibra ${macro(target.fiber)} g`}</p><p className="nutrition-muted">{target.source === 'self' ? 'Definido por ti' : target.source} · Desde el {date(target.effective_from)}</p></> : <p>Aún no has definido un objetivo</p>}
+      {target ? <><p className="nutrition-target-values"><strong>{kcal(target.kcal)} kcal</strong> · P {macro(target.protein)} g · C {macro(target.carbs)} g · G {macro(target.fat)} g{target.fiber !== null && ` · Fibra ${macro(target.fiber)} g`}</p><p className="nutrition-muted">{target.source === 'self' ? 'Definido por ti' : target.source} · Desde el {date(target.effective_from)}</p></> : <EmptyState icon={Utensils} title="Aún no has definido un objetivo" />}
     </Card>
     {warning && <div role="status"><Callout tone="caution" title="Las calorías no coinciden con los macros (más de un 20 % de diferencia). Se ha guardado igualmente." /></div>}
     <TargetForm target={target} onSaved={save} />

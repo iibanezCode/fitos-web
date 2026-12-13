@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {useRouter} from 'next/navigation';
-import {Button,ButtonLink,Callout,Field} from '../ui';
+import {Button,ButtonLink,Callout,Field, Skeleton} from '../ui';
 import {auth} from '../auth/api';
 import {AuthFrame} from '../auth/AuthFrame';
 import {account,AccountError,accountMessage} from './api';
@@ -23,7 +23,7 @@ export function Onboarding(){
   :state==='saved'?<div className="auth-feedback" role="status"><Callout tone="info" title="Todo listo" actions={<ButtonLink href="/app/hoy" variant="primary">Ir a Hoy</ButtonLink>}>Tu nombre se ha guardado.</Callout></div>
   :error!=null?<div className="auth-feedback" role="alert"><Callout tone="error" title={accountMessage(error)} actions={error instanceof AccountError&&error.status===401?<ButtonLink href="/login?next=/onboarding">Iniciar sesión</ButtonLink>:undefined}/></div>:null;
  return <AuthFrame title="Bienvenida" description="Un último paso antes de empezar." feedback={feedback}>
- {state==='loading'?<p role="status">Comprobando tu sesión…</p>:state==='ready'?<form className="auth-form" onSubmit={save}>
+ {state==='loading'?<Skeleton variant="lines" label="Comprobando tu sesión…"/>:state==='ready'?<form className="auth-form" onSubmit={save}>
  <h2>¿Cómo quieres que te llamemos?</h2><p>Podrás cambiarlo más adelante en Ajustes.</p>
  <Field label="Nombre visible" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} error={fieldError||undefined} disabled={pending}/>
  <Button type="submit" variant="primary" wide disabled={pending}>{pending?'Guardando…':'Continuar a Hoy'}</Button><p role="status">{pending?'Preparando tu espacio…':''}</p></form>:undefined}

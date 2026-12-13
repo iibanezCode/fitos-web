@@ -2,7 +2,7 @@
 import {useRouter} from 'next/navigation';
 import {StartRoutine} from '../sessions/StartRoutine';
 import {useEffect,useRef,useState} from 'react';
-import {Badge,Button,ButtonLink,Callout,Card} from '../ui';
+import {Badge,Button,ButtonLink,Callout,Card, PageHeader, Skeleton} from '../ui';
 import {routines,resolveNames,routineMessage,RoutineError} from './api';
 import {RoutineDeleteDialog} from './RoutineDeleteDialog';
 import type {Routine} from './types';
@@ -30,10 +30,10 @@ export function RoutineDetail({id,duplicated=false}:{id:string;duplicated?:boole
   }catch(e){setNotice({kind:'error',action,error:e});}
   finally{lock.current=false;setBusy(false);}
  }
- if(error)return <section className="routines" role="alert"><h1>{routineMessage(error)}</h1><div className="routine-actions">{error instanceof RoutineError&&error.status===404?<ButtonLink href={home}>Volver a rutinas</ButtonLink>:error instanceof RoutineError&&error.status===401?<ButtonLink href="/login">Iniciar sesión</ButtonLink>:<Button onClick={()=>setAttempt(n=>n+1)}>Volver a cargar</Button>}</div></section>;
- if(!routine)return <p role="status">Cargando rutina…</p>;
+ if(error)return <section className="routines" role="alert"><PageHeader title={routineMessage(error)} /><div className="routine-actions">{error instanceof RoutineError&&error.status===404?<ButtonLink href={home}>Volver a rutinas</ButtonLink>:error instanceof RoutineError&&error.status===401?<ButtonLink href="/login">Iniciar sesión</ButtonLink>:<Button onClick={()=>setAttempt(n=>n+1)}>Volver a cargar</Button>}</div></section>;
+ if(!routine)return <Skeleton variant="card" label="Cargando rutina…"/>;
  const archived=!!routine.archived;
- return <section className="routines"><header className="routine-detail-header"><h1>{routine.name}</h1><span className="routine-badge"><Badge>{kindLabel(routine.kind)}</Badge></span>{archived&&<span className="routine-badge"><Badge>Archivada</Badge></span>}</header>
+ return <section className="routines"><header className="routine-detail-header"><PageHeader title={routine.name} /><span className="routine-badge"><Badge>{kindLabel(routine.kind)}</Badge></span>{archived&&<span className="routine-badge"><Badge>Archivada</Badge></span>}</header>
  {notice?.kind==='status'&&<div className="routine-notice" role="status"><Callout tone="info" title={notice.text}/></div>}
  {notice?.kind==='error'&&<div className="routine-notice"><Callout tone="error" alert level={2} title={'No se ha podido '+verbs[notice.action]+' la rutina'} actions={<>{canRetry(notice.error)&&<Button disabled={busy} onClick={()=>void act(notice.action)}>Reintentar</Button>}<Button variant="tertiary" onClick={()=>setNotice(null)}>Cerrar</Button></>}>{routineMessage(notice.error)}</Callout></div>}
  <div className="routine-actions routine-detail-actions" role="group" aria-label={archived?'Acciones de la rutina archivada':'Acciones de la rutina'}>

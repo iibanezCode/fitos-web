@@ -2,7 +2,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { List, Plus } from 'lucide-react';
 import { useProfile } from '../account/ProfileProvider';
-import { Button, Callout, Card, IconButton } from '../ui';
+import { Button, Callout, Card, IconButton, PageHeader, Skeleton} from '../ui';
 import { Mark } from '../shell/Logo';
 import { assistant, AssistantError } from './api';
 import { Messages, Speaker } from './Messages';
@@ -113,10 +113,10 @@ export function Assistant() {
   return <section className="assistant-screen shell-fill" aria-label="Asistente">
     <div className="assistant-head">
       {ready && <span className="assistant-only-mobile"><IconButton id={toggleId} label="Conversaciones" icon={<List />} aria-expanded={view === 'list'} aria-controls={listId} onClick={() => showView('list')} /></span>}
-      <h1 id={headingId}>Asistente</h1>
+      <PageHeader title="Asistente" id={headingId} />
       {ready && <IconButton label="Nueva conversación" icon={<Plus />} disabled={busy} onClick={startNew} />}
     </div>
-    {state === 'loading' && <p role="status">Cargando Asistente…</p>}
+    {state === 'loading' && <Skeleton variant="lines" label="Cargando Asistente…"/>}
     {state === 'error' && <Callout tone="error" alert title={notice} actions={<Button onClick={() => void reload()}>Reintentar</Button>} />}
     {(ready || state === 'off') && <div className="assistant-layout" data-view={ready ? view : 'chat'}>
       {ready && <Conversations id={listId} backId={backId} rows={rows} selected={selected} busy={busy} timezone={profile?.timezone || 'Europe/Madrid'} onSelect={id => { showView('chat'); void open(id); }} onBack={() => showView('chat')} onDelete={(id, trigger) => setDeleting({ id, trigger })} />}

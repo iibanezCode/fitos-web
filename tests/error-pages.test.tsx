@@ -115,17 +115,22 @@ test("a_loading_route_shows_the_skeleton", () => {
   expect(status.textContent).toBe("Cargando…");
   expect(status.classList.contains("sr-only")).toBe(true);
   expect(status.closest("main.shell-content")).not.toBeNull();
-  const blocks = [...document.querySelectorAll<HTMLElement>(".skeleton-block")];
+  const blocks = [...document.querySelectorAll<HTMLElement>(".ui-skeleton-block")];
   expect(blocks.length).toBeGreaterThanOrEqual(6);
   for (const block of blocks) expect(block.closest('[aria-hidden="true"]')).not.toBeNull();
-  expect(document.querySelectorAll(".skeleton-card")).toHaveLength(2);
+  expect(document.querySelector(".ui-skeleton--page")).not.toBeNull();
+  expect(document.querySelectorAll(".ui-skeleton-card")).toHaveLength(2);
 
-  const css = readCss("app/status/status.css");
+  // The recipes and the pulse live in the shared ui.css; the status page styles no skeleton and moves nothing.
+  const css = readCss("app/ui/ui.css");
   const base = readCss("app/design/base.css");
   expect(base.rules(".sr-only", { media: null, match: "exact" })[0]).toMatchObject({ position: "absolute", width: "1px", height: "1px", overflow: "hidden" });
-  expect(css.rules(".skeleton-block", { media: null, match: "exact" })[0]).toMatchObject({ background: "var(--surface-sunken)", "box-shadow": "var(--shadow-carved-sm)" });
-  expect(css.rules(".skeleton-card", { media: null, match: "exact" })[0]).toMatchObject({ background: "var(--surface-card)", "box-shadow": "var(--shadow-carved)" });
-  const motion = css.declarations.filter((declaration) => declaration.prop.startsWith("animation") || declaration.prop.startsWith("transition"));
-  expect(motion.map((declaration) => [declaration.selectors, declaration.media])).toEqual([[[".skeleton-block"], [normalizeAtRule("@media (prefers-reduced-motion: no-preference)")]]]);
-  expect(motion[0].value).toMatch(/^skeleton-pulse var\(--duration-pulse\) var\(--ease-in-out\) infinite$/);
+  expect(css.rules(".ui-skeleton-block", { media: null, match: "exact" })[0]).toMatchObject({ background: "var(--surface-sunken)", "box-shadow": "var(--shadow-carved-sm)" });
+  expect(css.rules(".ui-skeleton-card", { media: null, match: "exact" })[0]).toMatchObject({ background: "var(--surface-card)", "box-shadow": "var(--shadow-carved)" });
+  const motion = css.declarations.filter((declaration) => declaration.selectors.includes(".ui-skeleton-block") && declaration.prop.startsWith("animation"));
+  expect(motion.map((declaration) => [declaration.selectors, declaration.media])).toEqual([[[".ui-skeleton-block"], [normalizeAtRule("@media (prefers-reduced-motion: no-preference)")]]]);
+  expect(motion[0].value).toMatch(/^ui-skeleton-pulse var\(--duration-pulse\) var\(--ease-in-out\) infinite$/);
+  const statusCss = readCss("app/status/status.css");
+  expect(statusCss.uses("skeleton")).toBe(false);
+  expect(statusCss.declarations.filter((declaration) => declaration.prop.startsWith("animation") || declaration.prop.startsWith("transition"))).toEqual([]);
 });

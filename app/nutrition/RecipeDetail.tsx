@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Button, ButtonLink, Callout, Card } from '../ui';
+import { Button, ButtonLink, Callout, Card, Skeleton} from '../ui';
 import { nutrition, NutritionError, nutritionMessage } from './api';
 import { kcal, macro } from './format';
 import { RecipeLogSheet } from './RecipeLogSheet';
@@ -36,7 +36,7 @@ export function RecipeDetail({ id }: { id: string }) {
     catch (cause) { setActionError(cause instanceof NutritionError && cause.status === 404 ? 'Esa receta ya no existe' : nutritionMessage(cause)); }
     finally { setBusy(null); }
   }
-  if (state.loading) return <section className="nutrition-recipe" aria-label="Receta"><p role="status">Cargando receta…</p></section>;
+  if (state.loading) return <section className="nutrition-recipe" aria-label="Receta"><Skeleton variant="card" label="Cargando receta…"/></section>;
   if (state.error) {
     return <section className="nutrition-recipe" aria-label="Receta"><Callout tone="error" alert title={nutritionMessage(state.error)} actions={unauthorized ? <ButtonLink href="/login">Iniciar sesión</ButtonLink> : <Button onClick={() => setAttempt(value => value + 1)}>Volver a cargar</Button>} /></section>;
   }

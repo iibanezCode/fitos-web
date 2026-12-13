@@ -3,7 +3,7 @@ import {createContext,useCallback,useContext,useEffect,useRef,useState,type Reac
 import {useRouter,usePathname,useSearchParams} from 'next/navigation';
 import {auth,type Member} from './api';
 import {useProfile} from '../account/ProfileProvider';
-import {Button,Callout} from '../ui';
+import {Button,Callout,Skeleton} from '../ui';
 import './auth.css';
 const MemberContext=createContext<Member|null>(null);
 export const useMember=()=>useContext(MemberContext);
@@ -24,7 +24,7 @@ export function SessionGuard({children}:{children:ReactNode}){
   }catch(e){if(id!==generation.current)return;if((e as {status?:number})?.status===401){clear();router.replace('/login?next='+encodeURIComponent(key));}else setState(current=>current.status==='ready'?current:{status:'error'});}
  },[router,key,load,clear]);
  useEffect(()=>{void check();return()=>{generation.current++;};},[check]);
- if(state.status==='loading')return <p role="status">Comprobando tu sesión…</p>;
+ if(state.status==='loading')return <Skeleton variant="page" label="Comprobando tu sesión…"/>;
  if(state.status==='error')return <div className="auth-guard"><Callout tone="error" alert title="No se ha podido comprobar tu sesión." actions={<Button variant="primary" onClick={()=>void check()}>Volver a intentar</Button>}/></div>;
  return <MemberContext.Provider value={state.member ?? null}>{children}</MemberContext.Provider>;
 }

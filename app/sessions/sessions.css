@@ -101,12 +101,6 @@
   margin: 0;
 }
 
-.cardio-skeleton {
-  height: var(--space-md);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
-}
-
 .cardio-unsaved,
 .session-unsaved {
   margin: 0;

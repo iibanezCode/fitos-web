@@ -7,7 +7,7 @@ import type {RoutineAction} from '../assistant/types';
 import {editorReducer,initialState,payload,signature,validTargets,cardioProblem,serverProblem} from './editor-state';
 import {ExercisePicker} from './ExercisePicker';
 import {ChevronDown,ChevronUp} from 'lucide-react';
-import {Badge,Button,ButtonLink,Callout,Card,ConfirmDialog,Field,IconButton,RadioGroup,Textarea} from '../ui';
+import {Badge,Button,ButtonLink,Callout,Card,ConfirmDialog,Field,IconButton,RadioGroup,Textarea, PageHeader, Skeleton} from '../ui';
 import './routines.css';
 export function RoutineEditor({id,actionId}:{id?:string;actionId?:string}){
  const [state,dispatch]=useReducer(editorReducer,initialState),[baseline,setBaseline]=useState(signature(initialState));
@@ -40,13 +40,13 @@ export function RoutineEditor({id,actionId}:{id?:string;actionId?:string}){
   catch(e){setError(e);}finally{savingRef.current=false;setSaving(false);}
  }
  const home='/app/entreno?segmento=rutinas',detail=savedId?'/app/entreno/rutinas/'+encodeURIComponent(savedId):home;
- if(loadError)return <section className="routines" role="alert"><h1>{actionId ? loadError instanceof Error && loadError.message.startsWith('Esta acción') ? loadError.message : actionMessage(loadError) : routineMessage(loadError)}</h1><div className="routine-actions">{loadError instanceof RoutineError&&loadError.status===404?<ButtonLink href={home}>Volver a rutinas</ButtonLink>:loadError instanceof RoutineError&&loadError.status===401?<ButtonLink href="/login">Iniciar sesión</ButtonLink>:<Button onClick={()=>setAttempt(n=>n+1)}>Volver a cargar</Button>}</div></section>;
- if(!loaded)return <p role="status">Cargando rutina…</p>;
- if(archivedRoutine)return <section className="routines" role="alert"><h1>{ARCHIVED_MESSAGE}</h1><div className="routine-actions"><ButtonLink href={detail}>Ver rutina</ButtonLink></div></section>;
+ if(loadError)return <section className="routines" role="alert"><PageHeader title={actionId ? loadError instanceof Error && loadError.message.startsWith('Esta acción') ? loadError.message : actionMessage(loadError) : routineMessage(loadError)} /><div className="routine-actions">{loadError instanceof RoutineError&&loadError.status===404?<ButtonLink href={home}>Volver a rutinas</ButtonLink>:loadError instanceof RoutineError&&loadError.status===401?<ButtonLink href="/login">Iniciar sesión</ButtonLink>:<Button onClick={()=>setAttempt(n=>n+1)}>Volver a cargar</Button>}</div></section>;
+ if(!loaded)return <Skeleton variant="card" label="Cargando rutina…"/>;
+ if(archivedRoutine)return <section className="routines" role="alert"><PageHeader title={ARCHIVED_MESSAGE} /><div className="routine-actions"><ButtonLink href={detail}>Ver rutina</ButtonLink></div></section>;
  const moves=(item:{name?:string|null},i:number)=><div className="routine-actions"><IconButton variant="quiet" label={'Subir ejercicio '+item.name} icon={<ChevronUp/>} disabled={i===0} onClick={()=>dispatch({type:'move',index:i,direction:-1})}/><IconButton variant="quiet" label={'Bajar ejercicio '+item.name} icon={<ChevronDown/>} disabled={i===state.exercises.length-1} onClick={()=>dispatch({type:'move',index:i,direction:1})}/><Button variant="tertiary" aria-label={'Quitar ejercicio '+item.name} onClick={()=>dispatch({type:'remove',index:i})}>Quitar</Button></div>;
  const count=(value:number|null|undefined)=>value===null||value===undefined||Number.isNaN(value)?'':String(value);
  const whole=(text:string)=>/^\d+$/.test(text.trim())?Number(text.trim()):NaN;
- return <section className="routines routine-editor"><header><div><h1>{id?'Editar rutina':'Nueva rutina'}</h1>{!cardio&&<p>Paso {state.step} de 3 · {['Ejercicios','Objetivos','Revisar'][state.step-1]}</p>}</div></header>
+ return <section className="routines routine-editor"><header><div><PageHeader title={id?'Editar rutina':'Nueva rutina'} />{!cardio&&<p>Paso {state.step} de 3 · {['Ejercicios','Objetivos','Revisar'][state.step-1]}</p>}</div></header>
  {action?.status!=='pending'&&action&&<div role="status"><Callout tone="info" title={action.status==='accepted'?'Esta propuesta ya está guardada.':'Esta propuesta está descartada.'}/></div>}
  {action?.status==='pending'&&action.payload.rejected.length>0&&<p>Sin identificar: {action.payload.rejected.join(', ')}. No se añadirán automáticamente.</p>}
  {notificationError&&savedId&&<Callout tone="error" alert title={notificationError} actions={<Button disabled={notifying} onClick={()=>void notifyAccepted(savedId)}>Reintentar notificación</Button>}/>}

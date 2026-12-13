@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {useProfile,useUnits} from '../account/ProfileProvider';
 import {todayIn} from '../nutrition/date';
-import {Button,Card,DataTable,LineChart,Stat} from '../ui';
+import {Button,Card,DataTable,LineChart,Stat, Skeleton} from '../ui';
 import {BodyError,bodyApi,bodyMessage} from './body-api';
 import {BodyHistory} from './BodyHistory';
 import {ConfirmMeasurementDelete} from './ConfirmMeasurementDelete';
@@ -54,7 +54,7 @@ export function Body(){
  }
  const unauthorized=error instanceof BodyError&&error.status===401;
  let content;
- if(!ready||loading)content=<p role="status">Cargando tu progreso corporal…</p>;
+ if(!ready||loading)content=<Skeleton variant="card" label="Cargando tu progreso corporal…"/>;
  else if(!data)content=<LoadError title={bodyMessage(error)} expired={unauthorized} retryLabel="Reintentar" onRetry={()=>load(false)}/>;
  else if(data.summary.latest===null)content=<Card as="section" aria-labelledby="body-empty-title">
   <h3 id="body-empty-title">Registra tu primer peso</h3>

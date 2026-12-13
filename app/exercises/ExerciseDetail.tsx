@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useEffect,useRef,useState} from 'react';
 import {routines,routineMessage,RoutineError} from '../routines/api';
-import {Badge,Button,ButtonLink,Callout,Card,Figure} from '../ui';
+import {Badge,Button,ButtonLink,Callout,Card,Figure, PageHeader, Skeleton} from '../ui';
 import {ExerciseSheet} from '../routines/ExerciseSheet';
 import type {CardioSummary,ExerciseDetailData,ExerciseSummary,LibraryExercise} from '../routines/types';
 import {ExerciseDeleteDialog} from './ExerciseDeleteDialog';
@@ -38,11 +38,11 @@ export function ExerciseDetail({id}:{id:string}){
   return <section className="routines exercise-detail">{missing?<Callout tone="error" alert level={2} title="Ejercicio no encontrado" actions={<ButtonLink href={LIBRARY_PATH}>Biblioteca de ejercicios</ButtonLink>}>Este ejercicio no existe o no está disponible. Vuelve a la biblioteca para elegir otro.</Callout>
    :<Callout tone="error" alert level={2} title="No se ha podido cargar el ejercicio" actions={<Button onClick={()=>setAttempt(n=>n+1)}>Reintentar</Button>}>{routineMessage(error)}</Callout>}</section>;
  }
- if(!detail)return <section className="routines exercise-detail"><p role="status">Cargando el ejercicio y su resumen de historial…</p></section>;
+ if(!detail)return <section className="routines exercise-detail"><Skeleton variant="card" label="Cargando el ejercicio y su resumen de historial…"/></section>;
  const cardio=detail.kind==='cardio',summary=detail.summary as ExerciseSummary,cardioSummary=detail.summary as CardioSummary,own=!!detail.custom,label=detail.archived?'Archivado':own?'Propio':'Catálogo';
  return <section className="routines exercise-detail" aria-labelledby="exercise-title">
   <div className="exercise-body" inert={editing||deleting}>
-  <header><h1 id="exercise-title">{detail.name}</h1><span className="exercise-badge"><Badge>{label}</Badge></span></header>
+  <header><PageHeader title={detail.name} id="exercise-title" /><span className="exercise-badge"><Badge>{label}</Badge></span></header>
   <p>{[traits(detail),kindLabel(detail.kind)].filter(Boolean).join(' · ')}</p>
   {detail.archived&&<Callout tone="info" title="Archivado: no sale en el selector y no se puede editar hasta restaurarlo. Sigue en las rutinas y sesiones que ya lo usan."/>}
   {notice&&<div role="status"><Callout tone="info" title={notice}/></div>}

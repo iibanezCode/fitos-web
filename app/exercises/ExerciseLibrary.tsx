@@ -1,9 +1,10 @@
 "use client";
+import { Dumbbell } from 'lucide-react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {useEffect,useRef,useState} from 'react';
 import {routines,routineMessage,RoutineError} from '../routines/api';
-import {Badge,Button,ButtonLink,Callout,Card,Chip,Field} from '../ui';
+import {Badge,Button,ButtonLink,Callout,Card,Chip,Field, PageHeader, Skeleton, EmptyState} from '../ui';
 import {ExerciseSheet} from '../routines/ExerciseSheet';
 import type {LibraryExercise,LibraryKind} from '../routines/types';
 import {LIBRARY_PATH,formatDate,traits,kindLabel} from './format';
@@ -32,18 +33,18 @@ export function ExerciseLibrary(){
  const empty=items&&items.length===0;
  return <section className="routines exercise-library" aria-labelledby="library-title">
   <div className="exercise-body" inert={sheet}>
-  <header><h1 id="library-title">Biblioteca de ejercicios</h1>{!!items?.length&&view!=='archived'&&<Button variant="primary" onClick={openSheet}>Crear ejercicio</Button>}</header>
+  <header><PageHeader title="Biblioteca de ejercicios" id="library-title" />{!!items?.length&&view!=='archived'&&<Button variant="primary" onClick={openSheet}>Crear ejercicio</Button>}</header>
   <Field label="Buscar en la biblioteca" type="search" value={query} onChange={e=>setQuery(e.target.value)}/>
   <div className="exercise-filter" role="group" aria-label="Origen">{VIEWS.map(([id,label])=><Chip key={id} selected={view===id} onClick={()=>{setView(id);setNotice('');setRestoreError(null);}}>{label}</Chip>)}</div>
   <div className="exercise-filter" role="group" aria-label="Tipo">{KINDS.map(([id,label])=><Chip key={id} selected={kind===id} onClick={()=>{setKind(id);setNotice('');setRestoreError(null);}}>{label}</Chip>)}</div>
   {notice&&<div role="status"><Callout tone="info" title={notice}/></div>}
   {restoreError&&<Callout tone="error" alert level={2} title="Restaurar ha fallado" actions={<Button onClick={()=>void restore(restoreError.exercise)}>Reintentar</Button>}>No se ha restaurado «{restoreError.exercise.name}». Sigue archivado. Inténtalo de nuevo.</Callout>}
   {error?<Callout tone="error" alert level={2} title="No se ha podido cargar la biblioteca" actions={error instanceof RoutineError&&error.status===401?<ButtonLink href="/login">Iniciar sesión</ButtonLink>:<Button onClick={()=>setAttempt(n=>n+1)}>Reintentar</Button>}>{routineMessage(error)}</Callout>
-  :items===null?<p role="status">Cargando la biblioteca de ejercicios…</p>
+  :items===null?<Skeleton variant="list" label="Cargando la biblioteca de ejercicios…"/>
   :empty?(view==='archived'&&!trimmed?<Card><h2>Archivados</h2><p>No has archivado ningún ejercicio.</p></Card>
-   :trimmed?<Card><h2>Sin resultados</h2><p>Ningún ejercicio coincide con «{trimmed}». Prueba otro nombre; la búsqueda distingue las tildes.</p>{view!=='archived'&&<div className="exercise-actions"><Button variant="primary" onClick={openSheet}>Crear «{trimmed}»</Button></div>}</Card>
-   :view==='mine'?<Card><h2>Aún no tienes ejercicios propios</h2><p>Crea uno y aparecerá aquí; solo lo verás tú.</p><div className="exercise-actions"><Button variant="primary" onClick={openSheet}>Crear ejercicio</Button></div></Card>
-   :<Card><h2>No hay ejercicios</h2><p>La biblioteca está vacía.</p></Card>)
+   :trimmed?<Card><EmptyState icon={Dumbbell} title="Sin resultados" level={2} action={view!=='archived'?<Button variant="primary" onClick={openSheet}>Crear «{trimmed}»</Button>:undefined}>Ningún ejercicio coincide con «{trimmed}». Prueba otro nombre; la búsqueda distingue las tildes.</EmptyState></Card>
+   :view==='mine'?<Card><EmptyState icon={Dumbbell} title="Aún no tienes ejercicios propios" level={2} action={<Button variant="primary" onClick={openSheet}>Crear ejercicio</Button>}>Crea uno y aparecerá aquí; solo lo verás tú.</EmptyState></Card>
+   :<Card><EmptyState icon={Dumbbell} title="No hay ejercicios" level={2}>La biblioteca está vacía.</EmptyState></Card>)
   :<Card as="ul" aria-labelledby="library-title">{items.map(item=><li className="exercise-row" key={item.id}>
     <div className="exercise-row-text"><h2><Link href={LIBRARY_PATH+'/'+encodeURIComponent(item.id)}>{item.name}</Link></h2>
     <p>{[kindLabel(item.kind),traits(item),item.archived?'Archivado · el nombre sigue reservado':'Última vez '+formatDate(item.last_performed_at)].filter(Boolean).join(' · ')}</p></div>
