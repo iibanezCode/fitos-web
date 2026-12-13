@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Button, Card, Select, Textarea } from '../ui';
 import { community, FIELDS, type Field, type OwnProfile, type Visibility } from './api';
 import { profileMessage } from './messages';
 
@@ -26,27 +27,25 @@ export function Privacy({ profile, onSaved }: { profile: OwnProfile; onSaved: (p
     setBusy(null);
   }
   const allPrivate = FIELDS.every(f => profile.visibility[f] === 'private');
-  return <section className="community-card" id="community-privacy" tabIndex={-1} aria-labelledby="privacy-title">
-    <h2 id="privacy-title">Privacidad</h2>
-    <label>Biografía
-      <textarea value={bio} maxLength={160} onChange={e => { setBio(e.target.value); setSaved(null); }} />
-    </label>
-    <p className="community-muted">{bio.length} de 160 caracteres</p>
-    {errors.bio && <p className="community-field-error" role="alert">{errors.bio}</p>}
-    <div className="community-row"><button type="button" disabled={busy === 'bio' || bio.trim() === (profile.bio ?? '')} onClick={() => void save('bio', { bio })}>Guardar biografía</button>{saved === 'bio' && <span role="status">Guardado</span>}</div>
-    <p>Decide campo a campo quién lo ve. Por defecto todo es Privado.</p>
-    {allPrivate && <p>Todo está en Privado. Nadie más ve tu perfil.</p>}
-    {!flag && <p className="community-notice">La opción Público no está disponible todavía. Se activará cuando el perfil público esté habilitado. Mientras tanto, un campo guardado como Público se muestra solo a tus amigos.</p>}
-    {FIELDS.map(field => <fieldset className="community-sunken" key={field}>
-      <legend><strong>{labels[field][0]}</strong></legend>
-      <p className="community-muted">{labels[field][1]}</p>
-      <label>Quién puede verlo
-        <select aria-label={'Visibilidad de ' + labels[field][0]} value={shown(field)} disabled={busy === field} onChange={e => void save(field, { visibility: { [field]: e.target.value as Visibility } })}>
+  return <div id="community-privacy" className="community-anchor" tabIndex={-1}>
+    <Card as="section" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Privacidad</h2>
+      <Textarea label="Biografía" value={bio} maxLength={160} onChange={e => { setBio(e.target.value); setSaved(null); }} hint={`${bio.length} de 160 caracteres`} error={errors.bio || undefined} />
+      <div className="community-actions">
+        <Button variant="primary" busy={busy === 'bio'} disabled={bio.trim() === (profile.bio ?? '')} onClick={() => void save('bio', { bio })}>Guardar biografía</Button>
+        {saved === 'bio' && <span className="community-status" role="status">Guardado</span>}
+      </div>
+      <p>Decide campo a campo quién lo ve. Por defecto todo es Privado.</p>
+      {allPrivate && <p>Todo está en Privado. Nadie más ve tu perfil.</p>}
+      {!flag && <p className="community-muted">La opción Público no está disponible todavía. Se activará cuando el perfil público esté habilitado. Mientras tanto, un campo guardado como Público se muestra solo a tus amigos.</p>}
+      {FIELDS.map(field => <fieldset className="community-visibility" key={field}>
+        <legend>{labels[field][0]}</legend>
+        <p className="community-muted">{labels[field][1]}</p>
+        <Select label="Quién puede verlo" aria-label={'Visibilidad de ' + labels[field][0]} value={shown(field)} disabled={busy === field} error={errors[field] || undefined} onChange={e => void save(field, { visibility: { [field]: e.target.value as Visibility } })}>
           {options.map(([value, label]) => <option key={value} value={value} disabled={value === 'public' && !flag}>{value === 'public' && !flag ? label + ', no disponible' : label}</option>)}
-        </select>
-      </label>
-      {saved === field && <span role="status">Guardado</span>}
-      {errors[field] && <p className="community-field-error" role="alert">{errors[field]}</p>}
-    </fieldset>)}
-  </section>;
+        </Select>
+        {saved === field && <span className="community-status" role="status">Guardado</span>}
+      </fieldset>)}
+    </Card>
+  </div>;
 }

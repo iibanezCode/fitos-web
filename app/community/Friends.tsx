@@ -1,10 +1,11 @@
 'use client';
 import { useRef, useState } from 'react';
+import { Ellipsis } from 'lucide-react';
 import { community, CommunityError, type Friend } from './api';
 import { friendMessage } from './messages';
 import { BlockSheet } from './BlockSheet';
 import { ReportSheet } from './ReportSheet';
-import { ConfirmDialog } from '../ui';
+import { Avatar, Button, Card, ConfirmDialog, IconButton } from '../ui';
 
 function line(f: Friend) {
   const p = f.profile;
@@ -14,6 +15,9 @@ function line(f: Friend) {
   return parts.length ? parts.join(' · ') : 'No comparte datos';
 }
 
+// The friend rows stay community list items (li.community-friend with its grid and action group),
+// read by the pinned COM tests; they are built from shared parts (finding
+// fitos-web-T12-F604da05b2a8d4bbdb31fdfa28eeef121, item c).
 export function Friends({ friends, onChanged }: { friends: Friend[]; onChanged: () => void }) {
   const [blocking, setBlocking] = useState<string | null>(null);
   const [reporting, setReporting] = useState<string | null>(null);
@@ -32,19 +36,19 @@ export function Friends({ friends, onChanged }: { friends: Friend[]; onChanged: 
     }
     setBusy(false);
   }
-  return <section className="community-card" aria-labelledby="friends-title">
+  return <Card as="section" aria-labelledby="friends-title">
     <h2 id="friends-title">Amigos</h2>
     {friends.length === 0
       ? <><p><strong>Aún no tienes amigos</strong></p><p className="community-muted">Cuando alguien acepte tu solicitud aparecerá aquí.</p></>
       : <><p className="community-muted">Ordenados por nombre de usuario. Solo ves lo que cada amigo decide compartir.</p>
         <ul className="community-list">{friends.map(f => <li key={f.handle} className="community-friend">
-          <span className="community-avatar" aria-hidden="true">{f.profile.initials ?? f.handle.charAt(0).toUpperCase()}</span>
+          <span className="community-avatar" aria-hidden="true"><Avatar name={f.profile.display_name ?? f.handle} initials={f.profile.initials ?? f.handle.charAt(0).toUpperCase()} /></span>
           <div>{f.profile.display_name ? <><strong>{f.profile.display_name}</strong><span className="community-handle" title={'@' + f.handle}>@{f.handle}</span></> : <strong className="community-handle" title={'@' + f.handle}>@{f.handle}</strong>}<span>{line(f)}</span></div>
-          <button type="button" className="secondary community-more" aria-label={`Más acciones de @${f.handle}`} aria-expanded={open === f.handle} onClick={() => setOpen(open === f.handle ? null : f.handle)}><span aria-hidden="true">⋯</span></button>
+          <span className="community-more"><IconButton variant="quiet" label={`Más acciones de @${f.handle}`} icon={<Ellipsis />} aria-expanded={open === f.handle} onClick={() => setOpen(open === f.handle ? null : f.handle)} /></span>
           {open === f.handle && <div className="community-friend-actions" role="group" aria-label={`Acciones de @${f.handle}`}>
-            <button type="button" className="secondary" aria-label={`Quitar amigo @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setAsking(f.handle); setError(null); }}>Quitar amigo</button>
-            <button type="button" className="secondary" aria-label={`Bloquear @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setBlocking(f.handle); }}>Bloquear</button>
-            <button type="button" className="secondary" aria-label={`Reportar @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setReporting(f.handle); }}>Reportar</button>
+            <Button variant="danger" aria-label={`Quitar amigo @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setAsking(f.handle); setError(null); }}>Quitar amigo</Button>
+            <Button variant="danger" aria-label={`Bloquear @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setBlocking(f.handle); }}>Bloquear</Button>
+            <Button aria-label={`Reportar @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setReporting(f.handle); }}>Reportar</Button>
           </div>}
         </li>)}</ul></>}
     {asking && <ConfirmDialog title={`Quitar a @${asking}`} confirmLabel="Quitar amigo" busy={busy} error={error} opener={opener.current} onConfirm={() => void remove(asking)} onCancel={() => setAsking(null)}>
@@ -52,5 +56,5 @@ export function Friends({ friends, onChanged }: { friends: Friend[]; onChanged: 
     </ConfirmDialog>}
     {blocking && <BlockSheet handle={blocking} opener={opener.current} onClose={() => setBlocking(null)} onBlocked={() => { setBlocking(null); setOpen(null); onChanged(); }} />}
     {reporting && <ReportSheet handle={reporting} opener={opener.current} onClose={() => setReporting(null)} />}
-  </section>;
+  </Card>;
 }

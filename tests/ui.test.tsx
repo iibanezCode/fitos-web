@@ -3,7 +3,7 @@ import { Fragment, createElement, useState } from "react";
 import { expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Search } from "lucide-react";
-import { AVATAR_TONES, ActionBar, Avatar, Button, ButtonLink, Callout, Card, Checkbox, ConfirmDialog, Field, Figure, IconButton, IconFace, ListRow, MacroLine, Meter, NumberField, RadioGroup, Ring, Select, Sparkline, Stat, Tabs, Textarea, Tooltip } from "../app/ui";
+import { AVATAR_SIZES, AVATAR_TONES, ActionBar, Avatar, Button, ButtonLink, Callout, Card, Checkbox, ConfirmDialog, Field, Figure, IconButton, IconFace, ListRow, MacroLine, Meter, NumberField, RadioGroup, Ring, Select, Sparkline, Stat, Tabs, Textarea, Tooltip } from "../app/ui";
 import { linearScale, smoothPath } from "../app/ui/chart";
 import { avatarTone, initials } from "../app/ui/Avatar";
 import { readCss } from "./style-helper";
@@ -225,6 +225,25 @@ test("the_avatar_shows_initials_on_a_stable_tone", () => {
   const fills = { sage: "var(--action-pill)", terracotta: "var(--attention-soft)", sand: "var(--caution-soft)" };
   for (const tone of AVATAR_TONES) expect(css.rules(`.ui-avatar--${tone} .ui-avatar-fill`)).toContainEqual({ fill: fills[tone] });
   expect(css.rules(".ui-avatar")).toContainEqual(expect.objectContaining({ "box-shadow": "var(--shadow-raised-sm)" }));
+});
+
+test("the_avatar_has_a_profile_size_and_given_initials", () => {
+  // DESIGN.md «Page structure»: 40 px in lists and the top bar, 64 px on profiles; the community
+  // contract's initials (first two words) are drawn as given, the tone still follows the name.
+  expect(AVATAR_SIZES).toEqual(["md", "lg"]);
+  const { container } = render(createElement(Avatar, { name: "María José Pérez", initials: "MJ", size: "lg" }));
+  const svg = container.querySelector("svg")!;
+  expect(svg.getAttribute("width")).toBe("64");
+  expect(svg.getAttribute("height")).toBe("64");
+  expect(svg.getAttribute("viewBox")).toBe("0 0 40 40");
+  expect(svg.classList.contains("ui-avatar--lg")).toBe(true);
+  expect(svg.classList.contains(`ui-avatar--${avatarTone("María José Pérez")}`)).toBe(true);
+  expect(svg.textContent).toBe("MJ");
+  cleanup();
+  const plain = render(createElement(Avatar, { name: "María José Pérez" })).container.querySelector("svg")!;
+  expect(plain.getAttribute("width")).toBe("40");
+  expect(plain.classList.contains("ui-avatar--md")).toBe(true);
+  expect(plain.textContent).toBe("MP");
 });
 
 test("an_icon_face_is_a_raised_circle_inside_its_control", () => {

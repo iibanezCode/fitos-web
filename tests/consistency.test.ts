@@ -165,17 +165,6 @@ const EXCEPTIONS: Record<string, Task> = {
   "auth/SessionGuard.tsx": "T13",
   "auth/VerifyEmail.tsx": "T13",
   "auth/auth.css": "T13",
-  "community/AddFriend.tsx": "T12",
-  "community/Blocked.tsx": "T12",
-  "community/Comunidad.tsx": "T12",
-  "community/Friends.tsx": "T12",
-  "community/HandleForm.tsx": "T12",
-  "community/NotificationsPage.tsx": "T12",
-  "community/Preview.tsx": "T12",
-  "community/Privacy.tsx": "T12",
-  "community/PublicProfile.tsx": "T12",
-  "community/Requests.tsx": "T12",
-  "community/community.css": "T12",
 };
 
 /** What is wrong with an exceptions list against the files and their violations. */
@@ -310,8 +299,6 @@ test("every_exception_names_its_task", () => {
 const WINDOWS = new Set(["window", "globalThis", "self"]);
 const DIALOG_WORD = /(^|\s)(alert)?dialog(\s|$)/;
 const COMPARISONS = new Set([ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken]);
-// The only dialog style left outside app/ui: com.test.tsx still reads it (D05).
-const DIALOG_CSS_ALLOWED = new Set(["community/community.css: .community-sheet::backdrop"]);
 
 /** Every string literal inside a node (plain, template parts, branches of conditionals). */
 function strings(node: ts.Node | undefined): string[] {
@@ -389,7 +376,7 @@ export function dialogCheck(files: AppFile[]): string[] {
           const roles = [...selector.matchAll(/\[([^\]]*)\]/g)].some((match) => /^\s*role\s*[~|^$*]?=\s*["']?(alert)?dialog["']?\s*$/.test(match[1]));
           const why = [/::backdrop/.test(bare) && "::backdrop", TYPE("dialog").test(bare.replace(/\[[^\]]*\]/g, "")) && "dialog selector", roles && "dialog role selector"].filter(Boolean);
           const where = `${file.path}: ${selector}`;
-          if (why.length && !DIALOG_CSS_ALLOWED.has(where)) found.push(`${where} (${why.join("; ")})`);
+          if (why.length) found.push(`${where} (${why.join("; ")})`);
         }
       }
     }
@@ -511,10 +498,11 @@ test("one_dialog_implementation_remains", () => {
   ]);
   expect(dialogCheck([fixture("ui/sheet.css", ".ui-dialog::backdrop { background: var(--scrim); }")])).toEqual([]);
 
-  // The app: none remains outside app/ui, except the rule com.test.tsx reads (D05).
+  // The app: none remains outside app/ui. The last one, the community sheet backdrop that
+  // com.test.tsx read (D05), went with T12 (finding F90fb), so no allowance is left.
   const files = appFiles();
   expect(dialogCheck(files)).toEqual([]);
-  expect(files.find((file) => file.path === "community/community.css")!.sheet!.uses(".community-sheet::backdrop")).toBe(true);
+  expect(files.filter((file) => file.sheet?.list.some((rule) => rule.selectors.some((selector) => selector.includes("::backdrop")))).map((file) => file.path)).toEqual(["ui/ui.css"]);
   // Every sheet and confirmation opens through Dialog, ConfirmDialog or Sheet.
   for (const component of ["Dialog", "ConfirmDialog", "Sheet"]) expect(typeof (ui as Record<string, unknown>)[component], component).toBe("function");
   for (const [path, component] of Object.entries(DIALOG_SURFACES)) {
