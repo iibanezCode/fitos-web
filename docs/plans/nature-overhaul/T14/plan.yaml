@@ -240,7 +240,7 @@ task_definition:
   - DSN-006
   - DSN-032
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T13:
     repo: fitos-web
@@ -284,4 +284,102 @@ phase_reviews:
     fingerprint: 6af2ce0d6d351e6dafefde430b39bc218e4c7af3c3b5ca009e08b6b4fa46313c
     review: *id001
 markdown_sha256: 68ea341b72ab136563263d90b3149c619603cd6d08e64714e732d45ddace556b
-completed_phases: []
+completed_phases:
+- states-layer
+- route-states
+- entreno
+- nutricion
+- progreso-hoy
+- social-cuenta
+- lock-and-pass
+plan_check:
+  tested: 279111add7ecd36b82593a67c97c0071930dc848
+  markdown_sha256: 68ea341b72ab136563263d90b3149c619603cd6d08e64714e732d45ddace556b
+  review:
+    examined:
+    - git diff afc7404..279111a (82 files in app and tests), the new ui components
+      Skeleton, EmptyState and PageHeader, ui.css additions, status.css, sessions/community/nutrition/progress/assistant
+      css removals
+    - 'tests changed: consistency (no_exception_remains), design-system (DSN-006 real
+      motion), error-pages, entreno-design, com-design, ui, ui-catalog, new visual-pass'
+    - helper full-suite attempt for 279111a (junit 566 tests, 0 failures); commit
+      authorship
+    evidence:
+    - 'Suite green: 566 tests, 0 failures. `appCssFiles` appears in no new or revised
+      test (the diff has no occurrence; visual-pass enumerates with readdirSync and
+      reads through readSource/readCss/injectStyles with the app path built inside
+      the call).'
+    - 'Titles: the only `<h1>` left outside app/ui is `/` (app/page.tsx, kept by the
+      T06 answer). Every other title goes through PageHeader; no h1 CSS rule was touched
+      (the diff removes only `.assistant-list-empty`, `.community-skeleton(.tall)`,
+      `.nutrition-empty-text`, `.progress-empty p`, `.cardio-skeleton` and the status.css
+      skeleton family, all unused after the swaps). PageHeader renders the bare h1
+      when only a title is given, as planned.'
+    - 'Skeleton: `div.ui-skeleton` with an aria-hidden shape and one sr-only label;
+      with status (default) the label element is `role=status` with `aria-label` equal
+      to the label, otherwise a plain sr-only text (Hoy card waits use status={false});
+      the long visible sentences of Comunidad, PublicProfile and Notificaciones stay
+      beside it. The carved `ui-skeleton-card` shapes (page and card variants) are
+      used only outside Cards (route, section and screen level); inside cards only
+      the `lines` and `list` variants (carved-small blocks) are used, so nothing carved
+      is nested.'
+    - 'Lock: EXCEPTIONS is `{}` and `no_exception_remains` is present (checks `check`
+      and `dialogCheck` over every app file). DSN-006 additions and the three ui tests,
+      catalog rows and visual-pass are present; the revised error-pages test and the
+      two sunken-allowance revisions match the plan.'
+    - 'Deviations: (1) no icon on CardioProgress and OffSearch empty states is acceptable
+      (pinned tests forbid svg there and OFF-041 forbids lucide-react in OffSearch);
+      (2) SessionLogger''s no-session page, EntrenoHero''s invitation, the Hoy card
+      notes and short notes in filled rows are a hero/page state or inline notes,
+      which decision 3 keeps as text, acceptable; (3) the «not enough data» sentences
+      beside charts are inline notes, acceptable; (4) one h1 per catalog specimen
+      panel is a consequence of PageHeader rendering the h1 in a specimen page and
+      `catalog/` is outside the screen checks, acceptable; (5) PageHeader''s `id`
+      prop is a harmless opt-in needed to keep an existing heading id.'
+    - Commits 56f0f0f, 2c60cad and 279111a are authored by Igor Ibañez with no AI
+      attribution.
+    conclusion: The tested commit implements all reviewed T14 phases and their tests,
+      with acceptable declared deviations. No unresolved findings.
+tested: 279111add7ecd36b82593a67c97c0071930dc848
+configuration_specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+local_attempts:
+- attempt: 03555026b9cd4411
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 279111add7ecd36b82593a67c97c0071930dc848
+    contracts:
+      contracts: {}
+      points:
+        DSN-009/task-part: 65b8ac5d65456d607e3b13e45067be36be6033166bb8095437144056dfb0ca0d
+        DSN-006/task-part: a56faa12fb5019cead4bf5de7a0142a970ddfb14cc51493579c709cb3fdfea62
+        DSN-032/task-part: 1497ddef558905f2f8e7fd01345288ee91c0a1d398b25f57d144362117110805
+    environment: {}
+  reports:
+    junit-0.xml: 707a15dc36129623ddb9b7fcda71a59a0bb32eca308e9c046f7d050af560689f
+  log: 9961e9ac9eae876c3a7dd70fe275ed3bc13bff0e68f20c0979334c58377258a2
+  specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T14-fitos-web/a92d7da4e8ed0af250ab8ff7ae5bff4236db296308c13ee8058aadfb49f456c2/03555026b9cd4411
