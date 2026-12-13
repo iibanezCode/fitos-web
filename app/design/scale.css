@@ -1,11 +1,24 @@
 :root {
-  --font-display: var(--font-newsreader), serif;
-  --font-body: var(--font-geist), sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-figtree), system-ui, sans-serif;
+  --text-hero: 3.5rem;
+  --text-hero-mobile: 3rem;
+  --text-h1: 2rem;
+  --text-h1-mobile: 1.75rem;
+  --text-h2: 1.375rem;
+  --text-title: 1.1875rem;
+  --text-figure: 1.125rem;
+  --text-body: 0.9375rem;
+  --text-small: 0.8125rem;
+  --text-label: 0.875rem;
+  --text-caption: 0.75rem;
+  --text-eyebrow: 0.6875rem;
   --radius-xs: 0.25rem;
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 0.875rem;
   --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
   --radius-full: 9999px;
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
@@ -13,4 +26,21 @@
   --space-lg: 1.5rem;
   --space-xl: 2.5rem;
   --space-xxl: 4rem;
+  --control-height: 44px;
+  --control-height-lg: 48px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --z-sticky: 10;
+  --z-nav: 20;
+  --z-toast: 30;
+  --z-tooltip: 40;
+  --duration-fast: 120ms;
+  --duration-base: 150ms;
+  --duration-medium: 200ms;
+  --duration-grow: 600ms;
+  --duration-draw: 900ms;
+  --duration-pulse: 1400ms;
+  --ease-out: ease-out;
+  --ease-in-out: ease-in-out;
 }

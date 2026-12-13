@@ -21,7 +21,7 @@
 .target-sheet form { display:grid; gap:var(--space-md); }
 .target-sheet label { display:grid; gap:var(--space-xs); }
 .target-sheet input { min-height:44px; padding:var(--space-xs); border:1px solid var(--border-strong); border-radius:var(--radius-md); background:var(--surface-card); color:var(--text-primary); font:inherit; }
-.target-sheet input[aria-invalid=true] { border-color:var(--status-error); }
+.target-sheet input[aria-invalid=true] { border-color:var(--danger); }
 .target-actions { display:flex; flex-wrap:wrap; gap:var(--space-sm); }
 @media (max-width:600px) { .week-summary dl { grid-template-columns:repeat(2,1fr); } }
 

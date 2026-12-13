@@ -118,12 +118,41 @@ test("the_assistant_concept_meets_the_design_gates", () => {
 test("the_color_scheme_follows_the_system_preference", () => {
   const root = readSource("app/layout.tsx").elementsNamed("html")[0].attributes.className;
   expect(root.kind).toBe("template");
-  expect(root.references).toContain("geist.variable");
-  expect(root.references).toContain("newsreader.variable");
+  expect(root.references).toContain("fraunces.variable");
+  expect(root.references).toContain("figtree.variable");
   expect(root.words).not.toContain("light");
   expect(root.words).not.toContain("dark");
   const tokens = readCss("app/design/tokens.css");
   expect(tokens.find(":root:not(.light)", { media: "@media (prefers-color-scheme: dark)" })).toHaveLength(1);
   expect(tokens.find(".dark", { media: null, match: "exact" }).length).toBeGreaterThan(0);
   expect(tokens.find(".light", { media: null, match: "exact" }).length).toBeGreaterThan(0);
+});
+
+test("the_01_concepts_use_the_new_font_variables", () => {
+  const root = "docs/design/concepts/01/";
+  const manifest: { file: string }[] = JSON.parse(readFileSync(root + "manifest.json", "utf8"));
+  expect(manifest).toHaveLength(9);
+  for (const item of manifest) {
+    const dom = new JSDOM(readFileSync(root + item.file, "utf8"), { runScripts: "outside-only" });
+    const doc = dom.window.document;
+    const links = [...doc.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].map((link) => link.getAttribute("href")!);
+    const styles = parseCss([...doc.querySelectorAll("style")].map((style) => style.textContent).join("\n"));
+    const imports = styles.atRules.filter((atRule) => atRule.startsWith("@import"));
+    const declared = styles.declarations.map((declaration) => declaration.prop);
+    const fontLinks = links.filter((href) => href.startsWith("https://fonts.googleapis.com/"));
+    expect(fontLinks, item.file).toHaveLength(1);
+    const families = new URL(fontLinks[0]).searchParams.getAll("family").map((family) => family.split(":")[0]);
+    expect(families.sort(), item.file).toEqual(["Figtree", "Fraunces"]);
+    for (const text of [...links, ...imports, ...styles.declarations.map((declaration) => `${declaration.prop}: ${declaration.value}`)]) {
+      expect(/geist|newsreader/i.test(text), `${item.file}: ${text}`).toBe(false);
+    }
+    expect(styles.rules(":root")).toContainEqual({ "--font-fraunces": '"Fraunces"', "--font-figtree": '"Figtree"' });
+    for (const name of ["--font-geist", "--font-newsreader", "--font-display", "--font-body"]) expect(declared, `${item.file} ${name}`).not.toContain(name);
+    expect(styles.tokens(), item.file).toEqual(expect.arrayContaining(["--font-display", "--font-body"]));
+    dom.window.close();
+  }
+  const scale = readCss("app/design/scale.css").rules(":root", { media: null, match: "exact" })[0];
+  expect(scale["--font-display"]).toMatch(/^var\(--font-fraunces\)/);
+  expect(scale["--font-body"]).toMatch(/^var\(--font-figtree\)/);
+  checkConcepts(root, ["auth","onboarding","hoy","entreno","editor","logger","detalle","progreso","ajustes"]);
 });
