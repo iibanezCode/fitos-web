@@ -1,0 +1,22 @@
+findings:
+- id: fitos-web-T07-F899615d1345d497491ff164023c8c4b1
+  summary: DESIGN.md generatedConcepts needs its own line for fitos-web docs/design/concepts/nature-overhaul/concept-02.html
+    (Hoy with the Entreno, Nutrición and Progreso cards, the weight sparkline and
+    goal, today's sessions, the empty, loading and error states, the mockup's card
+    variants and the streak dialog; 390 and 1280 px, light and dark; built from mockup
+    01 v2 accepted 2026-12-12). The line lives in fitos-docs, outside this task.
+  evidence: NAV-049 requires DESIGN.md generatedConcepts to list each overhaul concept
+    with its own line; the manifest's first deviation states the registration (propose
+    nature-overhaul, aceptado por Igor el 2026-12-12) as T03 did for concept-01 (finding
+    fitos-web-T03-Fcedb1a8d681e4c52939f7761e0167a01); DESIGN.md pendingConcepts says
+    each concept is added by the task that builds its screen, but this task is fitos-web
+    only. Plan T07 phase concept-hoy.
+  repo: fitos-web
+  task: T07
+  source: 5c221e4716b4aee4f373cfa5dddafb5c183d0aab
+  affected:
+  - - T07
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: concept-hoy
