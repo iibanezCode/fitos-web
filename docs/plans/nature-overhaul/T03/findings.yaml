@@ -36,3 +36,22 @@ findings:
   blocks: false
   actor: Igor Ibañez
   phase: concept-errores
+- id: fitos-web-T03-Fd8bc5ef18ce84af6974e851c3ad5d1ee
+  summary: 'Under /app, notFound() from a page or a catch-all answers HTTP 200, not
+    404: the /app layout streams (SessionGuard renders a status before the page and
+    a Suspense wraps it), and Next keeps 200 once streaming starts. Unknown routes
+    must fall through to app/not-found.tsx, which renders the shell for /app paths;
+    later tasks adding routes or notFound() under /app should keep that.'
+  evidence: 'Plan T03 Decision 7. Prototype production build (next start, curl): app/app/[...slug]
+    calling notFound() gave /app/no-existe 200; the same page under a plain layout
+    gave 404; with the root not-found (connection() + usePathname) /no-existe, /app/no-existe
+    and /app/entreno/x/y answer 404 and / answers 200.'
+  repo: fitos-web
+  task: T03
+  source: 3ef22ff1801eff2bab0b2b1c54bb74d3723b97a1
+  affected:
+  - - T03
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: status-pages
