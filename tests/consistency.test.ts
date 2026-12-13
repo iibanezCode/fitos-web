@@ -234,8 +234,7 @@ const EXCEPTIONS: Record<string, Task> = {
   "sessions/StartRoutine.tsx": "T10",
   "sessions/UnsavedChanges.tsx": "T10",
   "sessions/sessions.css": "T10",
-  "shell/Shell.tsx": "T06",
-  "shell/shell.css": "T06",};
+};
 
 /** What is wrong with an exceptions list against the files and their violations. */
 function audit(list: Record<string, string>, listing: string[], violations: string[]) {

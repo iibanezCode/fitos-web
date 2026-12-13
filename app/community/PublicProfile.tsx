@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Mark } from '../shell/Logo';
 import { auth } from '../auth/api';
 import { community, CommunityError, type PublicProfile as Data } from './api';
 import { addMessage } from './messages';
@@ -41,7 +42,7 @@ export function PublicProfile({ handle }: { handle: string }) {
   }
   const p = state.status === 'ready' ? state.profile : null;
   return <div className="community-screen community-public">
-    <header className="community-public-header"><strong>FitOS</strong>{!(state.status === 'ready' && state.signedIn) && <a href="/login">Entrar</a>}</header>
+    <header className="community-public-header"><Mark />{!(state.status === 'ready' && state.signedIn) && <a href="/login">Entrar</a>}</header>
     <main>
       {state.status === 'loading' && <div role="status" aria-label="Cargando el perfil"><p className="community-muted">Cargando el perfil público y los datos que su dueño ha decidido compartir. Un momento, por favor.</p><div className="community-card"><div className="community-skeleton tall" /><div className="community-skeleton" /></div></div>}
       {state.status === 'missing' && <section className="community-card"><h1>Este perfil no está disponible</h1><p>No hemos encontrado este perfil. Puede que no exista, que ya no sea visible o que el enlace haya cambiado.</p><a className="community-button" href="/app/hoy">Volver al inicio</a></section>}

@@ -1,9 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
+import { useLayoutEffect, type ReactNode } from "react";
 import { expect, test, vi } from "vitest";
 import { Shell } from "../app/shell/Shell";
 import { DESKTOP_WIDTH, MIN_RAIL_HEIGHT, TABLET_WIDTH, shellMode } from "../app/shell/breakpoints";
 import { readCss } from "./style-helper";
 import { tabForPath, titleForPath } from "../app/shell/destinations";
+import { ProfileProvider, useProfile } from "../app/account/ProfileProvider";
+import AjustesPage from "../app/app/ajustes/page";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/hoy", useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
 test("the_sidebar_lists_the_three_tabs_and_the_profile_opens_ajustes", () => {
@@ -64,4 +67,64 @@ test("a_bottom_bar_shows_the_four_tabs_below_768", () => {
   expect(shellMode(390, 844)).toBe("bottom-bar");
   render(<Shell>Contenido</Shell>);
   expect(readTabs("Navegación inferior").map(([label]) => label)).toEqual(fourTabs.map(([label]) => label));
+});
+
+// A loaded profile, as the session guard leaves it.
+function Member({ children }: { children: ReactNode }) {
+  const { update } = useProfile();
+  useLayoutEffect(() => update({ display_name: "Valentina Ruiz", timezone: "Europe/Madrid", units: "kg", locale: "es-ES", theme: "light" }), [update]);
+  return <>{children}</>;
+}
+
+test("the_shell_and_ajustes_follow_the_v3_recipes", async () => {
+  vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify({ unread_count: 3, items: [] })))));
+  render(<ProfileProvider><Member><Shell><AjustesPage /></Shell></Member></ProfileProvider>);
+  const css = readCss("app/shell/shell.css");
+
+  // Sidebar and rail: flat on the muted canvas with a 1 px inset line; the active item carved.
+  expect(css.rules(".sidebar, .rail", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ background: "var(--bg-canvas-muted)", "box-shadow": "inset -1px 0 0 var(--border-subtle)" }));
+  expect(css.rules(".sidebar a, .rail a", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "44px", color: "var(--text-secondary)", "font-size": "var(--text-label)" }));
+  expect(css.rules(".sidebar a:hover, .rail a:hover", { media: null, match: "exact" })).toContainEqual({ background: "var(--surface-muted)" });
+  expect(css.rules(".sidebar a[aria-current], .rail a[aria-current]", { media: null, match: "exact" })).toContainEqual({ background: "var(--surface-card)", "box-shadow": "var(--shadow-carved)", color: "var(--text-primary)" });
+  // No link of the shell is drawn as a button by shell.css: the raised faces come from app/ui.
+  for (const declaration of css.declarations) {
+    if (declaration.selectors.some((selector) => /(^|[\s>+~,(])a(?=$|[\s>+~),.:#[])|-entry|back-link/.test(selector))) expect(declaration.value, declaration.selectors.join(", ")).not.toMatch(/--action-primary|--surface-raised|--shadow-raised/);
+  }
+
+  // Rail: every label is a Tooltip inside its link, with no native title.
+  const rail = document.querySelector("aside.rail") as HTMLElement;
+  for (const link of within(rail).getAllByRole("link")) {
+    expect(link.querySelector(":scope > .ui-tooltip")!.textContent).toBe(link.getAttribute("aria-label"));
+    expect(link.getAttribute("title")).toBeNull();
+  }
+  expect(css.rules(".rail a", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ position: "relative" }));
+
+  // Top bar: flat on the canvas; Asistente, Comunidad and the bell show a raised IconFace in their
+  // 44 px link, the count is a count Badge, and the profile control shows the member's Avatar.
+  const bar = css.rules(".top-bar", { media: null, match: "exact" })[0];
+  expect(bar.background).toBeUndefined();
+  expect(bar["box-shadow"]).toBeUndefined();
+  expect(bar["min-height"]).toBe("calc(64px + env(safe-area-inset-top))");
+  const header = screen.getByRole("banner");
+  for (const name of ["Asistente", "Comunidad", /^Notificaciones/]) {
+    const link = within(header).getByRole("link", { name });
+    expect(link.querySelector(":scope > .ui-icon-face"), String(name)).not.toBeNull();
+  }
+  const bell = await within(header).findByRole("link", { name: "Notificaciones, 3 sin leer" });
+  expect(bell.querySelector(".bell-badge > .ui-badge.ui-badge--count")!.textContent).toBe("3");
+  for (const props of css.rules(".bell-badge")) for (const prop of ["background", "color", "border-radius", "font"]) expect(props[prop], prop).toBeUndefined();
+  const profile = within(header).getByRole("link", { name: "Perfil y ajustes" });
+  const avatar = profile.querySelector(":scope > svg.ui-avatar")!;
+  expect(avatar.textContent).toBe("VR");
+  expect(avatar.getAttribute("aria-hidden")).toBe("true");
+
+  // Ajustes: the menu is a carved list of full-width rows and Cerrar sesión is the last control.
+  const account = readCss("app/account/account.css");
+  expect(account.rules(".account-menu", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ background: "var(--surface-card)", "box-shadow": "var(--shadow-carved)" }));
+  expect(account.rules(".account-menu", { media: null, match: "exact" })[0].border).toBeUndefined();
+  expect(account.rules(".account .account-menu a", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ display: "flex", color: "var(--text-primary)" }));
+  const main = document.querySelector("main.shell-content") as HTMLElement;
+  const controls = [...main.querySelectorAll("a, button")];
+  expect(controls.map((control) => control.textContent?.replace("→", "").trim())).toEqual(["Perfil", "Preferencias", "Seguridad y sesiones", "Datos y privacidad", "Cerrar sesión"]);
+  vi.unstubAllGlobals();
 });

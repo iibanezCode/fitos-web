@@ -19,6 +19,7 @@ import AppLayout from "../app/app/layout";
 import { LoginForm } from "../app/auth/LoginForm";
 import { RegisterForm } from "../app/auth/RegisterForm";
 import { Preferences } from "../app/account/Preferences";
+import AjustesPage from "../app/app/ajustes/page";
 import { auth } from "../app/auth/api";
 import { account, type Profile } from "../app/account/api";
 import { THEME_COLORS, THEME_META_COLORS, type Theme } from "../app/design/theme";
@@ -163,9 +164,13 @@ test("the_chosen_theme_is_painted_first", async () => {
   await screen.findByText("Pantalla Hoy");
   expect(painted()).toBe("dark");
 
-  // Log out: the profile is cleared and login keeps the stored theme, on arrival and on a new load.
+  // Log out from the end of Ajustes (D20): the profile is cleared and login keeps the stored theme,
+  // on arrival and on a new load.
   vi.spyOn(auth, "logout").mockResolvedValue();
-  fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+  nav.path = "/app/ajustes";
+  again.rerender(createElement(AppLayout, null, createElement(AjustesPage)));
+  expect(painted()).toBe("dark");
+  fireEvent.click(await screen.findByRole("button", { name: "Cerrar sesión" }));
   await waitFor(() => expect(replace).toHaveBeenCalledWith("/login"));
   again.unmount();
   expect(root.classList.contains("dark")).toBe(false);

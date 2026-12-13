@@ -1,0 +1,25 @@
+findings:
+- id: fitos-web-T06-F4b0eeebd00bc400b9f8fcae2856364b1
+  summary: 'DESIGN.md v3.0 disagrees with the frozen cases on the logo of the auth
+    screens and needs IconFace: «Identity and Metadata» places the lockup on the auth
+    screens, while DSN-R08 and DSN-019 place the compact mark on the public screens
+    and login; T06 follows the cases (mark on AuthFrame and the public profile). «Buttons»/«Application
+    shell» describe the top-bar controls as IconButtons, but they are links; T06 adds
+    the shared IconFace (the raised IconButton face mounted inside a link owned by
+    the caller, decided by the product owner on 2026-12-13), which DESIGN.md does
+    not list. Update DESIGN.md «Identity and Metadata» (mark on auth screens and login)
+    and «Buttons»/«Component layer» (IconFace) in a later docs change.'
+  evidence: 'fitos-docs DESIGN.md «Identity and Metadata» (Lockup: desktop sidebar,
+    auth screens and the root error pages) vs propose/nature-overhaul DSN-R08 statement
+    (compact mark ... on the public screens) and DSN-019 (login show the mark named
+    FitOS); DESIGN.md «Application shell» (Top bar: the four NAV-R01 controls as IconButtons)
+    and «Buttons» (IconButton: 44 px circle, raised-small); T06 plan decisions 9,
+    11 and 13 (operation 8235eb7053ad4ce9, plan commit 20d5bc7).'
+  repo: fitos-web
+  task: T06
+  source: 20d5bc794d15efc568b2fd84769c03484e4a530b
+  affected:
+  - - T06
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez

@@ -1,8 +1,9 @@
 "use client";
 
-import { Search, Sparkles, Trash2 } from "lucide-react";
+import { Bell, House, Search, Sparkles, Trash2 } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import {
+  AVATAR_TONES,
   BADGE_TONES,
   BUTTON_VARIANTS,
   CALLOUT_TONES,
@@ -10,6 +11,7 @@ import {
   CONFIRM_TONES,
   ICON_BUTTON_VARIANTS,
   STAT_SIZES,
+  Avatar,
   Badge,
   Button,
   ButtonLink,
@@ -20,6 +22,7 @@ import {
   Dialog,
   Field,
   IconButton,
+  IconFace,
   ListRow,
   Meter,
   NumberField,
@@ -32,6 +35,7 @@ import {
   Stat,
   Tabs,
   Textarea,
+  Tooltip,
 } from "../ui";
 import "./catalog.css";
 
@@ -76,7 +80,13 @@ const VARIANT_NAMES: Record<string, string> = {
   error: "Error",
   count: "Contador",
   info: "Información",
+  sage: "Salvia",
+  terracotta: "Terracota",
+  sand: "Arena",
 };
+
+// Sample names, one per avatar tone (the tone follows from the name).
+const AVATAR_NAMES: Record<string, string> = { sage: "Luis Pérez", terracotta: "Ana López", sand: "Elena Vidal" };
 
 function Specimens() {
   const [segment, setSegment] = useState("dia");
@@ -123,6 +133,36 @@ function Specimens() {
         ))}
         <Item label="Desactivado">
           <IconButton label="Eliminar (desactivado)" icon={<Trash2 />} disabled />
+        </Item>
+      </Specimen>
+
+      <Specimen name="IconFace">
+        <Item label="En un enlace">
+          <a className="catalog-anchor" href="/app/design" aria-label="Notificaciones (cara elevada)">
+            <IconFace icon={<Bell size={24} />} />
+          </a>
+        </Item>
+        <Item label="Página actual">
+          <a className="catalog-anchor" href="/app/design" aria-label="Buscar (página actual)" aria-current="page">
+            <IconFace icon={<Search size={24} />} />
+          </a>
+        </Item>
+      </Specimen>
+
+      <Specimen name="Avatar">
+        {AVATAR_TONES.map((tone) => (
+          <Item key={tone} label={VARIANT_NAMES[tone]}>
+            <Avatar name={AVATAR_NAMES[tone]} />
+          </Item>
+        ))}
+      </Specimen>
+
+      <Specimen name="Tooltip">
+        <Item label="Al pasar o enfocar">
+          <a className="catalog-anchor" href="/app/design" aria-label="Hoy (con etiqueta)">
+            <House size={20} aria-hidden="true" />
+            <Tooltip>Hoy</Tooltip>
+          </a>
         </Item>
       </Specimen>
 

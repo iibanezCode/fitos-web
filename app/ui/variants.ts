@@ -37,3 +37,7 @@ export type CalloutTone = (typeof CALLOUT_TONES)[number];
 /** The confirming action of a ConfirmDialog: danger when destructive. */
 export const CONFIRM_TONES = ["danger", "primary"] as const;
 export type ConfirmTone = (typeof CONFIRM_TONES)[number];
+
+/** Fills of the generated avatar, each with text-primary initials; chosen from the name, never a status. */
+export const AVATAR_TONES = ["sage", "terracotta", "sand"] as const;
+export type AvatarTone = (typeof AVATAR_TONES)[number];
