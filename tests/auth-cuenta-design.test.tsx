@@ -18,7 +18,7 @@ import { ProfileProvider, useProfile } from "../app/account/ProfileProvider";
 import AjustesPage from "../app/app/ajustes/page";
 import { auth, AuthError } from "../app/auth/api";
 import { account, AccountError, type Profile } from "../app/account/api";
-import { appCssFiles, readCss } from "./style-helper";
+import { injectStyles, readCss } from "./style-helper";
 
 const nav = vi.hoisted(() => ({ router: { replace: () => {}, refresh: () => {}, push: () => {} } }));
 vi.mock("next/navigation", () => ({ useRouter: () => nav.router, usePathname: () => "/app/ajustes/perfil", useSearchParams: () => new URLSearchParams() }));
@@ -224,11 +224,12 @@ test("auth_onboarding_and_cuenta_follow_the_v3_recipes", async () => {
     expect(css.list.flatMap((rule) => rule.selectors).filter((selector) => /\.ui-/.test(selector)), name).toEqual([]);
     for (const length of css.lengths(["width", "min-width", "max-width"], { places: ["declaration"] }).filter((item) => item.unit === "px")) expect(length.number, name).toBeLessThanOrEqual(390);
   }
-  const files = appCssFiles();
-  expect(files.some((file) => file.path.endsWith("onboarding.css"))).toBe(false);
-  for (const file of files.filter((item) => item.path.endsWith("/auth/auth.css") || item.path.endsWith("/account/account.css"))) {
-    for (const line of file.text.split("\n")) expect((line.match(/;/g) ?? []).length, `${file.path}: ${line}`).toBeLessThanOrEqual(1);
+  // One declaration per line (D06): the raw text of each sheet, read through injectStyles; onboarding.css is gone.
+  for (const style of [injectStyles("app/auth/auth.css"), injectStyles("app/account/account.css")]) {
+    for (const line of style.textContent!.split("\n")) expect((line.match(/;/g) ?? []).length, line).toBeLessThanOrEqual(1);
+    style.remove();
   }
+  expect(() => injectStyles("app/account/onboarding.css")).toThrow();
   const shared = readCss("app/ui/ui.css");
   expect(shared.rules(".ui-control[readonly]", { media: null })).toContainEqual(expect.objectContaining({ background: "var(--surface-muted)", "box-shadow": "none" }));
   expect(shared.rules(".ui-control", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ border: "1px solid var(--border-strong)", "box-shadow": "var(--shadow-carved-sm)" }));
