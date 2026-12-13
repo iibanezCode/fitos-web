@@ -273,7 +273,7 @@ task_definition:
   - CAR-048
   - DSN-028
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T09:
     repo: fitos-web
@@ -387,4 +387,186 @@ phase_reviews:
     fingerprint: 9d50f5bc506fa3b2cafc672da14ebfe21269c07558bad2f4696c9d4f44573a14
     review: *id001
 markdown_sha256: 01f110460c8272a37327bff5517371bceb405b42070eabe8f6c3e941e5b68b30
-completed_phases: []
+completed_phases:
+- components
+- loggers
+- hero
+- routines
+- exercises
+- history
+- design
+plan_check:
+  tested: fff2051a76f30d373008e8cd1f320745bccfbaca
+  markdown_sha256: 01f110460c8272a37327bff5517371bceb405b42070eabe8f6c3e941e5b68b30
+  review:
+    examined:
+    - 'Request 49065ca83a4b4778b4ae514b: the reviewed plan.md (sha 01f1104…) and its
+      phase paths and tests, changed_paths, and the suite attempt b4b0f0786b6e4f4d
+      (junit-0.xml and suite.log under the DSDD attempts state)'
+    - 'git log, git diff and git show between 437017e and fff2051 in the T10 task
+      worktree: 52 files, every app file and every test file'
+    - 'app/ui: Timer, ActionBar, Checkbox, Figure, Callout, Field, variants, index
+      and the ui.css diff; app/sessions (CardioLogger, CardioStopwatch, CardioEntry,
+      CardioFinish, CardioManualForm, SessionLogger, FinishSummary, EntrenoHero, StartFree,
+      StartRoutine, DraftBanner), sessions.css; app/routines/RoutineEditor and routines.css;
+      history.css and exercises.css label, width, overflow and nowrap rules; app/shell/shell.css
+      and SegmentedControl'
+    - The diffs of the existing tests car, ses, rtn, rtn-lifecycle, exc, his, nav,
+      ui-catalog and consistency; the new entreno-design.test.tsx and the six ui.test.tsx
+      cases
+    - A scan for user-facing copy in the changed app files that is absent at 437017e
+    evidence:
+    - 'Suite: junit `tests="547" failures="0" errors="0"` across 79 test files. The
+      new frozen and task tests (car the_stopwatch_reads_as_a_running_timer, entreno-design
+      entreno_follows_the_v3_recipes) and all six owned ui tests ran green. I ran
+      no tests locally because the machine is heavily loaded, as asked.'
+    - 'Components: Timer renders div.ui-timer--{state} with p.ui-timer-state holding
+      an aria-hidden static span.ui-timer-dot only while running, and p.ui-timer-time
+      with role=timer. Fraunces tabular, --text-hero (--text-hero-mobile below 768
+      px), line-height 1.2, overflow-wrap anywhere. Carved surface-card with --shadow-carved.'
+    - 'ActionBar is footer.ui-action-bar: sticky, bottom calc(var(--space-sm) + env(safe-area-inset-bottom)),
+      --z-sticky, raised, padding var(--space-sm), grid-auto-flow column in equal
+      minmax(0, 1fr) columns, with no media override.'
+    - Checkbox is label.ui-checkbox (text first, min-height var(--control-height),
+      a row of var(--control-height)) wrapping input.ui-checkbox-input (24 px, carved,
+      action-primary when checked). Its transition is registered under reduced motion.
+    - Figure renders div.ui-figure > dt + dd, with the caller's missing text when
+      the value is null.
+    - TIMER_STATES is in variants. Timer, ActionBar, Checkbox and Figure have ui-catalog
+      rows.
+    - Callout level renders h2 or h3 with class ui-callout-title. Without level it
+      is unchanged.
+    - FieldFrame merges a caller aria-describedby before unit, hint and error, and
+      errorId fixes the error id. The error p holds the icon and the text node. No
+      current Field, Select, Textarea or NumberField caller passed aria-describedby
+      before (the only callers that do are raw inputs in account and CardioEntry at
+      base), so existing ids are unchanged. The suite covers T04-T09.
+    - 'CAR-048: CardioLogger keeps the hidden CardioStopwatch mount and passes active={mode
+      === ''cronometro''}. CardioEditor renders <FocusedFlow/> only while active.
+      The new test asserts the focused shell, the bottom bar returning in Manual,
+      refocus on Cronómetro, the time advancing to 00:05:03, and `sessions.draft`
+      called once.'
+    - 'Page-level sections: section.cardio-editor and section.session-logger have
+      no padding. The cardio entries are flat fieldsets holding the carved Timer,
+      each with its one primary timer action. The strength exercises are carved fieldsets.
+      Terminar is primary in the ActionBar and Descartar is danger.'
+    - 'Manual form: duration uses errorId on hours, with aria-invalid and aria-describedby
+      on minutes only while the error shows. CardioReview does the same per entry.
+      The repeated h2 «Registrar cardio» is removed.'
+    - 'shell.css: the three .segmented-control rules are deleted. The pinned group
+      is now `:where(.shell-content [role=alert] a, .body-dialog a, .shell-content
+      section > a)` with the same declarations, and nav.test reads it as entry and
+      textLink. Entreno''s SegmentedControl renders the shared Segmented with links,
+      keeping its nav label and aria-current.'
+    - 'Label rules: none remain in the area CSS except the pinned `(max-width: 600px)`
+      `.session-set label` font-size. The set row aligns `.session-set > *`, and «Serie
+      N» is the only nowrap. No .ui- selector, literal z-index, overflow scroll or
+      width of 100 px or more in the four sheets. Only .cardio-skeleton uses surface-sunken.
+      Text colours are text roles, action-text or attention-text.'
+    - 'F90fb: rtn 165-169 and exc 391-392 now render the picker and the exercise sheet
+      inside .ui-dialog-surface and read ui.css (top-level overscroll-behavior contain;
+      below 768 px a max-height within 100dvh and safe-area padding). rtn 224-225
+      check that the create action is a ui-button inside .picker-body with its grid
+      and gap. The rtn-lifecycle contrast test injects tokens and ui.css, keeps color
+      != background, asserts a transparent button background and compares with the
+      .ui-dialog-surface background at ≥4.5. Dead .exercise-picker and .exercise-sheet
+      rules are gone from routines.css.'
+    - 'Lock: 22 `"T10"` entries removed from tests/consistency.test.ts, none left,
+      none added, and the TASKS entry kept. The consistency test is green.'
+    - 'Pinned changes match the reviewed table: car 500-508, 597, 604-606; ses 126-136,
+      139, 152-159; rtn 165-169, 224-225; exc 391-392; rtn-lifecycle 216-226; his
+      66 (44 px clause only; 65 and the rest of 66 kept). nav.test.tsx 346-387: entries
+      for routines, sessions, history and .segmented-control removed; the :where group
+      read; the exercises.css text-link entry added; no-a/button/select extended to
+      sessions, routines and history; exercises.css restricted to its two text links;
+      `.ui-chip--selectable` added to the --control-height list; the RoutineDetail
+      buttons checked as ui-button. No other existing test changed. The only signature
+      changes are exc the_exercise_screens_declare_the_three_width_layout and his
+      the_cardio_history_screens_work_at_three_widths becoming async, with names unchanged.'
+    - 'Design test: it renders the hero (with a routine, and with no routine: only
+      «Crear rutina» primary), Rutinas, Rutinas archivadas, routine detail, new routine,
+      routine editor with its targets step, library, exercise detail (Figures, «Ver
+      sesión» as a text link), strength logger with ActionBar and Checkbox, finish
+      summary (3 Stats), cardio editor, manual form, «Cardio guardado» (Figures),
+      history and session detail (Figures). It asserts that every button, a, input,
+      select and textarea is a shared control or one of the two text links, and runs
+      the stylesheet checks. It builds app paths only inside readCss (T01 guard).'
+    - 'Departure 1, `.ui-number-box--unit`: the extra right padding now applies only
+      when a unit is shown. This removes about 40 px of dead padding from unitless
+      NumberFields (the set weight, and Nutrición''s unitless fields), and no test
+      reads the old rule.'
+    - 'Departure 2, `.ui-callout-title` set to body font, size and line-height: this
+      equals the inherited body values for the existing p titles, and it stops the
+      global h2/h3 styles from applying when level is set.'
+    - 'Departure 3, ui-radio-input in the design allow-list: RoutineEditor''s kind
+      selector is the shared RadioGroup.'
+    - 'Departure 4, page-level cardio start, finish stats and «Guardar como rutina»
+      sections, with start errors in div.session-start-error (flex-basis 100%): consistent
+      with decisions 3 and 7, and avoids nested carved surfaces.'
+    - 'Departure 5, the «Indica una duración o una distancia objetivo.» message as
+      the error of «Distancia objetivo (km)»: at base it was an unlinked p role=alert,
+      so it is now an alert linked to a field marked invalid. rtn 95 still finds the
+      text.'
+    - 'Departure 6, `.sessions` max-width 56rem: equivalent to the former 900px (56.25rem)
+      and satisfies the no-px-width check.'
+    - 'Copy: the scan found no new user-facing strings beyond FinishSummary''s «Duración»
+      and «Series completadas» labels, which come from its former «Duración: …» and
+      «Series completadas: …» lines as Stats (decision 8). The routine editor hints
+      already exist at base.'
+    - 'Authorship: commits 432f81b, 7889da6, 2ac52ff and fff2051 are by Igor Ibañez
+      <iibanez@baturamobile.com>. Their messages contain no Claude, Co-Authored-By
+      or Generated lines.'
+    - 'Limits: I did not run tsc, the production build or a next start smoke, and
+      I did no visual pass at 390 and 1280 px. The DSN-028 reviewer pass belongs to
+      delivery. The RoutineEditor targets step moved from type=number to numeric Fields
+      (plan decision 4); it still validates integers ≥1 in editor-state, and a non-numeric
+      keystroke clears the value as the NaN path did at base.'
+    conclusion: The tested commit fff2051 implements every reviewed phase of plan
+      T10 and its tests, and the full suite is green (547/547). The pinned tests change
+      only as declared and the lock list is empty of T10. The CAR-048 fix and its
+      draft-once proof, the page-level sections and the finish bar, the :where() shell
+      group, the deleted label rules, the F90fb revisions and the full DSN-028 sweep
+      are in place. The six departures are justified and safe. No missing or incomplete
+      work found.
+tested: fff2051a76f30d373008e8cd1f320745bccfbaca
+configuration_specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+local_attempts:
+- attempt: b4b0f0786b6e4f4d
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: fff2051a76f30d373008e8cd1f320745bccfbaca
+    contracts:
+      contracts: {}
+      points:
+        CAR-048/task-part: 34bc8354aa8da788d3c17a3359153b3a59f4aa06c076f668e7751bce8215abb0
+        DSN-028/task-part: c1e1257cf206784230203d7ff75721a822ca1c2260886499963c5f927f776486
+    environment: {}
+  reports:
+    junit-0.xml: c7648f1fc05d3d72eae47118720c4ecee30fe98a74615b13a884208afa8c46ec
+  log: d27a6520eef5740799b373936f4ebfaf2e87fb9ef44dfa3d1331c057bf63ff21
+  specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T10-fitos-web/96e377c90b034c267aef12481a1973d790a0a52879950e22eb9b3f78cc4e27f7/b4b0f0786b6e4f4d
