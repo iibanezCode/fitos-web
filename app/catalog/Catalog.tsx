@@ -24,6 +24,7 @@ import {
   IconButton,
   IconFace,
   ListRow,
+  MacroLine,
   Meter,
   NumberField,
   RadioGroup,
@@ -31,6 +32,7 @@ import {
   Segmented,
   Select,
   Sheet,
+  Sparkline,
   Spinner,
   Stat,
   Tabs,
@@ -212,7 +214,10 @@ function Specimens() {
           <Meter label="Energía" value={1480} max={2180} valueText="1.480 de 2.180 kcal" />
         </Item>
         <Item label="Por encima del objetivo">
-          <Meter label="Sesiones" value={4} max={3} valueText="4 de 3 sesiones" />
+          <Meter label="Energía" value={2400} max={2180} valueText="2.400 de 2.180 kcal" />
+        </Item>
+        <Item label="Objetivo alcanzado">
+          <Meter goal label="Meta 77,0 kg" value={1} max={1} valueText="Meta alcanzada" />
         </Item>
         <Item label="Vacío">
           <Meter label="Energía" value={null} max={2180} valueText="sin registro" />
@@ -224,10 +229,31 @@ function Specimens() {
           <Ring label="Sesiones esta semana" value={2} max={3} valueText="2 de 3 sesiones" figure="2/3" />
         </Item>
         <Item label="Por encima del objetivo">
-          <Ring label="Sesiones esta semana" value={4} max={3} valueText="4 de 3 sesiones" figure="4/3" />
+          <Ring label="Energía" value={2400} max={2180} valueText="2.400 de 2.180 kcal" figure="2.400" />
+        </Item>
+        <Item label="Objetivo alcanzado">
+          <Ring goal label="Sesiones esta semana" value={4} max={3} valueText="4 de 3 sesiones" figure="4/3" />
         </Item>
         <Item label="Vacío">
           <Ring label="Sesiones esta semana" value={null} max={3} valueText="sin registro" />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Sparkline">
+        <Item label="Con meta">
+          <div className="catalog-well"><Sparkline values={[81.6, 81.2, 80.9, 80.6, 80.1, 79.8, 79.5, 79.3]} goal={77} /></div>
+        </Item>
+        <Item label="Sin meta">
+          <div className="catalog-well"><Sparkline values={[81.6, 81.2, 80.9, 80.6, 80.1, 79.8, 79.5, 79.3]} /></div>
+        </Item>
+      </Specimen>
+
+      <Specimen name="MacroLine">
+        <Item label="Gramos enteros">
+          <MacroLine protein={96} carbs={148} fat={34} digits={0} />
+        </Item>
+        <Item label="Con fibra">
+          <MacroLine protein={96.4} carbs={148.2} fat={34.1} fiber={21.5} />
         </Item>
       </Specimen>
 

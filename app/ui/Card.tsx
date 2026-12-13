@@ -99,6 +99,8 @@ export function Stat({
         ) : (
           <>
             <span className="ui-stat-value">{value}</span>
+            {/* Read as «78,4 kg»; whitespace between flex items does not render. */}
+            {unit && " "}
             {unit && <span className="ui-stat-unit">{unit}</span>}
           </>
         )}

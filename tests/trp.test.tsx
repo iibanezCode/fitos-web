@@ -200,9 +200,9 @@ test('the_cardio_figures_cover_twelve_weeks',async()=>{
  expect(data.weeks[10]).toEqual({week_start:body.weeks[10].week_start,sessions:2,duration_s:3600,distance_km:8});expect(data.weeks[11]).toMatchObject({sessions:1,duration_s:2700,distance_km:null});expect(data.weeks[0]).toMatchObject({sessions:0,duration_s:null,distance_km:null});
  expect([data.sessions,data.duration_s,data.distance_km]).toEqual([3,6300,8]);
  fetcher.mockResolvedValueOnce(json({...body,weeks:[{week_start:'2026-12-07',sessions:'1',duration_s:null,distance_km:null}]}));await expect(progress.cardio()).rejects.toMatchObject({code:'unexpected_error'});
- const lock=readFileSync('contracts.lock','utf8'),sha='98fc09ea473fe1b69f3900dba37ebead0e797faeafca77a6335dd07214da7b48';
+ const lock=readFileSync('contracts.lock','utf8'),sha='496c91eb5472e474aa1903c5a6cd68c1440b7e30a8e4f2dc8d28df2a89e7b394';
  expect(createHash('sha256').update(readFileSync('contracts/progress-api.md')).digest('hex')).toBe(sha);
- expect(lock).toContain('progress-api.md:\n    revision: 3d1b7c30353b9948412d4f70759cd91ebdf96f38\n    sha256: '+sha);
+ expect(lock).toContain('progress-api.md:\n    revision: d6e23f338abd58537958ccd7894082d8f334e851\n    sha256: '+sha);
 });
 test('the_cardio_block_draws_bars_with_a_summary_and_a_table',async()=>{
  stubEntreno({cardio:{weeks:cardioWeeks({7:{sessions:1,duration_s:2700,distance_km:null},9:{sessions:2,duration_s:3600,distance_km:8}}),sessions:3,duration_s:6300,distance_km:8}});

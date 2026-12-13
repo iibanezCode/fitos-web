@@ -4,6 +4,7 @@ import {formatRange,formatTime,formatToday} from '../app/progress/format';
 import {hasHistory} from '../app/progress/history';
 import {history} from '../app/history/api';
 import {bodyApi,BodyError} from '../app/progress/body-api';
+import {formatGoalWeight} from '../app/progress/body-format';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
@@ -69,9 +70,9 @@ test('the_client_calls_the_measurement_routes',async()=>{
  fetcher.mockResolvedValueOnce(new Response(JSON.stringify({...summary,trend_window_days:10})));await expect(bodyApi.summary()).rejects.toMatchObject({code:'unexpected_error'});
  fetcher.mockRejectedValueOnce(new Error('offline'));await expect(bodyApi.summary()).rejects.toMatchObject({code:'network_error'});
  const lock=readFileSync('contracts.lock','utf8');
- expect(lock).toContain('revision: 3d1b7c30353b9948412d4f70759cd91ebdf96f38');
- expect(createHash('sha256').update(readFileSync('contracts/progress-api.md')).digest('hex')).toBe('98fc09ea473fe1b69f3900dba37ebead0e797faeafca77a6335dd07214da7b48');
- expect(lock).toContain('sha256: 98fc09ea473fe1b69f3900dba37ebead0e797faeafca77a6335dd07214da7b48');
+ expect(lock).toContain('revision: d6e23f338abd58537958ccd7894082d8f334e851');
+ expect(createHash('sha256').update(readFileSync('contracts/progress-api.md')).digest('hex')).toBe('496c91eb5472e474aa1903c5a6cd68c1440b7e30a8e4f2dc8d28df2a89e7b394');
+ expect(lock).toContain('sha256: 496c91eb5472e474aa1903c5a6cd68c1440b7e30a8e4f2dc8d28df2a89e7b394');
 });
 test('the_training_progress_clients_validate_records_exercises_and_volume',async()=>{
  const records={exercises:[{exercise_id:'e1',name:'Sentadilla',weight_kg:100,reps:8,date:'2026-12-01'}],best_session:{session_id:'s1',routine_name:null,volume_kg:10500,date:'2026-12-02'},longest_streak_weeks:4};
@@ -96,4 +97,24 @@ test('the_training_progress_clients_validate_records_exercises_and_volume',async
  bad({weeks:[{week_start:'2026-12-07',sessions:1.5,volume_kg:1}]});await expect(progress.volume()).rejects.toMatchObject({code:'unexpected_error'});
  bad([]);await expect(progress.volume()).rejects.toMatchObject({code:'unexpected_error'});
  fetcher.mockRejectedValueOnce(new Error('offline'));await expect(progress.volume()).rejects.toMatchObject({code:'network_error'});
+});
+
+test('the_body_summary_reads_the_weight_goal',async()=>{
+ const base={from:'2026-09-12',to:'2026-12-10',count:3,latest:{date:'2026-12-09',weight_kg:79.3,waist_cm:null},change_kg:null,trend:null,trend_window_days:null,waist_chart:false,delta_14d_kg:null};
+ const goal={weight_kg:77,start_kg:81.9,set_on:'2026-09-14',remaining_kg:2.3,progress:0.5,reached:false};
+ const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);
+ const answer=(body:unknown)=>fetcher.mockResolvedValueOnce(new Response(JSON.stringify(body)));
+ // A goal, no goal, and a server that does not send the key yet are read as they come.
+ answer({...base,goal});expect((await bodyApi.summary()).goal).toEqual(goal);
+ answer({...base,goal:null});expect((await bodyApi.summary()).goal).toBeNull();
+ answer(base);expect((await bodyApi.summary()).goal).toBeUndefined();
+ // Without any measurement the server leaves remaining and progress empty.
+ answer({...base,latest:null,count:0,goal:{...goal,remaining_kg:null,progress:null}});expect((await bodyApi.summary()).goal).toMatchObject({remaining_kg:null,progress:null});
+ // A malformed goal is an unexpected answer.
+ for(const wrong of [{...goal,reached:'no'},{...goal,progress:'0.5'},{...goal,set_on:'14/09/2026'},{weight_kg:77},'77']){
+  answer({...base,goal:wrong});await expect(bodyApi.summary()).rejects.toMatchObject({code:'unexpected_error'});
+ }
+ // Weights of the goal keep one decimal in the member's unit.
+ expect(formatGoalWeight(77,'kg')).toBe('77,0 kg');expect(formatGoalWeight(2.3,'kg')).toBe('2,3 kg');
+ expect(formatGoalWeight(77,'lb')).toBe('169,8 lb');expect(formatGoalWeight(2.3,'lb')).toBe('5,1 lb');
 });

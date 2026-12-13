@@ -8,7 +8,8 @@ const measurement=(value:unknown):value is Measurement=>record(value)&&typeof va
 const list=(value:unknown):value is {items:Measurement[]}=>record(value)&&Array.isArray(value.items)&&value.items.every(measurement);
 const point=(value:unknown)=>record(value)&&date(value.date)&&num(value.weight_kg);
 const latest=(value:unknown)=>record(value)&&date(value.date)&&num(value.weight_kg)&&orNull(value.waist_cm,num);
-const summary=(value:unknown):value is BodySummary=>record(value)&&date(value.from)&&date(value.to)&&Number.isInteger(value.count)&&orNull(value.latest,latest)&&orNull(value.change_kg,num)&&orNull(value.trend,v=>Array.isArray(v)&&v.every(point))&&(value.trend_window_days===null||value.trend_window_days===7||value.trend_window_days===14)&&typeof value.waist_chart==='boolean'&&orNull(value.delta_14d_kg,num);
+const goal=(value:unknown)=>record(value)&&num(value.weight_kg)&&num(value.start_kg)&&date(value.set_on)&&orNull(value.remaining_kg,num)&&orNull(value.progress,num)&&typeof value.reached==='boolean';
+const summary=(value:unknown):value is BodySummary=>record(value)&&date(value.from)&&date(value.to)&&Number.isInteger(value.count)&&orNull(value.latest,latest)&&orNull(value.change_kg,num)&&orNull(value.trend,v=>Array.isArray(v)&&v.every(point))&&(value.trend_window_days===null||value.trend_window_days===7||value.trend_window_days===14)&&typeof value.waist_chart==='boolean'&&orNull(value.delta_14d_kg,num)&&(value.goal===undefined||orNull(value.goal,goal));
 const empty=(value:unknown):value is void=>value===undefined;
 const CODES=['required','range','decimals','too_long','future_date'];
 async function call<T>(path:string,method:string,validate:(value:unknown)=>value is T,data?:unknown):Promise<T>{

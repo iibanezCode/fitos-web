@@ -3,7 +3,8 @@ import { createElement, useState } from "react";
 import { expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Search } from "lucide-react";
-import { AVATAR_TONES, Avatar, Button, ButtonLink, ConfirmDialog, Field, IconFace, Meter, NumberField, RadioGroup, Ring, Tabs, Tooltip } from "../app/ui";
+import { AVATAR_TONES, Avatar, Button, ButtonLink, ConfirmDialog, Field, IconFace, MacroLine, Meter, NumberField, RadioGroup, Ring, Sparkline, Stat, Tabs, Tooltip } from "../app/ui";
+import { linearScale, smoothPath } from "../app/ui/chart";
 import { avatarTone, initials } from "../app/ui/Avatar";
 import { readCss } from "./style-helper";
 import { DECIMAL_MESSAGE } from "../app/shared/decimal";
@@ -272,4 +273,128 @@ test("a_tooltip_shows_on_hover_and_focus_only", () => {
   expect(css.rules(":hover > .ui-tooltip:not(.ui-tooltip--dismissed), :focus-visible > .ui-tooltip:not(.ui-tooltip--dismissed)", { match: "exact" })).toContainEqual({ visibility: "visible", opacity: "1" });
   expect(css.rules(".ui-tooltip", { media: MOTION, match: "exact" })).toContainEqual({ transition: expect.stringMatching(/^opacity var\(--duration-fast\) var\(--ease-out\)/) });
   expect(css.declarations.filter((declaration) => declaration.prop === "transition" && declaration.selectors.includes(".ui-tooltip") && !declaration.media.length)).toEqual([]);
+});
+
+test("goal_meters_fill_when_the_goal_is_reached", () => {
+  render(
+    createElement(
+      "div",
+      null,
+      createElement(Ring, { goal: true, label: "Pasado", value: 4, max: 3, valueText: "4 de 3 sesiones", figure: "4/3" }),
+      createElement(Ring, { goal: true, label: "Justo", value: 3, max: 3, valueText: "3 de 3 sesiones", figure: "3/3" }),
+      createElement(Ring, { goal: true, label: "Debajo", value: 2, max: 3, valueText: "2 de 3 sesiones", figure: "2/3" }),
+      createElement(Meter, { goal: true, label: "Meta", value: 1, max: 1, valueText: "Meta alcanzada" }),
+      createElement(Meter, { goal: true, label: "Media", value: 0.5, max: 1, valueText: "Faltan 2,3 kg" }),
+      createElement(Ring, { label: "Límite", value: 4, max: 3, valueText: "4 de 3" }),
+    ),
+  );
+  const ring = (name: string) => screen.getByRole("meter", { name });
+  for (const name of ["Pasado", "Justo"]) {
+    expect(ring(name).className, name).toContain("ui-ring--reached");
+    expect(ring(name).className, name).not.toContain("ui-ring--over");
+    const arc = ring(name).querySelector(".ui-ring-arc")!;
+    const [dash, gap] = arc.getAttribute("stroke-dasharray")!.split(" ").map(Number);
+    expect(dash).toBeCloseTo(gap, 5);
+  }
+  expect(ring("Pasado").getAttribute("aria-valuenow")).toBe("4");
+  expect(ring("Debajo").className).toContain("ui-ring--within");
+  expect(ring("Límite").className).toContain("ui-ring--over");
+  const meta = screen.getByRole("meter", { name: "Meta" });
+  expect(meta.closest(".ui-meter")!.className).toContain("ui-meter--reached");
+  expect((meta.querySelector(".ui-meter-fill") as HTMLElement).style.inlineSize).toBe("100%");
+  const half = screen.getByRole("meter", { name: "Media" });
+  expect(half.closest(".ui-meter")!.className).toContain("ui-meter--within");
+  expect(half.getAttribute("aria-valuetext")).toBe("Faltan 2,3 kg");
+  expect((half.querySelector(".ui-meter-fill") as HTMLElement).style.inlineSize).toBe("50%");
+  cleanup();
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-meter--reached .ui-meter-fill")).toContainEqual({ background: "var(--action-primary)" });
+  expect(css.rules(".ui-ring--reached .ui-ring-arc")).toContainEqual({ stroke: "var(--action-primary)" });
+});
+
+test("chart_paths_are_smooth_without_overshoot", () => {
+  const scale = linearScale([70, 80], [48, 0]);
+  expect(scale(70)).toBe(48);
+  expect(scale(80)).toBe(0);
+  expect(scale(75)).toBe(24);
+  expect(linearScale([5, 5], [40, 0])(5)).toBe(20);
+  expect(smoothPath([[0, 0]])).toBe("");
+  expect(smoothPath([[0, 10], [30, 20]])).toBe("M0 10 C10 13.3 20 16.7 30 20");
+  const points: [number, number][] = [[0, 40], [10, 10], [20, 12], [30, 12], [40, 30], [50, 5]];
+  const path = smoothPath(points);
+  expect(path.startsWith("M0 40 ")).toBe(true);
+  expect(path.endsWith(" 50 5")).toBe(true);
+  const segments = path.split(" C").slice(1).map((segment) => segment.split(" ").map(Number));
+  expect(segments).toHaveLength(points.length - 1);
+  segments.forEach(([, c1y, , c2y], index) => {
+    const [low, high] = [Math.min(points[index][1], points[index + 1][1]), Math.max(points[index][1], points[index + 1][1])];
+    for (const y of [c1y, c2y]) {
+      expect(y, `segment ${index}`).toBeGreaterThanOrEqual(low - 0.05);
+      expect(y, `segment ${index}`).toBeLessThanOrEqual(high + 0.05);
+    }
+  });
+  // A flat stretch stays flat.
+  expect(segments[2][1]).toBe(12);
+  expect(segments[2][3]).toBe(12);
+});
+
+test("a_sparkline_draws_the_trend_and_the_goal", () => {
+  const values = [81.6, 80.9, 80.1, 79.3];
+  const view = render(createElement("div", null, createElement(Sparkline, { values, goal: 77 })));
+  const svg = view.container.querySelector("svg.ui-sparkline")!;
+  expect(svg.getAttribute("aria-hidden")).toBe("true");
+  expect(svg.getAttribute("focusable")).toBe("false");
+  const [, , width, height] = svg.getAttribute("viewBox")!.split(" ").map(Number);
+  const line = svg.querySelector(".ui-sparkline-line")!;
+  expect(line.getAttribute("pathLength")).toBe("1");
+  const d = line.getAttribute("d")!;
+  const ends = [d.slice(1).split(" ").slice(0, 2), d.split(" ").slice(-2)].map((pair) => pair.map(Number));
+  // One segment per pair of values; the line falls with the weight, the goal sits lowest.
+  expect(d.split(" C")).toHaveLength(values.length);
+  expect(ends[1][1]).toBeGreaterThan(ends[0][1]);
+  const goal = svg.querySelector(".ui-sparkline-goal")!;
+  const goalY = Number(goal.getAttribute("y1"));
+  expect(goalY).toBeGreaterThan(ends[1][1]);
+  expect(goalY).toBeLessThanOrEqual(height);
+  expect(Number(goal.getAttribute("x2"))).toBeLessThanOrEqual(width);
+  const end = svg.querySelector(".ui-sparkline-end")!;
+  expect(Number(end.getAttribute("cx"))).toBeCloseTo(ends[1][0], 1);
+  expect(Number(end.getAttribute("cy"))).toBeCloseTo(ends[1][1], 1);
+  cleanup();
+  const bare = render(createElement("div", null, createElement(Sparkline, { values })));
+  expect(bare.container.querySelector(".ui-sparkline-goal")).toBeNull();
+  cleanup();
+  const single = render(createElement("div", null, createElement(Sparkline, { values: [79.3], goal: 77 })));
+  expect(single.container.querySelector("svg")).toBeNull();
+  cleanup();
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-sparkline-line", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ fill: "none", stroke: "var(--action-primary)" }));
+  expect(css.rules(".ui-sparkline-goal", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ stroke: "var(--attention)", "stroke-dasharray": "3 3" }));
+  // The stroke draws on entry only without reduced motion; otherwise it is complete from the start.
+  expect(css.rules(".ui-sparkline-line", { media: MOTION, match: "exact" })).toContainEqual({ "stroke-dasharray": "1", "stroke-dashoffset": "1", animation: "ui-sparkline-draw var(--duration-draw) var(--ease-out) forwards" });
+  expect(css.declarations.filter((declaration) => ["stroke-dashoffset", "animation"].includes(declaration.prop) && declaration.selectors.includes(".ui-sparkline-line") && !declaration.media.length)).toEqual([]);
+});
+
+test("the_macro_line_lists_the_macros", () => {
+  const view = render(
+    createElement(
+      "div",
+      null,
+      createElement(MacroLine, { protein: 96, carbs: 148, fat: 34, digits: 0 }),
+      createElement(MacroLine, { protein: 96.4, carbs: 148.25, fat: 34, fiber: 21.5 }),
+      createElement(MacroLine, { protein: 96, carbs: 148, fat: 34, fiber: null }),
+    ),
+  );
+  const lines = [...view.container.querySelectorAll(".ui-macro-line")];
+  expect(lines.map((line) => line.textContent)).toEqual([
+    "Proteína 96 g · Carbohidratos 148 g · Grasas 34 g",
+    "Proteína 96,4 g · Carbohidratos 148,3 g · Grasas 34,0 g · Fibra 21,5 g",
+    "Proteína 96,0 g · Carbohidratos 148,0 g · Grasas 34,0 g",
+  ]);
+  for (const separator of lines[1].querySelectorAll(".ui-macro-line-separator")) expect(separator.getAttribute("aria-hidden")).toBe("true");
+});
+
+test("a_stat_reads_its_value_and_unit_apart", () => {
+  const view = render(createElement(Stat, { label: "Peso", value: "76,8", unit: "kg" }));
+  expect(view.container.querySelector(".ui-stat-figure")!.textContent).toBe("76,8 kg");
 });
