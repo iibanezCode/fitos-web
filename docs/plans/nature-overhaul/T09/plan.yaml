@@ -288,7 +288,7 @@ task_definition:
   - NAV-049
   - DSN-027
 review: {}
-state: planned
+state: implementing
 dependencies:
   T08:
     repo: fitos-web
