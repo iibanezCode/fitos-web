@@ -1,0 +1,280 @@
+schema: 1
+phases:
+- id: dialog-layer
+  goal: Dialog, ConfirmDialog and Sheet on the native dialog element in app/ui, with
+    RadioGroup, the Button label as the button's own text and Field forwarding a ref,
+    their ui.css rules, catalog specimens and tests
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/ui
+  - app/catalog
+  - tests/ui-dialog.test.tsx
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  tests:
+  - tests/ui-dialog.test.tsx
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+  - tests/error-pages.test.tsx
+  - tests/settings.test.tsx
+- id: confirmations
+  goal: Every confirmation on ConfirmDialog, including Descartar propuesta in place
+    of window.confirm, Quitar amigo, the routine editor's discard and the time zone
+    confirmation
+  review_depends_on:
+  - dialog-layer
+  changes_data: false
+  paths:
+  - app/assistant/DeleteSheet.tsx
+  - app/assistant/Messages.tsx
+  - app/community/BlockSheet.tsx
+  - app/community/Friends.tsx
+  - app/exercises/ExerciseDeleteDialog.tsx
+  - app/history/ConfirmDelete.tsx
+  - app/progress/ConfirmMeasurementDelete.tsx
+  - app/routines/RoutineDeleteDialog.tsx
+  - app/routines/RoutineEditor.tsx
+  - app/sessions/DiscardSession.tsx
+  - app/account/ProfileForm.tsx
+  - tests/ai-chat.test.tsx
+  - tests/ai-actions.test.tsx
+  tests:
+  - tests/ai-chat.test.tsx
+  - tests/ai-actions.test.tsx
+  - tests/ai-assistant.test.tsx
+  - tests/com.test.tsx
+  - tests/exc.test.tsx
+  - tests/his.test.ts
+  - tests/his.test.tsx
+  - tests/session-detail.test.tsx
+  - tests/bdy.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/ses.test.tsx
+  - tests/car.test.tsx
+  - tests/profile.test.tsx
+- id: sheets
+  goal: Every sheet and the remaining dialogs on Sheet or Dialog (Reportar, the streak
+    sheet, the nutrition sheets and the scanner, the measurement and target sheets,
+    the exercise picker and creation sheet, and the draft choice), with community/Sheet.tsx
+    removed
+  review_depends_on:
+  - dialog-layer
+  - confirmations
+  changes_data: false
+  paths:
+  - app/community/ReportSheet.tsx
+  - app/community/Sheet.tsx
+  - app/hoy/StreakSheet.tsx
+  - app/nutrition/EntrySheet.tsx
+  - app/nutrition/RecipeLogSheet.tsx
+  - app/nutrition/ScanSheet.tsx
+  - app/progress/MeasurementSheet.tsx
+  - app/progress/TargetSheet.tsx
+  - app/routines/ExercisePicker.tsx
+  - app/routines/ExerciseSheet.tsx
+  - app/sessions/DraftSheet.tsx
+  - tests/bdy.test.tsx
+  tests:
+  - tests/com.test.tsx
+  - tests/nav.test.ts
+  - tests/hoy.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/rec-recipes.test.tsx
+  - tests/off.test.tsx
+  - tests/bdy.test.tsx
+  - tests/trp.test.tsx
+  - tests/rtn.test.tsx
+  - tests/exc.test.tsx
+  - tests/routine-a11y.test.tsx
+  - tests/acc.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/ses.test.ts
+  - tests/ses.test.tsx
+  - tests/session-logger.test.tsx
+- id: retired-dialog-css
+  goal: The dialog surface, backdrop and overlay rules that no element uses any more
+    removed from the area stylesheets no existing test reads them from, and the streak
+    figures laid out by their own class
+  review_depends_on:
+  - confirmations
+  - sheets
+  changes_data: false
+  paths:
+  - app/assistant/assistant.css
+  - app/hoy/hoy.css
+  - app/progress/body.css
+  - app/progress/progress.css
+  - app/routines/routines.css
+  - app/sessions/sessions.css
+  - app/history/history.css
+  - app/account/account.css
+  tests:
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+  - tests/nav.test.tsx
+  - tests/bdy.test.tsx
+  - tests/trp.test.tsx
+  - tests/rtn.test.tsx
+  - tests/exc.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/ses.test.tsx
+  - tests/car.test.tsx
+  - tests/his.test.tsx
+  - tests/off.test.tsx
+- id: dialog-lock
+  goal: The consistency test that fails on any dialog element, dialog role, native
+    dialog call, focus trap or window.confirm outside app/ui and on a backdrop or
+    dialog selector outside ui.css, checks that every sheet and confirmation of INVENTARIO
+    section 5 opens through Dialog, ConfirmDialog or Sheet, and drops the T05 exceptions
+  review_depends_on:
+  - dialog-layer
+  - confirmations
+  - sheets
+  - retired-dialog-css
+  changes_data: false
+  paths:
+  - tests/consistency.test.ts
+  tests:
+  - tests/consistency.test.ts
+  - tests/style-helper.test.ts
+verification_parts:
+- case: DSN-012
+  mode: automated
+  description: ui-dialog.test.tsx mounts a screen whose button opens a Dialog with
+    a field and two actions, in jsdom's open-attribute fallback; the dialog is a dialog
+    element with aria-modal and the accessible name of its title, focus starts on
+    the marked field, Tab from the last control returns to the first and Shift+Tab
+    from the first goes to the last, Escape closes it and focus returns to the button,
+    a press on the backdrop (the dialog element outside its surface) closes it and
+    returns focus, a press inside the surface does not, and while its action runs
+    neither Escape nor the backdrop closes it; with showModal stubbed it calls showModal
+    and close and leaves Tab to the browser.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ui-dialog.test.tsx
+    name: the_shared_dialog_handles_focus_and_closing
+- case: DSN-013
+  mode: automated
+  description: consistency.test.ts checks with one fixture per rule that outside app/ui
+    a dialog element or createElement of one, a dialog or alertdialog string anywhere
+    in a role initializer (plain, braced, template or conditional) or in setAttribute('role'),
+    an aria-modal attribute or setAttribute('aria-modal'), a showModal call, a .key
+    or .code comparison with 'Tab' in either order or a case 'Tab' clause, any read
+    of confirm from window, globalThis or self (called or not, by property, by element
+    access or by destructuring, so an alias is caught) and a bare confirm call where
+    the file declares no confirm are each reported, that look-alikes (role status,
+    Escape, sessions.confirm, a local confirm) are not, and that app/ui is not checked;
+    then finds none in the app with no exceptions, finds no backdrop, dialog type
+    or dialog role selector in any stylesheet outside app/ui except the .community-sheet::backdrop
+    rule that com.test.tsx reads (D05), checks that each file of the INVENTARIO section
+    5 table imports and renders its Dialog, ConfirmDialog or Sheet from app/ui, and
+    that community/Sheet.tsx is gone.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/consistency.test.ts
+    name: one_dialog_implementation_remains
+- case: DSN-014
+  mode: automated
+  description: Task contribution only; the reviewer's pass at 390 and 1280 px in light
+    and dark belongs to delivery. ui-dialog.test.tsx reads ui.css through the helper
+    and checks that below 768 px the dialog is a full-width bottom sheet with the
+    2xl top corners, the grab handle and the actions in a full-width stack with the
+    primary first, that from 768 px it is centered with the xl radius and the actions
+    in a row with the primary last, that the surface is raised and the backdrop uses
+    --scrim, and that the entry motion runs only without reduced motion.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ui-dialog.test.tsx
+    name: every_dialog_is_a_bottom_sheet_below_768_and_centered_above
+- case: AIA-045
+  mode: automated
+  description: ai-chat.test.tsx renders a pending proposal card with window.confirm
+    stubbed; Descartar opens a ConfirmDialog named «¿Descartar esta propuesta?» without
+    discarding, Cancelar closes it with the proposal still pending and focus back
+    on Descartar, and Descartar again and the dialog's Descartar discard it once and
+    show Descartada; the stub is never called.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ai-chat.test.tsx
+    name: descartar_asks_with_a_confirmation_dialog
+repo: fitos-web
+task: T05
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: 6ae5f14d5824c1022d06432e98effb4a9a9cfe56
+agreement: 9db6b80da73b9099e1356278298dd1587e949ef518825e62ab7721dce203cec3
+task_definition:
+  id: T05
+  repo: fitos-web
+  title: One Dialog on native dialog and the migration of every sheet and confirmation
+  priority: 16
+  depends_on:
+  - T04
+  cases:
+  - DSN-012
+  - DSN-013
+  - DSN-014
+  - AIA-045
+review: {}
+state: planned
+dependencies:
+  T04:
+    repo: fitos-web
+    commit: 02ae05679329ab47954b3e5dcfa2ee5a21fb0d6c
+    tested: 9115cbba3597b3787d86f18d4c95f340d3574398
+independent_review: &id001
+  examined:
+  - request.json of operation 1e5424d3e7b44843 and its immutable plan.yaml/plan.md
+  - diff against the artifacts of operation 90282c0a4c8a4499 (request a05d4151ddfdc0aa6c1ee708)
+  - 'fitos-web at 6ae5f14: reads of confirm from window, globalThis or self (by property,
+    by element access or by destructuring), bare confirm calls and local confirm declarations
+    in app/**/*.ts(x) outside app/ui'
+  evidence:
+  - The diff is limited to the confirm rule. plan.yaml changes only the DSN-013 description.
+    plan.md changes only the confirm bullets of Decision 13 and the fixture list.
+    No phase, path, test, case link or other decision changed.
+  - 'Decision 13 now flags any read of confirm from window, globalThis or self, called
+    or not: by property, by element access with the string ''confirm'', and by destructuring,
+    including the renamed { confirm: ask }. The bare-call exemption applies only where
+    the file declares its own confirm, so the browser''s confirm cannot be aliased
+    past the lock. New fixtures cover self.confirm(''…''), const ask = window.confirm;
+    ask(''…''), window[''confirm''](''…''), const { confirm } = window; confirm(''…'')
+    and const { confirm: ask } = globalThis. The look-alikes sessions.confirm() and
+    a local confirm stay unreported.'
+  - No false positive at 6ae5f14. A git grep for reads of confirm from window, globalThis
+    or self finds only Messages.tsx:13, which T05 replaces with ConfirmDialog. confirmDelete
+    (ExerciseDetail.tsx:20, Body.tsx:34) and confirmDiscard (RoutineEditor.tsx:35)
+    are different identifiers. The local async function confirm() in BlockSheet.tsx:10
+    and DiscardSession.tsx:16 is correctly exempted. sessions.confirm-style method
+    calls are not reads from a global.
+  conclusion: The confirm-alias finding is resolved without new loopholes or false
+    positives, and nothing outside it changed. Together with the earlier reviews of
+    operations 572af99650ec492e and 90282c0a4c8a4499, the T05 plan covers its scope
+    and has no open findings.
+phase_reviews:
+  dialog-layer:
+    fingerprint: e36d05b93c0c88e5362fbc182b1ecf27e7247681a161d5560317e2794451260b
+    review: *id001
+  confirmations:
+    fingerprint: b78bd1e7486cd2ce479ad6d87d668ba55284a1578169bd67b34fe5dab959a5cd
+    review: *id001
+  sheets:
+    fingerprint: c0269d5572cfad6279ea4b2b39ef64e831dbcf65b4ac101d10d655291d43d9ff
+    review: *id001
+  retired-dialog-css:
+    fingerprint: 74566508471d8f19515522e9177b3942470e113498a088d99d23446e86f63a1a
+    review: *id001
+  dialog-lock:
+    fingerprint: ce77bba9d4d3430caceca2858d5cb7f85f23fcfd9de392e41bc054b748ee3318
+    review: *id001
+markdown_sha256: f109f233624bd324d54210cc8f60e47db4551d5faa454a1985e56ed499a52392
+completed_phases: []
