@@ -1,19 +1,19 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { colorLiterals, readCss } from "./style-helper";
 
-const css = readFileSync("app/design/tokens.css", "utf8");
+const css = readCss("app/design/tokens.css");
 const roles = ["bg-canvas","bg-canvas-muted","surface-card","surface-muted","surface-raised","surface-sunken","text-primary","text-secondary","text-tertiary","border-subtle","border-strong","action-primary","action-hover","action-text","on-action","action-soft","action-pill","attention","attention-text","attention-soft","caution","caution-soft","danger","focus-ring"];
 function theme(selector: string) {
-  const block = css.split(selector)[1].split("}")[0];
-  return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
+  const block = css.rules(selector, { media: null, match: "exact" })[0];
+  return Object.fromEntries(Object.entries(block).filter(([prop, value]) => prop.startsWith("--") && value.length === 7 && colorLiterals(value, "hex")[0] === value).map(([prop, value]) => [prop.slice(2), value]));
 }
 function luminance(hex: string) {
   const channels = hex.match(/[0-9a-f]{2}/gi)!.map((v) => parseInt(v, 16) / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
 }
 test("light_and_dark_define_the_same_semantic_roles", () => {
-  expect(Object.keys(theme(":root {")).sort()).toEqual([...roles].sort());
-  expect(Object.keys(theme(".dark {")).sort()).toEqual([...roles].sort());
+  expect(Object.keys(theme(":root")).sort()).toEqual([...roles].sort());
+  expect(Object.keys(theme(".dark")).sort()).toEqual([...roles].sort());
 });
 test("documented_text_pairs_meet_wcag_aa", () => {
   const pairs: [string, string, string, number][] = [
@@ -25,7 +25,7 @@ test("documented_text_pairs_meet_wcag_aa", () => {
     ["dark","attention","bg-canvas",5.7],["dark","text-tertiary","bg-canvas",5],
   ];
   for (const [mode, fg, bg, documented] of pairs) {
-    const values = theme(mode === "light" ? ":root {" : ".dark {");
+    const values = theme(mode === "light" ? ":root" : ".dark");
     const a = luminance(values[fg]), b = luminance(values[bg]);
     const ratio = (Math.max(a,b) + 0.05) / (Math.min(a,b) + 0.05);
     expect(ratio).toBeGreaterThanOrEqual(4.5);

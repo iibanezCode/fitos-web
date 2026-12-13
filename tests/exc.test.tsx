@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { colorLiterals, readCss } from "./style-helper";
 import { createRequire } from "node:module";
 import React from "react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -43,8 +44,8 @@ function checkConcepts(ids: string[], surfaces: Record<string, string[]>) {
     expect(html).toContain('lang="es"');
     expect(html).toContain("../../../../app/design/tokens.css");
     expect(html).toContain("../../../../app/design/scale.css");
-    expect(html).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-    expect(html).not.toMatch(/\brgba?\(|\bhsla?\(/i);
+    expect(colorLiterals(html, "hex")).toEqual([]);
+    expect(colorLiterals(html, "rgb", "hsl")).toEqual([]);
     for (const copy of surfaces[item.screen]) expect(html).toContain(copy);
     const dom = new JSDOM(html, { runScripts: "dangerously" });
     const doc = dom.window.document;
@@ -384,12 +385,12 @@ test("the_routine_editor_keeps_an_archived_exercise", async () => {
 });
 
 test("the_exercise_screens_declare_the_three_width_layout", () => {
-  const css = readFileSync("app/exercises/exercises.css", "utf8") + readFileSync("app/routines/routines.css", "utf8");
-  expect(css).toContain("@media (min-width: 768px)");
-  expect(css).toContain("@media (min-width: 1280px)");
-  expect(css).toMatch(/@media \(max-width: 767px\) \{ \.exercise-sheet \{ max-height: 100dvh;/);
-  expect(css).toContain("env(safe-area-inset-bottom)");
-  expect(readFileSync("app/exercises/exercises.css", "utf8")).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(/i);
+  const css = readCss("app/exercises/exercises.css", "app/routines/routines.css");
+  expect(css.atRules).toContain("@media (min-width: 768px)");
+  expect(css.atRules).toContain("@media (min-width: 1280px)");
+  expect(css.rules(".exercise-sheet", { media: "(max-width: 767px)" })).toContainEqual(expect.objectContaining({ "max-height": "100dvh" }));
+  expect(css.declarations.some((declaration) => declaration.value.includes("env(safe-area-inset-bottom)"))).toBe(true);
+  expect(readCss("app/exercises/exercises.css").colors("hex", "rgb")).toEqual([]);
 });
 
 const cardioRemo = { id: "k9", slug: null, name: "Remo en el río", kind: "cardio", custom: true, archived: false, muscle_group: null, equipment: null, last_performed_at: null };

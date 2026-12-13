@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { colorLiterals, readCss } from "./style-helper";
 import { createRequire } from "node:module";
 import { expect, test, vi, afterEach } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -46,8 +47,8 @@ test("the_concept_files_are_complete", () => {
     expect(html).toContain('lang="es"');
     expect(html).toContain("../../../../app/design/tokens.css");
     expect(html).toContain("../../../../app/design/scale.css");
-    expect(html).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-    expect(html).not.toMatch(/(?:rgb|hsl)a?\(/i);
+    expect(colorLiterals(html, "hex")).toEqual([]);
+    expect(colorLiterals(html, "rgb", "hsl")).toEqual([]);
     for (const text of copy[item.screen]) expect(html).toContain(text);
     expect(html).not.toMatch(/ranking|clasificaci[oó]n|racha perdida|no pierdas|🔥/i);
     const dom = new JSDOM(html, { runScripts: "dangerously" });
@@ -472,7 +473,7 @@ function assertModal(dialog: HTMLElement, opener: HTMLElement, initial: string) 
 }
 
 test("the_block_sheet_explains_its_consequences", async () => {
-  expect(readFileSync("app/community/community.css", "utf8")).toMatch(/\.community-sheet h3 \{[^}]*overflow-wrap: anywhere/);
+  expect(readCss("app/community/community.css").rules(".community-sheet h3")).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
   const w = world({ friends: [bea] });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
@@ -521,7 +522,7 @@ test("a_report_is_filed", async () => {
 });
 
 test("the_report_sheet_collects_a_reason_and_confirms_generically", async () => {
-  expect(readFileSync("app/community/community.css", "utf8")).toMatch(/\.community-sheet h3 \{[^}]*overflow-wrap: anywhere/);
+  expect(readCss("app/community/community.css").rules(".community-sheet h3")).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
   const w = world({ friends: [bea] });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
@@ -573,11 +574,11 @@ test("a_friend_row_keeps_its_handle_and_avatar", async () => {
   fireEvent.click(more);
   const group = within(row.querySelector<HTMLElement>('[role="group"]')!);
   for (const name of ["Quitar amigo @agente_cv1", "Bloquear @agente_cv1", "Reportar @agente_cv1"]) expect(group.getByRole("button", { name })).toBeTruthy();
-  const css = readFileSync("app/community/community.css", "utf8");
-  expect(css).toMatch(/\.community-friend \.community-handle \{[^}]*white-space: nowrap[^}]*overflow-wrap: normal|\.community-friend \.community-handle \{[^}]*overflow-wrap: normal[^}]*white-space: nowrap/);
-  expect(css).toMatch(/\.community-friend \.community-avatar \{[^}]*flex: none[^}]*width: 40px/);
-  expect(css).toMatch(/\.community-friend \.community-more \{[^}]*min-width: 44px[^}]*min-height: 44px/);
-  expect(css).toMatch(/\.community-friend \.community-avatar \{[^}]*display: flex[^}]*align-items: center[^}]*justify-content: center/);
+  const css = readCss("app/community/community.css");
+  expect(css.rules(".community-friend .community-handle")).toContainEqual(expect.objectContaining({ "white-space": "nowrap", "overflow-wrap": "normal" }));
+  expect(css.rules(".community-friend .community-avatar")).toContainEqual(expect.objectContaining({ flex: "none", width: "40px" }));
+  expect(css.rules(".community-screen .community-friend .community-more")).toContainEqual(expect.objectContaining({ "min-width": "44px", "min-height": "44px" }));
+  expect(css.rules(".community-friend .community-avatar")).toContainEqual(expect.objectContaining({ display: "flex", "align-items": "center", "justify-content": "center" }));
   expect(handles[0].getAttribute("title")).toBe("@agente_cv1");
   cleanup();
   world({ friends: [{ handle: "c91_d2392", since: "2026-11-01T10:00:00Z", profile: {} }] });
@@ -636,25 +637,25 @@ test("the_public_page_is_noindex", async () => {
 });
 
 test("comunidad_works_at_every_width_and_theme", () => {
-  const css = readFileSync("app/community/community.css", "utf8");
-  expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|(?:rgb|hsl)a?\(/i);
-  expect(css).toMatch(/@media \(min-width: 768px\)/);
-  expect(css).toMatch(/\.community-screen button \{[^}]*min-height: 44px/);
-  for (const sel of ["button", "input", "select", "textarea", "a"]) expect(css).toMatch(new RegExp(`${sel}:focus-visible[^{]*\\{[^}]*outline`));
-  for (const m of css.matchAll(/(?<!max-)(?<![\w-])width:\s*(\d+)px/g)) expect(Number(m[1])).toBeLessThanOrEqual(390);
-  for (const m of css.matchAll(/(?<![\w-])min-width:\s*(\d+)px(?!\))/g)) expect(Number(m[1])).toBeLessThanOrEqual(390);
-  expect(css).toMatch(/\.community-public main \{[^}]*min-width: 0/);
-  expect(css).toMatch(/\.community-sheet::backdrop/);
-  expect(css).toMatch(/@media \(max-width: 767px\) \{ \.community-sheet \{[^}]*position: fixed[^}]*inset: auto 0 0 0/);
-  expect(css).toMatch(/\.community-sheet \{[^}]*max-height: 90dvh[^}]*overflow-y: auto/);
-  expect(css).toMatch(/\.community-screen \.community-list li\.community-friend \{[^}]*display: grid/);
-  expect(css).toMatch(/\.community-friend \.community-handle \{[^}]*word-break: keep-all/);
-  expect(css).not.toMatch(/\.community-handle[^{]*\{[^}]*overflow-wrap: anywhere/);
-  expect(css).toMatch(/\.community-list \.community-handle \{[^}]*min-width: 0[^}]*white-space: nowrap[^}]*overflow: hidden[^}]*text-overflow: ellipsis/);
-  expect(css).toMatch(/\.community-sheet h3 \{[^}]*overflow-wrap: anywhere/);
-  expect(css).toMatch(/\.community-list li > div \{ overflow-wrap: anywhere; \}/);
-  expect(css).toMatch(/\.community-screen \.community-list li\.community-request > div \{[^}]*flex: 1 1 12rem[^}]*min-width: min\(12rem, 100%\)/);
-  expect(css).toMatch(/\.community-list \.community-date \{[^}]*white-space: nowrap/);
+  const css = readCss("app/community/community.css");
+  expect(css.colors()).toEqual([]);
+  expect(css.atRules.some((query) => query.startsWith("@media (min-width: 768px)"))).toBe(true);
+  expect(css.rules(".community-screen button")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
+  for (const sel of ["button", "input", "select", "textarea", "a"]) expect(css.rules(`${sel}:focus-visible`, { match: "mentions" }).some((props) => Object.keys(props).some((prop) => prop.includes("outline"))), sel).toBe(true);
+  for (const length of css.lengths(["width"]).filter((item) => item.unit === "px")) expect(length.number).toBeLessThanOrEqual(390);
+  for (const length of css.lengths(["min-width"], { places: ["declaration"] }).filter((item) => item.unit === "px")) expect(length.number).toBeLessThanOrEqual(390);
+  expect(css.rules(".community-public main")).toContainEqual(expect.objectContaining({ "min-width": "0" }));
+  expect(css.uses(".community-sheet::backdrop")).toBe(true);
+  expect(css.rules(".community-sheet", { media: "(max-width: 767px)" })).toContainEqual(expect.objectContaining({ position: "fixed", inset: "auto 0 0 0" }));
+  expect(css.rules(".community-sheet")).toContainEqual(expect.objectContaining({ "max-height": "90dvh", "overflow-y": "auto" }));
+  expect(css.rules(".community-screen .community-list li.community-friend")).toContainEqual(expect.objectContaining({ display: "grid" }));
+  expect(css.rules(".community-friend .community-handle")).toContainEqual(expect.objectContaining({ "word-break": "keep-all" }));
+  expect(css.rules(".community-handle", { match: "mentions" })).not.toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
+  expect(css.rules(".community-list .community-handle")).toContainEqual(expect.objectContaining({ "min-width": "0", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis" }));
+  expect(css.rules(".community-sheet h3")).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
+  expect(css.rules(".community-list li > div", { match: "exact" })).toContainEqual({ "overflow-wrap": "anywhere" });
+  expect(css.rules(".community-screen .community-list li.community-request > div")).toContainEqual(expect.objectContaining({ flex: "1 1 12rem", "min-width": "min(12rem, 100%)" }));
+  expect(css.rules(".community-list .community-date")).toContainEqual(expect.objectContaining({ "white-space": "nowrap" }));
   const { container } = render(<Blocked items={[{ handle: "bea", created_at: "2026-12-02T10:00:00Z" }]} onChanged={() => {}} />);
   expect(container.querySelector("li")!.classList.contains("community-friend")).toBe(false);
   expect(container.querySelector("li strong")!.className).toBe("community-handle");
@@ -682,16 +683,13 @@ test("a_member_sees_their_own_public_page_without_a_biography", async () => {
 });
 
 test("comunidad_row_layout_contract_is_pinned", () => {
-  const css = readFileSync("app/community/community.css", "utf8");
-  const rule = (selector: string) => [...css.matchAll(new RegExp(`(?:^|\\n)${selector.replace(/[.>()]/g, "\\$&")} \\{([^}]*)\\}`, "g"))].map((m) => m[1]).join(" ");
-  const handle = rule(".community-list .community-handle");
-  for (const decl of ["min-width: 0", "overflow-wrap: normal", "white-space: nowrap", "overflow: hidden", "text-overflow: ellipsis"]) expect(handle).toContain(decl);
-  expect(rule(".community-list .community-date")).toContain("white-space: nowrap");
-  const column = rule(".community-screen .community-list li.community-request > div");
-  expect(column).toContain("flex: 1 1 12rem");
-  expect(column).toContain("min-width: min(12rem, 100%)");
-  expect(rule(".community-avatar")).toMatch(/display: inline-flex[^}]*align-items: center[^}]*justify-content: center/);
-  expect(rule(".community-friend .community-avatar")).toMatch(/display: flex[^}]*align-items: center[^}]*justify-content: center/);
+  const css = readCss("app/community/community.css");
+  const rule = (selector: string) => Object.assign({}, ...css.rules(selector, { media: null, match: "exact" })) as Record<string, string>;
+  expect(rule(".community-list .community-handle")).toMatchObject({ "min-width": "0", "overflow-wrap": "normal", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis" });
+  expect(rule(".community-list .community-date")).toMatchObject({ "white-space": "nowrap" });
+  expect(rule(".community-screen .community-list li.community-request > div")).toMatchObject({ flex: "1 1 12rem", "min-width": "min(12rem, 100%)" });
+  expect(rule(".community-avatar")).toMatchObject({ display: "inline-flex", "align-items": "center", "justify-content": "center" });
+  expect(rule(".community-friend .community-avatar")).toMatchObject({ display: "flex", "align-items": "center", "justify-content": "center" });
   const { container } = render(<Requests incoming={[{ id: "r9", handle: "rq_corto", created_at: "2026-12-12T10:00:00Z" }]} outgoing={[]} onChanged={() => {}} />);
   expect(container.querySelector("li")!.classList.contains("community-request")).toBe(true);
   expect(container.querySelector("li strong")!.className).toBe("community-handle");

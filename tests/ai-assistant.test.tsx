@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { Assistant } from '../app/assistant/Assistant';
 import { TopBar } from '../app/shell/TopBar';
 import { destinations, tabForPath, titleForPath } from '../app/shell/destinations';
-import { readFileSync } from 'node:fs';
+import { readCss } from './style-helper';
 
 vi.mock('../app/account/ProfileProvider', () => ({ useProfile: () => ({ profile: { timezone: 'Europe/Madrid' } }) }));
 const response = (body: unknown, status = 200) => ({ ok: status >= 200 && status < 300, status, json: async () => body }) as Response;
@@ -112,13 +112,13 @@ it('the_top_bar_button_opens_asistente', () => {
   expect(fetch).not.toHaveBeenCalled();
 });
 it('the_top_bar_stays_visible_from_390_to_1280_px', () => {
-  const css = readFileSync('app/shell/shell.css', 'utf8');
-  expect(css).toContain('(min-width: 768px)'); expect(css).toContain('(min-width: 1024px)');
-  expect(css).not.toContain('.top-bar { visibility: hidden; }');
-  expect(css).toContain('.focused-top-bar:not(.has-back) { display: none; }');
-  expect(css).toContain('.focused-top-bar.has-back > :not(.back-link), .focused-top-bar.has-back .top-bar-actions { display: none; }');
-  expect(css).not.toMatch(/\.profile-entry[^{]*\{[^}]*display:\s*none/);
-  expect(css).not.toMatch(/\.assistant-entry\s*\{[^}]*display:\s*none/);
+  const css = readCss('app/shell/shell.css');
+  for (const feature of ['(min-width: 768px)', '(min-width: 1024px)']) expect(css.atRules.some((query) => query.startsWith('@media') && query.includes(feature)), feature).toBe(true);
+  expect(css.rules('.top-bar', { match: 'exact' })).not.toContainEqual({ visibility: 'hidden' });
+  expect(css.rules('.focused-top-bar:not(.has-back)', { match: 'exact' })).toContainEqual({ display: 'none' });
+  expect(css.rules('.focused-top-bar.has-back > :not(.back-link), .focused-top-bar.has-back .top-bar-actions', { match: 'exact' })).toContainEqual({ display: 'none' });
+  expect(css.rules('.profile-entry', { match: 'mentions' })).not.toContainEqual(expect.objectContaining({ display: 'none' }));
+  expect(css.find('.assistant-entry', { match: 'mentions' }).filter((rule) => rule.selectors.some((selector) => selector.endsWith('.assistant-entry'))).map((rule) => rule.props)).not.toContainEqual(expect.objectContaining({ display: 'none' }));
 });
 it('the_top_bar_button_stays_visible_when_the_assistant_is_off', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(off)); render(<><TopBar pathname="/app/asistente" focused={false} /><Assistant /></>);

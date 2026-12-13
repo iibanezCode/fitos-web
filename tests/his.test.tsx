@@ -3,6 +3,7 @@ import {createElement} from 'react';
 import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {readCss} from './style-helper';
 import {history} from '../app/history/api';
 import {SessionHistory} from '../app/history/SessionHistory';
 import {SessionDetail} from '../app/history/SessionDetail';
@@ -58,9 +59,9 @@ test('deleting_a_cardio_session_asks_for_confirmation',async()=>{
  await waitFor(()=>expect(fetcher).toHaveBeenCalledTimes(1));expect(fetcher.mock.calls[0][0]).toBe('/api/sessions/c1');expect(fetcher.mock.calls[0][1]).toMatchObject({method:'DELETE'});expect(replace).toHaveBeenCalledWith('/app/entreno?segmento=sesiones');
 });
 test('the_cardio_history_screens_work_at_three_widths',()=>{
- const css=readFileSync('app/history/history.css','utf8');
- for(const rule of ['.history-kind','.history-figures','.history-stats'])expect(css).toContain(rule);
- expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);expect(css).not.toMatch(/rgba?\(/);
- expect(css).not.toMatch(/(^|[;{\s])(width|min-width):\s*\d+(px|rem)/);
- expect(css).toContain('min-height:44px');expect(css).toContain('overflow-wrap:anywhere');expect(css).toContain('@media (max-width:767px)');expect(css).toContain('var(--');
+ const css=readCss('app/history/history.css');
+ for(const rule of ['.history-kind','.history-figures','.history-stats'])expect(css.uses(rule),rule).toBe(true);
+ expect(css.colors('hex')).toEqual([]);expect(css.colors('rgb')).toEqual([]);
+ expect(css.lengths(['width','min-width'],{places:['declaration']}).filter(length=>['px','rem'].includes(length.unit))).toEqual([]);
+ expect(css.declarations.some(d=>d.prop==='min-height'&&d.value==='44px')).toBe(true);expect(css.declarations.some(d=>d.prop==='overflow-wrap'&&d.value==='anywhere')).toBe(true);expect(css.atRules).toContain('@media (max-width: 767px)');expect(css.tokens().length).toBeGreaterThan(0);
 });

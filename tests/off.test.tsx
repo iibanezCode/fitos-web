@@ -1,5 +1,5 @@
 import{createRequire}from'node:module';
-import{act,cleanup,fireEvent,render,screen,waitFor,within}from'@testing-library/react';import{readFileSync}from'node:fs';import{afterEach,beforeEach,expect,test,vi}from'vitest';
+import{act,cleanup,fireEvent,render,screen,waitFor,within}from'@testing-library/react';import{readFileSync}from'node:fs';import{colorLiterals,readCss,readSource,type Stylesheet}from'./style-helper';import{afterEach,beforeEach,expect,test,vi}from'vitest';
 import{RecipeEditor,OFF_RECIPE_NOTE}from'../app/nutrition/RecipeEditor';import{DataPrivacy}from'../app/account/DataPrivacy';import{NutritionError}from'../app/nutrition/api';import{AddFood}from'../app/nutrition/AddFood';import{nutrition}from'../app/nutrition/api';import{off}from'../app/nutrition/off';import{OffCopyForm}from'../app/nutrition/OffCopyForm';import{validGtin}from'../app/nutrition/scan';import{ScanSheet}from'../app/nutrition/ScanSheet';
 const router=vi.hoisted(()=>({push:vi.fn()}));vi.mock('next/navigation',()=>({useRouter:()=>router,usePathname:()=>'/app/ajustes/datos'}));vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{timezone:'Europe/Madrid'}})}));
 const product=(over:Record<string,unknown>={})=>({code:'8410000001013',name:'Avena integral',brand:'Marca Ejemplo',basis:'g',kcal:372,protein:13.5,carbs:58.7,fat:7,fiber:10,serving_size:40,complete:true,missing:[],coherence_warning:false,source_url:'https://world.openfoodfacts.org/product/8410000001013',attribution:'Datos de Open Food Facts (ODbL)',saved_food_id:null,...over});
@@ -290,8 +290,12 @@ test('only_the_digits_of_the_code_are_sent',async()=>{
  expect(phone.detect).toHaveBeenCalledWith(expect.any(HTMLVideoElement));
  expect(toBlob).not.toHaveBeenCalled();expect(toUrl).not.toHaveBeenCalled();expect(blob).not.toHaveBeenCalled();expect(store).not.toHaveBeenCalled();
  expect(document.querySelectorAll('script').length).toBe(scripts);
- const source=['scan.ts','ScanSheet.tsx','OffSearch.tsx'].map(name=>readFileSync(`app/nutrition/${name}`,'utf8')).join('\n');
- expect(source).not.toMatch(/from\s*['"](?!\.|react)/);expect(source).not.toMatch(/canvas|createElement\(['"]script/i);
+ for(const name of ['scan.ts','ScanSheet.tsx','OffSearch.tsx']){
+  const source=readSource(`app/nutrition/${name}`);
+  expect(source.imports.filter(specifier=>!specifier.startsWith('.')&&!specifier.startsWith('react')),name).toEqual([]);
+  expect(source.mentions('canvas'),name).toBe(false);
+  expect(source.calls.filter(call=>call.callee.endsWith('createElement')&&call.args[0]?.toLowerCase()==='script'),name).toEqual([]);
+ }
 });
 test('a_read_with_a_wrong_check_digit_is_ignored',async()=>{
  const phone=rig({},[[{rawValue:'8410000001014'}],[{rawValue:'abc'}],[{rawValue:'8410000001013'}]]);
@@ -406,14 +410,14 @@ test('ajustes_shows_the_attribution',()=>{
  expect(screen.getAllByText('Todavía no disponible')).toHaveLength(4);
 });
 test('the_search_screens_work_at_every_width_and_theme',()=>{
- const nut=readFileSync('app/nutrition/nutrition.css','utf8'),acc=readFileSync('app/account/account.css','utf8');
- const rule=(css:string,selector:string)=>css.split('}').filter(block=>block.trim().split('{')[0].split(',').map(part=>part.trim()).includes(selector)).join('}');
- expect(rule(nut,'.nutrition-dialog')).toContain('max-height:90dvh');expect(rule(nut,'.nutrition-dialog')).toContain('overflow-y:auto');
- expect(rule(nut,'.nutrition-attribution a')).toContain('min-height:44px');
- expect(rule(nut,'.nutrition-tabs')).toContain('flex-wrap:wrap');
- expect(nut).toContain('overflow-wrap:anywhere');
- expect(acc).toContain('.account .account-attribution-links a { display: inline-flex; align-items: center; min-height: 44px; }');
- for(const css of[nut,acc]){expect(css).not.toMatch(/(^|[^-])width:\s*\d{3,}px/);expect(css).not.toMatch(/#[0-9a-fA-F]{3,6}\b/);}
+ const nut=readCss('app/nutrition/nutrition.css'),acc=readCss('app/account/account.css');
+ const has=(css:Stylesheet,selector:string,prop:string,value:string)=>css.rules(selector).some(props=>props[prop]===value);
+ expect(has(nut,'.nutrition-dialog','max-height','90dvh')).toBe(true);expect(has(nut,'.nutrition-dialog','overflow-y','auto')).toBe(true);
+ expect(has(nut,'.nutrition-attribution a','min-height','44px')).toBe(true);
+ expect(has(nut,'.nutrition-tabs','flex-wrap','wrap')).toBe(true);
+ expect(nut.declarations.some(d=>d.prop==='overflow-wrap'&&d.value==='anywhere')).toBe(true);
+ expect(acc.rules('.account .account-attribution-links a',{media:null,match:'exact'})).toContainEqual({display:'inline-flex','align-items':'center','min-height':'44px'});
+ for(const css of[nut,acc]){expect(css.lengths(['width']).filter(length=>length.unit==='px'&&length.number>=100)).toEqual([]);expect(css.colors('hex')).toEqual([]);}
 });
 
 const{JSDOM}=createRequire(import.meta.url)('jsdom') as{JSDOM:new(html:string,options:{runScripts:string})=>{window:Window&typeof globalThis;}};
@@ -428,7 +432,7 @@ function gate(id:string,screen:string,states:string[],surfaces:Record<string,str
  expect(item.deviations.some(entry=>entry.includes('PENDIENTE'))).toBe(false);
  const html=readFileSync(root+item.file,'utf8');
  expect(html).toContain('lang="es"');expect(html).toContain('../../../../app/design/tokens.css');expect(html).toContain('../../../../app/design/scale.css');
- expect(html).not.toMatch(/#[0-9a-f]{3,8}\b/i);expect(html).not.toMatch(/\brgba?\(|\bhsla?\(/i);
+ expect(colorLiterals(html,'hex')).toEqual([]);expect(colorLiterals(html,'rgb','hsl')).toEqual([]);
  const dom=new JSDOM(html,{runScripts:'dangerously'}),doc=dom.window.document;
  expect(doc.querySelector('[aria-label="Navegación lateral"]')).not.toBeNull();expect(doc.querySelector('[aria-label="Navegación inferior"]')).not.toBeNull();expect(doc.querySelector('header [aria-label="Comunidad"]')).toBeNull();
  const seen=new Set<string>();

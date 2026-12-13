@@ -7,6 +7,7 @@ import {cleanup,render as mount,screen} from '@testing-library/react';
 import {Hoy} from '../app/hoy/Hoy';
 import {fireEvent,waitFor,within} from '@testing-library/react';
 import {readFileSync} from 'node:fs';
+import {readCss,readSource} from './style-helper';
 import {Shell} from '../app/shell/Shell';
 import {destinations,tabForPath,titleForPath} from '../app/shell/destinations';
 import {progress} from '../app/progress/api';
@@ -105,16 +106,16 @@ test('hoy_carries_no_social_card',async()=>{
  expect(document.body.textContent).not.toMatch(/amig|solicitud|Comunidad|perfil público/i);
  expect((fetch as unknown as {mock:{calls:string[][]}}).mock.calls.filter(c=>String(c[0]).includes('/api/notifications')||String(c[0]).includes('/api/community'))).toHaveLength(0);
  expect(screen.getByRole('heading',{name:'Progreso'})).toBeTruthy();
- expect(readFileSync('app/hoy/Hoy.tsx','utf8')).not.toMatch(/comunidad|community/i);
+ const hoy=readSource('app/hoy/Hoy.tsx');expect(hoy.mentions('comunidad')).toBe(false);expect(hoy.mentions('community')).toBe(false);
 });
 test('the_top_bar_fits_at_every_width',()=>{
- const css=readFileSync('app/shell/shell.css','utf8');
- expect(css).toMatch(/\.top-bar-actions a \{[^}]*width: 44px; height: 44px/);
- expect(css).toMatch(/\.back-link \{[^}]*min-height: 44px; min-width: 44px/);
- expect(css).toMatch(/\.top-bar-actions \.assistant-entry \{[^}]*min-width: 44px; height: 44px/);
- expect(css).toMatch(/\(max-width: 479px\)[^}]*\.entry-label \{[^}]*clip-path/);
- expect(css).not.toMatch(/\.entry-label \{[^}]*display:\s*none/);
- expect(css).not.toMatch(/overflow-x:\s*scroll/);
+ const css=readCss('app/shell/shell.css');
+ expect(css.rules('.top-bar-actions a')).toContainEqual(expect.objectContaining({width:'44px',height:'44px'}));
+ expect(css.rules('.back-link')).toContainEqual(expect.objectContaining({'min-height':'44px','min-width':'44px'}));
+ expect(css.rules('.top-bar-actions .assistant-entry')).toContainEqual(expect.objectContaining({'min-width':'44px',height:'44px'}));
+ expect(css.rules('.entry-label',{media:'(max-width: 479px)'})).toContainEqual(expect.objectContaining({'clip-path':expect.any(String)}));
+ expect(css.rules('.entry-label',{match:'mentions'})).not.toContainEqual(expect.objectContaining({display:'none'}));
+ expect(css.declarations.filter(d=>d.prop==='overflow-x'&&d.value.startsWith('scroll'))).toEqual([]);
  mount(createElement(Shell,null,'x'));
  const header=document.querySelector('header.top-bar') as HTMLElement;
  for(const name of ['Asistente','Comunidad','Notificaciones','Perfil y ajustes']){const link=within(header).getByRole('link',{name});expect(link.getAttribute('aria-label')).toBe(name);expect(Number(link.querySelector('svg')!.getAttribute('width'))).toBeGreaterThanOrEqual(24);}

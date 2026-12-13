@@ -3,7 +3,7 @@ import {afterEach, expect, test, vi} from 'vitest';
 import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {sessions} from '../app/sessions/api';
 import {routines, RoutineError} from '../app/routines/api';
-import {readFileSync} from 'node:fs';
+import {readCss,readSource} from './style-helper';
 import {within} from '@testing-library/react';
 import {RoutineEditor} from '../app/routines/RoutineEditor';
 import {RoutineList} from '../app/routines/RoutineList';
@@ -157,20 +157,20 @@ test('rutinas_shows_the_kind_of_each_routine',async()=>{
  expect(get).toHaveBeenCalledWith('r9');
 });
 test('the_cardio_routine_screens_work_at_three_widths',()=>{
- const css=readFileSync('app/routines/routines.css','utf8'),exercisesCss=readFileSync('app/exercises/exercises.css','utf8');
- expect(css).toContain('@media (min-width: 768px)');
- expect(exercisesCss).toContain('@media (min-width: 1280px)');
- expect(exercisesCss).toContain('@media (min-width: 768px)');
- expect(exercisesCss).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
- expect(css).toMatch(/\.exercise-picker \{[^}]*height: 100dvh/);
- expect(css).toMatch(/@media \(max-width: 767px\) \{ \.exercise-picker \{ overscroll-behavior: contain;/);
- expect(css).toMatch(/@media \(max-width: 767px\) \{ \.exercise-sheet \{ max-height: 100dvh;/);
- expect(css).toContain('.routine-editor { max-width: 48rem; }');
- expect(css).toContain('env(safe-area-inset-bottom)');
- expect(css).toContain('overflow-wrap: anywhere');
- expect(css).toContain('.routine-kind');
- expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(/i);
- expect(readFileSync('app/routines/RoutineEditor.tsx','utf8')).toContain('inputMode="decimal"');
+ const css=readCss('app/routines/routines.css'),exercisesCss=readCss('app/exercises/exercises.css');
+ expect(css.atRules).toContain('@media (min-width: 768px)');
+ expect(exercisesCss.atRules).toContain('@media (min-width: 1280px)');
+ expect(exercisesCss.atRules).toContain('@media (min-width: 768px)');
+ expect(exercisesCss.colors()).toEqual([]);
+ expect(css.rules('.exercise-picker')).toContainEqual(expect.objectContaining({height:'100dvh'}));
+ expect(css.rules('.exercise-picker',{media:'(max-width: 767px)'})).toContainEqual(expect.objectContaining({'overscroll-behavior':'contain'}));
+ expect(css.rules('.exercise-sheet',{media:'(max-width: 767px)'})).toContainEqual(expect.objectContaining({'max-height':'100dvh'}));
+ expect(css.rules('.routine-editor',{match:'exact'})).toContainEqual({'max-width':'48rem'});
+ expect(css.declarations.some(d=>d.value.includes('env(safe-area-inset-bottom)'))).toBe(true);
+ expect(css.declarations.some(d=>d.prop==='overflow-wrap'&&d.value==='anywhere')).toBe(true);
+ expect(css.uses('.routine-kind')).toBe(true);
+ expect(css.colors()).toEqual([]);
+ expect(readSource('app/routines/RoutineEditor.tsx').attributes('inputMode').map(a=>a.value)).toContain('decimal');
 });
 
 test('starting_a_cardio_routine_opens_the_cardio_logger',async()=>{
@@ -220,9 +220,9 @@ test('the_cardio_picker_offers_the_create_action_at_small_widths',async()=>{
  expect(within(picker).getByText(/¿No está\? Crea uno propio/)).toBeTruthy();
  expect(action.compareDocumentPosition(within(picker).getByLabelText('Buscar ejercicio'))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
  expect(action.closest('[inert]')).toBeNull();
- const css=readFileSync('app/routines/routines.css','utf8');
- expect(css).toMatch(/\.routines button, \.routines a \{[^}]*min-height: 44px/);
- expect(css).toMatch(/\.exercise-picker \.picker-create \{/);
+ const css=readCss('app/routines/routines.css');
+ expect(css.rules('.routines button, .routines a',{match:'exact'})).toContainEqual(expect.objectContaining({'min-height':'44px'}));
+ expect(css.find('.exercise-picker .picker-create').length).toBeGreaterThan(0);
  cleanup();
  vi.spyOn(routines,'exercises').mockResolvedValue([]);
  render(<RoutineEditor/>);
