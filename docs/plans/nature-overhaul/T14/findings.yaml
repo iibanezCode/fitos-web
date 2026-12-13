@@ -1,0 +1,23 @@
+findings:
+- id: fitos-web-T14-F9ee0ef3a615c470288ed3e1d44a37343
+  summary: 'DESIGN.md should drop what no screen uses after T13 and T14: remove Toast,
+    the --z-toast token and its entry from «Feedback», «Motion» (toast entry duration)
+    and «Layers, sizes and icons», because saved notices are info Callouts inside
+    the existing status region (product owner, T13 Q2 and T14 Q2, 2026-12-13); and
+    note that retry labels other than «Reintentar» («Volver a cargar», «Volver a intentar»,
+    «Actualizar resumen») stay where existing copy and pinned tests fix them, against
+    «Retry offers a secondary Reintentar». PageHeader also renders the bare h1 when
+    it has only a title, so descendant and direct-child title selectors keep matching.
+    The lines live in fitos-docs, outside this task.'
+  evidence: Plan T14 (fitos-web docs/plans/nature-overhaul/T14/plan.md, planned commit
+    75bdf5d7) decisions 1, 5, 6 and 9; product owner answers of 2026-12-13 (T14 Q1,
+    Q2); T13 plan decision 5 (info Callout, no Toast); DESIGN.md «Feedback», «Motion»
+    and «Layers, sizes and icons»; independent plan review of operations c878343a07664d49.
+  repo: fitos-web
+  task: T14
+  source: 75bdf5d73885cee12c78514b9209f2597f7cc484
+  affected:
+  - - T14
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
