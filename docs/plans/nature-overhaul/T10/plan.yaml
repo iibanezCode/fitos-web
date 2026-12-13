@@ -1,0 +1,390 @@
+schema: 1
+phases:
+- id: components
+  goal: The shared pieces Entreno needs - Timer (carved, Fraunces tabular time, state
+    line with a static running dot), ActionBar (sticky raised finish bar offset by
+    the safe area), Checkbox (44 px target), Figure (a term and its value inside the
+    caller's description list), a heading level for Callout titles, and FieldFrame
+    with the error as the alert's own text, a merged caller aria-describedby and a
+    fixed errorId - with catalog specimens, catalog rows and owned ui tests; checked
+    with the full suite
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/ui/Timer.tsx
+  - app/ui/ActionBar.tsx
+  - app/ui/Checkbox.tsx
+  - app/ui/Figure.tsx
+  - app/ui/Callout.tsx
+  - app/ui/Field.tsx
+  - app/ui/variants.ts
+  - app/ui/index.ts
+  - app/ui/ui.css
+  - app/catalog/Catalog.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/ui.test.tsx
+  tests:
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+  - tests/bdy.test.tsx
+  - tests/trp.test.tsx
+  - tests/progress-view.test.tsx
+  - tests/tgt-target.test.tsx
+  - tests/off.test.tsx
+  - tests/nut-day.test.tsx
+  - tests/nut-entries.test.tsx
+  - tests/nut-foods.test.tsx
+  - tests/nut-labels.test.tsx
+  - tests/nut-design.test.tsx
+  - tests/rec-recipes.test.tsx
+  - tests/exc.test.tsx
+  - tests/rtn.test.tsx
+  - tests/com.test.tsx
+  - tests/acc.test.tsx
+  - tests/ai-actions.test.tsx
+- id: loggers
+  goal: The cardio logger (segmented modes, the Timer in each entry, the focused view
+    only while the stopwatch is active, review and saved summary, the manual form
+    on shared fields without a second title) and the strength logger (carved exercise
+    groups, set rows on NumberField, Field and Checkbox, Callouts, finish summary
+    Stats, Figure stat lists) with their finish actions in an ActionBar; the CAR-048
+    test and the car/ses revisions forced by the lock
+  review_depends_on:
+  - components
+  changes_data: false
+  paths:
+  - app/sessions/CardioLogger.tsx
+  - app/sessions/CardioStopwatch.tsx
+  - app/sessions/CardioEntry.tsx
+  - app/sessions/CardioFinish.tsx
+  - app/sessions/CardioManualForm.tsx
+  - app/sessions/SessionLogger.tsx
+  - app/sessions/FinishSummary.tsx
+  - app/sessions/UnsavedChanges.tsx
+  - app/sessions/sessions.css
+  - tests/car.test.tsx
+  - tests/ses.test.tsx
+  - tests/consistency.test.ts
+  tests:
+  - tests/car.test.tsx
+  - tests/ses.test.tsx
+  - tests/session-logger.test.tsx
+  - tests/session-conflict.test.tsx
+  - tests/focused-flow.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/rtn.test.tsx
+  - tests/exc.test.tsx
+  - tests/nav.test.tsx
+  - tests/acc.test.tsx
+  - tests/ses.test.ts
+  - tests/trp.test.tsx
+  - tests/consistency.test.ts
+- id: hero
+  goal: The Entreno hero as a carved card with one primary action and Registrar cardio
+    as a secondary ButtonLink, the draft card's Continuar sesión, StartFree and StartRoutine
+    on Button, the Entreno segments on the shared Segmented with the dead shell .segmented-control
+    rules deleted, the pinned shell text-link group lowered with :where() so it no
+    longer overrides ButtonLink, sessions.css lock-clean, and the pinned 44 px readings
+    revised with their rules
+  review_depends_on:
+  - components
+  - loggers
+  changes_data: false
+  paths:
+  - app/sessions/EntrenoHero.tsx
+  - app/sessions/DraftBanner.tsx
+  - app/sessions/StartFree.tsx
+  - app/sessions/StartRoutine.tsx
+  - app/sessions/sessions.css
+  - app/shell/SegmentedControl.tsx
+  - app/shell/shell.css
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  tests:
+  - tests/nav.test.tsx
+  - tests/nav.test.ts
+  - tests/ses.test.tsx
+  - tests/car.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/rtn.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/routine-list.test.tsx
+  - tests/trp.test.tsx
+  - tests/shell.test.tsx
+  - tests/ai-assistant.test.tsx
+  - tests/style-helper.test.ts
+  - tests/ses.test.ts
+  - tests/consistency.test.ts
+- id: routines
+  goal: Rutinas, archived routines, the routine detail and the editor on Button, ButtonLink,
+    IconButton, Field, RadioGroup, Badge, Callout and carved Cards; the dead picker
+    and sheet rules deleted with the tests that read them (finding F90fb), routines.css
+    lock-clean, and its pinned 44 px entries dropped
+  review_depends_on:
+  - components
+  - hero
+  changes_data: false
+  paths:
+  - app/routines/RoutineList.tsx
+  - app/routines/ArchivedRoutines.tsx
+  - app/routines/RoutineDetail.tsx
+  - app/routines/RoutineEditor.tsx
+  - app/routines/ExercisePicker.tsx
+  - app/routines/ExerciseSheet.tsx
+  - app/routines/routines.css
+  - tests/rtn.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/exc.test.tsx
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  tests:
+  - tests/rtn.test.tsx
+  - tests/rtn.test.ts
+  - tests/rtn-lifecycle.test.tsx
+  - tests/routine-list.test.tsx
+  - tests/routine-editor.test.tsx
+  - tests/routine-a11y.test.tsx
+  - tests/exc.test.tsx
+  - tests/acc.test.tsx
+  - tests/ai-actions.test.tsx
+  - tests/draft-start.test.tsx
+  - tests/nav.test.tsx
+  - tests/car.test.tsx
+  - tests/ses.test.tsx
+  - tests/ses.test.ts
+  - tests/session-logger.test.tsx
+  - tests/consistency.test.ts
+- id: exercises
+  goal: The exercise library (search Field, two Chip filter groups, carved rows, Badge)
+    and the exercise detail (Figure stat lists, carved cards, Restaurar, Editar and
+    Eliminar, Callouts) with exercises.css lock-clean, its two plain text links at
+    44 px and the routines.css hooks that become dead deleted
+  review_depends_on:
+  - components
+  - routines
+  changes_data: false
+  paths:
+  - app/exercises/ExerciseLibrary.tsx
+  - app/exercises/ExerciseDetail.tsx
+  - app/exercises/exercises.css
+  - app/routines/routines.css
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  tests:
+  - tests/exc.test.tsx
+  - tests/rtn.test.tsx
+  - tests/nav.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/consistency.test.ts
+- id: history
+  goal: Sesiones and the session detail on Button, ButtonLink, Badge, Callout, Figure
+    and carved lists, history.css lock-clean with its 767 px rule and overflow-wrap
+    kept, and the pinned 44 px readings of history.css revised to the shared Button
+  review_depends_on:
+  - components
+  - exercises
+  changes_data: false
+  paths:
+  - app/history/SessionHistory.tsx
+  - app/history/SessionDetail.tsx
+  - app/history/history.css
+  - tests/his.test.tsx
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  tests:
+  - tests/his.test.tsx
+  - tests/his.test.ts
+  - tests/session-history.test.tsx
+  - tests/session-detail.test.tsx
+  - tests/car.test.tsx
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+- id: design
+  goal: 'The DSN-028 task contribution: an owned test that Entreno follows the v3.0
+    recipes, with no T10 entry left on the consistency lock'
+  review_depends_on:
+  - loggers
+  - hero
+  - routines
+  - exercises
+  - history
+  changes_data: false
+  paths:
+  - tests/entreno-design.test.tsx
+  tests:
+  - tests/entreno-design.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+verification_parts:
+- case: CAR-048
+  mode: automated
+  description: car.test.tsx renders the cardio logger inside the shell with a draft
+    whose Correr entry runs and whose Caminar entry is paused; the timer «Tiempo de
+    Correr» is inside a running ui-timer frame that shows «En marcha» with the running
+    dot, Caminar's frame is paused, shows «En pausa» and has no dot, and ui.css draws
+    the time in var(--font-display) with tabular-nums inside a surface-card frame
+    with --shadow-carved; the shell is focused without the bottom bar while the stopwatch
+    shows, pressing Manual leaves the focused view and shows «Navegación inferior»,
+    and back on Cronómetro the stopwatch is focused again with its time, the draft
+    having been requested once in all.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/car.test.tsx
+    name: the_stopwatch_reads_as_a_running_timer
+- case: DSN-028
+  mode: automated
+  description: Task contribution only; the reviewer's pass at 390 and 1280 px in light
+    and dark belongs to delivery. entreno-design.test.tsx checks that the hero has
+    one primary action and Registrar cardio is a secondary ButtonLink, that the strength
+    logger's Terminar (primary) and Descartar (danger) sit in the ActionBar, which
+    ui.css makes sticky, raised, at --z-sticky and offset by the safe area, that every
+    button, link and field of the hero, Rutinas, Rutinas archivadas, a routine detail,
+    the routine editor, the library, an exercise detail, the strength logger with
+    its finish summary, the cardio editor, the manual form with Cardio guardado, the
+    history and a session detail is a shared control or one of the two 44 px text
+    links, that the stat grids are Figures, and that the four area stylesheets colour
+    text only with text roles, put nothing on surface-sunken but the skeleton, have
+    no overflow-x or overflow auto/scroll, no white-space nowrap but the Serie N cell,
+    no literal z-index, no .ui- selector and no width of 100 px or more.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/entreno-design.test.tsx
+    name: entreno_follows_the_v3_recipes
+repo: fitos-web
+task: T10
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: 437017e7bc81b442292422ccccdcbf634b2570f5
+agreement: bbdff37d325ed37953a2d3ba33bdf9b3123b12df4fbdf8f0e418e78615c76654
+task_definition:
+  id: T10
+  repo: fitos-web
+  title: 'Entreno: routines, exercises, loggers with the timer, sessions and history'
+  priority: 11
+  depends_on:
+  - T09
+  cases:
+  - CAR-048
+  - DSN-028
+review: {}
+state: planned
+dependencies:
+  T09:
+    repo: fitos-web
+    commit: abfdfbdf64daa7db65399ed2dd4908122e622896
+    tested: addd089f631b8e8f076017183fe3ac7600c57aa0
+independent_review: &id001
+  examined:
+  - 'Request 248e388004824bb018fbee6e: plan.yaml and plan.md revision 2, compared
+    line by line with revision 1 (request 67c47dbf0a6fa376c5e9a201)'
+  - My ten findings and Q1 from operation e679e02b13df4c7e, and the orchestrator's
+    answer (Figure adopted)
+  - 'fitos-web 437017e: app/shell/shell.css 289-295, app/design/base.css (the a rule),
+    the area and shared link rules across app/**/*.css, app/ui/Field.tsx (FieldFrame
+    wiring), the callers in app that pass aria-describedby, app/exercises/format.ts
+    NO_RECORD, ExerciseDetail figures'
+  - tests/style-helper.ts (splitTopLevel, normalizeOneSelector, find with includes),
+    tests/nav.test.tsx 346-387, tests/shell.test.tsx 82-91, tests/nav.test.ts 122-130,
+    tests/ai-assistant.test.tsx 113-120, tests/exc.test.tsx 304 and 528-540, tests/his.test.tsx
+    46 and 61-67, tests/car.test.tsx 150 and 405-414
+  evidence:
+  - 'F1 (minutes link): decision 4 gives hours a fixed errorId; minutes is aria-invalid
+    with aria-describedby set to that id. FieldFrame merges the caller''s ids first,
+    then unit, hint and error. Hours has no hint, so car 170-172 still finds hours''
+    aria-describedby equal to message.id. The owned test a_field_keeps_the_callers_description
+    covers Field, Select, Textarea and NumberField.'
+  - 'FieldFrame safety: in app/ no current Field, Select, Textarea or NumberField
+    caller passes aria-describedby. The only callers that do are raw inputs in CardioEntry,
+    ProfileForm, Onboarding and Security, so today''s ids are unchanged. errorId is
+    optional. The components phase now runs the full suite and lists the T04-T09 readers
+    (nut-*, rec, com, trp, progress-view, bdy, tgt, off, acc, ai-actions, exc, rtn).'
+  - 'F2 (cardio editor container): decision 7 makes section.cardio-editor and section.session-logger
+    page-level, not Cards. The ActionBar padding is var(--space-sm). The arithmetic
+    is 358 px of content (shell-content padding var(--space-md)), minus 16 px of padding
+    = 342 px, which gives two 167 px columns. Each entry fieldset is its own section
+    for its primary timer action, and Terminar is the page''s primary in the ActionBar.'
+  - 'F3 (44 px): the Checkbox label gets min-height var(--control-height), asserted
+    in a_checkbox_shows_its_label_and_state. .ui-chip--selectable joins the nav.test.tsx
+    --control-height list (table row, phase exercises).'
+  - 'F4 (design sweep): entreno_follows_the_v3_recipes now renders every DSN-028 screen
+    and checks that the stat grids are Figures. Decision 11 and the test define ''no
+    sideways scroll'' as no overflow-x or overflow auto/scroll, and no white-space:
+    nowrap except on .session-set > span.'
+  - 'F5 (phase greenness): the loggers phase leaves the grouped text-link rule, including
+    .session-summary a, untouched until hero. Readers added: loggers gets acc, ses.test.ts
+    and trp; hero gets ses.test.ts; routines gets car, ses, ses.test.ts and session-logger;
+    exercises gets rtn-lifecycle.'
+  - 'F6 (his line references): the table revises only the 44 px clause of his 66 and
+    keeps 65 and the rest of 66. The history phase goal keeps the 767 px rule and
+    overflow-wrap.'
+  - 'F7 (dead-CSS checks): render checks put the picker (rtn 218) and the exercise
+    sheet (exc 388 test) inside .ui-dialog-surface. overscroll-behavior: contain is
+    read from the top-level rule. The contrast test keeps color != backgroundColor
+    and asserts the button background is transparent before comparing with the surface.
+    F8: the CAR-048 test asserts sessions.draft was requested once.'
+  - 'F9 (:where() lowering), matching: splitTopLevel splits only at depth 0 (parentheses
+    tracked), and normalizeOneSelector canonicalises whitespace, so '':where(.shell-content
+    [role=alert] a, .body-dialog a, .shell-content section > a)'' is one selector
+    on both sides. nav.test''s entry and textLinks match it with includes, and the
+    44 px and padding-inline checks still apply.'
+  - 'F9, specificity and the lock: :where() has specificity 0, so .ui-button (0,1,0)
+    padding 0 var(--space-lg) now wins for ButtonLinks in Callouts (role=alert on
+    the root) and directly in sections. Plain unclassed links there still get inline-flex,
+    44 px and var(--space-md): the only element rule, base.css a, sets only color.
+    Every area rule that now outranks it for classed links already sets 44 px itself:
+    .account a, .history a, .sessions grouped rule, .cardio-link, .assistant-action-controls
+    a, .community-public-header a, .nutrition-* a, .hoy [role=alert] a. .exercise-library
+    .exercise-row h2 a already outranked the old rule. The lock and shell.test 89-91
+    accept the group: no .ui- class, no control token, no raised token on an a selector.
+    nav.test.ts, shell.test.tsx and ai-assistant.test.tsx read other shell.css rules
+    only.'
+  - 'F10 (label rules): decision 4 now lists the area label rules for deletion and
+    moves the set-row alignment to .session-set > *. The 600 px .session-set label
+    font-size (ses 158) stays.'
+  - 'Q1 (Figure): div.ui-figure > dt + dd sits directly in the caller''s dl. exc 304/532
+    ''.exercise-figures > div'' then reads dt and dd textContent as the label and
+    the single value text (e.g. ''1 h 10 min'', ''08/12/2026''). his 46 closest(''dl'')
+    reaches the caller''s dl.history-stats. car 150/413 getByText(''5,20 km'' / ''5,00
+    km'') matches the dd''s own text. «Sin registro» comes from the caller (NO_RECORD).
+    Figure is in components (Figure.tsx path, catalog row, ui test a_figure_reads_as_a_term_and_its_value)
+    and is used in the loggers, exercises and history phases. Decision 13 drops 13(d)
+    and adds Figure to the DESIGN.md component list.'
+  - 'No other substantive change: the diff against revision 1 touches only the sections
+    tied to these items, plus phase goals, test lists and verification_parts descriptions.
+    Lock count, D06, the T01 guard and changes_data: false are unchanged.'
+  conclusion: 'Revision 2 resolves all ten findings and applies the Q1 answer without
+    breaking any pinned reading. The :where() approach does what it should: ButtonLink
+    padding wins inside alerts and sections, plain links keep the pinned 44 px and
+    padding, and the helper and lock handle the group as one selector. The plan covers
+    CAR-048 and the DSN-028 task contribution and can close. No undeclared persisted-data
+    change.'
+phase_reviews:
+  components:
+    fingerprint: e1117e4fa1efb6a60770c82e5e831cf8297ae30c2f5a39f572e4138d58b22c86
+    review: *id001
+  loggers:
+    fingerprint: b142e56596a85287aa747e84301b242af80ed0f4095e7ce15c9d1275652714e2
+    review: *id001
+  hero:
+    fingerprint: 0d613afe8e87b4e0602be53a785fb68f2d3aba3ba356b7498b92ef16b8ffa841
+    review: *id001
+  routines:
+    fingerprint: 56679c3e0eaaedc5fc13814ed2e18e3d52c35841b4ba90d3f627613fd9159393
+    review: *id001
+  exercises:
+    fingerprint: 0858d2e6053b3bbc045f961f6eb8893350531492597a0740869c53ed9fd0e35b
+    review: *id001
+  history:
+    fingerprint: 82ff4b5e801b722306c3f94857884950f7980adff397bfa5abf533d3205bd183
+    review: *id001
+  design:
+    fingerprint: 9d50f5bc506fa3b2cafc672da14ebfe21269c07558bad2f4696c9d4f44573a14
+    review: *id001
+markdown_sha256: 01f110460c8272a37327bff5517371bceb405b42070eabe8f6c3e941e5b68b30
+completed_phases: []
