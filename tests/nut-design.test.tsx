@@ -40,10 +40,28 @@ test('nutrition_follows_the_v3_recipes', async () => {
   fireEvent.click(remove);
   expect(within(breakfast).getByRole('button', { name: 'Confirmar eliminación' }).classList.contains('ui-button--danger')).toBe(true);
   expect(screen.getByRole('region', { name: 'Resumen del día' })).toBeTruthy();
+  // The date strip, the arrows and the picker are placed by the grid of .nutrition-date.
+  const strip = screen.getByRole('navigation', { name: 'Días' }), date = strip.parentElement!;
+  expect(date.classList.contains('nutrition-date')).toBe(true);
+  for (const name of ['Día anterior', 'Día siguiente']) expect(screen.getByRole('link', { name }).parentElement, name).toBe(date);
   cleanup();
 
   // The summary is a sticky, opaque, raised layer above the meals: nothing shows through it.
   const css = readCss('app/nutrition/nutrition.css');
+
+  // Below 768 px the strip has a row of its own (the full width), so eight 44 px days fit at 390 px
+  // without wrapping or scrolling; the arrows and the picker share the next row.
+  const areas = (rule: Record<string, string>) => [...(rule['grid-template-areas'] ?? '').matchAll(/"([^"]*)"/g)].map(match => match[1].split(/\s+/));
+  const mobile = css.rules('.nutrition-date', { media: '(max-width: 767px)', match: 'exact' }).map(areas).filter(rows => rows.length);
+  expect(mobile).toHaveLength(1);
+  const stripRows = mobile[0].filter(row => row.includes('strip'));
+  expect(stripRows.length).toBeGreaterThan(0);
+  for (const row of stripRows) expect(new Set(row)).toEqual(new Set(['strip']));
+  expect(mobile[0].flat()).toEqual(expect.arrayContaining(['previous', 'next', 'picker']));
+  expect(css.rules('.nutrition-strip', { media: null, match: 'exact' })).toContainEqual(expect.objectContaining({ 'grid-area': 'strip', 'grid-template-columns': 'repeat(auto-fit, minmax(44px, 1fr))', gap: '0' }));
+  expect(css.rules('.nutrition-date-previous', { media: null, match: 'exact' })).toContainEqual({ 'grid-area': 'previous' });
+  expect(css.rules('.nutrition-date-next', { media: null, match: 'exact' })).toContainEqual({ 'grid-area': 'next' });
+  expect(css.rules('.nutrition-strip a', { media: null, match: 'exact' })).toContainEqual(expect.objectContaining({ 'min-height': '44px', 'padding-inline': '0' }));
   expect(css.rules('.nutrition-summary', { media: null, match: 'exact' })).toContainEqual(expect.objectContaining({ position: 'sticky', top: '0', 'z-index': 'var(--z-sticky)', background: 'var(--surface-raised)', 'box-shadow': 'var(--shadow-raised)' }));
 
   // Invalid fields are shared controls marked aria-invalid, outlined in the danger color.

@@ -104,27 +104,29 @@
 
 .nutrition-date {
   display: grid;
-  gap: var(--space-sm);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm) var(--space-xs);
   min-width: 0;
 }
 
-.nutrition-date-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  min-width: 0;
+.nutrition-date-previous {
+  grid-area: previous;
+}
+
+.nutrition-date-next {
+  grid-area: next;
 }
 
 .nutrition-date-arrow {
   display: inline-flex;
-  flex: none;
   border-radius: var(--radius-full);
   color: var(--action-text);
 }
 
 .nutrition-strip {
   display: grid;
-  flex: 1;
+  grid-area: strip;
   grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
   gap: 0;
   min-width: 0;
@@ -158,6 +160,8 @@
 }
 
 .nutrition-date-picker {
+  grid-area: picker;
+  min-width: 0;
   max-width: 20rem;
 }
 
@@ -612,6 +616,10 @@
 }
 
 @media (min-width: 768px) {
+  .nutrition-date {
+    grid-template-areas: "previous strip next" ". picker .";
+  }
+
   .nutrition-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -622,6 +630,10 @@
 }
 
 @media (max-width: 767px) {
+  .nutrition-date {
+    grid-template-areas: "strip strip strip" "previous picker next";
+  }
+
   .nutrition-summary .nutrition-summary-grid[data-collapsed] {
     display: none;
   }
