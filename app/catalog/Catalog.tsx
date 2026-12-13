@@ -211,6 +211,9 @@ function Specimens() {
             <Avatar name={AVATAR_NAMES[tone]} />
           </Item>
         ))}
+        <Item label="Perfil, 64 px">
+          <Avatar name="María José Pérez" initials="MJ" size="lg" />
+        </Item>
       </Specimen>
 
       <Specimen name="Tooltip">

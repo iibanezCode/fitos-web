@@ -352,7 +352,6 @@ test("the_interactive_controls_reach_44_px", async () => {
     [readCss("app/hoy/hoy.css"), [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a", ".hoy-tile, .hoy-tile-link"]],
   ];
   const textLinks = new Set([".account a", ":where(.shell-content [role=alert] a, .body-dialog a, .shell-content section > a)", ".nutrition-recipe-list a, .nutrition-attribution a"]);
-  expect(readCss("app/community/community.css").rules(".community-button")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
   const account = readCss("app/account/account.css");
   expect(account.rules(".account-menu a")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
   expect(account.rules(".account .account-attribution-links a", { media: null, match: "exact" })).toContainEqual({ display: "inline-flex", "align-items": "center", "min-height": "44px" });
@@ -364,11 +363,12 @@ test("the_interactive_controls_reach_44_px", async () => {
     }
   }
   expect(readCss("app/history/history.css").lengths(["width", "min-width"]).filter((length) => length.unit === "px")).toEqual([]);
-  // Progreso (nature-overhaul T09), Entreno (T10) and Asistente (T11): their stylesheets style no link or control;
+  // Progreso (nature-overhaul T09), Entreno (T10), Asistente (T11) and Comunidad (T12, whose links drawn as
+  // buttons are ButtonLinks): their stylesheets style no link or control;
   // every action is a shared control that reaches 44 px through --control-height. exercises.css
   // styles only its two plain text links (the entry above).
   const styled = (sheet: ReturnType<typeof readCss>) => sheet.list.flatMap((rule) => rule.selectors).filter((selector) => /(^|[\s>+~(,])(a|button|select)(?=$|[\s>+~),.:#[])/.test(selector));
-  for (const sheet of [readCss("app/progress/body.css"), readCss("app/progress/training.css"), readCss("app/progress/progress.css"), readCss("app/sessions/sessions.css"), readCss("app/routines/routines.css"), readCss("app/history/history.css"), readCss("app/assistant/assistant.css")]) {
+  for (const sheet of [readCss("app/progress/body.css"), readCss("app/progress/training.css"), readCss("app/progress/progress.css"), readCss("app/sessions/sessions.css"), readCss("app/routines/routines.css"), readCss("app/history/history.css"), readCss("app/assistant/assistant.css"), readCss("app/community/community.css")]) {
     expect(styled(sheet), sheet.source[0]).toEqual([]);
   }
   const exercises = styled(readCss("app/exercises/exercises.css"));

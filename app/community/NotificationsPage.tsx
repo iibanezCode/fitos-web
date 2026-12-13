@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useProfile } from '../account/ProfileProvider';
+import { Badge, Button, Callout, Card, ListRow } from '../ui';
 import { notifications, type Notification } from './notifications';
 import { useUnreadCount } from './UnreadCount';
 import './community.css';
@@ -61,16 +62,16 @@ export function NotificationsPage() {
   return <section className="community-notifications">
     <h1>Notificaciones</h1>
     {status === 'loading' && <div role="status" aria-label="Cargando notificaciones"><p>Cargando tus notificaciones sociales: solicitudes de amistad recibidas y aceptadas. Un momento, por favor.</p></div>}
-    {status === 'error' && <div className="community-card" role="alert"><h2>No se han podido cargar las notificaciones</h2><p>Hubo un problema de conexión. No se ha cambiado nada. Inténtalo de nuevo.</p><button type="button" onClick={() => load(null)}>Reintentar</button></div>}
-    {status === 'ready' && items.length === 0 && <div className="community-card"><h2>No tienes notificaciones</h2><p>Aquí verás las solicitudes de amistad que recibas y las que te acepten.</p></div>}
+    {status === 'error' && <Callout tone="error" alert level={2} title="No se han podido cargar las notificaciones" actions={<Button onClick={() => load(null)}>Reintentar</Button>}>Hubo un problema de conexión. No se ha cambiado nada. Inténtalo de nuevo.</Callout>}
+    {status === 'ready' && items.length === 0 && <Card><h2>No tienes notificaciones</h2><p>Aquí verás las solicitudes de amistad que recibas y las que te acepten.</p></Card>}
     {status === 'ready' && items.length > 0 && <>
-      {done && unread === 0 && <p className="community-notice" role="status">Todas las notificaciones están marcadas como leídas.</p>}
-      {markError && <div className="community-card" role="alert"><h2>No se ha podido marcar como leída</h2><p>Las notificaciones siguen sin leer. Puedes volver a intentarlo.</p><button type="button" onClick={() => void markAll()}>Reintentar</button></div>}
-      {[...groups].map(([group, list]) => <section className="community-card" key={group} aria-labelledby={'group-' + group}>
-        <div className="community-row"><h2 id={'group-' + group}>{groupTitle(group)}</h2><span>{list.filter(n => !n.read).length} sin leer</span></div>
-        <ul className="community-list">{list.map(n => <li key={n.id}><div><strong>{summary(n)}</strong><span>{when(n.created_at, profile?.timezone)}</span></div><span className={n.read ? 'community-chip' : 'community-chip unread'}>{n.read ? 'Leída' : 'Sin leer'}</span></li>)}</ul>
-      </section>)}
-      <div className="community-actions"><button type="button" disabled={marking || unread === 0} onClick={() => void markAll()}>Marcar todo como leído</button>{cursor && <button type="button" className="secondary" disabled={more} onClick={() => load(cursor)}>Cargar más</button>}</div>
+      <div className="community-live" role="status">{done && unread === 0 && <Callout title="Todas las notificaciones están marcadas como leídas." />}</div>
+      {markError && <Callout tone="error" alert level={2} title="No se ha podido marcar como leída" actions={<Button onClick={() => void markAll()}>Reintentar</Button>}>Las notificaciones siguen sin leer. Puedes volver a intentarlo.</Callout>}
+      {[...groups].map(([group, list]) => <Card as="section" key={group} aria-labelledby={'group-' + group}>
+        <div className="community-group-head"><h2 id={'group-' + group}>{groupTitle(group)}</h2><span className="community-muted">{list.filter(n => !n.read).length} sin leer</span></div>
+        <ul className="community-list">{list.map(n => <ListRow key={n.id} title={summary(n)} detail={when(n.created_at, profile?.timezone)} value={<Badge tone={n.read ? 'neutral' : 'positive'}>{n.read ? 'Leída' : 'Sin leer'}</Badge>} />)}</ul>
+      </Card>)}
+      <div className="community-actions"><Button variant="primary" disabled={marking || unread === 0} onClick={() => void markAll()}>Marcar todo como leído</Button>{cursor && <Button disabled={more} onClick={() => load(cursor)}>Cargar más</Button>}</div>
     </>}
   </section>;
 }

@@ -473,12 +473,14 @@ function assertModal(dialog: HTMLElement, opener: HTMLElement, initial: string) 
 }
 
 test("the_block_sheet_explains_its_consequences", async () => {
-  expect(readCss("app/community/community.css").rules(".community-sheet h3")).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
+  // The sheet is the shared Dialog since T05: its title wraps a long handle (finding F90fb).
+  expect(readCss("app/ui/ui.css").rules(".ui-dialog-title")).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
   const w = world({ friends: [bea] });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
   const opener = screen.getByRole("button", { name: "Bloquear @bea" });
   fireEvent.click(opener);
+  expect(screen.getByRole("dialog", { name: "Bloquear a @bea" }).querySelector(".ui-dialog-title")!.textContent).toBe("Bloquear a @bea");
   assertModal(screen.getByRole("dialog", { name: "Bloquear a @bea" }), opener, "Cancelar");
   fireEvent.click(opener);
   const sheet = within(screen.getByRole("dialog", { name: "Bloquear a @bea" }));
@@ -522,12 +524,14 @@ test("a_report_is_filed", async () => {
 });
 
 test("the_report_sheet_collects_a_reason_and_confirms_generically", async () => {
-  expect(readCss("app/community/community.css").rules(".community-sheet h3")).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
+  // The sheet is the shared Dialog since T05: its title wraps a long handle (finding F90fb).
+  expect(readCss("app/ui/ui.css").rules(".ui-dialog-title")).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
   const w = world({ friends: [bea] });
   mount();
   fireEvent.click(await screen.findByRole("button", { name: "Más acciones de @bea" }));
   const opener = screen.getByRole("button", { name: "Reportar @bea" });
   fireEvent.click(opener);
+  expect(screen.getByRole("dialog", { name: "Reportar a @bea" }).querySelector(".ui-dialog-title")!.textContent).toBe("Reportar a @bea");
   assertModal(screen.getByRole("dialog", { name: "Reportar a @bea" }), opener, "Motivo del reporte");
   fireEvent.click(opener);
   const sheet = within(screen.getByRole("dialog", { name: "Reportar a @bea" }));
@@ -640,28 +644,42 @@ test("comunidad_works_at_every_width_and_theme", () => {
   const css = readCss("app/community/community.css");
   expect(css.colors()).toEqual([]);
   expect(css.atRules.some((query) => query.startsWith("@media (min-width: 768px)"))).toBe(true);
-  expect(css.rules(".community-screen button")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
-  for (const sel of ["button", "input", "select", "textarea", "a"]) expect(css.rules(`${sel}:focus-visible`, { match: "mentions" }).some((props) => Object.keys(props).some((prop) => prop.includes("outline"))), sel).toBe(true);
+  // Controls are the shared ones (DSN-R04): 44 px through --control-height, and the global 2 px focus
+  // ring at a 3 px offset, which community.css no longer overrides.
+  const shared = readCss("app/ui/ui.css");
+  expect(shared.rules(".ui-button", { media: null })).toContainEqual(expect.objectContaining({ "min-height": "var(--control-height)" }));
+  expect(readCss("app/design/scale.css").rules(":root")).toContainEqual(expect.objectContaining({ "--control-height": "44px" }));
+  expect(css.declarations.filter((declaration) => declaration.prop.startsWith("outline"))).toEqual([]);
+  expect(readCss("app/design/base.css").rules(":focus-visible", { match: "exact" })).toContainEqual(expect.objectContaining({ outline: "2px solid var(--focus-ring)", "outline-offset": "3px" }));
   for (const length of css.lengths(["width"]).filter((item) => item.unit === "px")) expect(length.number).toBeLessThanOrEqual(390);
   for (const length of css.lengths(["min-width"], { places: ["declaration"] }).filter((item) => item.unit === "px")) expect(length.number).toBeLessThanOrEqual(390);
   expect(css.rules(".community-public main")).toContainEqual(expect.objectContaining({ "min-width": "0" }));
-  expect(css.uses(".community-sheet::backdrop")).toBe(true);
-  expect(css.rules(".community-sheet", { media: "(max-width: 767px)" })).toContainEqual(expect.objectContaining({ position: "fixed", inset: "auto 0 0 0" }));
-  expect(css.rules(".community-sheet")).toContainEqual(expect.objectContaining({ "max-height": "90dvh", "overflow-y": "auto" }));
+  // The sheets are the shared Dialog (finding F90fb): no dialog style is left here; the shared one
+  // has the scrim, the bottom sheet on mobile and a surface that scrolls within the viewport.
+  expect(css.uses(".community-sheet")).toBe(false);
+  expect(css.list.flatMap((rule) => rule.selectors).filter((selector) => selector.includes("::backdrop"))).toEqual([]);
+  expect(shared.rules(".ui-dialog::backdrop")).toContainEqual(expect.objectContaining({ background: "var(--scrim)" }));
+  expect(shared.rules(".ui-dialog", { media: "(max-width: 767px)" })).toContainEqual(expect.objectContaining({ position: "fixed", inset: "auto 0 0 0" }));
+  expect(shared.rules(".ui-dialog-surface", { media: null })).toContainEqual(expect.objectContaining({ "overflow-y": "auto" }));
+  for (const media of ["(max-width: 767px)", "(min-width: 768px)"]) expect(shared.rules(".ui-dialog-surface", { media }).some((props) => /dvh/.test(props["max-height"] ?? "")), media).toBe(true);
   expect(css.rules(".community-screen .community-list li.community-friend")).toContainEqual(expect.objectContaining({ display: "grid" }));
   expect(css.rules(".community-friend .community-handle")).toContainEqual(expect.objectContaining({ "word-break": "keep-all" }));
   expect(css.rules(".community-handle", { match: "mentions" })).not.toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
   expect(css.rules(".community-list .community-handle")).toContainEqual(expect.objectContaining({ "min-width": "0", "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis" }));
-  expect(css.rules(".community-sheet h3")).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
+  expect(shared.rules(".ui-dialog-title")).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
   expect(css.rules(".community-list li > div", { match: "exact" })).toContainEqual({ "overflow-wrap": "anywhere" });
   expect(css.rules(".community-screen .community-list li.community-request > div")).toContainEqual(expect.objectContaining({ flex: "1 1 12rem", "min-width": "min(12rem, 100%)" }));
   expect(css.rules(".community-list .community-date")).toContainEqual(expect.objectContaining({ "white-space": "nowrap" }));
   const { container } = render(<Blocked items={[{ handle: "bea", created_at: "2026-12-02T10:00:00Z" }]} onChanged={() => {}} />);
+  expect([...container.querySelectorAll("button")].map((button) => button.className)).toEqual(["ui-button ui-button--secondary"]);
   expect(container.querySelector("li")!.classList.contains("community-friend")).toBe(false);
   expect(container.querySelector("li strong")!.className).toBe("community-handle");
   expect(container.querySelector("li strong")!.getAttribute("title")).toBe("@bea");
   const short = render(<Requests incoming={[{ id: "r0", handle: "rq_corto", created_at: "2026-12-12T10:00:00Z" }]} outgoing={[]} onChanged={() => {}} />);
   expect(short.container.querySelector("li")!.classList.contains("community-request")).toBe(true);
+  const requestButtons = [...short.container.querySelectorAll("button")];
+  expect(requestButtons).toHaveLength(2);
+  for (const button of requestButtons) expect(button.classList.contains("ui-button"), button.textContent!).toBe(true);
   expect(short.container.querySelector("li .community-date")!.textContent).toMatch(/^Recibida el /);
   expect(short.container.querySelector("li strong")!.textContent).toBe("@rq_corto");
   short.unmount();

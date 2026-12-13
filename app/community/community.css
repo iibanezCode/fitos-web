@@ -1,82 +1,308 @@
-.community-notifications { max-width: 720px; margin: 0 auto; color: var(--text-primary); }
-.community-card { padding: var(--space-lg); margin: var(--space-md) 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); background: var(--surface-card); }
-.community-notice { padding: var(--space-md); border-radius: var(--radius-lg); background: var(--action-soft); color: var(--action-text); }
-.community-row, .community-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); }
-.community-row h2 { margin: 0; }
-.community-list { list-style: none; margin: 0; padding: 0; }
-.community-list li { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--border-subtle); }
-.community-list li > div { flex: 1; min-width: 0; }
-.community-list strong, .community-list li span { display: block; }
-.community-list li > div > span { color: var(--text-secondary); }
-.community-chip { padding: 2px var(--space-sm); border-radius: var(--radius-lg); background: var(--surface-sunken); color: var(--text-primary); font-size: 12px; }
-.community-chip.unread { background: var(--action-soft); color: var(--action-text); }
-.community-notifications button { min-height: 44px; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-lg); background: var(--action-primary); color: var(--on-action); font: inherit; cursor: pointer; }
-.community-notifications button.secondary { background: var(--surface-sunken); color: var(--text-primary); }
-.community-notifications button:disabled { opacity: .6; cursor: not-allowed; }
-.community-notifications button:focus-visible { outline: 2px solid var(--focus-ring); }
+/* Comunidad, Notificaciones and the public profile (nature-overhaul T12). Layout only: every
+   control, card, row, figure, badge and message is a shared component of app/ui. The friend and
+   request rows keep their own grid and flex rules (pinned by com.test.tsx). */
 
-/* Comunidad screen */
-.community-screen { max-width: 1100px; margin: 0 auto; color: var(--text-primary); }
-.community-screen button, .community-screen input, .community-screen select, .community-screen textarea { font: inherit; }
-.community-screen button { min-height: 44px; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-lg); background: var(--action-primary); color: var(--on-action); cursor: pointer; }
-.community-screen button.secondary { background: var(--surface-sunken); color: var(--text-primary); }
-.community-screen button.danger { background: var(--danger); color: var(--on-action); }
-.community-screen button:disabled, .community-screen input:disabled, .community-screen select:disabled { opacity: .6; cursor: not-allowed; }
-.community-screen button:focus-visible, .community-screen input:focus-visible, .community-screen select:focus-visible, .community-screen textarea:focus-visible, .community-screen [tabindex]:focus-visible { outline: 2px solid var(--focus-ring); }
-.community-screen label { display: block; margin: var(--space-sm) 0; }
-.community-screen input, .community-screen select, .community-screen textarea { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: var(--space-sm); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-primary); }
-.community-screen input[aria-invalid="true"] { border-color: var(--danger); }
-.community-screen fieldset { border: 1px solid var(--border-subtle); margin: var(--space-md) 0; }
-.community-sunken { padding: var(--space-md); border-radius: var(--radius-lg); background: var(--surface-sunken); }
-.community-muted { color: var(--text-secondary); }
-.community-field-error { color: var(--danger); margin: 4px 0 var(--space-sm); }
-.community-avatar { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--action-soft); color: var(--action-text); font-weight: 600; flex: none; }
-.community-avatar.big { width: 64px; height: 64px; font-size: 20px; }
-.community-skeleton { height: 20px; margin: var(--space-sm) 0; border-radius: var(--radius-md); background: var(--surface-sunken); }
-.community-skeleton.tall { height: 64px; }
-.community-sheet { width: calc(100% - 2 * var(--space-md)); max-width: 480px; max-height: 90dvh; overflow-y: auto; padding: var(--space-lg); margin: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-xl); background: var(--surface-raised); color: var(--text-primary); }
-.community-sheet::backdrop { background: var(--bg-canvas-muted); opacity: .8; }
-.community-sheet:focus { outline: none; }
-.community-sheet button, .community-sheet select, .community-sheet textarea { font: inherit; }
-.community-sheet button { min-height: 44px; padding: var(--space-sm) var(--space-md); border: 0; border-radius: var(--radius-lg); background: var(--action-primary); color: var(--on-action); cursor: pointer; }
-.community-sheet button.secondary { background: var(--surface-sunken); color: var(--text-primary); }
-.community-sheet button.danger { background: var(--danger); color: var(--on-action); }
-.community-sheet button:disabled { opacity: .6; cursor: not-allowed; }
-.community-sheet :is(button, select, textarea, input):focus-visible { outline: 2px solid var(--focus-ring); }
-.community-sheet select, .community-sheet textarea { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: var(--space-sm); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-primary); }
-@media (max-width: 767px) { .community-sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; margin: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; } }
-.community-grid { display: grid; gap: var(--space-md); }
-.community-screen .community-list li { flex-wrap: wrap; }
-@media (min-width: 768px) { .community-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+/* ---------------------------------------------------------------- screens */
 
-/* Blocks, reports and public page */
-.community-sheet label { display: block; }
-.community-sheet textarea { min-height: 96px; resize: vertical; }
-.community-public { max-width: 720px; padding: 0 var(--space-md); }
-.community-public-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); min-height: 56px; border-bottom: 1px solid var(--border-subtle); }
+.community-screen {
+  max-width: 1100px;
+  margin: 0 auto;
+  color: var(--text-primary);
+}
+
+.community-notifications {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 720px;
+  margin: 0 auto;
+  color: var(--text-primary);
+}
+
+.community-screen h1,
+.community-notifications h1 {
+  margin: 0 0 var(--space-md);
+  overflow-wrap: anywhere;
+}
+
+.community-notifications h1 {
+  margin: 0;
+}
+
+.community-screen h2,
+.community-notifications h2,
+.community-screen p,
+.community-notifications p {
+  margin: 0;
+}
+
+.community-grid {
+  display: grid;
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.community-column {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+  min-width: 0;
+}
+
+.community-anchor {
+  min-width: 0;
+}
+
+/* A live region stays mounted; while empty it gives back the gap of its column. */
+.community-live:empty {
+  margin-bottom: calc(-1 * var(--space-md));
+}
+
+.community-muted {
+  color: var(--text-secondary);
+}
+
+.community-status {
+  margin: 0;
+  color: var(--action-text);
+  font-weight: 600;
+}
+
+/* Inside a card (gap --space-sm, ui.css) an empty status line gives back its gap. */
+.community-status:empty {
+  margin-bottom: calc(-1 * var(--space-sm));
+}
+
+.community-form {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.community-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  overflow-wrap: anywhere;
+}
+
+.community-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.community-identity > div {
+  min-width: 0;
+}
+
+.community-identity h1,
+.community-identity h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.community-identity strong {
+  overflow-wrap: anywhere;
+}
+
+.community-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  column-gap: var(--space-md);
+  margin: 0;
+}
+
+.community-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+/* ---------------------------------------------------------------- privacy rows */
+
+.community-visibility {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-sm) 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.community-visibility legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- avatars */
+
+.community-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+/* ---------------------------------------------------------------- lists */
+
+.community-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.community-list li > div {
+  overflow-wrap: anywhere;
+}
+
+.community-list .community-handle {
+  display: block;
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.community-list .community-date {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.community-friend + .community-friend,
+.community-request + .community-request {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.community-friend > div > strong,
+.community-friend > div > span,
+.community-request > div > strong,
+.community-request > div > span {
+  display: block;
+}
+
+.community-friend > div > span,
+.community-request > div > span {
+  color: var(--text-secondary);
+}
+
+/* Friend row: avatar, text and the 44 px more button; the actions wrap under them. */
+.community-screen .community-list li.community-friend {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 44px;
+  align-items: center;
+  column-gap: var(--space-sm);
+  padding-block: var(--space-sm);
+}
+
+.community-friend .community-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.community-friend .community-handle {
+  overflow-wrap: normal;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.community-screen .community-friend .community-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.community-friend .community-friend-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+}
+
+/* Request rows: the text column keeps a floor so the actions wrap under it instead of squeezing it. */
+.community-list .community-request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-block: var(--space-sm);
+}
+
+.community-screen .community-list li.community-request > div {
+  flex: 1 1 12rem;
+  min-width: min(12rem, 100%);
+}
+
+/* ---------------------------------------------------------------- loading */
+
+.community-skeleton {
+  height: 20px;
+  margin: var(--space-sm) 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  box-shadow: var(--shadow-carved-sm);
+}
+
+.community-skeleton.tall {
+  height: 64px;
+}
+
+/* ---------------------------------------------------------------- public profile */
+
+.community-public {
+  max-width: 720px;
+  padding: 0 var(--space-md);
+}
+
+.community-public-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 56px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .community-public-header .logo-mark {
   width: 40px;
 }
-.community-public-header a, .community-button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-lg); color: var(--action-text); text-decoration: none; }
-.community-button { background: var(--action-primary); color: var(--on-action); }
-.community-public a:focus-visible { outline: 2px solid var(--focus-ring); }
-.community-public main { padding: var(--space-lg) 0 var(--space-xl); min-width: 0; }
-.community-public .community-actions { justify-content: flex-start; }
-.community-public h1 { overflow-wrap: anywhere; }
-.community-list li > div { overflow-wrap: anywhere; }
 
-/* Friend row: scoped to .community-friend so the other lists keep their rules */
-.community-screen .community-list li.community-friend { display: grid; grid-template-columns: 40px minmax(0, 1fr) 44px; align-items: center; column-gap: var(--space-sm); }
-.community-friend .community-avatar { flex: none; width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
-.community-friend .community-handle { overflow-wrap: normal; word-break: keep-all; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.community-screen .community-friend .community-more { min-width: 44px; min-height: 44px; padding: 0; }
-.community-friend .community-friend-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-sm); padding-top: var(--space-sm); }
+.community-public main {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-lg) 0 var(--space-xl);
+}
 
-/* Handles stay on one line in every list and are shortened with an ellipsis; sheet titles may wrap */
-.community-list .community-handle { min-width: 0; overflow-wrap: normal; word-break: keep-all; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.community-friend .community-avatar { display: flex; align-items: center; justify-content: center; }
-.community-sheet h3 { overflow-wrap: anywhere; }
-
-/* Request rows: the text column keeps a floor so the actions wrap under it instead of squeezing it */
-.community-screen .community-list li.community-request > div { flex: 1 1 12rem; min-width: min(12rem, 100%); }
-.community-list .community-date { white-space: nowrap; overflow-wrap: normal; }
+/* Two columns only when each keeps 320 px (DESIGN.md «Responsive Baseline»): one beside the rail. */
+@media (min-width: 768px) {
+  .community-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+}

@@ -48,6 +48,10 @@ export type ConfirmTone = (typeof CONFIRM_TONES)[number];
 export const AVATAR_TONES = ["sage", "terracotta", "sand"] as const;
 export type AvatarTone = (typeof AVATAR_TONES)[number];
 
+/** Sizes of the avatar: md (40 px) in the top bar and in lists, lg (64 px) on profiles. */
+export const AVATAR_SIZES = ["md", "lg"] as const;
+export type AvatarSize = (typeof AVATAR_SIZES)[number];
+
 /** What a Timer shows: running (with the static dot), paused, or not started. */
 export const TIMER_STATES = ["running", "paused", "idle"] as const;
 export type TimerState = (typeof TIMER_STATES)[number];

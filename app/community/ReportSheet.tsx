@@ -18,7 +18,7 @@ export function ReportSheet({ handle, opener, onClose }: { handle: string; onClo
     setBusy(false);
   }
   if (done) return <Sheet title={`Reportar a @${handle}`} opener={opener} onClose={onClose} actions={<Button onClick={onClose}>Cerrar</Button>}>
-    <p className="community-notice" role="status">Hemos recibido tu reporte.</p>
+    <div role="status"><Callout title="Hemos recibido tu reporte." /></div>
   </Sheet>;
   return <Sheet title={`Reportar a @${handle}`} busy={busy} opener={opener} onClose={onClose}
     actions={<><Button disabled={busy} onClick={onClose}>Cancelar</Button><Button variant="primary" disabled={busy} onClick={() => void send()}>Enviar reporte</Button></>}>
