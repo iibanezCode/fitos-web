@@ -59,6 +59,7 @@ test('the_week_summary_offers_retry_on_a_load_error',async()=>{
 
 // Entreno segment of Progreso, records at finish and chart states (propose 08ab, T03)
 import {readFileSync} from 'node:fs';
+import {leadingLength,readCss,readSource} from './style-helper';
 import Page from '../app/app/progreso/page';
 import {sessions} from '../app/sessions/api';
 import {SessionLogger} from '../app/sessions/SessionLogger';
@@ -143,16 +144,18 @@ test('entreno_in_progreso_works_at_three_widths',()=>{
   const shown=[...axis.querySelectorAll('span')].map(s=>s.textContent);expect(shown).toHaveLength(3);expect(shown.some(s=>labels.test(s!)),name).toBe(true);
   expect([...axis.querySelectorAll('i.bar-chart-axis-size b')].map(b=>b.textContent),name).toEqual(shown);expect(container.querySelector('svg text'),name).toBeNull();cleanup();
  }
- const frame=readFileSync('app/progress/training.css','utf8');expect(frame).toMatch(/\.bar-chart\{[^}]*grid-template-columns:max-content minmax\(0,1fr\)/);expect(frame).toMatch(/\.bar-chart-axis-size\{[^}]*height:0[^}]*visibility:hidden/);
- const css=['app/progress/training.css','app/progress/body.css','app/progress/progress.css'].map(file=>readFileSync(file,'utf8')).join('\n');
- expect(css).not.toMatch(/(?<![-\w])(?:min-)?width:\s*(?:[4-9]\d{2}|\d{4,})px/);
- expect(css).toMatch(/\.body-chart\{[^}]*width:100%[^}]*height:auto/);
- expect(css).toMatch(/@media\s*\(max-width:\s*767px\)/);expect(css).toMatch(/\.body-data thead\{display:none\}/);
- expect(css).toMatch(/\.training-records\{[^}]*repeat\(auto-fit,minmax\(14rem,1fr\)\)/);expect(css).toMatch(/\.training-records\{grid-template-columns:1fr\}/);
- expect(css).toMatch(/\.training-select select\{[^}]*min-height:44px[^}]*max-width:100%/);expect(css).toMatch(/\.training-card :is\(button,a\)\{[^}]*min-height:44px/);
- expect(css).toMatch(/\.training-records li\{[^}]*overflow-wrap:anywhere/);
- expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
- const line=readFileSync('app/progress/LineChart.tsx','utf8');expect(line).toContain('ChartAxis');expect(line).not.toContain('<text');expect(line).toContain("import './training.css'");const chart=readFileSync('app/progress/BarChart.tsx','utf8');expect(chart).toContain('ChartAxis');expect(chart).toContain('viewBox');expect(chart).not.toMatch(/\swidth=\{?["']?\d{3,}px/);
+ const frame=readCss('app/progress/training.css');expect(frame.rules('.bar-chart')).toContainEqual(expect.objectContaining({'grid-template-columns':'max-content minmax(0, 1fr)'}));expect(frame.rules('.bar-chart-axis-size')).toContainEqual(expect.objectContaining({height:'0',visibility:'hidden'}));
+ const css=readCss('app/progress/training.css','app/progress/body.css','app/progress/progress.css');
+ expect(css.lengths(['width','min-width']).filter(length=>length.unit==='px'&&length.number>=400)).toEqual([]);
+ expect(css.rules('.body-chart')).toContainEqual(expect.objectContaining({width:'100%',height:'auto'}));
+ expect(css.atRules).toContain('@media (max-width: 767px)');expect(css.rules('.body-data thead',{match:'exact'})).toContainEqual({display:'none'});
+ expect(css.rules('.training-records')).toContainEqual(expect.objectContaining({'grid-template-columns':'repeat(auto-fit, minmax(14rem, 1fr))'}));expect(css.rules('.training-records',{match:'exact'})).toContainEqual({'grid-template-columns':'1fr'});
+ expect(css.rules('.training-select select')).toContainEqual(expect.objectContaining({'min-height':'44px','max-width':'100%'}));expect(css.rules('.training-card :is(button,a)')).toContainEqual(expect.objectContaining({'min-height':'44px'}));
+ expect(css.rules('.training-records li')).toContainEqual(expect.objectContaining({'overflow-wrap':'anywhere'}));
+ expect(css.colors('hex')).toEqual([]);
+ const line=readSource('app/progress/LineChart.tsx');expect(line.identifiers).toContain('ChartAxis');expect(line.elements.filter(element=>element.tag.startsWith('text'))).toEqual([]);expect(line.imports).toContain('./training.css');
+ const chart=readSource('app/progress/BarChart.tsx');expect(chart.identifiers).toContain('ChartAxis');expect(chart.attributes('viewBox').length).toBeGreaterThan(0);
+ expect(chart.attributes('width').map(attribute=>attribute.value===null?null:leadingLength(attribute.value)).filter(length=>length!==null&&length.unit==='px'&&length.number>=100)).toEqual([]);
 });
 test('finishing_reports_the_records_it_beats',async()=>{
  const draft={version:2,started_at:'2026-12-01T10:00:00Z',routine_name:'Fuerza',exercises:[{exercise_id:'sq',name:'Sentadilla',sets:[{weight_kg:102.5,reps:5,completed:true}]},{exercise_id:'nu',name:'Remo nuevo',sets:[{weight_kg:40,reps:8,completed:true}]}]};
@@ -223,19 +226,19 @@ test('the_cardio_block_works_at_three_widths',async()=>{
  render(await Page({searchParams:Promise.resolve({segmento:'entreno'})}));const block=await screen.findByRole('region',{name:'Cardio'});
  expect(await within(block).findByRole('img')).toBeTruthy();
  const axis=block.querySelector('.bar-chart-axis')!;expect([...axis.querySelectorAll('span')].map(s=>s.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(axis.querySelector('svg')).toBeNull();const sizer=axis.querySelector('i.bar-chart-axis-size')!;expect([...sizer.querySelectorAll('b')].map(b=>b.textContent)).toEqual(['1 h 40 min','50 min','0']);expect(block.querySelector('svg text')).toBeNull();expect(block.querySelectorAll('.bar-chart-dates span')).toHaveLength(2);expect(block.querySelector('svg')!.getAttribute('viewBox')).toBeTruthy();expect(block.querySelector('details.body-data')).not.toBeNull();
- const css=['app/progress/training.css','app/progress/body.css'].map(file=>readFileSync(file,'utf8')).join('\n'),training=readFileSync('app/progress/training.css','utf8');
- expect(training).toMatch(/\.bar-chart-axis-size\{[^}]*display:block[^}]*height:0[^}]*overflow:hidden[^}]*visibility:hidden/);expect(training).toMatch(/\.bar-chart-axis\{[^}]*font-size:\.75rem[^}]*white-space:nowrap/);expect(training).toMatch(/\.bar-chart\{[^}]*grid-template-columns:max-content minmax\(0,1fr\)/);expect(training).toMatch(/\.bar-chart\{[^}]*grid-template-areas:"axis plot" ". dates"/);expect(axis.nextElementSibling!.tagName.toLowerCase()).toBe('svg');
- expect(css).toMatch(/\.body-chart\{[^}]*width:100%[^}]*height:auto/);expect(css).toMatch(/@media\s*\(max-width:\s*767px\)/);expect(css).toMatch(/\.body-data thead\{display:none\}/);
- expect(css).toMatch(/\.training-card :is\(button,a\)\{[^}]*min-height:44px/);expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
- expect(readFileSync('app/progress/CardioProgress.tsx','utf8')).not.toMatch(/style=|#[0-9a-f]{3,8}\b/i);
+ const css=readCss('app/progress/training.css','app/progress/body.css'),training=readCss('app/progress/training.css');
+ expect(training.rules('.bar-chart-axis-size')).toContainEqual(expect.objectContaining({display:'block',height:'0',overflow:'hidden',visibility:'hidden'}));expect(training.rules('.bar-chart-axis')).toContainEqual(expect.objectContaining({'font-size':'0.75rem','white-space':'nowrap'}));expect(training.rules('.bar-chart')).toContainEqual(expect.objectContaining({'grid-template-columns':'max-content minmax(0, 1fr)','grid-template-areas':'"axis plot" ". dates"'}));expect(axis.nextElementSibling!.tagName.toLowerCase()).toBe('svg');
+ expect(css.rules('.body-chart')).toContainEqual(expect.objectContaining({width:'100%',height:'auto'}));expect(css.atRules).toContain('@media (max-width: 767px)');expect(css.rules('.body-data thead',{match:'exact'})).toContainEqual({display:'none'});
+ expect(css.rules('.training-card :is(button,a)')).toContainEqual(expect.objectContaining({'min-height':'44px'}));expect(css.colors('hex')).toEqual([]);
+ const cardio=readSource('app/progress/CardioProgress.tsx');expect(cardio.attributes('style')).toEqual([]);expect(cardio.colors('hex')).toEqual([]);
 });
 test('chart_axis_gutter_contract_is_pinned',()=>{
- const css=readFileSync('app/progress/training.css','utf8');
- const rule=(selector:string)=>css.match(new RegExp(selector.replace(/[.>()]/g,'\\$&')+'\\{([^}]*)\\}'))?.[1]??'';
- expect(rule('.bar-chart')).toContain('grid-template-columns:max-content minmax(0,1fr)');
- const axis=rule('.bar-chart-axis');for(const decl of ['position:relative','white-space:nowrap','text-align:right'])expect(axis).toContain(decl);
- const marks=rule('.bar-chart-axis span');expect(marks).toContain('position:absolute');expect(marks).toContain('right:0');
- const sizer=rule('.bar-chart-axis-size');for(const decl of ['display:block','height:0','overflow:hidden','visibility:hidden'])expect(sizer).toContain(decl);
+ const css=readCss('app/progress/training.css');
+ const rule=(selector:string)=>css.rules(selector,{match:'exact'})[0]??{};
+ expect(rule('.bar-chart')).toMatchObject({'grid-template-columns':'max-content minmax(0, 1fr)'});
+ expect(rule('.bar-chart-axis')).toMatchObject({position:'relative','white-space':'nowrap','text-align':'right'});
+ expect(rule('.bar-chart-axis span')).toMatchObject({position:'absolute',right:'0'});
+ expect(rule('.bar-chart-axis-size')).toMatchObject({display:'block',height:'0',overflow:'hidden',visibility:'hidden'});
  const {container}=render(<ChartAxis marks={[{text:'1 h 40 min',top:'0%'},{text:'0',top:'100%'}]}/>);
  const root=container.querySelector('.bar-chart-axis')!;expect(root.getAttribute('aria-hidden')).toBe('true');
  const shown=[...root.querySelectorAll(':scope > span')].map(s=>s.textContent);expect(shown).toEqual(['1 h 40 min','0']);

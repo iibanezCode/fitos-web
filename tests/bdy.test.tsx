@@ -1,5 +1,5 @@
 import {afterEach,beforeEach,expect,test,vi} from 'vitest';
-import {readFileSync} from 'node:fs';
+import {readCss} from './style-helper';
 import {validate} from '../app/progress/MeasurementSheet';
 import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {Body} from '../app/progress/Body';
@@ -157,10 +157,11 @@ test('cuerpo_works_at_three_widths',async()=>{
  expect(await screen.findByText(/Sin tendencia todavía/)).toBeTruthy();expect(screen.queryByRole('region',{name:'Cintura'})).toBeNull();
  for(const cell of document.querySelectorAll('td'))expect(cell.getAttribute('data-label')).toBeTruthy();
  for(const th of document.querySelectorAll('th'))expect(th.getAttribute('scope')).toBe('col');
- const css=readFileSync('app/progress/body.css','utf8');
- expect(css).toMatch(/@media\(max-width:767px\)\{[\s\S]*\.body-data thead\{display:none\}[\s\S]*\.body-data :is\(table,tbody,tr,td\)\{display:block\}/);
- expect(css).not.toMatch(/overflow-x|white-space:\s*nowrap/);expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
- expect([...css.matchAll(/(?<!max-|min-)width:\s*(\d+)px/g)].every(match=>Number(match[1])<=390)).toBe(true);
+ const css=readCss('app/progress/body.css');
+ expect(css.rules('.body-data thead',{media:'(max-width: 767px)',match:'exact'})).toContainEqual({display:'none'});
+ expect(css.rules('.body-data :is(table,tbody,tr,td)',{media:'(max-width: 767px)',match:'exact'})).toContainEqual({display:'block'});
+ expect(css.declarations.filter(d=>d.prop==='overflow-x'||(d.prop==='white-space'&&d.value.startsWith('nowrap')))).toEqual([]);expect(css.colors('hex')).toEqual([]);
+ expect(css.lengths(prop=>prop==='width'||(prop.endsWith('-width')&&prop!=='min-width'&&prop!=='max-width')).filter(length=>length.unit==='px').every(length=>length.number<=390)).toBe(true);
 });
 test('the_add_sheet_is_quick_to_fill',async()=>{
  vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-12-10T23:30:00Z'));

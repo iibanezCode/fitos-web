@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readCss, readSource } from './style-helper';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Day } from '../app/nutrition/Day';
@@ -213,7 +213,7 @@ test('past_days_keep_the_target_they_had', async () => {
 });
 
 test('objetivo_and_the_d_a_summary_work_at_three_widths', async () => {
-  expect(readFileSync('app/nutrition/nutrition.css', 'utf8')).toMatch(/\.nutrition-summary\{position:sticky;top:0/);
+  expect(readCss('app/nutrition/nutrition.css').rules('.nutrition-summary')).toContainEqual(expect.objectContaining({ position: 'sticky', top: '0' }));
   stub([day({ target: target(), remaining: remaining({ fiber: 12 }) })]);
   render(<Day/>);
   const summary = within(await screen.findByRole('region', { name: 'Resumen del día' }));
@@ -241,15 +241,17 @@ test('objetivo_and_the_d_a_summary_work_at_three_widths', async () => {
 });
 
 test('the_day_summary_is_one_line_on_mobile', async () => {
-  const css = readFileSync('app/nutrition/nutrition.css', 'utf8');
-  expect(css).toMatch(/\.nutrition-summary\{position:sticky;top:0/);
-  expect(css).toMatch(/@media\(min-width:768px\)\{\.nutrition-summary-line button\{display:none\}\}/);
-  const mobile = css.match(/@media\(max-width:767px\)\{(?:[^{}]*\{[^{}]*\})*\}/g)!.find(block => block.includes('.nutrition-summary-title'))!;
+  const css = readCss('app/nutrition/nutrition.css');
+  expect(css.rules('.nutrition-summary')).toContainEqual(expect.objectContaining({ position: 'sticky', top: '0' }));
+  expect(css.blocks('(min-width: 768px)').map(block => block.list.map(rule => [rule.selector, rule.props]))).toContainEqual([['.nutrition-summary-line button', { display: 'none' }]]);
+  const mobile = css.blocks('(max-width: 767px)').find(block => block.uses('.nutrition-summary-title'))!;
   expect(mobile).toBeTruthy();
-  expect(mobile).toMatch(/\.nutrition-summary \.nutrition-summary-title\{[^}]*position:absolute[^}]*clip/);
-  expect(mobile).toMatch(/\.nutrition-summary-line\{[^}]*flex-wrap:nowrap/);
-  expect(mobile).toMatch(/\.nutrition-summary-line strong\{[^}]*min-width:0[^}]*overflow:hidden[^}]*text-overflow:ellipsis[^}]*white-space:nowrap/);
-  expect(mobile).toMatch(/\.nutrition-summary\{[^}]*max-height:60vh[^}]*overflow-y:auto/);
+  const title = mobile.rules('.nutrition-summary .nutrition-summary-title');
+  expect(title).toContainEqual(expect.objectContaining({ position: 'absolute' }));
+  expect(title.some(props => Object.entries(props).some(([prop, value]) => prop.includes('clip') || value.includes('clip')))).toBe(true);
+  expect(mobile.rules('.nutrition-summary-line')).toContainEqual(expect.objectContaining({ 'flex-wrap': 'nowrap' }));
+  expect(mobile.rules('.nutrition-summary-line strong')).toContainEqual(expect.objectContaining({ 'min-width': '0', overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }));
+  expect(mobile.rules('.nutrition-summary')).toContainEqual(expect.objectContaining({ 'max-height': '60vh', 'overflow-y': 'auto' }));
   stub([day({ target: target(), remaining: remaining() })]);
   render(<Day/>);
   const summary = within(await screen.findByRole('region', { name: 'Resumen del día' }));
@@ -264,17 +266,17 @@ test('the_day_summary_is_one_line_on_mobile', async () => {
 });
 
 test('the_objetivo_route_loads_the_nutrition_styles', () => {
-  expect(readFileSync('app/nutrition/Objetivo.tsx', 'utf8')).toMatch(/import\s*['"]\.\/nutrition\.css['"]/);
-  const css = readFileSync('app/nutrition/nutrition.css', 'utf8');
-  for (const selector of ['.nutrition-target-form input', '.nutrition-target-form button', '.nutrition-target-history li']) expect(css).toContain(selector);
+  expect(readSource('app/nutrition/Objetivo.tsx').imports).toContain('./nutrition.css');
+  const css = readCss('app/nutrition/nutrition.css');
+  for (const selector of ['.nutrition-target-form input', '.nutrition-target-form button', '.nutrition-target-history li']) expect(css.uses(selector), selector).toBe(true);
 });
 
 test('the_target_history_separates_values_and_dates', () => {
-  const css = readFileSync('app/nutrition/nutrition.css', 'utf8');
-  const blocks = css.match(/@media\(max-width:767px\)\{(?:[^{}]*\{[^{}]*\})*\}/g)!.filter(block => block.includes('.nutrition-target-history'));
+  const css = readCss('app/nutrition/nutrition.css');
+  const blocks = css.blocks('(max-width: 767px)').filter(block => block.uses('.nutrition-target-history'));
   expect(blocks).toHaveLength(1);
-  expect(blocks[0]).not.toContain('.nutrition-summary-title');
-  expect(blocks[0]).toMatch(/\.nutrition-target-history li\{[^}]*flex-direction:column[^}]*gap:var\(--space-xs\)/);
+  expect(blocks[0].uses('.nutrition-summary-title')).toBe(false);
+  expect(blocks[0].rules('.nutrition-target-history li')).toContainEqual(expect.objectContaining({ 'flex-direction': 'column', gap: 'var(--space-xs)' }));
   const { container } = render(<TargetHistory targets={[target() as never]} />);
   const item = container.querySelector('li')!;
   expect([...item.children].map(child => child.tagName)).toEqual(['SPAN', 'SPAN', 'SPAN']);

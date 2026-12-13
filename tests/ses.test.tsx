@@ -1,5 +1,5 @@
 import React from 'react';
-import {readFileSync} from 'node:fs';
+import {readCss} from './style-helper';
 import {afterEach, expect, test, vi} from 'vitest';
 import {act, cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {sessions, SessionConflictError} from '../app/sessions/api';
@@ -114,9 +114,10 @@ test('the_free_session_screens_follow_the_shell_patterns',async()=>{
  render(<FocusedFlowContext.Provider value={focus}><NewSession/></FocusedFlowContext.Provider>);
  await screen.findByRole('heading',{name:'Registrar sesión'});
  expect(focus).toHaveBeenCalledWith(true);
- const css=readFileSync('app/sessions/sessions.css','utf8');
- expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/); expect(css).not.toMatch(/\brgba?\(/);
-  for(const rule of css.split('}').filter(r=>/session-(hero|save-routine|free|repeated|header-name)/.test(r))) expect(rule).not.toMatch(/[^-]width\s*:\s*\d+px/);
+ const css=readCss('app/sessions/sessions.css');
+ expect(css.colors('hex')).toEqual([]); expect(css.colors('rgb')).toEqual([]);
+  const rules=css.list.filter(rule=>['session-hero','session-save-routine','session-free','session-repeated','session-header-name'].some(name=>rule.selectors.some(selector=>selector.includes(name))));
+  expect(css.lengths(['width'],{rules}).filter(length=>length.unit==='px')).toEqual([]);
 });
 
 test('the_free_session_layout_keeps_controls_clear_at_small_widths',async()=>{
@@ -146,14 +147,14 @@ test('the_free_session_layout_keeps_controls_clear_at_small_widths',async()=>{
  fireEvent.click(screen.getByRole('button',{name:'Volver a guardar'}));
  const conflict=await screen.findByText('Carga la última versión para poder terminar.');
  expect(footer.contains(conflict)).toBe(false); expect(save).toHaveBeenCalledTimes(2);
- const css=readFileSync('app/sessions/sessions.css','utf8');
- expect(css).not.toMatch(/\.session-finish button\b/);
- expect(css).toMatch(/\.session-set \.session-set-done \{ justify-items: center; \}/);expect(css).toMatch(/\.session-set \.session-set-done input \{ align-self: center; \}/);
- expect(css).toMatch(/\.session-finish \.session-finish-primary \{[^}]*var\(--action-primary\)/);
- expect(css).toMatch(/\.session-finish \{[^}]*position: sticky[^}]*padding: 12px 0/);
- expect(css).toMatch(/\.session-set \{[^}]*grid-template-columns: auto minmax\(0, 1fr\) minmax\(0, 1fr\) auto/);
- expect(css).toMatch(/\.session-set input:not\(\[type=checkbox\]\) \{[^}]*width: 100%/);
- expect(css).not.toMatch(/\.session-set \{ grid-template-columns: 1fr 1fr; \}/);
- expect(css).toMatch(/@media \(max-width: 600px\) \{[^@]*\.session-set \{ gap: 8px; \}[^@]*\.session-set label \{ font-size: \.75rem/);
- expect(css).toMatch(/@media \(max-width: 600px\) \{[^@]*\.session-finish \{ display: grid; grid-template-columns: 1fr 1fr; \}/);
+ const css=readCss('app/sessions/sessions.css');
+ expect(css.uses('.session-finish button')).toBe(false);
+ expect(css.rules('.session-set .session-set-done',{media:null,match:'exact'})).toContainEqual({'justify-items':'center'});expect(css.rules('.session-set .session-set-done input',{media:null,match:'exact'})).toContainEqual({'align-self':'center'});
+ expect(css.find('.session-finish .session-finish-primary').flatMap(rule=>rule.declarations.filter(d=>d.value.includes('var(--action-primary)')))).not.toEqual([]);
+ expect(css.rules('.session-finish')).toContainEqual(expect.objectContaining({position:'sticky',padding:'12px 0 max(12px, env(safe-area-inset-bottom))'}));
+ expect(css.rules('.session-set')).toContainEqual(expect.objectContaining({'grid-template-columns':'auto minmax(0, 1fr) minmax(0, 1fr) auto'}));
+ expect(css.rules('.session-set input:not([type=checkbox])')).toContainEqual(expect.objectContaining({width:'100%'}));
+ expect(css.rules('.session-set',{match:'exact'})).not.toContainEqual({'grid-template-columns':'1fr 1fr'});
+ expect(css.rules('.session-set',{media:'(max-width: 600px)',match:'exact'})).toContainEqual({gap:'8px'});expect(css.rules('.session-set label',{media:'(max-width: 600px)'})).toContainEqual(expect.objectContaining({'font-size':'0.75rem'}));
+ expect(css.rules('.session-finish',{media:'(max-width: 600px)',match:'exact'})).toContainEqual({display:'grid','grid-template-columns':'1fr 1fr'});
 });

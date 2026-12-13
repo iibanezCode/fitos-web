@@ -5,6 +5,7 @@ const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
   JSDOM: new (html: string, options: { runScripts: string }) => { window: Window & typeof globalThis };
 };
 import { expect, test } from "vitest";
+import { colorLiterals, parseCss, readCss, readSource } from "./style-helper";
 
 function checkConcepts(root: string, screens: string[], states = ["empty", "loading", "error", "saved"]) {
   const manifest: { id: string; screen: string; file: string; viewports: number[]; themes: string[]; states: string[]; copy: string; deviations: string[] }[] = JSON.parse(readFileSync(root + "manifest.json", "utf8"));
@@ -22,7 +23,7 @@ function checkConcepts(root: string, screens: string[], states = ["empty", "load
     expect(html).toContain('lang="es"');
     expect(html).toContain("../../../../app/design/tokens.css");
     expect(html).toContain("../../../../app/design/scale.css");
-    expect(html).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(colorLiterals(html, "hex")).toEqual([]);
     const dom = new JSDOM(html, { runScripts: "dangerously" });
     const doc = dom.window.document;
     expect(doc.querySelector('[aria-label="Navegación lateral"]')).not.toBeNull();
@@ -59,7 +60,8 @@ function checkConcepts(root: string, screens: string[], states = ["empty", "load
       }
     }
     if (item.screen === "logger") {
-      expect(html).toContain(".logger .bottom { display: none; }");
+      const styles = parseCss([...doc.querySelectorAll("style")].map((style) => style.textContent).join("\n"));
+      expect(styles.rules(".logger .bottom", { match: "exact" })).toContainEqual({ display: "none" });
       const conflict = doc.querySelector<HTMLElement>('[data-state="error"]')!;
       expect(conflict.textContent).toContain("Tus cambios sin guardar");
       expect(conflict.querySelectorAll("ul li").length).toBeGreaterThan(0);
@@ -114,13 +116,14 @@ test("the_assistant_concept_meets_the_design_gates", () => {
 });
 
 test("the_color_scheme_follows_the_system_preference", () => {
-  const layout = readFileSync("app/layout.tsx", "utf8");
-  const root = layout.match(/<html[^>]*className=\{`([^`]*)`\}/)![1];
-  expect(root).toContain("${geist.variable}");
-  expect(root).toContain("${newsreader.variable}");
-  expect(root).not.toMatch(/\b(light|dark)\b/);
-  const tokens = readFileSync("app/design/tokens.css", "utf8");
-  expect(tokens).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\.light\)/);
-  expect(tokens).toMatch(/^\.dark \{/m);
-  expect(tokens).toMatch(/^\.light \{/m);
+  const root = readSource("app/layout.tsx").elementsNamed("html")[0].attributes.className;
+  expect(root.kind).toBe("template");
+  expect(root.references).toContain("geist.variable");
+  expect(root.references).toContain("newsreader.variable");
+  expect(root.words).not.toContain("light");
+  expect(root.words).not.toContain("dark");
+  const tokens = readCss("app/design/tokens.css");
+  expect(tokens.find(":root:not(.light)", { media: "@media (prefers-color-scheme: dark)" })).toHaveLength(1);
+  expect(tokens.find(".dark", { media: null, match: "exact" }).length).toBeGreaterThan(0);
+  expect(tokens.find(".light", { media: null, match: "exact" }).length).toBeGreaterThan(0);
 });

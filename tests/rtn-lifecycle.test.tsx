@@ -1,6 +1,6 @@
 const nav=vi.hoisted(()=>({push:vi.fn()}));
 vi.mock('next/navigation',()=>({useRouter:()=>({push:nav.push})}));
-import {readFileSync} from 'node:fs';
+import {injectStyles,readCss} from './style-helper';
 import React from 'react';
 import {afterEach,beforeEach,expect,test,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
@@ -213,7 +213,7 @@ test('the_archived_view_handles_empty_loading_error_and_expired_states',async()=
 const luminance=(color:string)=>{const [r,g,b]=(color.startsWith('#')?[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)):color.match(/\d+/g)!.slice(0,3).map(Number)).map(v=>{const c=v/255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4;});return 0.2126*r+0.7152*g+0.0722*b;};
 const contrast=(a:string,b:string)=>{const [x,y]=[luminance(a),luminance(b)].sort((m,n)=>n-m);return (x+0.05)/(y+0.05);};
 test('the_delete_confirm_button_text_is_legible_in_both_themes',()=>{
- const style=document.createElement('style');style.textContent=readFileSync('app/design/tokens.css','utf8')+readFileSync('app/routines/routines.css','utf8');document.head.append(style);
+ const style=injectStyles('app/design/tokens.css','app/routines/routines.css');
  for(const theme of ['light','dark']){
   document.documentElement.className=theme;
   render(<section className="routines"><RoutineDeleteDialog name="Fuerza" restoreFocusTo={null} onConfirm={()=>{}} onCancel={()=>{}}/></section>);
@@ -237,8 +237,8 @@ test('the_lifecycle_actions_keep_their_spacing_and_style',async()=>{
  expect(edit.tagName).toBe('BUTTON');expect(screen.queryByRole('link',{name:'Editar'})).toBeNull();
  expect(edit.closest('[role="group"]')).toBe(start.closest('[role="group"]'));
  expect(edit.className).toBe(screen.getByRole('button',{name:'Duplicar'}).className);
- const css=readFileSync('app/routines/routines.css','utf8');
- expect(css).toMatch(/\.routines \.routine-detail-header \{[^}]*margin-bottom: 1rem/);
- expect(css).toMatch(/\.routines \.routine-detail-actions \{[^}]*margin-block: 1rem/);
- expect(css).toMatch(/\.routines \.routine-detail-header \.routine-badge \{[^}]*margin-inline-end/);
+ const css=readCss('app/routines/routines.css');
+ expect(css.rules('.routines .routine-detail-header')).toContainEqual(expect.objectContaining({'margin-bottom':'1rem'}));
+ expect(css.rules('.routines .routine-detail-actions')).toContainEqual(expect.objectContaining({'margin-block':'1rem'}));
+ expect(css.rules('.routines .routine-detail-header .routine-badge')).toContainEqual(expect.objectContaining({'margin-inline-end':expect.any(String)}));
 });

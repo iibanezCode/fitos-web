@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readCss } from './style-helper';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { FoodSearch } from '../app/nutrition/FoodSearch';
@@ -303,11 +303,11 @@ test('a_food_used_by_a_recipe_cannot_be_deleted', async () => {
 });
 
 test('recetas_and_its_editor_work_at_three_widths', async () => {
-  const css = readFileSync('app/nutrition/nutrition.css', 'utf8');
-  expect(css).toContain('@media(max-width:767px)');
-  expect(css).toMatch(/\.nutrition-recipe-ingredients li\{grid-template-columns:1fr\}/);
-  expect(css).toMatch(/\.nutrition-recipe-ingredient\{grid-template-columns:1fr\}/);
-  for (const match of css.matchAll(/(?<!max-|min-)width:(\d+)px/g)) expect(Number(match[1])).toBeLessThanOrEqual(390);
+  const css = readCss('app/nutrition/nutrition.css');
+  expect(css.atRules).toContain('@media (max-width: 767px)');
+  expect(css.rules('.nutrition-recipe-ingredients li', { match: 'exact' })).toContainEqual({ 'grid-template-columns': '1fr' });
+  expect(css.rules('.nutrition-recipe-ingredient', { match: 'exact' })).toContainEqual({ 'grid-template-columns': '1fr' });
+  for (const length of css.lengths(prop => prop === 'width' || (prop.endsWith('-width') && prop !== 'min-width' && prop !== 'max-width')).filter(item => item.unit === 'px')) expect(length.number).toBeLessThanOrEqual(390);
 
   stub([[summary()]]);
   render(<RecetasPage />);

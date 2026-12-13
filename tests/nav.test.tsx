@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { readFileSync } from "node:fs";
+import { readCss } from "./style-helper";
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { Hoy } from "../app/hoy/Hoy";
@@ -224,9 +224,9 @@ test("the_profile_lives_in_the_top_bar_only", () => {
     }
     view.unmount();
   }
-  const css = readFileSync("app/shell/shell.css", "utf8");
-  expect(css).not.toMatch(/\.profile-entry[^{]*\{[^}]*display:\s*none/);
-  expect(css).not.toMatch(/\.top-bar > span[^{]*\{[^}]*display:\s*none/);
+  const css = readCss("app/shell/shell.css");
+  expect(css.rules(".profile-entry", { match: "mentions" })).not.toContainEqual(expect.objectContaining({ display: "none" }));
+  expect(css.rules(".top-bar > span", { match: "mentions" })).not.toContainEqual(expect.objectContaining({ display: "none" }));
 });
 
 test("nutrici_n_screens_link_back_to_nutrici_n", () => {
@@ -285,8 +285,8 @@ test("the_cardio_screen_keeps_one_back_link_while_focused", async () => {
   expect(header().className).toContain("has-back");
   expect(headerLinks()).toHaveLength(1);
   expect(bodyLinks()).toHaveLength(0);
-  const css = readFileSync("app/shell/shell.css", "utf8");
-  expect(css).toContain(".focused-top-bar.has-back > :not(.back-link), .focused-top-bar.has-back .top-bar-actions { display: none; }");
+  const css = readCss("app/shell/shell.css");
+  expect(css.rules(".focused-top-bar.has-back > :not(.back-link), .focused-top-bar.has-back .top-bar-actions", { media: null, match: "exact" })).toContainEqual({ display: "none" });
   fireEvent.click(screen.getByRole("button", { name: "Manual" }));
   expect(headerLinks()).toHaveLength(1);
   expect(bodyLinks()).toHaveLength(0);
@@ -317,41 +317,41 @@ test("cerrar_sesi_n_is_a_styled_secondary_button", async () => {
   render(createElement(Shell, null, "Contenido"));
   const button = screen.getByRole("button", { name: "Cerrar sesión" });
   expect(button.className).toBe("logout-button");
-  const css = readFileSync("app/shell/shell.css", "utf8");
-  expect(css).toMatch(/\.logout-button \{[^}]*min-height: 44px[^}]*border: 1px solid var\(--border-strong\)[^}]*font: inherit/);
+  const css = readCss("app/shell/shell.css");
+  expect(css.rules(".logout-button")).toContainEqual(expect.objectContaining({ "min-height": "44px", border: "1px solid var(--border-strong)", font: "inherit" }));
   fireEvent.click(button);
   await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
   nav.path = "/app/entreno";
 });
 
 test("the_interactive_controls_reach_44_px", async () => {
-  const rules: Record<string, string[]> = {
-    "app/shell/shell.css": [".segmented-control a", ".back-link", ".shell-content [role=alert] a, .body-dialog a, .shell-content section > a"],
-    "app/progress/training.css": [".training-card :is(button,a)"],
-    "app/account/account.css": [".account a"],
-    "app/progress/body.css": [".body-card a"],
-    "app/routines/routines.css": [".routines a", ".routines button"],
-    "app/sessions/sessions.css": [".draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a"],
-    "app/history/history.css": [".history a"],
-    "app/nutrition/nutrition.css": [".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"],
-    "app/hoy/hoy.css": [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a", ".hoy-tile, .hoy-tile-link"],
-    "app/assistant/assistant.css": [".assistant-action-controls a"],
-    "app/progress/progress.css": [".progress-segments a", ".week-progress :is(a,button)"],
-  };
+  const rules: [ReturnType<typeof readCss>, string[]][] = [
+    [readCss("app/shell/shell.css"), [".segmented-control a", ".back-link", ".shell-content [role=alert] a, .body-dialog a, .shell-content section > a"]],
+    [readCss("app/progress/training.css"), [".training-card :is(button,a)"]],
+    [readCss("app/account/account.css"), [".account a"]],
+    [readCss("app/progress/body.css"), [".body-card a"]],
+    [readCss("app/routines/routines.css"), [".routines a", ".routines button"]],
+    [readCss("app/sessions/sessions.css"), [".draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a"]],
+    [readCss("app/history/history.css"), [".history a"]],
+    [readCss("app/nutrition/nutrition.css"), [".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"]],
+    [readCss("app/hoy/hoy.css"), [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a", ".hoy-tile, .hoy-tile-link"]],
+    [readCss("app/assistant/assistant.css"), [".assistant-action-controls a"]],
+    [readCss("app/progress/progress.css"), [".progress-segments a", ".week-progress :is(a,button)"]],
+  ];
   const textLinks = new Set([".account a", ".shell-content [role=alert] a, .body-dialog a, .shell-content section > a", ".progress-segments a", ".body-card a", ".history a", ".assistant-action-controls a", ".draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a", ".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"]);
-  expect(readFileSync("app/routines/routines.css", "utf8")).toMatch(/\.routines button, \.routines a \{[^}]*min-height: 44px/);
-  expect(readFileSync("app/community/community.css", "utf8")).toMatch(/\.community-button \{[^}]*min-height: 44px|\.community-public-header a, \.community-button \{[^}]*min-height: 44px/);
-  expect(readFileSync("app/account/account.css", "utf8")).toMatch(/\.account-menu a \{[^}]*min-height: 44px/);
-  expect(readFileSync("app/account/account.css", "utf8")).toContain(".account .account-attribution-links a { display: inline-flex; align-items: center; min-height: 44px; }");
-  for (const [file, selectors] of Object.entries(rules)) {
-    const css = readFileSync(file, "utf8");
+  expect(readCss("app/routines/routines.css").rules(".routines button, .routines a", { match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
+  expect(readCss("app/community/community.css").rules(".community-button")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
+  const account = readCss("app/account/account.css");
+  expect(account.rules(".account-menu a")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
+  expect(account.rules(".account .account-attribution-links a", { media: null, match: "exact" })).toContainEqual({ display: "inline-flex", "align-items": "center", "min-height": "44px" });
+  for (const [css, selectors] of rules) {
     for (const selector of selectors) {
-      const lines = css.split("\n").filter((line) => line.startsWith(selector + " {") || line.startsWith(selector + "{") || line.includes(", " + selector + " {") || line.includes(selector + ", "));
-      expect(lines.some((line) => /min-height:\s*44px/.test(line)), `${file} ${selector}`).toBe(true);
-      if (textLinks.has(selector)) expect(lines.some((line) => /padding-inline:\s*var\(--space-md\)/.test(line)), `${file} ${selector} padding`).toBe(true);
+      const found = css.rules(selector);
+      expect(found.some((props) => props["min-height"] === "44px"), `${css.source[0]} ${selector}`).toBe(true);
+      if (textLinks.has(selector)) expect(found.some((props) => props["padding-inline"] === "var(--space-md)"), `${css.source[0]} ${selector} padding`).toBe(true);
     }
   }
-  expect(readFileSync("app/history/history.css", "utf8")).not.toMatch(/(?<!-)(min-)?width:\s*\d+px/);
+  expect(readCss("app/history/history.css").lengths(["width", "min-width"]).filter((length) => length.unit === "px")).toEqual([]);
   vi.spyOn(routines, "get").mockResolvedValue({ id: "r", name: "Fuerza", kind: "strength", exercises: [{ exercise_id: "a", name: "Press banca", target_sets: 3, target_reps: 8 }] } as never);
   quietFetch();
   render(createElement(RoutineDetail, { id: "r" }));
@@ -372,8 +372,8 @@ test("the_date_of_hoy_reads_in_spanish", async () => {
     render(createElement(Hoy));
     const line = document.querySelector(".hoy-header p:first-child") as HTMLElement;
     expect(line.textContent).toBe("Viernes, 11 de diciembre de 2026");
-    const css = readFileSync("app/hoy/hoy.css", "utf8");
-    expect(css).not.toMatch(/text-transform\s*:\s*capitalize/);
+    const css = readCss("app/hoy/hoy.css");
+    expect(css.declarations.filter((declaration) => declaration.prop === "text-transform" && declaration.value.startsWith("capitalize"))).toEqual([]);
   } finally {
     vi.useRealTimers();
   }

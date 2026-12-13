@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { Shell } from "../app/shell/Shell";
 import { DESKTOP_WIDTH, MIN_RAIL_HEIGHT, TABLET_WIDTH, shellMode } from "../app/shell/breakpoints";
-import { readFileSync } from "node:fs";
+import { readCss } from "./style-helper";
 import { tabForPath, titleForPath } from "../app/shell/destinations";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/app/hoy", useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams() }));
@@ -27,11 +27,10 @@ test("a_bottom_bar_shows_the_three_tabs_below_768", () => {
   render(<Shell>Contenido</Shell>);
   const nav = within(screen.getByRole("navigation", { name: "Navegación inferior" }));
   for (const label of ["Hoy", "Entreno", "Progreso"]) expect(nav.getByRole("link", { name: label })).toBeTruthy();
-  const css = readFileSync("app/shell/shell.css", "utf8");
-  expect(css).toContain(`min-width: ${TABLET_WIDTH}px`);
-  expect(css).toContain(`max-width: ${DESKTOP_WIDTH - 1}px`);
-  expect(css).toContain(`min-width: ${DESKTOP_WIDTH}px`);
-  expect(css).toContain(`min-height: ${MIN_RAIL_HEIGHT}px`);
+  const queries = readCss("app/shell/shell.css").atRules;
+  for (const feature of [`(min-width: ${TABLET_WIDTH}px)`, `(max-width: ${DESKTOP_WIDTH - 1}px)`, `(min-width: ${DESKTOP_WIDTH}px)`, `(min-height: ${MIN_RAIL_HEIGHT}px)`]) {
+    expect(queries.some((query) => query.startsWith("@media") && query.includes(feature)), feature).toBe(true);
+  }
 });
 test("nutricion_is_the_fourth_tab_in_the_sidebar_rail_and_bottom_bar", () => {
   render(<Shell>Contenido</Shell>);

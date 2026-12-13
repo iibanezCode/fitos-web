@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { colorLiterals, readCss } from "./style-helper";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import { afterEach, expect, test, vi } from "vitest";
@@ -56,8 +57,8 @@ test("the_cardio_screens_have_accepted_concepts", () => {
     expect(html).toContain('lang="es"');
     expect(html).toContain("../../../../app/design/tokens.css");
     expect(html).toContain("../../../../app/design/scale.css");
-    expect(html).not.toMatch(/#[0-9a-f]{3,8}\b/i);
-    expect(html).not.toMatch(/\brgba?\(|\bhsla?\(/i);
+    expect(colorLiterals(html, "hex")).toEqual([]);
+    expect(colorLiterals(html, "rgb", "hsl")).toEqual([]);
     for (const copy of surfaces[item.screen]) expect(html).toContain(copy);
     const dom = new JSDOM(html, { runScripts: "dangerously" });
     const doc = dom.window.document;
@@ -496,16 +497,16 @@ test("the_web_asks_what_to_do_with_an_existing_draft", async () => {
 });
 
 test("the_cardio_screens_work_at_three_widths", async () => {
-  const css = readFileSync("app/sessions/sessions.css", "utf8");
-  const rules = css.split("\n").filter(line => line.includes(".cardio-"));
+  const css = readCss("app/sessions/sessions.css");
+  const rules = css.find(".cardio-", { match: "mentions" });
   expect(rules.length).toBeGreaterThan(20);
-  const text = rules.join("\n");
-  expect(text).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-  expect(text).not.toMatch(/rgba?\(/);
-  expect(text).not.toMatch(/(^|[;{\s])(min-|max-)?width:\s*\d+(px|rem|em)/);
-  expect(text).toContain("min-height: 44px");
-  expect(text).toContain("var(--");
-  expect(css).toContain("@media (min-width: 768px)");
+  const values = rules.flatMap(rule => rule.declarations.map(declaration => declaration.value)).join("\n");
+  expect(colorLiterals(values, "hex")).toEqual([]);
+  expect(colorLiterals(values, "rgb")).toEqual([]);
+  expect(css.lengths(["width", "min-width", "max-width"], { places: ["declaration"], rules }).filter(length => ["px", "rem", "em"].includes(length.unit))).toEqual([]);
+  expect(rules.some(rule => rule.props["min-height"] === "44px")).toBe(true);
+  expect(rules.some(rule => rule.declarations.some(declaration => declaration.value.includes("var(--")))).toBe(true);
+  expect(css.atRules).toContain("@media (min-width: 768px)");
   const focused = vi.fn();
   clock();
   vi.spyOn(routines, "exercises").mockResolvedValue(cardioCatalog);
@@ -598,12 +599,11 @@ test("the_cardio_logger_keeps_clear_of_its_bar_and_notices", async () => {
   expect(discard.className).not.toMatch(/primary|cardio-save/);
   fireEvent.click(discard);
   for (const name of ["Confirmar descarte", "Seguir registrando"]) expect(screen.getByRole("button", { name }).className).not.toMatch(/primary|cardio-save/);
-  const css = readFileSync("app/sessions/sessions.css", "utf8");
-  expect(css).not.toMatch(/\.session-finish button\b/);
-  expect(css).toMatch(/\.session-finish \.session-finish-primary \{[^}]*var\(--action-primary\)/);
-  expect(css).toMatch(/\.cardio-clock \{[^}]*line-height: 1\.2[^}]*\}/);
-  expect(css).toMatch(/\.cardio-clock \{[^}]*overflow-wrap: anywhere/);
-  expect(css).toMatch(/@media \(max-width: 600px\) \{[^@]*\.session-finish \{ display: grid; grid-template-columns: 1fr 1fr; \}/);
+  const css = readCss("app/sessions/sessions.css");
+  expect(css.uses(".session-finish button")).toBe(false);
+  expect(css.find(".session-finish .session-finish-primary").flatMap(rule => rule.declarations.flatMap(declaration => declaration.value.includes("var(--action-primary)") ? [declaration.prop] : []))).not.toEqual([]);
+  expect(css.rules(".cardio-clock")).toContainEqual(expect.objectContaining({ "line-height": "1.2", "overflow-wrap": "anywhere" }));
+  expect(css.rules(".session-finish", { media: "(max-width: 600px)", match: "exact" })).toContainEqual({ display: "grid", "grid-template-columns": "1fr 1fr" });
 });
 
 test("the_cardio_logger_picker_offers_to_create_an_exercise", async () => {
