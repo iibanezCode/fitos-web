@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useId,useRef,useState} from 'react';
-import {DECIMAL_MESSAGE,formatDecimal,parseDecimal} from './decimal';
+import {DECIMAL_MESSAGE,formatDecimal,parseDecimal} from '../shared/decimal';
 type Native=Omit<React.InputHTMLAttributes<HTMLInputElement>,'value'|'onChange'|'onInvalid'|'type'|'inputMode'>;
 const unreadable=(text:string)=>text.trim()!==''&&parseDecimal(text)===null;
 /** Text field for a decimal held as text by the caller; shows the Spanish message for text the parser rejects. */
@@ -20,5 +20,5 @@ export function DecimalNumberInput({value,onValue,onInvalid,...rest}:{value:numb
   const parsed=parseDecimal(next);
   if(parsed!==null){reported.current=parsed;onValue(parsed);}
  }
- return <><input {...rest} type="text" inputMode="decimal" autoComplete="off" value={text} aria-invalid={bad||undefined} aria-describedby={bad?id:undefined} onChange={event=>change(event.target.value)}/>{bad&&<span role="alert" id={id}>{DECIMAL_MESSAGE}</span>}</>;
+ return <><input {...rest} type="text" inputMode="decimal" autoComplete="off" value={text} aria-invalid={bad||rest['aria-invalid']||undefined} aria-describedby={bad?id:rest['aria-describedby']} onChange={event=>change(event.target.value)}/>{bad&&<span role="alert" id={id}>{DECIMAL_MESSAGE}</span>}</>;
 }

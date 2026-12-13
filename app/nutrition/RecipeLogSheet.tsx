@@ -6,7 +6,7 @@ import {nutrition,NutritionError} from './api';
 import {todayIn} from './date';
 import {kcal,macro} from './format';
 import type {MealLabel,RecipeDetail,RecipeNutrients} from './types';
-import {DecimalInput} from '../shared/DecimalInput';
+import {DecimalInput} from '../ui/DecimalInput';
 import {parseDecimal} from '../shared/decimal';
 import './nutrition.css';
 

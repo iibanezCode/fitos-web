@@ -1,7 +1,7 @@
 "use client";
 import Link from 'next/link';
 import {useCallback, useEffect, useRef, useState} from 'react';
-import {DecimalNumberInput} from '../shared/DecimalInput';
+import {DecimalNumberInput} from '../ui/DecimalInput';
 import {sessions, resolveDraftNames, sessionMessage, SessionConflictError, SessionError} from './api';
 import type {Draft, FinishResult, LastTime} from './types';
 import {useDraftSave} from './useDraftSave';

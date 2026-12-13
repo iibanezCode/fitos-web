@@ -1,0 +1,68 @@
+/* Layout of the /app/design catalog (DSN-R05). Each panel re-themes its subtree with the
+   .light or .dark token block and paints its own canvas. */
+
+.catalog h1 {
+  margin: 0 0 var(--space-lg);
+}
+
+.catalog-panels {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.catalog-panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-lg);
+  min-width: 0;
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius-xl);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.catalog-panel h2 {
+  margin: 0;
+}
+
+.catalog-specimen {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.catalog-specimen h3 {
+  margin: 0;
+}
+
+.catalog-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.catalog-item {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.catalog-caption {
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+}
+
+.catalog-text {
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .catalog-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .catalog-panel {
+    padding: var(--space-lg);
+  }
+}

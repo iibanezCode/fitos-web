@@ -2,7 +2,7 @@
 import {useState} from 'react';
 import {NutritionError,targetMessage} from './api';
 import type {Target,TargetInput} from './types';
-import {DecimalInput} from '../shared/DecimalInput';
+import {DecimalInput} from '../ui/DecimalInput';
 import {formatDecimal,parseDecimal} from '../shared/decimal';
 
 const required=['kcal','protein','carbs','fat'] as const;

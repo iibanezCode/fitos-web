@@ -1,0 +1,21 @@
+findings:
+- id: fitos-web-T04-F6d5489dde6824e15a5ea86e8bb19cbf9
+  summary: DESIGN.md «Feedback» says «Retry offers a secondary «Reintentar»» without
+    distinguishing contexts; it should say Reintentar is secondary inside a card or
+    other content and primary on a full-screen error page (app/app/error.tsx), as
+    in the accepted mockup 06, T03 and the product owner's decision of 2026-12-13.
+    The line lives in fitos-docs, outside this task.
+  evidence: 'Plan T04 Decision 11 (product owner answer to plan review Q2, 2026-12-13):
+    Reintentar stays a primary Button in the error Callout of app/app/error.tsx; mockup
+    06 draws it btn primary; T03 plan Decision 8 recorded the same deviation. DESIGN.md
+    «Feedback» Callout line and «Empty, loading, and error states» are the affected
+    text.'
+  repo: fitos-web
+  task: T04
+  source: dd832d4f17e8c74e656633f544bcb31f3bb4de3e
+  affected:
+  - - T04
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: route-pages-on-ui
