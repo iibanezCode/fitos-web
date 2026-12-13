@@ -187,7 +187,7 @@ task_definition:
   - OFF-055
   - DSN-026
 review: {}
-state: planned
+state: implementing
 dependencies:
   T07:
     repo: fitos-web
