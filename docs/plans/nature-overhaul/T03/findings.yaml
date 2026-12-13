@@ -1,0 +1,19 @@
+findings:
+- id: fitos-web-T03-Fa6f1fde7041a41c3bb0402b1ea3bb70e
+  summary: DESIGN.md «Theme and Dark Mode» says the pre-hydration script sets the
+    theme class (light or dark) on <html>; T03 sets data-theme instead and keeps the
+    classes for the member's saved theme. DESIGN.md (fitos-docs) should say data-theme.
+  evidence: Pinned tests clearing_profile_restores_system_scheme, profile_survives_route_changes_and_theme_resets_on_unmount
+    and clear_invalidates_pending_load_and_deduplicates_calls require clearing the
+    profile to remove both classes, and NAV-050 requires login after logout to stay
+    in the cookie theme; a class-based cookie theme cannot satisfy both. Plan T03
+    Decision 1; app/design/theme.ts, app/design/tokens.css :root[data-theme="dark"]:not(.light).
+  repo: fitos-web
+  task: T03
+  source: ffe9f1c1ad24eb5bab7dacaa39c353956b5d91ff
+  affected:
+  - - T03
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: theme-cookie
