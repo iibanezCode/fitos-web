@@ -153,7 +153,7 @@ task_definition:
   - DSN-010
   - DSN-011
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T03:
     repo: fitos-web
@@ -198,4 +198,118 @@ phase_reviews:
     fingerprint: 39a2ec1ea8ced96c10e0d71c7c0679256c66f4ae051e57b371f2493bea6327bc
     review: *id001
 markdown_sha256: dc4f8f0bf0c1cc1e4e4705d7c9bc58b9e82908dc97e4bcad4eccc441bd66036c
-completed_phases: []
+completed_phases:
+- ui-layer
+- route-pages-on-ui
+- catalog
+- consistency-lock
+plan_check:
+  tested: 9115cbba3597b3787d86f18d4c95f340d3574398
+  markdown_sha256: dc4f8f0bf0c1cc1e4e4705d7c9bc58b9e82908dc97e4bcad4eccc441bd66036c
+  review:
+    examined:
+    - git diff a474cc1..9115cbb (37 files) and the commit log dd832d4, 07ed3c4, 4d035c2,
+      9115cbb
+    - 'app/ui: index.ts, variants.ts, classes.ts, Button.tsx, Field.tsx, DecimalInput.tsx,
+      Meter.tsx (prop types), ui.css'
+    - app/app/error.tsx, app/global-error.tsx, app/status/NotFound.tsx, app/status/status.css,
+      app/app/ajustes/page.tsx, app/app/design/page.tsx, app/catalog/Catalog.tsx and
+      catalog.css
+    - tests/consistency.test.ts, tests/ui-catalog.test.tsx, tests/ui.test.tsx; docs/plans/nature-overhaul/T04/findings.yaml
+    - reviewed plan.md of the request and the full-suite attempt summary
+    evidence:
+    - 'Only planned paths change: app/ui/** (including variants.ts and classes.ts),
+      the ten DecimalInput importers, the four route/status files, status.css, app/app/design/page.tsx,
+      app/catalog/**, three new test files, and the DSDD records under docs/plans.
+      No existing test file changes, so existing names and assertions are unchanged,
+      and style-helper.test.ts (the guard) is untouched.'
+    - The ten importers each change one import line, from ../shared/DecimalInput to
+      ../ui/DecimalInput. DecimalInput.tsx is a rename with its decimal import path
+      changed and the one declared DecimalNumberInput aria change.
+    - index.ts exports the 18 components and the variant arrays from variants.ts.
+      Prop types omit className and style (Field also omits id); the only inline style
+      is the Meter fill width set inside the component.
+    - 'ui.css (785 lines), catalog.css and status.css have no line with two declarations;
+      transitions and animations in ui.css sit under prefers-reduced-motion: no-preference.'
+    - error.tsx is a Callout with tone error and alert, a primary Button «Reintentar»
+      and a secondary ButtonLink «Ir a Hoy». global-error.tsx has a primary Button
+      «Recargar». NotFound.tsx has a primary ButtonLink «Ir a Hoy». The Ajustes page
+      has a secondary Button «Volver a cargar ajustes» with the same handler. status.css
+      loses the button and callout rules and gains .status-error with a margin only.
+    - 'The catalog page exports metadata { title: ''Catálogo · FitOS'', robots: {
+      index: false, follow: false } } and imports only next and ../../catalog/Catalog.
+      Catalog imports only ../ui, ./catalog.css, lucide-react and react. Its copy
+      is «Catálogo de componentes», «Claro», «Oscuro» and specimen labels; its sample
+      figures are mockup-style examples (76,8 kg, meta 77,0 kg, 1.480 de 2.180 kcal,
+      2 de 3 sesiones), not member data.'
+    - 'consistency.test.ts has 103 exceptions (88 TSX, 15 CSS): T05 18, T06 2, T07
+      2, T08 19, T09 11, T10 22, T11 4, T12 11, T13 14. There is no app/app key and
+      no app/ literal outside helper calls; the route tree is checked by comparing
+      the first segment with "app". My scan of the tested tree gives 104 files including
+      the definition-only tokens.css, so 103.'
+    - The Q1 rule is the buttonLookOnLink check, pinned by the fixture lines .fixture-cta
+      and .fixture a.fixture-text (flagged) and .fixture-plain and .fixture-status
+      (not flagged). audit() reports unlisted, missing, shared, stale and unowned
+      entries, and a fixture shows each of stale, missing and unowned.
+    - The four frozen tests exist once each and are unparametrized. a_direct_control_outside_ui_fails_the_check
+      checks the button plus field-style fixture with two violations naming file,
+      element and selector, and the same screen with Button and Field with none. every_exception_names_its_task
+      checks the list against the app. the_catalog_shows_every_component checks exports
+      against its table, the light and dark tokens computed on each panel, and each
+      component once per panel with its variants and states. the_catalog_is_private_and_unlisted
+      checks the 401 redirect to /login?next=%2Fapp%2Fdesign, the catalog inside main.shell-content
+      without member data, no chrome or destination link, noindex, and the allowed
+      imports.
+    - All four commits are authored by Igor Ibañez <iibanez@baturamobile.com>, and
+      no commit message mentions Claude, Co-Authored-By or 'Generated'.
+    - 'findings.yaml records the DESIGN.md «Feedback» clarification with blocks: false,
+      phase route-pages-on-ui and source dd832d4, recorded after the plan closed and
+      before implement started. It is routed like the earlier T03 DESIGN.md findings.'
+    conclusion: The tested change covers every reviewed phase and its tests, with
+      no missing or incomplete work and no change outside the planned paths. The declared
+      DecimalNumberInput deviation is in scope and harmless. There is no persisted-data
+      change. Nothing blocks completion.
+tested: 9115cbba3597b3787d86f18d4c95f340d3574398
+configuration_specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+local_attempts:
+- attempt: 6a6387af61f249c6
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 9115cbba3597b3787d86f18d4c95f340d3574398
+    contracts:
+      contracts: {}
+      points:
+        DSN-007/task-part: 3f4122cf7e777a976109148a9014b94793b522c6169f70254264fbb293e07398
+        DSN-008/task-part: e9f9068583d4221a26fb98ee9d90cc72bb8419998b3d801d85f619a8081d572e
+        DSN-010/task-part: 757daedaebd7dc4157220871fe30e6a7fcb5b6952f99f173917b6021a4f520db
+        DSN-011/task-part: 5bc7eab1f6cd156a59c7a1b347ea479883634d8efb1b18d90714ba936866b3af
+    environment: {}
+  reports:
+    junit-0.xml: b5a2d99d174071fb57b418d4d44fc73e6be0c4c1f7009ecae4aaa1d0a7a8690f
+  log: 682ca4890ba992d5fe4222bdbe009d23435cdd47928749ba4d937c02440f8fad
+  specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T04-fitos-web/662368a31e01f848c2ff415707e3d4c510a4d0c8b4700dc82f7a7d4c43a7b0e6/6a6387af61f249c6
