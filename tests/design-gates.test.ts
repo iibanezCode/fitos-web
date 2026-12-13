@@ -149,6 +149,7 @@ test("the_overhaul_concepts_meet_the_design_gates", () => {
     errores: ["not-found", "app-not-found", "error", "global-error", "loading", "proxy"],
     hoy: ["demo", "empty", "loading", "error", "sin-objetivo", "sin-comidas", "sin-meta", "meta-alcanzada", "sin-mediciones", "semana-vacia", "sin-tendencia", "racha"],
     progreso: ["cuerpo", "entreno", "fijar-meta", "editar-meta", "meta-guardada", "meta-alcanzada", "sin-meta", "sin-mediciones", "anadir-peso", "loading", "error"],
+    asistente: ["conversacion", "conversaciones", "empty", "loading", "error", "respondiendo", "degradado", "descartar", "saved", "off"],
   };
   expect(manifest.map((item) => item.screen)).toEqual(Object.keys(STATES));
   for (const item of manifest) expect(item.states, item.id).toEqual(STATES[item.screen]);
@@ -278,6 +279,71 @@ test("the_overhaul_concepts_meet_the_design_gates", () => {
   }
   expect(pPanel("entreno").querySelector('[role="meter"][aria-label="Sesiones esta semana"]')!.getAttribute("aria-valuetext")).toBe("4 de 3 sesiones");
   pDom.window.close();
+
+  // Asistente (mockup 05): the chat, its list, empty, pending and degraded replies, plus the app's other states.
+  const asistente = manifest.find((item) => item.screen === "asistente")!;
+  for (const pattern of [/«Eliminar».*descripción accesible.*Igor.*2026-12-13/, /«Nueva conversación» es un solo botón redondo/, /valor y su unidad como un solo texto/, /no hay separadores de día/, /la pregunta sigue en el compositor.*Igor.*2026-12-13/, /lista de conversaciones es su propia vista.*Igor.*2026-12-13/]) {
+    expect(asistente.deviations.some((entry) => pattern.test(entry)), String(pattern)).toBe(true);
+  }
+  const aDom = new JSDOM(readFileSync(root + asistente.file, "utf8"), { runScripts: "dangerously" });
+  const aDoc = aDom.window.document;
+  const aPanel = (state: string) => aDoc.querySelector<HTMLElement>(`[data-state="${state}"]`)!;
+  const aText = (state: string) => aPanel(state).textContent!.replace(/\s+/g, " ");
+  const labelOf = (field: Element) => aDoc.querySelector(`label[for="${field.id}"]`)?.textContent;
+  for (const state of asistente.states) {
+    expect([...aPanel(state).querySelectorAll("h1")].map((title) => title.textContent), state).toEqual(["Asistente"]);
+    if (["loading", "error"].includes(state)) continue;
+    // Every chat panel ends in the composer: «Tu mensaje» with its counter and the round «Enviar».
+    const field = aPanel(state).querySelector("textarea")!;
+    expect(labelOf(field), state).toBe("Tu mensaje");
+    expect(field.getAttribute("rows"), state).toBe("1");
+    expect(aDoc.getElementById(field.getAttribute("aria-describedby")!)!.textContent, state).toMatch(/^\d+\/2000$/);
+    expect(aPanel(state).querySelector('.composer button[aria-label="Enviar"]'), state).not.toBeNull();
+  }
+  const aCopy: Record<string, string[]> = {
+    conversacion: ["Calculado por el servidor", "30.589 kg", "del 07/12/2026 al 12/12/2026", "Entreno", "Propuesta", "Registrar comida", "Sin identificar: aceite de oliva", "Revisar", "Descartar", "0/2000"],
+    conversaciones: ["Conversaciones", "Mi semana de entreno"],
+    empty: ["¿En qué puedo ayudarte?", "Pregunta por tus entrenos o tu nutrición."],
+    loading: ["Cargando Asistente…"],
+    error: ["No se ha podido completar la operación. Inténtalo de nuevo.", "Reintentar"],
+    respondiendo: ["Estoy preparando una respuesta…", "7/2000"],
+    degradado: ["El asistente no está disponible ahora mismo.", "Reintentar"],
+    descartar: ["¿Descartar esta propuesta?", "Cancelar"],
+    saved: ["Guardada", "Descartada"],
+    off: ["Asistente desactivado", "El asistente está desactivado en este entorno. Cuando esté activado podrás iniciar una conversación desde aquí."],
+  };
+  for (const [state, lines] of Object.entries(aCopy)) for (const line of lines) expect(aText(state), state).toContain(line);
+  // The proposal floats with one primary action; the log is a focusable live region.
+  const proposal = aPanel("conversacion").querySelector('section[aria-label="Acción propuesta"]')!;
+  expect([...proposal.querySelectorAll("a, button")].map((control) => control.textContent!.trim())).toEqual(["Revisar", "Descartar"]);
+  expect(proposal.querySelectorAll(".primary")).toHaveLength(1);
+  const log = aPanel("conversacion").querySelector('[role="log"]')!;
+  expect([log.getAttribute("aria-live"), log.getAttribute("tabindex")]).toEqual(["polite", "0"]);
+  // The mobile list: «Volver», one raised selected row, and every delete button named «Eliminar» with the title as description.
+  const list = aPanel("conversaciones").querySelector('aside[aria-label="Conversaciones"]')!;
+  expect(list.closest("[data-view]")!.getAttribute("data-view")).toBe("list");
+  expect(list.querySelector('button[aria-label="Volver"]')).not.toBeNull();
+  expect(list.querySelectorAll(".sel [aria-current]")).toHaveLength(1);
+  const removes = [...list.querySelectorAll('button[aria-label="Eliminar"]')];
+  expect(removes).toHaveLength(5);
+  for (const remove of removes) expect(aDoc.getElementById(remove.getAttribute("aria-describedby")!)!.textContent!.length).toBeGreaterThan(0);
+  // States: the dots with their hidden text inside the log, the degraded alert, the dialog, resolved cards, the off composer.
+  const pending = aPanel("respondiendo").querySelector('[role="log"] [role="status"]')!;
+  expect(pending.textContent).toBe("Estoy preparando una respuesta…");
+  expect(pending.querySelectorAll('[aria-hidden="true"] > span')).toHaveLength(3);
+  expect(aPanel("degradado").querySelector('[role="alert"]')!.textContent).toContain("Reintentar");
+  expect(aPanel("error").querySelector('[role="alert"]')).not.toBeNull();
+  expect(aPanel("loading").querySelector('[role="status"]')!.textContent).toBe("Cargando Asistente…");
+  const dialog = aPanel("descartar").querySelector('[role="dialog"]')!;
+  expect(aDoc.getElementById(dialog.getAttribute("aria-labelledby")!)!.textContent).toBe("¿Descartar esta propuesta?");
+  expect([...dialog.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Cancelar", "Descartar"]);
+  const resolved = [...aPanel("saved").querySelectorAll('section[aria-label="Acción propuesta"]')];
+  expect(resolved.map((card) => card.querySelector('[role="status"]')!.textContent)).toEqual(["Guardada", "Descartada"]);
+  expect(resolved.flatMap((card) => [...card.querySelectorAll("a, button")])).toEqual([]);
+  expect(aPanel("off").querySelector("textarea:disabled")).not.toBeNull();
+  expect(aPanel("off").querySelector('button[aria-label="Enviar"]:disabled')).not.toBeNull();
+  expect(aPanel("empty").querySelector('[role="log"] article')).toBeNull();
+  aDom.window.close();
 });
 
 test("the_01_concepts_use_the_new_font_variables", () => {

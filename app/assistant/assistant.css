@@ -1,34 +1,319 @@
-.assistant-screen { display: flex; flex-direction: column; min-height: 60vh; gap: var(--space-md); color: var(--text-primary); }
-.assistant-layout { display: grid; grid-template-columns: minmax(230px, 280px) minmax(0, 1fr); gap: var(--space-lg); flex: 1; }
-.assistant-conversations, .assistant-chat, .assistant-off, .assistant-composer { background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-lg); }
-.assistant-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
-.assistant-list-head h2, .assistant-empty h2 { font: 500 1.25rem/1.4 var(--font-display); margin: 0; }
-.assistant-conversations ul { list-style: none; padding: 0; display: grid; gap: var(--space-sm); }
-.assistant-conversations li { border-top: 1px solid var(--border-subtle); padding-top: var(--space-sm); display: flex; align-items: center; gap: var(--space-sm); }
-.assistant-conversation { display: flex; flex: 1; flex-direction: column; text-align: left; min-width: 0; }
-.assistant-conversation span { overflow-wrap: anywhere; }
-.assistant-conversation small { color: var(--text-secondary); }
-.assistant-conversation[aria-current] { background: var(--action-soft); }
-.assistant-chat { min-height: 300px; }
-.assistant-empty { display: grid; align-content: center; min-height: 250px; text-align: center; color: var(--text-secondary); }
-.assistant-messages { display: grid; gap: var(--space-md); }
-.assistant-message { max-width: 80%; padding: var(--space-md); border-radius: var(--radius-lg); background: var(--surface-muted); overflow-wrap: anywhere; }
-.assistant-message.user { margin-left: auto; background: var(--action-soft); }
-.assistant-speaker { font-weight: 600; }
-.assistant-message-text { white-space: pre-wrap; }
-.assistant-facts { border-top: 1px solid var(--border-subtle); margin-top: var(--space-md); }
-.assistant-facts dl > div { display: flex; justify-content: space-between; gap: var(--space-md); }
-.assistant-facts dd { margin: 0; font-weight: 600; }
-.assistant-sources { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-.assistant-sources span { border: 1px solid var(--border-strong); border-radius: 999px; padding: var(--space-xs) var(--space-sm); }
-.assistant-composer { display: grid; gap: var(--space-sm); }
-.assistant-composer textarea { width: 100%; min-height: 90px; resize: vertical; font: inherit; padding: var(--space-sm); background: var(--surface-card); color: var(--text-primary); border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
-.assistant-screen button { min-height: 44px; cursor: pointer; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-card); color: var(--text-primary); padding: var(--space-xs) var(--space-sm); font: inherit; }
-.assistant-screen button:disabled { opacity: .55; cursor: default; }
-.assistant-composer > button { justify-self: end; background: var(--action-primary); color: var(--on-action); border-color: var(--action-primary); }
-.assistant-alert { background: var(--caution-soft); padding: var(--space-md); border-radius: var(--radius-md); }
-@media (max-width: 767px) { .assistant-layout { display: flex; flex-direction: column; } .assistant-message { max-width: 96%; } }
-.assistant-action{margin-top:1rem;padding:1rem;border:1px solid var(--border-subtle);border-radius:1rem;background:var(--surface-card);color:var(--text-primary)}
-.assistant-action h3{margin:0 0 .5rem}.assistant-action ul{margin:.5rem 0;padding-left:1.25rem}.assistant-action-controls{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:1rem}.assistant-action-controls a,.assistant-action-controls button{min-height:44px;padding:.65rem 1rem;border-radius:.75rem}
+/* Asistente (AIA-R10, DESIGN.md v3.0 «Assistant», mockup 05): the screen fills the shell
+   (shell.css fill mode), the log is the only scroller, the composer stays at its foot. Answers are
+   carved wells under the mark, the member's messages the only solid colour, the proposal a raised
+   card. Layout and wells only: every control is a shared one from app/ui. */
 
-.assistant-action-controls a { display:inline-flex; align-items:center; min-height:44px; padding-inline:var(--space-md); }
+.assistant-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.assistant-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.assistant-head h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.assistant-only-mobile {
+  display: inline-flex;
+}
+
+/* ---------------------------------------------------------------- panes */
+
+.assistant-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-lg);
+  min-height: 0;
+}
+
+.assistant-conversations,
+.assistant-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  min-height: 0;
+}
+
+.assistant-list-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--space-xl);
+}
+
+.assistant-list-head h2 {
+  margin: 0;
+}
+
+.assistant-list-empty {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.assistant-list {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-xs);
+  overflow-y: auto;
+}
+
+/* ---------------------------------------------------------------- the log */
+
+.assistant-log {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--space-md);
+  min-height: 0;
+  padding: var(--space-xs) var(--space-xs) var(--space-md);
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+}
+
+.assistant-log:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.assistant-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-md);
+  text-align: center;
+}
+
+.assistant-empty-mark {
+  display: block;
+  width: 3.5rem;
+}
+
+.assistant-empty h2 {
+  margin: 0;
+}
+
+.assistant-empty p {
+  max-width: 26ch;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.assistant-messages {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.assistant-message {
+  display: grid;
+  gap: var(--space-xs);
+  justify-self: start;
+  min-width: 0;
+  max-width: 92%;
+}
+
+.assistant-message.user {
+  justify-self: end;
+}
+
+.assistant-speaker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.assistant-avatar {
+  display: block;
+  width: 1.5rem;
+}
+
+.assistant-bubble {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) var(--radius-sm);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-carved);
+  overflow-wrap: anywhere;
+}
+
+.assistant-message.user .assistant-bubble {
+  border-radius: var(--radius-xl) var(--radius-xl) var(--radius-sm) var(--radius-xl);
+  background: var(--action-primary);
+  box-shadow: var(--shadow-raised-sm);
+  color: var(--on-action);
+  font-weight: 500;
+}
+
+.assistant-message-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.assistant-range {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.assistant-facts {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--bg-canvas);
+  box-shadow: var(--shadow-carved-sm);
+}
+
+.assistant-facts-title,
+.assistant-eyebrow {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.assistant-facts-title {
+  color: var(--text-secondary);
+}
+
+.assistant-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+  gap: var(--space-sm) var(--space-md);
+}
+
+.assistant-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* The pending reply: three dots that move only without reduced motion. */
+.assistant-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 1.375rem;
+}
+
+.assistant-dots span {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: var(--radius-full);
+  background: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .assistant-dots span {
+    animation: assistant-dot var(--duration-pulse) var(--ease-in-out) infinite;
+  }
+
+  .assistant-dots span:nth-child(2) {
+    animation-delay: calc(var(--duration-pulse) / 8);
+  }
+
+  .assistant-dots span:nth-child(3) {
+    animation-delay: calc(var(--duration-pulse) / 4);
+  }
+}
+
+@keyframes assistant-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-0.25rem);
+  }
+}
+
+/* ---------------------------------------------------------------- the proposal card */
+
+.assistant-eyebrow {
+  color: var(--attention-text);
+}
+
+.assistant-action-title,
+.assistant-action-name {
+  margin: 0;
+}
+
+.assistant-action-name {
+  font-weight: 600;
+}
+
+.assistant-action-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.assistant-action-status {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- off and the composer */
+
+.assistant-off {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.assistant-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.assistant-composer-field {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------- one pane below 768 px */
+
+@media (max-width: 767px) {
+  .assistant-layout[data-view="chat"] .assistant-conversations,
+  .assistant-layout[data-view="list"] .assistant-chat {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .assistant-only-mobile {
+    display: none;
+  }
+
+  .assistant-layout {
+    grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+  }
+}

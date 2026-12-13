@@ -247,6 +247,7 @@ function Specimens() {
             <ListRow title="Fila" detail="Detalle" value="76,8 kg" />
             <ListRow title="Con acción" detail="Detalle" action={<IconButton variant="quiet" label="Eliminar fila" icon={<Trash2 />} />} />
             <ListRow title="Con enlace" detail="Toda la fila es un enlace" href="/app/design" />
+            <ListRow title="Con botón" detail="Toda la fila es un botón" onSelect={() => {}} action={<IconButton variant="quiet" label="Eliminar fila con botón" icon={<Trash2 />} />} />
             <ListRow title="Seleccionada" detail="Elevada" selected />
           </Card>
         </Item>
@@ -347,6 +348,9 @@ function Specimens() {
       <Specimen name="Textarea">
         <Item label="Crece con el texto">
           <Textarea label="Texto largo" hint="Ayuda bajo el campo" grow defaultValue="Varias líneas de texto" />
+        </Item>
+        <Item label="Etiqueta oculta y contador">
+          <Textarea label="Mensaje" hideLabel grow counter rows={1} maxLength={2000} />
         </Item>
         <Item label="Con error">
           <Textarea label="Texto largo" error="Mensaje de error" defaultValue="Texto" />

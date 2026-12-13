@@ -256,6 +256,30 @@
   }
 }
 
+/* ---------------------------------------------------------------- full-height screens */
+
+/* A screen marked shell-fill (Asistente) takes the height between the top bar and the content's
+   bottom padding of each regime above (the bottom-bar reserve, the rail and sidebar padding, the
+   focused padding), so no screen copies these offsets. Under 36rem of height the page scrolls. */
+.shell-body:has(.shell-fill) {
+  display: flex;
+  flex-direction: column;
+  height: max(100dvh, 36rem);
+}
+
+.shell-body:has(.shell-fill) .shell-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+.shell-fill {
+  flex: 1;
+  min-height: 0;
+}
+
 /* ---------------------------------------------------------------- Focused top bar and text links */
 
 .focused-top-bar.has-back > :not(.back-link),
