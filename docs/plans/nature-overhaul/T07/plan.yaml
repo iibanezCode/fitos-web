@@ -225,7 +225,7 @@ task_definition:
   - NAV-049
   - DSN-025
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T06:
     repo: fitos-web
@@ -276,4 +276,166 @@ phase_reviews:
     fingerprint: 100c5ad42e1946ec265fea56e11f21ea5b0fea9b2285efdc1844ab4990480cd5
     review: *id001
 markdown_sha256: 755fd5493036233f1351626940b9fcdcb8f2c30935ff713ec3d3c787ed108a58
-completed_phases: []
+completed_phases:
+- progress-goal
+- ui-meters-charts
+- hoy
+- concept-hoy
+plan_check:
+  tested: d728304b7dbb57474f614757927f76fc0ef2800f
+  markdown_sha256: 755fd5493036233f1351626940b9fcdcb8f2c30935ff713ec3d3c787ed108a58
+  review:
+    examined:
+    - 'Request 80dcf9c1b8f69eeb68b9c3ea (operation d181d9dfe1534636): reviewed plan.md,
+      changed_paths, suite attempt d5262ae6864548b3 (complete, junit report)'
+    - git log and diff 4d81463..d728304 in the T07 worktree (5 commits, 38 files),
+      commit authors and messages
+    - 'Phase progress-goal: contracts/progress-api.md, contracts.lock, app/progress/body-types.ts,
+      body-api.ts, body-format.ts, tests/progress-api.test.ts, tests/trp.test.tsx'
+    - 'Phase ui-meters-charts: app/ui/Meter.tsx, variants.ts, Card.tsx (Stat), chart.ts,
+      Sparkline.tsx, MacroLine.tsx, index.ts, ui.css; app/catalog/Catalog.tsx and
+      catalog.css; tests/ui.test.tsx, tests/ui-catalog.test.tsx'
+    - 'Phase hoy: app/hoy/Hoy.tsx, HoyCard.tsx, EntrenoCard.tsx, NutritionCard.tsx,
+      ProgressCard.tsx, TodaySessions.tsx, CardError.tsx, format.ts, hoy.css, app/app/hoy/page.tsx;
+      tests/hoy.test.tsx, tests/nav.test.ts, tests/consistency.test.ts'
+    - 'Phase concept-hoy: docs/design/concepts/nature-overhaul/concept-02.html (inline
+      script), manifest.json, tests/design-gates.test.ts; other concepts (nature-overhaul/concept-01,
+      01/concept-03, 07/concept-01, 08ab/concept-01) for the construction convention'
+    - docs/plans/nature-overhaul/T07/findings.yaml (two non-blocking fitos-docs findings)
+    - 'Local rerun: npx vitest run on hoy, nav (.ts/.tsx), consistency, design-gates,
+      ui, ui-catalog, style-helper, progress-api, trp, shell and bdy tests (no files
+      changed; worktree clean afterwards)'
+    evidence:
+    - 'progress-goal: contracts/progress-api.md is byte-identical to fitos-docs d6e23f3
+      (sha256 496c91eb…7b394). contracts.lock moves only the progress-api entry to
+      d6e23f3/496c91eb…. WeightGoal type and validator (numeric weight_kg and start_kg,
+      date set_on, remaining_kg and progress numeric or null, boolean reached; goal
+      absent or null accepted). formatGoalWeight gives «77,0 kg», «169,8 lb», «5,1
+      lb». New test the_body_summary_reads_the_weight_goal covers parse, null, absent,
+      null figures and five malformed shapes. The pinned lock checks change only their
+      revision and hash (progress-api.test.ts:72-74, trp.test.tsx:203-205).'
+    - 'ui-meters-charts: Meter and Ring take an opt-in goal flag (goal and value at
+      or past max gives reached, never over). METER_VARIANTS is within/over/reached.
+      Stat renders «76,8 kg». chart.ts has linearScale (flat domain centred) and a
+      monotone smoothPath. Sparkline is an aria-hidden, focusable=false SVG with pathLength
+      1, a dashed attention goal line and an end dot, and draws nothing below two
+      values. Its stroke draws only under the MOTION query with --duration-draw/--ease-out,
+      with no dashoffset or animation outside it. MacroLine has hidden separators
+      and digits 0/1 and lists fiber only when it is a number. The catalog has reached
+      specimens, the over specimens moved to kcal, and Sparkline and MacroLine specimens.
+      Rows Sparkline and MacroLine are added to ui-catalog.test.tsx. The five planned
+      unit tests exist. Ring/Meter/Stat/Sparkline/MacroLine are generic and reusable
+      by T08/T09.'
+    - 'hoy: the header has p.hoy-date, the single h1 «Hoy» moved from page.tsx (now
+      <Hoy/> only), p.hoy-greeting right after it, and the count. HoyCard is a carved
+      ui Card section labelled by its h2, with one plain Link.hoy-tile-link wrapping
+      the head (aria-hidden «Ver» plus chevron) and the figures, and a .hoy-tile-actions
+      sibling. The badge (secondary ui Button, Flag icon, aria-haspopup=dialog), Añadir
+      comida (secondary ButtonLink), Fijar un objetivo (tertiary) and the CardError
+      callouts sit outside the link.'
+    - 'hoy data and reloads: nutrition.day and bodyApi.summary load through useLoad
+      with their own retry counters and generation guards. «Reintentar» on Nutrición
+      and on Progreso reloads only its card (decision 6a). «Actualizar resumen» reloads
+      the summary and the body, as at the base (implementer note 2, consistent with
+      base Hoy where attempt reloaded the body; harmless). A 401 on any source shows
+      «Iniciar sesión». «Sesiones de hoy» is always rendered (h2; rows, «sin sesiones
+      hoy», status or error) and the empty state follows it without history. No routines
+      client is used and there is no next-session card.'
+    - 'Tests: the six frozen NAV-040..045 names, hoy_follows_the_v3_recipes, hoy_retries_the_progreso_card
+      and hoy_sources_never_mention_comunidad exist in tests/hoy.test.tsx as plain
+      unparametrized test() calls, each asserting its verification part. NAV-045 uses
+      no session today and a full day, and checks routines.list is never called, only
+      three card links and one button, and no app/hoy source mentioning routines.
+      NAV-019 is checked over every app/hoy file in its own test. NAV-014 (nav.test.ts)
+      keeps every other assertion and replaces svg-null with svg.ui-sparkline aria-hidden,
+      one segment per trend value, and none for one measurement. NAV-049 (design-gates.test.ts)
+      checks per-concept states and the Hoy copy, meters, h1 plus greeting, two alerts
+      in the error state and the racha dialog.'
+    - 'Existing tests changed only as declared: tests/ui.test.tsx changed only its
+      import line plus additions; tests/hoy.test.tsx and tests/nav.test.ts changed
+      only beforeEach (nutrition.day empty-day mock, setup only) plus the NAV-014
+      assertion; tests/consistency.test.ts lost only the two T07 entries; tests/ui-catalog.test.tsx
+      gained two rows; tests/design-gates.test.ts changed the checkConcepts signature
+      (array or per-screen map) and the overhaul test, keeping the errores assertions.'
+    - 'Lock and guard: consistency.test.ts (no exceptions for hoy/, the new app/hoy
+      files checked) and style-helper.test.ts (T01 guard: hoyFiles uses readdirSync(''app'')
+      and readSource(`app/${file}`)) pass in the local rerun, which ran 12 files with
+      125 tests, all passing. The implementer reports the full attempt d5262ae6864548b3
+      at 523 tests with 0 failures, plus tsc and build clean.'
+    - 'Implementer notes: (1) CardError.tsx is inside the planned path app/hoy and
+      is lock-clean. (3) Copy: «· por encima» on over-target macro meters and «N kcal
+      por encima» were specified in the reviewed plan decision 5 and reuse the existing
+      Nutrición wording («por encima» in app/nutrition/format.ts). Strength «52:00»
+      is the unchanged base formatDuration of history/format.ts (base Hoy rendered
+      the same). Callout messages come from the existing progressMessage, nutritionMessage
+      and bodyMessage. None counts as invented product copy. (5) Writing the manifest
+      as one entry per line is formatting only.'
+    - 'Implementer note (4), concept-02 construction: concept-01 and the 01, 07 and
+      08ab concepts are static HTML panels with a small review script, while concept-02
+      builds its 12 panels with inline JS at load (like mockup 01 v2 itself). The
+      file is self-contained (no reference to the scratch generator). checkConcepts
+      already loads every concept with JSDOM runScripts ''dangerously'' and reads
+      hex literals from the source, so the automated gates hold. The manual 390/1280
+      light/dark review opens it in a browser where the review controls need JS in
+      every concept anyway. Without JS concept-02 shows no panel while the static
+      ones still show their markup. This is acceptable for the gates and the convention;
+      it is a review convenience, not a finding.'
+    - 'Commits 5c221e4, 9db7f89, 32168d5, 27562b0 and d728304 are authored by Igor
+      Ibañez <iibanez@baturamobile.com>; no Co-Authored-By, «Generated with» or Claude
+      mention in any message. The two fitos-docs findings in findings.yaml have blocks:
+      false (the generatedConcepts line for concept-02; the DESIGN.md and spec-wording
+      items, including NAV-045 and DSN-R07).'
+    conclusion: The tested commit d728304 implements all four reviewed phases (progress-goal,
+      ui-meters-charts, hoy, concept-hoy) and their intended tests. Pinned changes
+      are limited to the declared ones, there is no data change, the consistency lock
+      and T01 guard hold, and the two fitos-docs findings are non-blocking. No missing
+      or incomplete work found.
+tested: d728304b7dbb57474f614757927f76fc0ef2800f
+configuration_specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+local_attempts:
+- attempt: d5262ae6864548b3
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: d728304b7dbb57474f614757927f76fc0ef2800f
+    contracts:
+      contracts: {}
+      points:
+        NAV-014/task-part: b9d7f87978d2c5851552aa072ce8566044313ab04b839ec2698acaf32edb0fc5
+        NAV-040/task-part: 5a003c4af53131c92f39b1997e31927f6365459e557d5bedffa8dbe763e223e4
+        NAV-041/task-part: b76bb240a88d1679923f80cbe29102335d840a8a12e3f4c04ba3c1fd062b51fe
+        NAV-042/task-part: 85e060c25074eb02e4774a2597e10818417ed9ab99b826b89bf766a353805b99
+        NAV-043/task-part: 7b179621a349420cf0c609554cde9be5e552918f3b2f699fa827b3342ea040ef
+        NAV-044/task-part: 4761375eaf26dc64ebe30afdfb98c6132d0b2e63a101a2b8794066dfee685b68
+        NAV-045/task-part: 28d43a08e47c001e142cedb39ebfbfca86f6a579f22595dab6805609a6a9076e
+        NAV-049/task-part: 065ffb5c58efc7b5e3409a7960ea981287bab4125f6138937096eb82b92d5dee
+        DSN-025/task-part: 3d4e81dbabbea479279fbc52dcffb6e60ab89c23588a4f82b573029ddfeb503a
+    environment: {}
+  reports:
+    junit-0.xml: dd7fb280e1d74f20c6b3122225eca33d6de8b54837484c2f88c352194b439d35
+  log: dba5252e117bc15d8c33f96b4d882d1dd6f41012cc6e9e82595d1c8ea5c233df
+  specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T07-fitos-web/18d0c6952c4454e55d229cc9d30239ce368d27962ed48dff34347413d40be396/d5262ae6864548b3
