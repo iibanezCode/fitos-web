@@ -16,8 +16,12 @@ export type ListRowVariant = (typeof LIST_ROW_VARIANTS)[number];
 export const STAT_SIZES = ["hero", "compact"] as const;
 export type StatSize = (typeof STAT_SIZES)[number];
 
-/** Within or over the maximum; over turns the fill to the attention color (the caller's text says so). */
-export const METER_VARIANTS = ["within", "over"] as const;
+/**
+ * Within or over the maximum; over turns the fill to the attention color (the caller's text says so).
+ * A goal meter (sessions of the week, the weight goal) is reached at or past its maximum: full, in
+ * the action color, never over.
+ */
+export const METER_VARIANTS = ["within", "over", "reached"] as const;
 export type MeterVariant = (typeof METER_VARIANTS)[number];
 
 /** Links navigate (aria-current); buttons switch a view (aria-pressed). */

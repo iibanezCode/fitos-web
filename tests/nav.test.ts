@@ -14,12 +14,14 @@ import {destinations,tabForPath,titleForPath} from '../app/shell/destinations';
 import {progress} from '../app/progress/api';
 import {history} from '../app/history/api';
 import {bodyApi} from '../app/progress/body-api';
+import {nutrition} from '../app/nutrition/api';
 import type {BodySummary} from '../app/progress/body-types';
 const nav=vi.hoisted(()=>({path:'/app/hoy'}));
 vi.mock('next/navigation',()=>({usePathname:()=>nav.path,useRouter:()=>({push:vi.fn(),replace:vi.fn(),refresh:vi.fn()}),useSearchParams:()=>new URLSearchParams()}));
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{display_name:'Ana',timezone:'Europe/Madrid',units:'kg'},clear:vi.fn()}),useUnits:()=> 'kg'}));
 const body=(over:Partial<BodySummary>={}):BodySummary=>({from:'2026-09-12',to:'2026-12-10',count:0,latest:null,change_kg:null,trend:null,trend_window_days:null,waist_chart:false,delta_14d_kg:null,...over});
-beforeEach(()=>{vi.spyOn(progress,'training').mockRejectedValue(new Error('offline'));vi.spyOn(bodyApi,'summary').mockResolvedValue(body());});
+// Hoy also asks for today's nutrition (NAV-041); an empty day keeps these tests about the other cards.
+beforeEach(()=>{vi.spyOn(nutrition,'day').mockResolvedValue({date:'2026-12-13',readonly:false,meals:[],totals:null,target:null,remaining:null});vi.spyOn(progress,'training').mockRejectedValue(new Error('offline'));vi.spyOn(bodyApi,'summary').mockResolvedValue(body());});
 afterEach(()=>{vi.restoreAllMocks();cleanup();});
 import { resolveSegment } from "../app/app/entreno/segment";
 
@@ -63,11 +65,16 @@ const hoyWith=async(summary:BodySummary)=>{
  const tile=(await screen.findByRole('heading',{name:'Progreso'})).closest('a')!;await waitFor(()=>expect(tile.textContent).not.toContain('Cargando'));return tile;
 };
 test('hoy_shows_the_latest_weight_and_its_change',async()=>{
- const tile=await hoyWith(body({count:6,latest:{date:'2026-12-10',weight_kg:78.4,waist_cm:84},delta_14d_kg:-0.6}));
- expect(tile.getAttribute('href')).toBe('/app/progreso');expect(tile.textContent).toContain('78,4 kg');expect(tile.textContent).toContain('Cambio en 14 días: −0,6 kg');expect(tile.textContent).toContain('Cintura 84,0 cm');expect(tile.textContent).not.toContain('Sin tendencia todavía');expect(tile.querySelector('svg')).toBeNull();
+ // Measurements today and in the last 14 days give a 14-day change and a trend (NAV-014).
+ const trend=[{date:'2026-11-28',weight_kg:79.2},{date:'2026-12-02',weight_kg:79.0},{date:'2026-12-06',weight_kg:78.7},{date:'2026-12-10',weight_kg:78.5}];
+ const tile=await hoyWith(body({count:6,latest:{date:'2026-12-10',weight_kg:78.4,waist_cm:84},trend,trend_window_days:7,delta_14d_kg:-0.6}));
+ expect(tile.getAttribute('href')).toBe('/app/progreso');expect(tile.textContent).toContain('78,4 kg');expect(tile.textContent).toContain('Cambio en 14 días: −0,6 kg');expect(tile.textContent).toContain('Cintura 84,0 cm');expect(tile.textContent).not.toContain('Sin tendencia todavía');
+ // The trend as a sparkline: decorative, one segment per pair of trend values.
+ const spark=tile.querySelector('svg.ui-sparkline')!;expect(spark).not.toBeNull();expect(spark.getAttribute('aria-hidden')).toBe('true');
+ expect(spark.querySelector('.ui-sparkline-line')!.getAttribute('d')!.split(' C')).toHaveLength(trend.length);
  cleanup();
  const single=await hoyWith(body({count:1,latest:{date:'2026-12-10',weight_kg:78.4,waist_cm:null},delta_14d_kg:null}));
- expect(single.textContent).toContain('78,4 kg');expect(single.textContent).toContain('Sin tendencia todavía');expect(single.textContent).not.toContain('Cintura');expect(single.textContent).not.toContain('Cambio en 14 días');
+ expect(single.textContent).toContain('78,4 kg');expect(single.textContent).toContain('Sin tendencia todavía');expect(single.textContent).not.toContain('Cintura');expect(single.textContent).not.toContain('Cambio en 14 días');expect(single.querySelector('svg.ui-sparkline')).toBeNull();
 });
 test('hoy_without_measurements_says_so',async()=>{
  const tile=await hoyWith(body());

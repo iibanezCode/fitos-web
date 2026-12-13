@@ -186,8 +186,6 @@ const EXCEPTIONS: Record<string, Task> = {
   "history/SessionDetail.tsx": "T10",
   "history/SessionHistory.tsx": "T10",
   "history/history.css": "T10",
-  "hoy/Hoy.tsx": "T07",
-  "hoy/hoy.css": "T07",
   "nutrition/AddFood.tsx": "T08",
   "nutrition/DateStrip.tsx": "T08",
   "nutrition/Day.tsx": "T08",

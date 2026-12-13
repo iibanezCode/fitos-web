@@ -1,0 +1,55 @@
+findings:
+- id: fitos-web-T07-F899615d1345d497491ff164023c8c4b1
+  summary: DESIGN.md generatedConcepts needs its own line for fitos-web docs/design/concepts/nature-overhaul/concept-02.html
+    (Hoy with the Entreno, Nutrición and Progreso cards, the weight sparkline and
+    goal, today's sessions, the empty, loading and error states, the mockup's card
+    variants and the streak dialog; 390 and 1280 px, light and dark; built from mockup
+    01 v2 accepted 2026-12-12). The line lives in fitos-docs, outside this task.
+  evidence: NAV-049 requires DESIGN.md generatedConcepts to list each overhaul concept
+    with its own line; the manifest's first deviation states the registration (propose
+    nature-overhaul, aceptado por Igor el 2026-12-12) as T03 did for concept-01 (finding
+    fitos-web-T03-Fcedb1a8d681e4c52939f7761e0167a01); DESIGN.md pendingConcepts says
+    each concept is added by the task that builds its screen, but this task is fitos-web
+    only. Plan T07 phase concept-hoy.
+  repo: fitos-web
+  task: T07
+  source: 5c221e4716b4aee4f373cfa5dddafb5c183d0aab
+  affected:
+  - - T07
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: concept-hoy
+- id: fitos-web-T07-F287edaf2b4494917be1bcb545d9ee3e5
+  summary: 'DESIGN.md and two spec statements should reflect what T07 settles on Hoy:
+    (1) «Meters»: a meter against a goal to reach (weekly sessions, the weight goal)
+    is reached at or past the maximum and fills in action-primary, never attention;
+    over/attention is only for limits (kcal, macros); (2) «Charts»: the Hoy Sparkline
+    is trend only and decorative (aria-hidden, no tooltip, keys or Ver datos) because
+    the whole card is a link; DSN-R07 («a point MUST show its value and date on hover,
+    on touch and with the arrow keys») should be scoped to the ChartFrame charts and
+    leave out the Sparkline; (3) «Today dashboard» / «Page structure»: Hoy''s single
+    h1 is «Hoy» with the greeting as subtitle (product owner, 2026-12-13; mockup 01
+    v2 made the greeting the heading), and PageHeader has no owning task (no screen
+    mounts it yet); (4) «Page structure»: MacroLine writes the labels out (Proteína,
+    Carbohidratos, Grasas, Fibra) as in mockup 01 v2, not «P · C · G · Fibra»; (5)
+    NAV-045 «the only actions are the card links, the streak badge and the empty-state
+    shortcut» conflicts with the «Ver sesión» rows (NAV-009), Añadir comida and Fijar
+    un objetivo (NAV-R03) and the card retries (Reintentar on Nutrición and Progreso,
+    product owner 2026-12-13).'
+  evidence: 'Plan T07 (fitos-web docs/plans/nature-overhaul/T07/plan.md) decisions
+    1, 4, 6a, 7, 8 and 11; mockup 01 v2 ring() caps the fill and draws it in action-primary,
+    sparkSvg is aria-hidden with no events, notes «La tarjeta entera es un enlace
+    a su pestaña»; DESIGN.md «Sparkline: trend only, for Hoy and compact rows»; pinned
+    nav.test.ts hoy_lists_today_s_completed_sessions (NAV-009) needs the Ver sesión
+    link; NAV-045 is tested only with no session today and a Nutrición day with target
+    and entries; independent plan review of operations 5b0550922b3e4031 and 19de8c04cb774fe3.'
+  repo: fitos-web
+  task: T07
+  source: 9db7f89dae8dd7977db0c75298821fbed50ec02f
+  affected:
+  - - T07
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: hoy

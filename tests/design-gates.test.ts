@@ -7,12 +7,15 @@ const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
 import { expect, test } from "vitest";
 import { colorLiterals, parseCss, readCss, readSource } from "./style-helper";
 
-function checkConcepts(root: string, screens: string[], states = ["empty", "loading", "error", "saved"]) {
+/** The gates over a concept folder; `states` is one list for every concept or, per screen, each concept's own. */
+function checkConcepts(root: string, screens: string[], statesFor: string[] | Record<string, string[]> = ["empty", "loading", "error", "saved"]) {
   const manifest: { id: string; screen: string; file: string; viewports: number[]; themes: string[]; states: string[]; copy: string; deviations: string[] }[] = JSON.parse(readFileSync(root + "manifest.json", "utf8"));
   expect(manifest.map((item) => item.id)).toEqual(Array.from({ length: screens.length }, (_, i) => `concept-${String(i + 1).padStart(2, "0")}`));
   expect(manifest.map((item) => item.screen)).toEqual(screens);
   const texts = new Map<string, Set<string>>();
   for (const item of manifest) {
+    const states = Array.isArray(statesFor) ? statesFor : statesFor[item.screen];
+    expect(states, item.screen).toBeDefined();
     expect(item.viewports).toEqual([390, 1280]);
     expect(item.themes).toEqual(["light", "dark"]);
     expect(item.states).toEqual(states);
@@ -140,10 +143,18 @@ test("the_overhaul_concepts_meet_the_design_gates", () => {
     expect(item.deviations[0], item.id).toMatch(accepted);
     expect(item.deviations.filter((entry) => /pendiente/i.test(entry)), item.id).toEqual([]);
   }
+  // Each concept against its own states: those of its mockup (errores: mockup 06; hoy: mockup 01 v2
+  // with the empty, loading and error states, one measurement and the streak detail).
+  const STATES: Record<string, string[]> = {
+    errores: ["not-found", "app-not-found", "error", "global-error", "loading", "proxy"],
+    hoy: ["demo", "empty", "loading", "error", "sin-objetivo", "sin-comidas", "sin-meta", "meta-alcanzada", "sin-mediciones", "semana-vacia", "sin-tendencia", "racha"],
+  };
+  expect(manifest.map((item) => item.screen)).toEqual(Object.keys(STATES));
+  for (const item of manifest) expect(item.states, item.id).toEqual(STATES[item.screen]);
+  checkConcepts(root, manifest.map((item) => item.screen), STATES);
   // The error, not-found, loading and proxy pages of mockup 06.
   const errores = manifest.find((item) => item.screen === "errores")!;
   expect(errores.states).toEqual(["not-found", "app-not-found", "error", "global-error", "loading", "proxy"]);
-  checkConcepts(root, manifest.map((item) => item.screen), errores.states);
   const dom = new JSDOM(readFileSync(root + errores.file, "utf8"), { runScripts: "dangerously" });
   const doc = dom.window.document;
   const panel = (state: string) => doc.querySelector<HTMLElement>(`[data-state="${state}"]`)!;
@@ -167,6 +178,51 @@ test("the_overhaul_concepts_meet_the_design_gates", () => {
   expect(panel("loading").querySelector('[role="status"]')!.textContent).toBe("Cargando…");
   expect(panel("loading").querySelectorAll('[aria-hidden="true"] .sk').length).toBeGreaterThan(0);
   dom.window.close();
+
+  // Hoy (mockup 01 v2): the frozen copy, one h1 «Hoy» with the greeting under it, no next-session card.
+  const hoy = manifest.find((item) => item.screen === "hoy")!;
+  expect(hoy.deviations.some((entry) => /único h1 es «Hoy».*saludo.*subtítulo.*Igor.*2026-12-13/.test(entry))).toBe(true);
+  const hoyDom = new JSDOM(readFileSync(root + hoy.file, "utf8"), { runScripts: "dangerously" });
+  const hoyDoc = hoyDom.window.document;
+  const hoyPanel = (state: string) => hoyDoc.querySelector<HTMLElement>(`[data-state="${state}"]`)!;
+  const hoyText = (state: string) => hoyPanel(state).textContent!.replace(/\s+/g, " ");
+  const meterText = (state: string, label: string) => hoyPanel(state).querySelector(`[role="meter"][aria-label="${label}"]`)?.getAttribute("aria-valuetext");
+  for (const state of hoy.states) {
+    const titles = [...hoyPanel(state).querySelectorAll("h1")];
+    expect(titles.map((title) => title.textContent), state).toEqual(["Hoy"]);
+    expect(titles[0].nextElementSibling!.textContent, state).toMatch(/^Buen(os días|as tardes|as noches), \S+$/);
+    // The screen itself (the panel's review note aside) proposes no next session.
+    expect(hoyPanel(state).querySelector(".hoy")!.textContent, state).not.toMatch(/siguiente sesión|próxima sesión|duración estimada/i);
+  }
+  const hoyCopy: Record<string, string[]> = {
+    demo: ["4 sesiones esta semana", "30.589 kg", "5 semanas", "700 kcal restantes", "de 2.180 kcal", "Cambio en 14 días: −0,6 kg", "Meta 77,0 kg", "Faltan 2,3 kg", "Cintura 86,5 cm", "Sesiones de hoy", "Ver sesión"],
+    empty: ["0 sesiones esta semana", "Aún no has registrado comidas hoy", "Añadir comida", "Fijar un objetivo", "Sin mediciones", "Sesiones de hoy", "Empieza a entrenar", "Crear tu primera rutina"],
+    loading: ["Cargando…", "Cargando resumen…"],
+    error: ["Reintentar", "No disponible", "4 sesiones esta semana"],
+    "sin-objetivo": ["1.480 kcal hoy", "Proteína 96 g · Carbohidratos 148 g · Grasas 34 g", "Fijar un objetivo"],
+    "sin-comidas": ["Aún no has registrado comidas hoy", "Añadir comida"],
+    "meta-alcanzada": ["Meta 77,0 kg", "Meta alcanzada"],
+    "sin-mediciones": ["Sin mediciones"],
+    "sin-tendencia": ["Sin tendencia todavía"],
+    racha: ["Racha actual", "Mejor racha", "no hay semana de gracia"],
+  };
+  for (const [state, lines] of Object.entries(hoyCopy)) for (const line of lines) expect(hoyText(state), state).toContain(line);
+  expect(meterText("demo", "Sesiones esta semana")).toBe("4 de 3 sesiones");
+  expect(meterText("semana-vacia", "Sesiones esta semana")).toBe("0 de 3 sesiones");
+  expect(meterText("demo", "Energía")).toBe("1.480 de 2.180 kcal");
+  expect(meterText("sin-comidas", "Energía")).toBe("0 de 2.180 kcal");
+  expect(["Proteína", "Carbohidratos", "Grasas"].map((label) => meterText("demo", label))).toEqual(["96 / 140 g", "148 / 240 g", "34 / 70 g"]);
+  expect(meterText("demo", "Meta 77,0 kg")).toBe("Faltan 2,3 kg");
+  expect(meterText("meta-alcanzada", "Meta 77,0 kg")).toBe("Meta alcanzada");
+  expect(hoyPanel("sin-objetivo").querySelector('section[aria-label="Nutrición"] [role="meter"]')).toBeNull();
+  expect(hoyPanel("sin-meta").querySelector(".sparkline .goal")).toBeNull();
+  expect(hoyPanel("sin-tendencia").querySelector(".sparkline")).toBeNull();
+  expect(hoyPanel("demo").querySelector("svg.sparkline")!.getAttribute("aria-hidden")).toBe("true");
+  expect(hoyPanel("error").querySelectorAll('[role="alert"]')).toHaveLength(2);
+  expect(hoyPanel("loading").querySelector('[role="status"]')!.textContent).toBe("Cargando resumen…");
+  const sheet = hoyPanel("racha").querySelector('[role="dialog"]')!;
+  expect(hoyDoc.getElementById(sheet.getAttribute("aria-labelledby")!)!.textContent).toBe("Racha semanal");
+  hoyDom.window.close();
 });
 
 test("the_01_concepts_use_the_new_font_variables", () => {

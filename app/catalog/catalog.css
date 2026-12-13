@@ -53,6 +53,11 @@
   font-size: var(--text-caption);
 }
 
+.catalog-well {
+  width: 16rem;
+  max-width: 100%;
+}
+
 .catalog-text {
   margin: 0;
 }

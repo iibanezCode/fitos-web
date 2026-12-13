@@ -454,6 +454,10 @@
   background: var(--attention);
 }
 
+.ui-meter--reached .ui-meter-fill {
+  background: var(--action-primary);
+}
+
 .ui-ring {
   position: relative;
   display: inline-grid;
@@ -487,6 +491,10 @@
   stroke: var(--attention);
 }
 
+.ui-ring--reached .ui-ring-arc {
+  stroke: var(--action-primary);
+}
+
 .ui-ring-figure {
   position: relative;
   color: var(--text-primary);
@@ -503,6 +511,49 @@
   font-size: var(--text-caption);
   line-height: 1.1;
   text-align: center;
+}
+
+/* ---------------------------------------------------------------- Sparkline, MacroLine */
+
+.ui-sparkline {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ui-sparkline-line {
+  fill: none;
+  stroke: var(--action-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui-sparkline-goal {
+  stroke: var(--attention);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.ui-sparkline-end {
+  fill: var(--attention);
+}
+
+.ui-macro-line {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-macro-line-item {
+  white-space: nowrap;
+}
+
+.ui-macro-line-value {
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------------- Field, Select, Textarea, NumberField */
@@ -1084,6 +1135,12 @@
     animation: ui-dialog-in var(--duration-medium) var(--ease-out);
   }
 
+  .ui-sparkline-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ui-sparkline-draw var(--duration-draw) var(--ease-out) forwards;
+  }
+
   @media (max-width: 767px) {
     .ui-dialog[open] .ui-dialog-surface {
       animation-name: ui-sheet-in;
@@ -1107,5 +1164,11 @@
 @keyframes ui-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes ui-sparkline-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }

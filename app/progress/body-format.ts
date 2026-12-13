@@ -8,6 +8,8 @@ export const toKgRounded=(value:number,unit:Unit)=>round1(unit==='lb'?value*LB:v
 export {formatWeight} from '../account/units';
 export const formatWaist=(cm:number)=>`${one.format(cm)} cm`;
 export const formatChange=(kg:number,unit:Unit)=>{const value=round1(fromKg(kg,unit));return `${value>0?'+':value<0?'−':''}${one.format(Math.abs(value))} ${unit}`;};
+/** A weight of the goal in the member's unit with one fixed decimal: «77,0 kg», «169,8 lb». */
+export const formatGoalWeight=(kg:number,unit:Unit)=>`${one.format(round1(fromKg(kg,unit)))} ${unit}`;
 export const inputWeight=(kg:number,unit:Unit)=>one.format(round1(fromKg(kg,unit)));
 export const inputWaist=(cm:number)=>one.format(cm);
 export {parseDecimal} from '../shared/decimal';

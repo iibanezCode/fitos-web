@@ -56,6 +56,8 @@ const COMPONENTS: Record<string, { variants?: readonly string[]; variantClass?: 
   Avatar: { variants: ui.AVATAR_TONES, states: [] },
   IconFace: { states: [] },
   Tooltip: { states: [] },
+  Sparkline: { states: [] },
+  MacroLine: { states: [] },
 };
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter, index) => (index ? "-" : "") + letter.toLowerCase());
 

@@ -17,5 +17,7 @@ export { RadioGroup } from "./RadioGroup";
 export { Avatar } from "./Avatar";
 export { IconFace } from "./IconFace";
 export { Tooltip } from "./Tooltip";
+export { Sparkline } from "./Sparkline";
+export { MacroLine } from "./MacroLine";
 export type { RadioOption } from "./RadioGroup";
 export * from "./variants";
