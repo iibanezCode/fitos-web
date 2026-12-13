@@ -7,6 +7,7 @@ import {
   BUTTON_VARIANTS,
   CALLOUT_TONES,
   CARD_VARIANTS,
+  CONFIRM_TONES,
   ICON_BUTTON_VARIANTS,
   STAT_SIZES,
   Badge,
@@ -15,14 +16,18 @@ import {
   Callout,
   Card,
   Chip,
+  ConfirmDialog,
+  Dialog,
   Field,
   IconButton,
   ListRow,
   Meter,
   NumberField,
+  RadioGroup,
   Ring,
   Segmented,
   Select,
+  Sheet,
   Spinner,
   Stat,
   Tabs,
@@ -79,6 +84,9 @@ function Specimens() {
   const [text, setText] = useState("72,4");
   const [weight, setWeight] = useState<number | null>(76.8);
   const [badText, setBadText] = useState("7,2,4");
+  const [dialog, setDialog] = useState<string | null>(null);
+  const [choice, setChoice] = useState("fuerza");
+  const close = () => setDialog(null);
   const toggle = (chip: string) => setChips((current) => (current.includes(chip) ? current.filter((item) => item !== chip) : [...current, chip]));
   return (
     <>
@@ -298,6 +306,64 @@ function Specimens() {
         <Item label="Desactivado">
           <Chip disabled onClick={() => {}}>Archivados</Chip>
         </Item>
+      </Specimen>
+
+      <Specimen name="RadioGroup">
+        <Item label="Normal">
+          <RadioGroup label="RadioGroup" options={[{ value: "fuerza", label: "Fuerza" }, { value: "cardio", label: "Cardio" }]} value={choice} onChange={setChoice} hint="Una opción de varias." />
+        </Item>
+        <Item label="Desactivado">
+          <RadioGroup label="RadioGroup desactivado" options={[{ value: "fuerza", label: "Fuerza" }, { value: "cardio", label: "Cardio" }]} value="fuerza" onChange={() => {}} disabled />
+        </Item>
+      </Specimen>
+
+      <Specimen name="Dialog">
+        <Item label="Hoja inferior en móvil, centrado en escritorio">
+          <Button onClick={() => setDialog("dialog")}>Abrir Dialog</Button>
+        </Item>
+        {dialog === "dialog" && (
+          <Dialog title="Dialog" description="Información o una elección entre varias acciones." onClose={close} actions={<Button variant="primary" onClick={close}>Cerrar</Button>} />
+        )}
+      </Specimen>
+
+      <Specimen name="ConfirmDialog">
+        {CONFIRM_TONES.map((tone) => (
+          <Item key={tone} label={VARIANT_NAMES[tone]}>
+            <Button onClick={() => setDialog(`confirm-${tone}`)}>{`Abrir ConfirmDialog ${VARIANT_NAMES[tone]}`}</Button>
+          </Item>
+        ))}
+        {CONFIRM_TONES.map(
+          (tone) =>
+            dialog === `confirm-${tone}` && (
+              <ConfirmDialog key={tone} title={`ConfirmDialog · ${VARIANT_NAMES[tone]}`} confirmLabel={VARIANT_NAMES[tone]} tone={tone} onConfirm={close} onCancel={close}>
+                Una frase con la consecuencia.
+              </ConfirmDialog>
+            ),
+        )}
+      </Specimen>
+
+      <Specimen name="Sheet">
+        <Item label="Formulario">
+          <Button onClick={() => setDialog("sheet")}>Abrir Sheet</Button>
+        </Item>
+        {dialog === "sheet" && (
+          <Sheet
+            title="Sheet"
+            onClose={close}
+            onSubmit={(event) => {
+              event.preventDefault();
+              close();
+            }}
+            actions={
+              <>
+                <Button onClick={close}>Cancelar</Button>
+                <Button variant="primary" type="submit">Guardar</Button>
+              </>
+            }
+          >
+            <Field label="Campo" data-autofocus defaultValue="" />
+          </Sheet>
+        )}
       </Specimen>
 
       <Specimen name="Callout">

@@ -4,7 +4,7 @@ import { community, CommunityError, type Friend } from './api';
 import { friendMessage } from './messages';
 import { BlockSheet } from './BlockSheet';
 import { ReportSheet } from './ReportSheet';
-import { Sheet } from './Sheet';
+import { ConfirmDialog } from '../ui';
 
 function line(f: Friend) {
   const p = f.profile;
@@ -47,12 +47,9 @@ export function Friends({ friends, onChanged }: { friends: Friend[]; onChanged: 
             <button type="button" className="secondary" aria-label={`Reportar @${f.handle}`} onClick={e => { opener.current = e.currentTarget; setReporting(f.handle); }}>Reportar</button>
           </div>}
         </li>)}</ul></>}
-    {asking && <Sheet label={`Quitar a @${asking}`} busy={busy} opener={opener.current} onClose={() => setAsking(null)}>
-      <h3>Quitar a @{asking}</h3>
-      <p>Dejaréis de ser amigos los dos al instante. @{asking} no recibirá ningún aviso.</p>
-      {error && <p className="community-field-error" role="alert">{error}</p>}
-      <div className="community-actions"><button type="button" className="danger" disabled={busy} onClick={() => void remove(asking)}>Quitar amigo</button><button type="button" className="secondary" data-autofocus disabled={busy} onClick={() => setAsking(null)}>Cancelar</button></div>
-    </Sheet>}
+    {asking && <ConfirmDialog title={`Quitar a @${asking}`} confirmLabel="Quitar amigo" busy={busy} error={error} opener={opener.current} onConfirm={() => void remove(asking)} onCancel={() => setAsking(null)}>
+      Dejaréis de ser amigos los dos al instante. @{asking} no recibirá ningún aviso.
+    </ConfirmDialog>}
     {blocking && <BlockSheet handle={blocking} opener={opener.current} onClose={() => setBlocking(null)} onBlocked={() => { setBlocking(null); setOpen(null); onChanged(); }} />}
     {reporting && <ReportSheet handle={reporting} opener={opener.current} onClose={() => setReporting(null)} />}
   </section>;

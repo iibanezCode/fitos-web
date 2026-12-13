@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, cleanup, within } from '@testing-library/react';
 import { ActionCard } from '../app/assistant/Messages';
 import { assistant, AssistantError } from '../app/assistant/api';
 import { AddFood } from '../app/nutrition/AddFood';
@@ -44,9 +44,9 @@ it('saving_accepts_and_discarding_writes_nothing', async () => {
   await waitFor(() => expect(accept).toHaveBeenCalledWith(meal.id, 'saved1'));
   expect(create).toHaveBeenCalledWith({ date: meal.payload.date, meal_id: 'breakfast', food_id: 'f1', quantity: 150, unit: 'g' });
   cleanup();
-  vi.stubGlobal('confirm', vi.fn(() => true));
   render(<ActionCard value={meal} />);
   fireEvent.click(await screen.findByRole('button', { name: 'Descartar' }));
+  fireEvent.click(within(screen.getByRole('dialog', { name: '¿Descartar esta propuesta?' })).getByRole('button', { name: 'Descartar' }));
   await waitFor(() => expect(discard).toHaveBeenCalledWith(meal.id));
   expect(create).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('link', { name: 'Revisar' })).toBeNull();

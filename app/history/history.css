@@ -8,11 +8,6 @@
 .history button:disabled { opacity:.55; cursor:default; }
 .history :is(button,a):focus-visible,.history-confirm :is(button,a):focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
 .history [role=alert],.history-confirm [role=alert] { color:var(--danger); }
-.history-confirm { position:fixed; inset:0; margin:auto; z-index:110; max-width:calc(100vw - 3rem); padding:1.5rem; border:2px solid var(--border-strong); border-radius:1rem; background:var(--surface-raised); color:var(--text-primary); }
-.history-confirm::backdrop { background:var(--surface-sunken); opacity:.8; }
-.history-confirm button { min-height:44px; padding:.65rem 1rem; margin:.25rem; border:1px solid var(--border-strong); border-radius:.75rem; background:var(--surface-card); color:var(--action-text); font:inherit; cursor:pointer; }
-.history-confirm button:disabled { opacity:.55; cursor:default; }
-.history-confirm .history-danger { color:var(--danger); }
 .history-kind { display:inline-block; padding:.1rem .6rem; border:1px solid var(--border-strong); border-radius:999px; color:var(--text-primary); font-size:.875rem; }
 .history-figures { overflow-wrap:anywhere; font-weight:700; }
 .history-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); gap:1rem; margin-block:1rem; }

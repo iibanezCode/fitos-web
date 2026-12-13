@@ -11,4 +11,8 @@ export { Segmented, Tabs } from "./Segmented";
 export type { SegmentedOption, TabItem } from "./Segmented";
 export { Badge, Chip } from "./Badge";
 export { Callout } from "./Callout";
+export { Dialog, ConfirmDialog, Sheet } from "./Dialog";
+export type { DialogProps, ConfirmDialogProps } from "./Dialog";
+export { RadioGroup } from "./RadioGroup";
+export type { RadioOption } from "./RadioGroup";
 export * from "./variants";

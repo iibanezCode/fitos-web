@@ -2,7 +2,7 @@
 // light and a dark panel, only for a signed-in member, unlisted and noindex.
 import { createElement, type ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import * as ui from "../app/ui";
 import { Catalog } from "../app/catalog/Catalog";
 import DesignPage, { metadata } from "../app/app/design/page";
@@ -28,8 +28,9 @@ afterEach(() => {
 const quietFetch = () => vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ unread_count: 0, items: [] }))));
 
 type State = "busy" | "disabled" | "empty" | "error";
-// One row per exported component: its variant names (from app/ui) and the states it has.
-const COMPONENTS: Record<string, { variants?: readonly string[]; variantClass?: string; states: State[] }> = {
+// One row per exported component: its variant names (from app/ui) and the states it has. A
+// dialog is shown from its opener (per variant), which the test presses first.
+const COMPONENTS: Record<string, { variants?: readonly string[]; variantClass?: string; states: State[]; opens?: Record<string, string> }> = {
   Button: { variants: ui.BUTTON_VARIANTS, states: ["busy", "disabled"] },
   ButtonLink: { variants: ui.BUTTON_VARIANTS, variantClass: "ui-button", states: [] },
   IconButton: { variants: ui.ICON_BUTTON_VARIANTS, states: ["disabled"] },
@@ -48,6 +49,10 @@ const COMPONENTS: Record<string, { variants?: readonly string[]; variantClass?: 
   Badge: { variants: ui.BADGE_TONES, states: [] },
   Chip: { variants: ui.CHIP_VARIANTS, states: ["disabled"] },
   Callout: { variants: ui.CALLOUT_TONES, states: [] },
+  RadioGroup: { states: ["disabled"] },
+  Dialog: { states: [], opens: { "": "Abrir Dialog" } },
+  ConfirmDialog: { variants: ui.CONFIRM_TONES, states: [], opens: { danger: "Abrir ConfirmDialog Peligro", primary: "Abrir ConfirmDialog Primario" } },
+  Sheet: { states: [], opens: { "": "Abrir Sheet" } },
 };
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter, index) => (index ? "-" : "") + letter.toLowerCase());
 
@@ -94,6 +99,17 @@ test("the_catalog_shows_every_component", () => {
         const root = `ui-${kebab(component)}`;
         const section = sections.find((item) => item.dataset.component === component)!;
         expect(within(section).getByRole("heading", { level: 3, name: component })).toBeTruthy();
+        if (row.opens) {
+          expect(Object.keys(row.opens).filter(Boolean).sort(), `${name} ${component} openers`).toEqual([...(row.variants ?? [])].sort());
+          for (const [variant, opener] of Object.entries(row.opens)) {
+            fireEvent.click(within(section).getByRole("button", { name: opener }));
+            const shown = section.querySelector<HTMLElement>(`.${root}`);
+            expect(shown, `${name} ${component} opens ${root}`).not.toBeNull();
+            expect(shown!.tagName, `${name} ${component}`).toBe("DIALOG");
+            if (variant) expect(section.querySelector(`.${root}--${variant}`), `${name} ${component} ${variant}`).not.toBeNull();
+          }
+          continue;
+        }
         expect(section.querySelector(`.${root}`), `${name} ${component} renders ${root}`).not.toBeNull();
         for (const variant of row.variants ?? []) expect(section.querySelector(`.${row.variantClass ?? root}--${variant}`), `${name} ${component} ${variant}`).not.toBeNull();
         for (const state of row.states) expect(hasState(section, root, state), `${name} ${component} ${state}`).toBe(true);

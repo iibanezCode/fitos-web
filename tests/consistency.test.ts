@@ -160,7 +160,6 @@ const EXCEPTIONS: Record<string, Task> = {
   "account/onboarding.css": "T13",
   "assistant/Assistant.tsx": "T11",
   "assistant/Conversations.tsx": "T11",
-  "assistant/DeleteSheet.tsx": "T05",
   "assistant/Messages.tsx": "T11",
   "assistant/assistant.css": "T11",
   "auth/ForgotPassword.tsx": "T13",
@@ -171,7 +170,6 @@ const EXCEPTIONS: Record<string, Task> = {
   "auth/VerifyEmail.tsx": "T13",
   "auth/auth.css": "T13",
   "community/AddFriend.tsx": "T12",
-  "community/BlockSheet.tsx": "T05",
   "community/Blocked.tsx": "T12",
   "community/Comunidad.tsx": "T12",
   "community/Friends.tsx": "T12",
@@ -180,26 +178,20 @@ const EXCEPTIONS: Record<string, Task> = {
   "community/Preview.tsx": "T12",
   "community/Privacy.tsx": "T12",
   "community/PublicProfile.tsx": "T12",
-  "community/ReportSheet.tsx": "T05",
   "community/Requests.tsx": "T12",
-  "community/Sheet.tsx": "T05",
   "community/community.css": "T12",
-  "exercises/ExerciseDeleteDialog.tsx": "T05",
   "exercises/ExerciseDetail.tsx": "T10",
   "exercises/ExerciseLibrary.tsx": "T10",
   "exercises/exercises.css": "T10",
-  "history/ConfirmDelete.tsx": "T05",
   "history/SessionDetail.tsx": "T10",
   "history/SessionHistory.tsx": "T10",
   "history/history.css": "T10",
   "hoy/Hoy.tsx": "T07",
-  "hoy/StreakSheet.tsx": "T05",
   "hoy/hoy.css": "T07",
   "nutrition/AddFood.tsx": "T08",
   "nutrition/DateStrip.tsx": "T08",
   "nutrition/Day.tsx": "T08",
   "nutrition/DaySummary.tsx": "T08",
-  "nutrition/EntrySheet.tsx": "T05",
   "nutrition/FoodDetail.tsx": "T08",
   "nutrition/FoodForm.tsx": "T08",
   "nutrition/FoodSearch.tsx": "T08",
@@ -213,18 +205,13 @@ const EXCEPTIONS: Record<string, Task> = {
   "nutrition/RecipeDetail.tsx": "T08",
   "nutrition/RecipeEditor.tsx": "T08",
   "nutrition/RecipeList.tsx": "T08",
-  "nutrition/RecipeLogSheet.tsx": "T05",
-  "nutrition/ScanSheet.tsx": "T05",
   "nutrition/TargetForm.tsx": "T08",
   "nutrition/nutrition.css": "T08",
   "progress/Body.tsx": "T09",
   "progress/BodyHistory.tsx": "T09",
   "progress/CardioProgress.tsx": "T09",
-  "progress/ConfirmMeasurementDelete.tsx": "T05",
   "progress/ExerciseProgression.tsx": "T09",
-  "progress/MeasurementSheet.tsx": "T05",
   "progress/Records.tsx": "T09",
-  "progress/TargetSheet.tsx": "T05",
   "progress/WeekProgress.tsx": "T09",
   "progress/WeekSummary.tsx": "T09",
   "progress/WeeklyVolume.tsx": "T09",
@@ -232,9 +219,6 @@ const EXCEPTIONS: Record<string, Task> = {
   "progress/progress.css": "T09",
   "progress/training.css": "T09",
   "routines/ArchivedRoutines.tsx": "T10",
-  "routines/ExercisePicker.tsx": "T05",
-  "routines/ExerciseSheet.tsx": "T05",
-  "routines/RoutineDeleteDialog.tsx": "T05",
   "routines/RoutineDetail.tsx": "T10",
   "routines/RoutineEditor.tsx": "T10",
   "routines/RoutineList.tsx": "T10",
@@ -244,8 +228,6 @@ const EXCEPTIONS: Record<string, Task> = {
   "sessions/CardioLogger.tsx": "T10",
   "sessions/CardioManualForm.tsx": "T10",
   "sessions/CardioStopwatch.tsx": "T10",
-  "sessions/DiscardSession.tsx": "T05",
-  "sessions/DraftSheet.tsx": "T05",
   "sessions/FinishSummary.tsx": "T10",
   "sessions/SessionLogger.tsx": "T10",
   "sessions/StartFree.tsx": "T10",
@@ -380,4 +362,224 @@ test("every_exception_names_its_task", () => {
     stale: ["fixture/Screen.tsx", "fixture/screen.css"],
     unowned: ["fixture/screen.css"],
   });
+});
+
+// ---------------------------------------------------------------- one dialog (DSN-013)
+
+const WINDOWS = new Set(["window", "globalThis", "self"]);
+const DIALOG_WORD = /(^|\s)(alert)?dialog(\s|$)/;
+const COMPARISONS = new Set([ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken]);
+// The only dialog style left outside app/ui: com.test.tsx still reads it (D05).
+const DIALOG_CSS_ALLOWED = new Set(["community/community.css: .community-sheet::backdrop"]);
+
+/** Every string literal inside a node (plain, template parts, branches of conditionals). */
+function strings(node: ts.Node | undefined): string[] {
+  if (!node) return [];
+  const found: string[] = [];
+  const visit = (child: ts.Node): void => {
+    if (ts.isStringLiteral(child) || ts.isNoSubstitutionTemplateLiteral(child) || ts.isTemplateHead(child) || ts.isTemplateMiddle(child) || ts.isTemplateTail(child)) found.push(child.text);
+    ts.forEachChild(child, visit);
+  };
+  visit(node);
+  return found;
+}
+
+const isTab = (node: ts.Node) => (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && node.text === "Tab";
+const isKeyRead = (node: ts.Node) => ts.isPropertyAccessExpression(node) && ["key", "code"].includes(node.name.text);
+const isWindow = (node: ts.Node) => ts.isIdentifier(node) && WINDOWS.has(node.text);
+
+/** Whether a file declares its own `confirm` (a function, variable or parameter). */
+function declaresConfirm(ast: ts.SourceFile): boolean {
+  let found = false;
+  const visit = (node: ts.Node): void => {
+    if ((ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node)) && node.name && ts.isIdentifier(node.name) && node.name.text === "confirm") found = true;
+    ts.forEachChild(node, visit);
+  };
+  visit(ast);
+  return found;
+}
+
+/** Dialogs, dialog roles, modal markers, native dialog calls, focus traps and window.confirm outside app/ui. */
+export function dialogCheck(files: AppFile[]): string[] {
+  const found: string[] = [];
+  for (const file of files.filter((item) => !item.path.startsWith("ui/"))) {
+    if (file.source) {
+      const ast = file.source.ast;
+      const own = declaresConfirm(ast);
+      const report = (node: ts.Node, reason: string) => found.push(`${file.path}:${ast.getLineAndCharacterOfPosition(node.getStart(ast)).line + 1} (${reason})`);
+      const visit = (node: ts.Node): void => {
+        if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+          if (node.tagName.getText(ast) === "dialog") report(node, "dialog element");
+          for (const attribute of node.attributes.properties.filter(ts.isJsxAttribute)) {
+            const name = attribute.name.getText(ast);
+            if (name === "role" && strings(attribute.initializer).some((text) => DIALOG_WORD.test(text))) report(attribute, "dialog role");
+            if (name === "aria-modal") report(attribute, "aria-modal");
+          }
+        } else if (ts.isCallExpression(node)) {
+          const callee = node.expression;
+          const [first, second] = node.arguments;
+          const firstText = first && (ts.isStringLiteral(first) || ts.isNoSubstitutionTemplateLiteral(first)) ? first.text : null;
+          if (ts.isPropertyAccessExpression(callee) && callee.name.text === "setAttribute") {
+            if (firstText === "role" && strings(second).some((text) => DIALOG_WORD.test(text))) report(node, "dialog role");
+            if (firstText === "aria-modal") report(node, "aria-modal");
+          }
+          if (/(^|\.)createElement$/.test(callee.getText(ast)) && firstText === "dialog") report(node, "dialog element");
+          if (ts.isPropertyAccessExpression(callee) && callee.name.text === "showModal") report(node, "showModal call");
+          if (ts.isIdentifier(callee) && callee.text === "confirm" && !own) report(node, "window.confirm");
+        } else if (ts.isBinaryExpression(node) && COMPARISONS.has(node.operatorToken.kind)) {
+          if ((isTab(node.left) && isKeyRead(node.right)) || (isTab(node.right) && isKeyRead(node.left))) report(node, "focus trap");
+        } else if (ts.isCaseClause(node) && isTab(node.expression)) {
+          report(node, "focus trap");
+        } else if (ts.isPropertyAccessExpression(node) && node.name.text === "confirm" && isWindow(node.expression)) {
+          report(node, "window.confirm");
+        } else if (ts.isElementAccessExpression(node) && isWindow(node.expression) && strings(node.argumentExpression).includes("confirm")) {
+          report(node, "window.confirm");
+        } else if (ts.isVariableDeclaration(node) && ts.isObjectBindingPattern(node.name) && node.initializer && isWindow(node.initializer)) {
+          for (const element of node.name.elements) if ((element.propertyName ?? element.name).getText(ast) === "confirm") report(element, "window.confirm");
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(ast);
+    }
+    if (file.sheet) {
+      for (const rule of file.sheet.list) {
+        for (const selector of rule.selectors) {
+          const bare = selector.replace(/"[^"]*"|'[^']*'/g, "");
+          const roles = [...selector.matchAll(/\[([^\]]*)\]/g)].some((match) => /^\s*role\s*[~|^$*]?=\s*["']?(alert)?dialog["']?\s*$/.test(match[1]));
+          const why = [/::backdrop/.test(bare) && "::backdrop", TYPE("dialog").test(bare.replace(/\[[^\]]*\]/g, "")) && "dialog selector", roles && "dialog role selector"].filter(Boolean);
+          const where = `${file.path}: ${selector}`;
+          if (why.length && !DIALOG_CSS_ALLOWED.has(where)) found.push(`${where} (${why.join("; ")})`);
+        }
+      }
+    }
+  }
+  return found;
+}
+
+// Every sheet and confirmation of INVENTARIO §5 (and the Descartar of §6c), path relative to app/ →
+// the shared component it opens through.
+const DIALOG_SURFACES: Record<string, "Dialog" | "ConfirmDialog" | "Sheet"> = {
+  "account/ProfileForm.tsx": "ConfirmDialog",
+  "assistant/DeleteSheet.tsx": "ConfirmDialog",
+  "assistant/Messages.tsx": "ConfirmDialog",
+  "community/BlockSheet.tsx": "ConfirmDialog",
+  "community/Friends.tsx": "ConfirmDialog",
+  "community/ReportSheet.tsx": "Sheet",
+  "exercises/ExerciseDeleteDialog.tsx": "ConfirmDialog",
+  "history/ConfirmDelete.tsx": "ConfirmDialog",
+  "hoy/StreakSheet.tsx": "Dialog",
+  "nutrition/EntrySheet.tsx": "Sheet",
+  "nutrition/RecipeLogSheet.tsx": "Sheet",
+  "nutrition/ScanSheet.tsx": "Sheet",
+  "progress/ConfirmMeasurementDelete.tsx": "ConfirmDialog",
+  "progress/MeasurementSheet.tsx": "Sheet",
+  "progress/TargetSheet.tsx": "Sheet",
+  "routines/ExercisePicker.tsx": "Sheet",
+  "routines/ExerciseSheet.tsx": "Sheet",
+  "routines/RoutineDeleteDialog.tsx": "ConfirmDialog",
+  "routines/RoutineEditor.tsx": "ConfirmDialog",
+  "sessions/DiscardSession.tsx": "ConfirmDialog",
+  "sessions/DraftSheet.tsx": "Dialog",
+};
+
+/** Whether a source imports a component from the ui folder and renders it. */
+function opensThrough(source: Source, component: string): boolean {
+  const ast = source.ast;
+  const imported = ast.statements.some(
+    (statement) =>
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      /(^|\/)ui$/.test(statement.moduleSpecifier.text) &&
+      !!statement.importClause?.namedBindings &&
+      ts.isNamedImports(statement.importClause.namedBindings) &&
+      statement.importClause.namedBindings.elements.some((element) => element.name.text === component),
+  );
+  let rendered = false;
+  const visit = (node: ts.Node): void => {
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) && node.tagName.getText(ast) === component) rendered = true;
+    ts.forEachChild(node, visit);
+  };
+  visit(ast);
+  return imported && rendered;
+}
+
+const fixture = (name: string, text: string): AppFile => (name.endsWith(".css") ? { path: name, sheet: parseCss(text, [name]) } : { path: name, source: parseSource(text, name) });
+
+test("one_dialog_implementation_remains", () => {
+  // Each way of building a dialog, a modal overlay, a focus trap or a browser confirm is reported.
+  const rules: [string, string][] = [
+    ["<dialog open />", "dialog element"],
+    ['createElement("dialog")', "dialog element"],
+    ['<div role="dialog" />', "dialog role"],
+    ['<div role="alertdialog" />', "dialog role"],
+    ["<div role={'dialog'} />", "dialog role"],
+    ["<div role={`dialog`} />", "dialog role"],
+    ["<div role={open ? 'dialog' : undefined} />", "dialog role"],
+    ["<div role={modal && 'alertdialog'} />", "dialog role"],
+    ["node.setAttribute('role', 'dialog')", "dialog role"],
+    ['<div aria-modal="true" />', "aria-modal"],
+    ["node.setAttribute('aria-modal', 'true')", "aria-modal"],
+    ["ref.current.showModal()", "showModal call"],
+    ["e.key === 'Tab'", "focus trap"],
+    ["'Tab' !== event.key", "focus trap"],
+    ["e.code === 'Tab'", "focus trap"],
+    ["switch (e.key) { case 'Tab': break; }", "focus trap"],
+    ["window.confirm('¿Seguro?')", "window.confirm"],
+    ["globalThis.confirm('¿Seguro?')", "window.confirm"],
+    ["self.confirm('¿Seguro?')", "window.confirm"],
+    ["const ask = window.confirm; ask('¿Seguro?')", "window.confirm"],
+    ["window['confirm']('¿Seguro?')", "window.confirm"],
+    ["const { confirm } = window; confirm('¿Seguro?')", "window.confirm"],
+    ["const { confirm: ask } = globalThis", "window.confirm"],
+    ["confirm('¿Seguro?')", "window.confirm"],
+  ];
+  for (const [code, reason] of rules) {
+    const files = [fixture("fixture/Rule.tsx", `export function Rule(e: any, event: any, node: any, ref: any, open: boolean, modal: boolean) { ${code.startsWith("<") ? `return ${code};` : `${code};`} }`)];
+    expect(dialogCheck(files), code).toEqual([`fixture/Rule.tsx:1 (${reason})`]);
+    expect(dialogCheck([{ ...files[0], path: "ui/Rule.tsx" }]), `${code} in ui/`).toEqual([]);
+  }
+  // Look-alikes are not reported.
+  const alike = [
+    '<div role="status" />',
+    "<div role={busy ? 'status' : undefined} />",
+    "e.key === 'Escape'",
+    "error.code === 'not_found'",
+    "sessions.confirm()",
+    "<p>Abre el diálogo</p>",
+  ];
+  for (const code of alike) {
+    const files = [fixture("fixture/Alike.tsx", `export function Alike(e: any, error: any, sessions: any, busy: boolean) { ${code.startsWith("<") ? `return ${code};` : `${code};`} }`)];
+    expect(dialogCheck(files), code).toEqual([]);
+  }
+  expect(dialogCheck([fixture("fixture/Own.tsx", "async function confirm() { return true; }\nexport function Own() { void confirm(); }")])).toEqual([]);
+  // A screen built with ConfirmDialog passes.
+  expect(typeof ui.ConfirmDialog).toBe("function");
+  expect(
+    dialogCheck([
+      fixture(
+        "fixture/Screen.tsx",
+        `import { ConfirmDialog } from "../ui";\nexport function Screen({ onClose }: { onClose: () => void }) { return <ConfirmDialog title="¿Eliminar?" confirmLabel="Eliminar" onConfirm={onClose} onCancel={onClose}>No se puede deshacer.</ConfirmDialog>; }`,
+      ),
+    ]),
+  ).toEqual([]);
+  // Stylesheets: backdrops, dialog type and dialog role selectors outside ui.css.
+  expect(dialogCheck([fixture("fixture/sheet.css", '.x::backdrop { opacity: 0.5; }\ndialog[open] { margin: auto; }\n.screen [role="dialog"] h2 { margin: 0; }\n.dialog-like { margin: 0; }')])).toEqual([
+    "fixture/sheet.css: .x::backdrop (::backdrop)",
+    "fixture/sheet.css: dialog[open] (dialog selector)",
+    'fixture/sheet.css: .screen [role="dialog"] h2 (dialog role selector)',
+  ]);
+  expect(dialogCheck([fixture("ui/sheet.css", ".ui-dialog::backdrop { background: var(--scrim); }")])).toEqual([]);
+
+  // The app: none remains outside app/ui, except the rule com.test.tsx reads (D05).
+  const files = appFiles();
+  expect(dialogCheck(files)).toEqual([]);
+  expect(files.find((file) => file.path === "community/community.css")!.sheet!.uses(".community-sheet::backdrop")).toBe(true);
+  // Every sheet and confirmation opens through Dialog, ConfirmDialog or Sheet.
+  for (const component of ["Dialog", "ConfirmDialog", "Sheet"]) expect(typeof (ui as Record<string, unknown>)[component], component).toBe("function");
+  for (const [path, component] of Object.entries(DIALOG_SURFACES)) {
+    const file = files.find((item) => item.path === path);
+    expect(file, path).toBeDefined();
+    expect(opensThrough(file!.source!, component), `${path} opens through ${component}`).toBe(true);
+  }
+  expect(files.map((file) => file.path)).not.toContain("community/Sheet.tsx");
 });

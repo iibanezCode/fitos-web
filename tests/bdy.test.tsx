@@ -169,7 +169,7 @@ test('the_add_sheet_is_quick_to_fill',async()=>{
  render(<Body/>);
  fireEvent.click(await screen.findByRole('button',{name:'Añadir peso'}));
  const dialog=screen.getByRole('dialog');
- expect(dialog.className).toContain('body-sheet');
+ expect(dialog.className).toContain('ui-sheet');
  const weight=within(dialog).getByLabelText(/^Peso/) as HTMLInputElement,waist=within(dialog).getByLabelText(/^Cintura/) as HTMLInputElement,date=within(dialog).getByLabelText('Fecha') as HTMLInputElement;
  expect(weight.getAttribute('inputmode')).toBe('decimal');expect(waist.getAttribute('inputmode')).toBe('decimal');
  expect(date.value).toBe('2026-12-11');expect(date.max).toBe('2026-12-11');
