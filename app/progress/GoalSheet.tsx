@@ -19,6 +19,7 @@ export function GoalSheet({unit, latestKg, goal, opener, onClose, onDone}: {unit
   const [error, setError] = useState<string | undefined>();
   const [failure, setFailure] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState(false);
   function failed(cause: unknown) {
     if (cause instanceof BodyError && cause.code === 'no_measurements') return onDone('missing');
     if (cause instanceof BodyError && cause.code === 'invalid_goal' && cause.fields.length) setError(CODE[cause.fields[0].code] ?? 'Valor no válido');
@@ -44,13 +45,16 @@ export function GoalSheet({unit, latestKg, goal, opener, onClose, onDone}: {unit
   async function remove() {
     if (busy) return;
     setBusy(true);
+    setRemoving(true);
     setFailure(null);
     try {
       await bodyApi.removeGoal();
       setBusy(false);
+      setRemoving(false);
       onDone('removed');
     } catch (cause) {
       setBusy(false);
+      setRemoving(false);
       failed(cause);
     }
   }
@@ -67,8 +71,8 @@ export function GoalSheet({unit, latestKg, goal, opener, onClose, onDone}: {unit
       actions={
         <>
           <Button disabled={busy} onClick={onClose}>Cancelar</Button>
-          {goal && <Button variant="danger" disabled={busy} onClick={remove}>Quitar meta</Button>}
-          <Button type="submit" variant="primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar meta'}</Button>
+          {goal && <Button variant="danger" busy={removing} disabled={busy && !removing} onClick={remove}>Quitar meta</Button>}
+          <Button type="submit" variant="primary" disabled={busy}>{busy && !removing ? 'Guardando…' : 'Guardar meta'}</Button>
         </>
       }
     >

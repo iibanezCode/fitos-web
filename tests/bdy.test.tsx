@@ -334,7 +334,7 @@ test('the_goal_sheet_keeps_its_errors',async()=>{
  const server=goalServer();render(<Body/>);
  const card=await screen.findByRole('region',{name:'Peso'});
  fireEvent.click(within(card).getByRole('button',{name:'Fijar meta'}));
- const sheet=screen.getByRole('dialog',{name:'Meta de peso'});
+ let sheet=screen.getByRole('dialog',{name:'Meta de peso'});
  // The typed value is checked first: one decimal, the allowed range.
  fireEvent.change(within(sheet).getByLabelText(/^Meta/),{target:{value:'77,25'}});fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
  expect(await within(sheet).findByText('Usa como máximo un decimal')).toBeTruthy();
@@ -348,6 +348,21 @@ test('the_goal_sheet_keeps_its_errors',async()=>{
  server.fail=()=>json({error:{code:'server_error'}},500);
  fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
  expect((await within(sheet).findAllByRole('alert')).some(node=>node.textContent!.includes('No se ha podido completar la solicitud'))).toBe(true);
+ // A failing Quitar meta shows a Callout in the sheet; the sheet stays open and the goal is kept.
+ server.fail=null;
+ fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
+ await waitFor(()=>expect(screen.queryByRole('dialog')).toBeNull());
+ expect(await within(card).findByRole('meter',{name:'Meta 77,0 kg'})).toBeTruthy();
+ fireEvent.click(within(card).getByRole('button',{name:'Editar meta'}));
+ sheet=screen.getByRole('dialog',{name:'Meta de peso'});
+ expect(within(sheet).queryByRole('alert')).toBeNull();
+ server.fail=()=>json({error:{code:'server_error'}},500);
+ fireEvent.click(within(sheet).getByRole('button',{name:'Quitar meta'}));
+ expect((await within(sheet).findAllByRole('alert')).some(node=>node.textContent!.includes('No se ha podido completar la solicitud'))).toBe(true);
+ expect(server.calls.at(-1)).toEqual({method:'DELETE',body:undefined});
+ expect(screen.getByRole('dialog',{name:'Meta de peso'})).toBe(sheet);expect(sheet.getAttribute('aria-busy')).not.toBe('true');
+ expect((within(sheet).getByRole('button',{name:'Quitar meta'}) as HTMLButtonElement).disabled).toBe(false);
+ expect(within(card).getByRole('meter',{name:'Meta 77,0 kg'})).toBeTruthy();expect(within(card).queryByRole('button',{name:'Fijar meta'})).toBeNull();
  // 409: the measurements are gone; the sheet closes, Cuerpo reloads and Añadir peso takes the focus.
  server.fail=()=>{db=[];return json({error:{code:'no_measurements'}},409);};
  fireEvent.click(within(sheet).getByRole('button',{name:'Guardar meta'}));
