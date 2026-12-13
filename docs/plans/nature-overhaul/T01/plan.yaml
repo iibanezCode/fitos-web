@@ -107,7 +107,7 @@ task_definition:
   cases:
   - SYS-010
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -171,4 +171,137 @@ phase_reviews:
     fingerprint: d0e1be84b50cfa84bf6eee01077efff3dbc769f22567e8a36ba58c9627e25583
     review: *id001
 markdown_sha256: cf82f340150364ef4b64ad62d2f6bd34d995de76466edd8d7e52ae5e1b3e6ebc
-completed_phases: []
+completed_phases:
+- style-helper
+- migrate-shell-tokens
+- migrate-training
+- migrate-nutrition-community
+plan_check:
+  tested: 27a88685a4cd6cc43c575ab7532990e968b6097b
+  markdown_sha256: cf82f340150364ef4b64ad62d2f6bd34d995de76466edd8d7e52ae5e1b3e6ebc
+  review:
+    examined:
+    - reviewed plan.md artifact of request 1a88bf66 (phases style-helper, migrate-shell-tokens,
+      migrate-training, migrate-nutrition-community)
+    - 'git diff 73f9925..27a8868 in the task worktree (commits 8104553, 3f1d192, 27a8868):
+      tests/style-helper.ts, tests/style-helper.test.ts, the 18 migrated tests, package.json,
+      package-lock.json, docs/plans/nature-overhaul/T01/*'
+    - original assertions of the 18 files at 73f9925, compared hunk by hunk with their
+      conversions
+    - 'suite attempt 0832bdb1983d47f7: junit-0.xml and suite.log'
+    - tsc --noEmit on a git-archive copy of 27a8868 in the scratchpad, using fitos-web's
+      node_modules (the worktree was not touched)
+    evidence:
+    - 'Scope: the task branch changes only tests/*, package.json, package-lock.json
+      and the T01 plan files. It does not modify contracts.lock; that path appears
+      in changed_paths only because develop moved from 73f9925 to d133014. No app/
+      file is changed. package.json and package-lock.json gain only `"postcss": "8.5.23"`
+      in devDependencies (root entry). No new package enters the tree: node_modules/postcss
+      8.5.23 was already resolved.'
+    - 'Suite: 469 testcases, 0 failures, 0 skipped (468 at base plus `tests/style-helper.test.ts`
+      :: `the_helper_reads_minified_and_expanded_css_alike`). Test names in every
+      changed test file are identical to 73f9925, and the only addition is the frozen
+      SYS-010 name, not parametrized. Typecheck (tsc --noEmit) exits 0.'
+    - Helper (tests/style-helper.ts) matches the plan's API. Comment-, quote- and
+      bracket-aware normalizers for values, selectors and at-rule preludes. `parseCss`/`readCss`
+      build a `Stylesheet` with find/rules (includes, exact or mentions; any context,
+      top level, or a named at-rule), blocks, uses, atRules, declarations, tokens(),
+      colors(kinds) and lengths(). `lengths()` reads the leading length of declarations
+      and of media features named in the set, with a `places` and `rules` filter,
+      as decision 4 and Q1 require. `injectStyles` returns the `<style>` element.
+      `appCssFiles()` returns sorted {path, text}. readSource/parseSource expose imports
+      (including ImportType and require/import()), elements with attribute kind, value,
+      parts, references and words, identifiers, strings, comments, calls, and `tokens`.
+      `mentions()` is a case-insensitive substring match over every token.
+    - 'SYS-010 test. Part 1: a minified and an expanded fixture compare equal, with
+      canonical spot checks (`@import`, nested `@supports`, `!important`, `.5`, `:is`,
+      `>`/`+`, quoted areas, comments). Part 2: every appCssFiles() entry is rewritten
+      tight and loose by a transform in the test that changes inner spacing of selectors,
+      values and params, removes or adds leading zeros, and never touches `+ - * /`.
+      Both rewrites must differ from each other and parse to the original. Part 3:
+      a compact and an expanded TSX sample compare equal. Part 4: the guard rejects
+      a path table, a `.map(readFileSync)`, `new URL(''../app/…'')`, `resolve(__dirname,''../app/…'')`,
+      `cwd()+''/app/….css''`, `${cwd()}/app/….css`, `join(''app'',…)`, `?raw` and
+      `import.meta.glob`, and `appCssFiles()` outside the SYS-010 test. It accepts
+      imports, vi.mock, `typeof import()`, the route `/app/hoy`, the concept link,
+      `readdirSync(''app'')` and helper calls. It then finds no violation over tests/,
+      recursively, with only the helper exempt, and checks that all 18 files import
+      ./style-helper. The sample strings start with code, so the test passes its own
+      guard.'
+    - 'Migrations, spot-checked against the 73f9925 regexes. All are equal or stricter,
+      and none is weaker:'
+    - 'Shell and tokens: shell and ai-assistant read features from @media preludes
+      only, which is stricter. tokens `theme()` takes the first top-level exact `:root`/`.dark`
+      rule and keeps exact 6-digit hex values. design-gates checks concept hex through
+      `colorLiterals`, parses the logger concept''s `<style>` for the exact `.logger
+      .bottom {display: none}`, checks that the `className` template references geist
+      and newsreader with no light/dark among its words, and requires `:root:not(.light)`
+      in `@media (prefers-color-scheme: dark)` plus top-level `.dark`/`.light`.'
+    - 'nav: the `.entry-label` rule in the 479px block, `.profile-entry` and `.top-bar
+      > span` via mentions, the exact `.focused-top-bar.has-back` rule, the 44px table
+      rebuilt as readCss pairs, and history widths and min-widths in px from declarations
+      and media (Q1).'
+    - 'rtn checks each file separately (routines.css 768; exercises.css 1280 and 768).
+      ses keeps the full `.session-finish` padding value, the exact rules inside `(max-width:
+      600px)`, and px widths of the session rules including their enclosing media
+      (Q1). car and his read declarations only. bdy and rec use `width` and `*-width`
+      except min/max, in declarations and media, ≤390. trp checks width and min-width
+      below 400 in declarations and media (Q1), and its LineChart check now rejects
+      any `text*` element, a superset of `<text`. BarChart rejects a static width
+      attribute of ≥100px; CardioProgress has no style attribute and no hex in strings
+      or comments.'
+    - 'Community and nutrition: com uses the full selector `.community-screen .community-friend
+      .community-more` and two separate avatar rule checks; `rule()` merges the top-level
+      exact declarations. off reads all import specifiers, mentions(''canvas'') and
+      createElement(''script'') calls, and px width ≥100 in declarations and media
+      (Q1). tgt checks the single-rule 768 block exactly and the mobile and target-history
+      blocks.'
+    - 'Non-blocking deviations: the guard''s module-call list also exempts `require`,
+      `vi.unmock` and `vi.doUnmock` (resolution, not text reads), and the `appCssFiles`
+      reservation matches the bare callee only. ai-assistant keeps the original `.assistant-entry`
+      suffix semantics (equal to the original) instead of the plan''s broader mentions.'
+    conclusion: The tested change at 27a8868 completes all four reviewed phases and
+      their tests. The helper and its API, the four-part SYS-010 test with a guard
+      that is itself tested, the 18 migrations with unchanged names and no weakened
+      assertion (Q1 media-feature limits applied test by test), and postcss pinned
+      at 8.5.23 with no new package are all in place. The suite passes 469/469 and
+      typecheck is clean. No app, contract or data change, and the branch does not
+      modify contracts.lock. No missing or incomplete work.
+tested: 27a88685a4cd6cc43c575ab7532990e968b6097b
+configuration_specs_sha: 2580be0afb0ea5da3669ac39e7c6e49350da6503
+local_attempts:
+- attempt: 0832bdb1983d47f7
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-web: 27a88685a4cd6cc43c575ab7532990e968b6097b
+    contracts:
+      contracts: {}
+      points:
+        SYS-010/task-part: 5770793e15928910349cdd868d4a4811dc6acdfa20252739936ec492d57cd81e
+        TASK/phase-style-helper: 92ff074b595c7cbdc88ca57a9c7d3214e9b7152a1e4541393fe74104c1585c67
+    environment: {}
+  reports:
+    junit-0.xml: 59aab2f2b28866adede164ff3ea87d2ecbff9e6aefce7a07e20a6776971c43c5
+  log: ad0ab0e6ebe27af87dded2d18a9d7042134ec3536949d814f6d398904823b598
+  specs_sha: 2580be0afb0ea5da3669ac39e7c6e49350da6503
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T01-fitos-web/b08d1b480096053843459e07863817c82536a1f7976c5d5ffd7a7a1b69abef79/0832bdb1983d47f7
