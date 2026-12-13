@@ -111,7 +111,7 @@ task_definition:
   cases:
   - DSN-030
 review: {}
-state: planned
+state: implementing
 dependencies:
   T11:
     repo: fitos-web
