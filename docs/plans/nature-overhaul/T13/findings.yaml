@@ -1,0 +1,20 @@
+findings:
+- id: fitos-web-T13-F80b63ad304f54470944ddcd2b6c1ec55
+  summary: 'DESIGN.md: Inputs and forms lacks a read-only field state; DSN-R04 deviation
+    for DataPrivacy rows'
+  evidence: '(a) DESIGN «Inputs and forms» names no read-only state; T13 adds .ui-control[readonly]
+    (muted fill, no carved shadow, text-primary) with a catalog specimen for the Idioma
+    field that profile.test pins as a read-only input labelled Idioma (product owner,
+    2026-12-13). (b) DSN-R04 deviation: Ajustes > Datos y privacidad keeps four raw
+    div.account-row[aria-disabled] rows inside one carved Card, not ListRows, because
+    privacy.test.tsx reads each label''s parentElement for aria-disabled and no control;
+    a ListRow (li > div > span) would break that pinned test. Non-blocking: DESIGN
+    could name the read-only state and the unavailable-row pattern.'
+  repo: fitos-web
+  task: T13
+  source: 8d04481c61bc19c1da6f74ab1a51427edd6ae82e
+  affected:
+  - - T13
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
