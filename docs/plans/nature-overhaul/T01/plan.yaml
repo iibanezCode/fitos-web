@@ -1,0 +1,174 @@
+schema: 1
+phases:
+- id: style-helper
+  goal: One shared helper that parses CSS into rules, properties and token references
+    and TS/TSX into imports, elements, attributes and literals, plus the SYS-010 test
+  review_depends_on:
+  - migrate-shell-tokens
+  - migrate-training
+  - migrate-nutrition-community
+  changes_data: false
+  paths:
+  - tests/style-helper.ts
+  - tests/style-helper.test.ts
+  - package.json
+  - package-lock.json
+  tests:
+  - tests/style-helper.test.ts
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/style-helper.test.ts
+    name: the_helper_reads_minified_and_expanded_css_alike
+- id: migrate-shell-tokens
+  goal: Move the shell, navigation, tokens and design-gate style and markup assertions
+    to the helper
+  review_depends_on:
+  - style-helper
+  changes_data: false
+  paths:
+  - tests/nav.test.ts
+  - tests/nav.test.tsx
+  - tests/shell.test.tsx
+  - tests/ai-assistant.test.tsx
+  - tests/tokens.test.ts
+  - tests/design-gates.test.ts
+  tests:
+  - tests/nav.test.ts
+  - tests/nav.test.tsx
+  - tests/shell.test.tsx
+  - tests/ai-assistant.test.tsx
+  - tests/tokens.test.ts
+  - tests/design-gates.test.ts
+- id: migrate-training
+  goal: Move the body, cardio, exercises, routines, sessions, history and progress
+    style and markup assertions to the helper
+  review_depends_on:
+  - style-helper
+  changes_data: false
+  paths:
+  - tests/bdy.test.tsx
+  - tests/car.test.tsx
+  - tests/exc.test.tsx
+  - tests/rtn.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/ses.test.tsx
+  - tests/his.test.tsx
+  - tests/trp.test.tsx
+  tests:
+  - tests/bdy.test.tsx
+  - tests/car.test.tsx
+  - tests/exc.test.tsx
+  - tests/rtn.test.tsx
+  - tests/rtn-lifecycle.test.tsx
+  - tests/ses.test.tsx
+  - tests/his.test.tsx
+  - tests/trp.test.tsx
+- id: migrate-nutrition-community
+  goal: Move the community, Open Food Facts, target and recipe style and markup assertions
+    to the helper
+  review_depends_on:
+  - style-helper
+  changes_data: false
+  paths:
+  - tests/com.test.tsx
+  - tests/off.test.tsx
+  - tests/tgt-target.test.tsx
+  - tests/rec-recipes.test.tsx
+  tests:
+  - tests/com.test.tsx
+  - tests/off.test.tsx
+  - tests/tgt-target.test.tsx
+  - tests/rec-recipes.test.tsx
+verification_parts:
+- case: SYS-010
+  mode: automated
+  description: The helper test reads a stylesheet written minified and expanded (a
+    fixture and every app CSS file re-serialized both ways) and gets the same rules,
+    properties and token references; it also checks that no test reads an app/ CSS,
+    TS or TSX file outside the helper and that the eighteen files import it. The eighteen
+    migrated tests keep their names and pass.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/style-helper.test.ts
+    name: the_helper_reads_minified_and_expanded_css_alike
+repo: fitos-web
+task: T01
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: d133014605e472bf45b98384900034f69f7c4f2f
+agreement: 08331086e62e7b38f87bbf9af8300b82a7f72bac99186fc57b38dcab8476fa58
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: One shared helper for the eighteen style and markup tests
+  priority: 20
+  cases:
+  - SYS-010
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - revised plan.yaml and plan.md attached to request 54ac590e, diffed against the
+    previous revision (request 7498c7a4)
+  - 'fitos-web tests/ at 73f9925 (identical at d133014: `git diff 73f9925 d133014
+    -- tests app` is empty; d133014 changes contracts.lock only)'
+  - open finding fitos-backend-T01-Fe6090fd in the inputs (backend contract lock,
+    non-blocking, outside this plan)
+  evidence:
+  - 'Guard finding, resolved: decision 8 now also counts as an app path any string
+    literal or template part that starts with `../app/` outside a module-specifier
+    position (import/export declarations, `import()`, first argument of vi.mock/doMock/importActual/importMock),
+    or that starts with `/app/` and ends in .css/.ts/.tsx/.js. That covers the `new
+    URL`, `__dirname`, `process.cwd() +` and `${process.cwd()}` forms. The overclaim
+    is withdrawn: the plan now states it is a static check over literals, not a proof.'
+  - 'No false positives at base: I ran a TypeScript-AST emulation of the new rules
+    (scratchpad proto/guard.cjs, typescript from fitos-web node_modules) over every
+    .ts/.tsx under tests/. It flagged nothing. Every `../app/` literal in the suite
+    is an import specifier or a vi.mock first argument, and no `/app/` literal ends
+    in a file extension. No test passes `''app''` or `''./app''` to join/resolve,
+    and no `./app/` literal exists. The `app/` literals the original rule rejects
+    all sit in the 18 files being migrated.'
+  - 'Part 2 finding, resolved: the helper API adds `appCssFiles()`, which returns
+    sorted `{path, text}` for app/**/*.css by walking app/ inside the helper. Part
+    2 takes its input from it and parses the rewritten text with `parseCss`. The plan
+    states that tests/style-helper.test.ts has no guard exemption.'
+  - 'The samples pass their own guard: each part-4 sample is one source string parsed
+    with `parseSource` and starts with code (`readFileSync(...`, `import ...`, `vi.mock(...`).
+    The literal text in the test file therefore never starts with `app/`, `./app/`,
+    `../app/` or `/app/`. The samples cover the rejected forms (path table, `.map(readFileSync)`,
+    `new URL(''../app/x.css'', ...)`, `${process.cwd()}/app/x.css`) and the accepted
+    ones (import, vi.mock, route `/app/hoy`, concept link `../../../../app/design/tokens.css`).'
+  - Non-blocking observations for the implementer. (1) A type-level `typeof import('../app/x')`,
+    as in `vi.importActual<typeof import('../app/x')>(...)`, is an ImportType node,
+    not an `import()` call. A literal-only implementation would flag it, which is
+    a loud false positive rather than a loophole; none exists at base, but the module-specifier
+    check could include ImportType. (2) `appCssFiles()` returns raw text, so a test
+    could pick a file without an app literal (e.g. `endsWith('shell.css')`) and regex
+    it. This is the same deliberate-evasion class the plan already declares outside
+    a static check, but the guard could cheaply reject `appCssFiles` calls outside
+    tests/style-helper.test.ts.
+  conclusion: The revised plan resolves both remaining findings, and all eight earlier
+    findings are now closed. The guard's extra forms add no false positive at base,
+    the self-test samples pass the guard by construction, and part 2 gets app CSS
+    through the helper with no exemption. File list, test names, the frozen SYS-010
+    test link, parsers and dependency, test-only scope and no data change are as previously
+    verified. The plan covers the reviewed scope; the two observations above are optional
+    hardening, not blockers.
+phase_reviews:
+  style-helper:
+    fingerprint: d0e1be84b50cfa84bf6eee01077efff3dbc769f22567e8a36ba58c9627e25583
+    review: *id001
+  migrate-shell-tokens:
+    fingerprint: d0e1be84b50cfa84bf6eee01077efff3dbc769f22567e8a36ba58c9627e25583
+    review: *id001
+  migrate-training:
+    fingerprint: d0e1be84b50cfa84bf6eee01077efff3dbc769f22567e8a36ba58c9627e25583
+    review: *id001
+  migrate-nutrition-community:
+    fingerprint: d0e1be84b50cfa84bf6eee01077efff3dbc769f22567e8a36ba58c9627e25583
+    review: *id001
+markdown_sha256: cf82f340150364ef4b64ad62d2f6bd34d995de76466edd8d7e52ae5e1b3e6ebc
+completed_phases: []
