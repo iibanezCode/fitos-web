@@ -3,7 +3,7 @@ import { createElement, useState } from "react";
 import { expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Search } from "lucide-react";
-import { AVATAR_TONES, Avatar, Button, ButtonLink, ConfirmDialog, Field, IconFace, MacroLine, Meter, NumberField, RadioGroup, Ring, Sparkline, Stat, Tabs, Tooltip } from "../app/ui";
+import { AVATAR_TONES, ActionBar, Avatar, Button, ButtonLink, Callout, Checkbox, ConfirmDialog, Field, Figure, IconFace, MacroLine, Meter, NumberField, RadioGroup, Ring, Select, Sparkline, Stat, Tabs, Textarea, Tooltip } from "../app/ui";
 import { linearScale, smoothPath } from "../app/ui/chart";
 import { avatarTone, initials } from "../app/ui/Avatar";
 import { readCss } from "./style-helper";
@@ -397,4 +397,123 @@ test("the_macro_line_lists_the_macros", () => {
 test("a_stat_reads_its_value_and_unit_apart", () => {
   const view = render(createElement(Stat, { label: "Peso", value: "76,8", unit: "kg" }));
   expect(view.container.querySelector(".ui-stat-figure")!.textContent).toBe("76,8 kg");
+});
+
+// ---- nature-overhaul T10: the pieces of Entreno ----
+
+test("a_checkbox_shows_its_label_and_state", () => {
+  function Done() {
+    const [checked, setChecked] = useState(false);
+    return createElement("div", null,
+      createElement(Checkbox, { label: "Completada", "aria-label": "Marcar serie 1 como completada", checked, onChange: (event: { target: HTMLInputElement }) => setChecked(event.target.checked) }),
+      createElement(Checkbox, { label: "Bloqueada", checked: true, disabled: true, onChange: () => {} }));
+  }
+  render(createElement(Done));
+  const box = screen.getByRole("checkbox", { name: "Marcar serie 1 como completada" }) as HTMLInputElement;
+  const label = box.closest("label")!;
+  expect(label.className).toContain("ui-checkbox");
+  expect(label.firstChild!.textContent).toBe("Completada");
+  expect(box.className).toBe("ui-checkbox-input");
+  expect(box.checked).toBe(false);
+  fireEvent.click(box);
+  expect(box.checked).toBe(true);
+  fireEvent.click(within(label).getByText("Completada"));
+  expect(box.checked).toBe(false);
+  const blocked = screen.getByRole("checkbox", { name: "Bloqueada" }) as HTMLInputElement;
+  expect(blocked.disabled).toBe(true);
+  expect(blocked.checked).toBe(true);
+  expect(blocked.closest("label")!.className).toContain("ui-checkbox--disabled");
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-checkbox", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "var(--control-height)", "justify-items": "center", "align-items": "center" }));
+  expect(css.rules(".ui-checkbox-input", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ width: "var(--icon-lg)", height: "var(--icon-lg)", "box-shadow": "var(--shadow-carved-sm)" }));
+  expect(css.rules(".ui-checkbox-input:checked", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ background: "var(--action-primary)" }));
+});
+
+test("the_action_bar_lays_out_its_actions", () => {
+  render(createElement(ActionBar, null, createElement(Button, { variant: "primary" }, "Terminar sesión"), createElement(Button, { variant: "danger" }, "Descartar sesión")));
+  const finish = screen.getByRole("button", { name: "Terminar sesión" });
+  const bar = finish.closest("footer")!;
+  expect(bar.className).toBe("ui-action-bar");
+  expect([...bar.children].map((child) => child.textContent)).toEqual(["Terminar sesión", "Descartar sesión"]);
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-action-bar", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({
+    position: "sticky",
+    bottom: "calc(var(--space-sm) + env(safe-area-inset-bottom))",
+    "z-index": "var(--z-sticky)",
+    "grid-auto-flow": "column",
+    "grid-auto-columns": "minmax(0, 1fr)",
+    padding: "var(--space-sm)",
+    background: "var(--surface-raised)",
+    "box-shadow": "var(--shadow-raised)",
+  }));
+  expect(css.find(".ui-action-bar", { match: "mentions" }).filter((rule) => rule.media.length)).toEqual([]);
+});
+
+test("a_callout_title_can_be_a_heading", () => {
+  const view = render(createElement(Callout, { tone: "error", alert: true, level: 2, title: "No se ha podido archivar la rutina" }, "Comprueba tu conexión e inténtalo de nuevo."));
+  const alert = screen.getByRole("alert");
+  const heading = within(alert).getByRole("heading", { level: 2, name: "No se ha podido archivar la rutina" });
+  expect(heading.className).toBe("ui-callout-title");
+  view.rerender(createElement(Callout, { tone: "info", title: "Rutina archivada" }));
+  expect(screen.queryByRole("heading")).toBeNull();
+  expect(screen.getByText("Rutina archivada").tagName).toBe("P");
+  view.rerender(createElement(Callout, { tone: "caution", level: 3, title: "Esta sesión cambió en otro dispositivo" }));
+  expect(screen.getByRole("heading", { level: 3 }).textContent).toBe("Esta sesión cambió en otro dispositivo");
+  expect(readCss("app/ui/ui.css").rules(".ui-callout-title", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "font-family": "var(--font-body)", "font-size": "var(--text-body)" }));
+});
+
+test("a_figure_reads_as_a_term_and_its_value", () => {
+  const view = render(createElement("dl", { className: "stats" },
+    createElement(Figure, { label: "Distancia", value: "5,20 km", missing: "Sin registro" }),
+    createElement(Figure, { label: "Pulsaciones medias", value: null, missing: "Sin registro" })));
+  const list = view.container.querySelector("dl.stats")!;
+  const cells = [...list.children] as HTMLElement[];
+  expect(cells.map((cell) => cell.className)).toEqual(["ui-figure", "ui-figure ui-figure--empty"]);
+  expect(cells.map((cell) => [...cell.children].map((child) => child.tagName))).toEqual([["DT", "DD"], ["DT", "DD"]]);
+  expect(cells.map((cell) => [cell.querySelector("dt")!.textContent, cell.querySelector("dd")!.textContent])).toEqual([["Distancia", "5,20 km"], ["Pulsaciones medias", "Sin registro"]]);
+  expect(screen.getByText("5,20 km").tagName).toBe("DD");
+  expect(screen.getByText("Distancia").closest("dl")).toBe(list);
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-figure-value", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "font-family": "var(--font-display)", "font-variant-numeric": "tabular-nums", "overflow-wrap": "anywhere" }));
+  expect(css.rules(".ui-figure", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "border-top": "1px solid var(--border-subtle)" }));
+  expect(css.find(".ui-figure", { match: "mentions" }).flatMap((rule) => rule.declarations).filter((declaration) => /^background/.test(declaration.prop))).toEqual([]);
+});
+
+test("a_field_error_is_the_alert_itself", () => {
+  render(createElement("div", null,
+    createElement(Field, { label: "Nombre", error: "Escribe un nombre" }),
+    createElement(Select, { label: "Actividad", error: "Elige una actividad", children: createElement("option", null, "Correr") }),
+    createElement(Textarea, { label: "Notas", error: "Las notas admiten hasta 500 caracteres." }),
+    createElement(NumberField, { label: "Peso", unit: "kg", value: "", onChange: () => {}, error: "Indica el peso" })));
+  for (const [label, text] of [["Nombre", "Escribe un nombre"], ["Actividad", "Elige una actividad"], ["Notas", "Las notas admiten hasta 500 caracteres."], ["Peso", "Indica el peso"]]) {
+    const message = screen.getByText(text);
+    expect(message.getAttribute("role"), label).toBe("alert");
+    expect(message.className, label).toBe("ui-field-error");
+    expect(message.querySelector("span"), label).toBeNull();
+    expect(message.querySelector("svg")!.getAttribute("aria-hidden"), label).toBe("true");
+    const control = screen.getByLabelText(label);
+    expect(control.getAttribute("aria-invalid"), label).toBe("true");
+    expect(control.getAttribute("aria-describedby")!.split(" ").at(-1), label).toBe(message.id);
+  }
+});
+
+test("a_field_keeps_the_callers_description", () => {
+  const view = render(createElement("div", null,
+    createElement("p", { id: "duration-note" }, "Horas y minutos"),
+    createElement(Field, { label: "Horas", error: "La duración debe ser de entre 1 minuto y 24 horas.", errorId: "duration-error" }),
+    createElement(Field, { label: "Minutos", "aria-invalid": true, "aria-describedby": "duration-error" }),
+    createElement(Select, { label: "Actividad", hint: "Solo cardio", "aria-describedby": "duration-note", children: createElement("option", null, "Correr") }),
+    createElement(Textarea, { label: "Notas", "aria-describedby": "duration-note", error: "Demasiado largo" }),
+    createElement(NumberField, { label: "Distancia", unit: "km", value: "", onChange: () => {}, "aria-describedby": "duration-note", hint: "Coma decimal" })));
+  const ids = (label: string) => screen.getByLabelText(label).getAttribute("aria-describedby")!.split(" ");
+  const texts = (label: string) => ids(label).map((id) => document.getElementById(id)!.textContent);
+  expect(ids("Horas")).toEqual(["duration-error"]);
+  expect(screen.getByText("La duración debe ser de entre 1 minuto y 24 horas.").id).toBe("duration-error");
+  expect(ids("Minutos")).toEqual(["duration-error"]);
+  expect(screen.getByLabelText("Minutos").getAttribute("aria-invalid")).toBe("true");
+  expect(texts("Actividad")).toEqual(["Horas y minutos", "Solo cardio"]);
+  expect(texts("Notas")).toEqual(["Horas y minutos", "Demasiado largo"]);
+  expect(texts("Distancia")).toEqual(["Horas y minutos", "km", "Coma decimal"]);
+  view.rerender(createElement(Field, { label: "Horas" }));
+  expect(screen.getByLabelText("Horas").hasAttribute("aria-describedby")).toBe(false);
 });

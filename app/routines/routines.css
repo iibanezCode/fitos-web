@@ -1,46 +1,139 @@
-.routines { max-width: 64rem; margin-inline: auto; color: var(--text-primary); }
-.routines header, .routine-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
-.routines h1, .routines h2, .routines h3 { overflow-wrap: anywhere; }
-.routines p { color: var(--text-secondary); }
-.routine-list { display: grid; gap: 1rem; padding: 0; list-style: none; }
-.routine-card { padding: 1.25rem; margin-block: 1rem; border: 1px solid var(--border-subtle); border-radius: 1rem; background: var(--surface-card); }
-.routines button, .routines a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: .65rem 1rem; border-radius: .75rem; color: var(--action-text); }
-.routines button { cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface-card); font: inherit; }
-.routines .routine-primary { background: var(--action-primary); color: var(--on-action); text-decoration: none; }
-.routines button:disabled { opacity: .55; cursor: default; }
-.routines :is(button,a,input,textarea):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
-.routines label { display: grid; gap: .5rem; margin-block: 1rem; }
-.routines input, .routines textarea { min-height: 44px; width: 100%; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: .5rem; padding: .75rem; background: var(--surface-card); color: var(--text-primary); font: inherit; }
-.routines [role=alert] { color: var(--danger); }
-.exercise-picker { position: fixed; inset: 0; margin: 0; max-width: none; width: 100%; height: 100dvh; max-height: none; box-sizing: border-box; overflow: auto; z-index: 100; border: 0; padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom)); background: var(--bg-canvas); }
-/* Lifecycle screens (concept 05) */
-.routines .routine-actions > * { flex: 1 1 140px; }
-.routines .routine-actions { justify-content: flex-start; }
-.routines button.routine-danger, .routines .routine-actions > button.routine-danger { border-color: var(--danger); color: var(--danger); }
-.routine-badge { display: inline-block; padding: 0 var(--space-sm); border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text-secondary); font-weight: 600; }
-.routines .routine-notice { padding: var(--space-md); border-radius: var(--radius-lg); background: var(--action-soft); color: var(--text-primary); }
-.routines .routine-alert { padding: var(--space-lg); border: 1px solid var(--danger); border-radius: var(--radius-xl); background: var(--surface-card); }
-.routines .routine-alert h2 { color: var(--danger); }
-.routine-archived-link { margin-block: 1rem; text-decoration: none; }
-@media (min-width: 768px) { .routines .routine-actions > * { flex: 0 0 auto; } }
-@media (min-width: 768px) { .routine-editor { max-width: 48rem; } .exercise-picker { padding: 2rem max(2rem, calc((100vw - 48rem) / 2)); } }
+/* Rutinas, archived routines, the routine detail and editor, and the exercise picker
+   (nature-overhaul T10). Layout only: every control is a shared component; tokens only,
+   one declaration per line. */
 
-.picker-row { display: flex; align-items: center; gap: var(--space-md); }
-.picker-row button { flex: 1 1 auto; }
-.exercise-picker .picker-create { margin-block: var(--space-md); }
-.routines .routine-library-link { background: transparent; border: 1px solid var(--border-strong); border-radius: .75rem; color: var(--action-text); text-decoration: none; }
-@media (max-width: 767px) { .exercise-sheet { max-height: 100dvh; overscroll-behavior: contain; } }
-.routine-kind { border: 0; padding: 0; margin: var(--space-md) 0; }
-.routine-kind legend { font-weight: 600; }
-.routines .routine-kind label, .exercise-sheet fieldset label { display: flex; align-items: center; gap: var(--space-sm); }
-.routines .routine-kind input[type=radio], .exercise-sheet input[type=radio] { width: auto; min-height: 24px; }
-.routine-card .routine-badge { margin-inline-end: var(--space-sm); }
-@media (max-width: 767px) { .exercise-picker { overscroll-behavior: contain; } }
-.routines .routine-detail-header { margin-bottom: 1rem; gap: .5rem 1rem; }
-.routines .routine-detail-actions { margin-block: 1rem; }
-.routines .routine-detail-header .routine-badge { margin-inline-end: var(--space-sm); }
+.routines {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 64rem;
+  margin-inline: auto;
+  color: var(--text-primary);
+}
+
+.routines header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.routines h1,
+.routines h2,
+.routines h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.routines p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.routine-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* A row of a carved list: the name, its badges inline, then the details and actions. */
+.routine-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-md);
+}
+
+.routine-row + .routine-row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.routine-row > * {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.routine-row > .routine-badge {
+  flex: 0 0 auto;
+}
+
+.routine-badge {
+  display: inline-flex;
+}
+
+.routines .routine-detail-header {
+  justify-content: flex-start;
+  margin-bottom: 1rem;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.routines .routine-detail-actions {
+  margin-block: 1rem;
+}
+
+.routines .routine-detail-header .routine-badge {
+  margin-inline-end: var(--space-sm);
+}
+
+.routine-form {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.routine-kind {
+  margin-block: var(--space-sm);
+}
+
+/* A step of targets: a carved group per exercise, read with its legend. */
+.routine-target {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-md);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-carved);
+}
+
+.routine-target legend {
+  float: left;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
 
 .picker-body {
   display: grid;
   gap: var(--space-md);
+}
+
+.picker-list {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+@media (min-width: 768px) {
+  .routine-editor {
+    max-width: 48rem;
+  }
 }

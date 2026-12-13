@@ -384,12 +384,17 @@ test("the_routine_editor_keeps_an_archived_exercise", async () => {
   expect(within(screen.getByRole("dialog", { name: "Añadir ejercicio" })).queryByText("Press landmine")).toBeNull();
 });
 
-test("the_exercise_screens_declare_the_three_width_layout", () => {
+test("the_exercise_screens_declare_the_three_width_layout", async () => {
   const css = readCss("app/exercises/exercises.css", "app/routines/routines.css");
   expect(css.atRules).toContain("@media (min-width: 768px)");
   expect(css.atRules).toContain("@media (min-width: 1280px)");
-  expect(css.rules(".exercise-sheet", { media: "(max-width: 767px)" })).toContainEqual(expect.objectContaining({ "max-height": "100dvh" }));
-  expect(css.declarations.some((declaration) => declaration.value.includes("env(safe-area-inset-bottom)"))).toBe(true);
+  // Finding F90fb: the exercise sheet is a shared sheet that ui.css keeps within the screen and the safe area.
+  render(<ExerciseSheet initialName="" onClose={() => {}} />);
+  const sheet = await screen.findByRole("dialog", { name: "Crear ejercicio" });
+  expect(within(sheet).getByLabelText("Nombre").closest(".ui-dialog-surface")).not.toBeNull();
+  const small = readCss("app/ui/ui.css").rules(".ui-dialog-surface", { media: "(max-width: 767px)" });
+  expect(small.some((props) => props["max-height"]?.includes("100dvh"))).toBe(true);
+  expect(small.some((props) => props["padding-bottom"]?.includes("env(safe-area-inset-bottom)"))).toBe(true);
   expect(readCss("app/exercises/exercises.css").colors("hex", "rgb")).toEqual([]);
 });
 

@@ -9,18 +9,22 @@ import "./ui.css";
 type Frame = {
   label: ReactNode;
   hint?: ReactNode;
-  /** Shown under the control, linked with aria-describedby and marked aria-invalid. */
+  /** Shown under the control as its own alert, linked with aria-describedby and marked aria-invalid. */
   error?: ReactNode;
+  /** A fixed id for the error, so another control can point at the same message. */
+  errorId?: string;
+  /** The caller's own descriptions; kept first, before the unit, the hint and the error. */
+  "aria-describedby"?: string;
 };
 
 type Wiring = { id: string; "aria-describedby"?: string; "aria-invalid"?: true };
 
 /** Label above, control, hint and error below (DESIGN.md «Inputs and forms»). Without an error the caller's aria-invalid stays. */
-function FieldFrame({ kind, label, hint, error, disabled, children }: Frame & { kind: string; disabled?: boolean; children: (wiring: Wiring) => ReactNode }) {
+function FieldFrame({ kind, label, hint, error, errorId: fixedErrorId, "aria-describedby": described, unitId, disabled, children }: Frame & { kind: string; unitId?: string; disabled?: boolean; children: (wiring: Wiring) => ReactNode }) {
   const id = useId();
   const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
-  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ");
+  const errorId = fixedErrorId ?? `${id}-error`;
+  const describedBy = [described, unitId, hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ");
   return (
     <div className={cx("ui-field", `ui-${kind}`, error ? "ui-field--error" : null, disabled && "ui-field--disabled")}>
       <label className="ui-field-label" htmlFor={id}>{label}</label>
@@ -29,7 +33,7 @@ function FieldFrame({ kind, label, hint, error, disabled, children }: Frame & { 
       {error && (
         <p className="ui-field-error" id={errorId} role="alert">
           <CircleAlert aria-hidden="true" />
-          <span>{error}</span>
+          {error}
         </p>
       )}
     </div>
@@ -41,18 +45,18 @@ type Native<T> = Omit<T, "className" | "style" | "id">;
 export type FieldType = "text" | "email" | "password" | "search" | "tel" | "url" | "date" | "time";
 
 /** A labelled text input. */
-export function Field({ label, hint, error, type = "text", ...input }: Frame & Native<InputHTMLAttributes<HTMLInputElement>> & { type?: FieldType; ref?: Ref<HTMLInputElement> }) {
+export function Field({ label, hint, error, errorId, "aria-describedby": described, type = "text", ...input }: Frame & Native<InputHTMLAttributes<HTMLInputElement>> & { type?: FieldType; ref?: Ref<HTMLInputElement> }) {
   return (
-    <FieldFrame kind="field" label={label} hint={hint} error={error} disabled={input.disabled}>
+    <FieldFrame kind="field" label={label} hint={hint} error={error} errorId={errorId} aria-describedby={described} disabled={input.disabled}>
       {(wiring) => <input {...input} {...wiring} type={type} className="ui-control" />}
     </FieldFrame>
   );
 }
 
 /** A native select with its own arrow; options are its children. */
-export function Select({ label, hint, error, children, ...select }: Frame & Native<SelectHTMLAttributes<HTMLSelectElement>> & { children: ReactNode; ref?: Ref<HTMLSelectElement> }) {
+export function Select({ label, hint, error, errorId, "aria-describedby": described, children, ...select }: Frame & Native<SelectHTMLAttributes<HTMLSelectElement>> & { children: ReactNode; ref?: Ref<HTMLSelectElement> }) {
   return (
-    <FieldFrame kind="select" label={label} hint={hint} error={error} disabled={select.disabled}>
+    <FieldFrame kind="select" label={label} hint={hint} error={error} errorId={errorId} aria-describedby={described} disabled={select.disabled}>
       {(wiring) => (
         <span className="ui-select-box">
           <select {...select} {...wiring} className="ui-control">
@@ -66,7 +70,7 @@ export function Select({ label, hint, error, children, ...select }: Frame & Nati
 }
 
 /** A multi-line field; with grow its height follows the content up to the CSS maximum. */
-export function Textarea({ label, hint, error, grow, onInput, ...textarea }: Frame & Native<TextareaHTMLAttributes<HTMLTextAreaElement>> & { grow?: boolean }) {
+export function Textarea({ label, hint, error, errorId, "aria-describedby": described, grow, onInput, ...textarea }: Frame & Native<TextareaHTMLAttributes<HTMLTextAreaElement>> & { grow?: boolean }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const fit = () => {
     const element = ref.current;
@@ -76,7 +80,7 @@ export function Textarea({ label, hint, error, grow, onInput, ...textarea }: Fra
   };
   useLayoutEffect(fit);
   return (
-    <FieldFrame kind="textarea" label={label} hint={hint} error={error} disabled={textarea.disabled}>
+    <FieldFrame kind="textarea" label={label} hint={hint} error={error} errorId={errorId} aria-describedby={described} disabled={textarea.disabled}>
       {(wiring) => (
         <textarea
           {...textarea}
@@ -98,14 +102,14 @@ type TextMode = { value: string; onChange: (text: string) => void; onValue?: nev
 type NumberMode = { value: number | null; onValue: (value: number | null) => void; onInvalid?: (id: string, invalid: boolean) => void; onChange?: never };
 
 /** A decimal field with the Spanish comma, tabular figures and its unit inside the box. */
-export function NumberField({ label, hint, error, unit, ...field }: Frame & NativeNumber & { unit?: string } & (TextMode | NumberMode)) {
+export function NumberField({ label, hint, error, errorId, "aria-describedby": described, unit, ...field }: Frame & NativeNumber & { unit?: string } & (TextMode | NumberMode)) {
   const unitId = useId();
   return (
-    <FieldFrame kind="number-field" label={label} hint={hint} error={error} disabled={field.disabled}>
+    <FieldFrame kind="number-field" label={label} hint={hint} error={error} errorId={errorId} aria-describedby={described} unitId={unit ? unitId : undefined} disabled={field.disabled}>
       {(wiring) => {
-        const control = { ...wiring, "aria-describedby": [unit ? unitId : null, wiring["aria-describedby"]].filter(Boolean).join(" ") || undefined, className: "ui-control" };
+        const control = { ...wiring, className: "ui-control" };
         return (
-          <span className="ui-number-box">
+          <span className={cx("ui-number-box", unit && "ui-number-box--unit")}>
             {field.onValue ? (
               <DecimalNumberInput {...(field as NativeNumber & NumberMode)} {...control} />
             ) : (

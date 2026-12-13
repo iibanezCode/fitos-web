@@ -45,3 +45,7 @@ export type ConfirmTone = (typeof CONFIRM_TONES)[number];
 /** Fills of the generated avatar, each with text-primary initials; chosen from the name, never a status. */
 export const AVATAR_TONES = ["sage", "terracotta", "sand"] as const;
 export type AvatarTone = (typeof AVATAR_TONES)[number];
+
+/** What a Timer shows: running (with the static dot), paused, or not started. */
+export const TIMER_STATES = ["running", "paused", "idle"] as const;
+export type TimerState = (typeof TIMER_STATES)[number];

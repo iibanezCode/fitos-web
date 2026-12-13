@@ -162,11 +162,13 @@ test('the_cardio_routine_screens_work_at_three_widths',()=>{
  expect(exercisesCss.atRules).toContain('@media (min-width: 1280px)');
  expect(exercisesCss.atRules).toContain('@media (min-width: 768px)');
  expect(exercisesCss.colors()).toEqual([]);
- expect(css.rules('.exercise-picker')).toContainEqual(expect.objectContaining({height:'100dvh'}));
- expect(css.rules('.exercise-picker',{media:'(max-width: 767px)'})).toContainEqual(expect.objectContaining({'overscroll-behavior':'contain'}));
- expect(css.rules('.exercise-sheet',{media:'(max-width: 767px)'})).toContainEqual(expect.objectContaining({'max-height':'100dvh'}));
+ // Finding F90fb: the picker and the exercise sheet are shared sheets (rendered below), kept within the screen and the safe area by ui.css.
+ const shared=readCss('app/ui/ui.css');
+ expect(shared.rules('.ui-dialog-surface',{media:null,match:'exact'})).toContainEqual(expect.objectContaining({'overscroll-behavior':'contain'}));
+ const small=shared.rules('.ui-dialog-surface',{media:'(max-width: 767px)'});
+ expect(small.some(props=>props['max-height']?.includes('100dvh'))).toBe(true);
+ expect(small.some(props=>props['padding-bottom']?.includes('env(safe-area-inset-bottom)'))).toBe(true);
  expect(css.rules('.routine-editor',{match:'exact'})).toContainEqual({'max-width':'48rem'});
- expect(css.declarations.some(d=>d.value.includes('env(safe-area-inset-bottom)'))).toBe(true);
  expect(css.declarations.some(d=>d.prop==='overflow-wrap'&&d.value==='anywhere')).toBe(true);
  expect(css.uses('.routine-kind')).toBe(true);
  expect(css.colors()).toEqual([]);
@@ -220,9 +222,13 @@ test('the_cardio_picker_offers_the_create_action_at_small_widths',async()=>{
  expect(within(picker).getByText(/¿No está\? Crea uno propio/)).toBeTruthy();
  expect(action.compareDocumentPosition(within(picker).getByLabelText('Buscar ejercicio'))&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
  expect(action.closest('[inert]')).toBeNull();
+ expect(action.closest('.ui-dialog-surface')).not.toBeNull();
+ // The create action is a shared Button (44 px through --control-height) inside the picker body grid.
+ expect(action.className).toContain('ui-button');
+ expect(readCss('app/ui/ui.css').rules('.ui-button',{media:null,match:'exact'})).toContainEqual(expect.objectContaining({'min-height':'var(--control-height)'}));
+ expect(action.closest('.picker-body')).not.toBeNull();
  const css=readCss('app/routines/routines.css');
- expect(css.rules('.routines button, .routines a',{match:'exact'})).toContainEqual(expect.objectContaining({'min-height':'44px'}));
- expect(css.find('.exercise-picker .picker-create').length).toBeGreaterThan(0);
+ expect(css.rules('.picker-body',{media:null,match:'exact'})).toContainEqual(expect.objectContaining({display:'grid',gap:'var(--space-md)'}));
  cleanup();
  vi.spyOn(routines,'exercises').mockResolvedValue([]);
  render(<RoutineEditor/>);
