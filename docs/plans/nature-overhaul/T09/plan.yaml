@@ -1,0 +1,339 @@
+schema: 1
+phases:
+- id: goal-api
+  goal: The body client sets and removes the weight goal (PUT and DELETE /body/goal
+    of the frozen progress-api) and reads their errors
+  review_depends_on: []
+  changes_data: false
+  artifacts:
+  - repo: fitos-docs
+    path: contracts/progress-api.md
+    commit: d6e23f338abd58537958ccd7894082d8f334e851
+  paths:
+  - app/progress/body-api.ts
+  - app/progress/body-types.ts
+  - tests/progress-api.test.ts
+  tests:
+  - tests/progress-api.test.ts
+  - tests/trp.test.tsx
+  - tests/hoy.test.tsx
+- id: ui-charts
+  goal: The chart family in app/ui - LineChart, BarChart and DataTable on one internal
+    frame (a carved well with the HTML axis, round ticks, the tooltip, the goal line,
+    direct labels, measured width and entry motion) keeping the props of the 08ab
+    charts, with catalog specimens and rows
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/ui
+  - app/catalog
+  - tests/ui-charts.test.tsx
+  - tests/ui-catalog.test.tsx
+  tests:
+  - tests/ui-charts.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/ui.test.tsx
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+  - tests/consistency.test.ts
+- id: cuerpo
+  goal: Cuerpo on app/ui - the weight card with the figure first, the goal box, the
+    weight chart with its trend and dashed goal line, the goal sheet, the waist card,
+    the carved history with icon actions, two columns from 1024 px, a lock-clean body.css
+    on one declaration per line and the three Cuerpo lock entries removed
+  review_depends_on:
+  - goal-api
+  - ui-charts
+  changes_data: false
+  paths:
+  - app/progress/Body.tsx
+  - app/progress/WeightCard.tsx
+  - app/progress/GoalSheet.tsx
+  - app/progress/BodyHistory.tsx
+  - app/progress/MeasurementSheet.tsx
+  - app/progress/LoadError.tsx
+  - app/progress/body-format.ts
+  - app/progress/body.css
+  - tests/bdy.test.tsx
+  - tests/consistency.test.ts
+  tests:
+  - tests/bdy.test.tsx
+  - tests/acc.test.tsx
+  - tests/nav.test.tsx
+  - tests/hoy.test.tsx
+  - tests/trp.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: entreno
+  goal: The Entreno segment of Progreso and the week summary on app/ui - the week
+    card with its ring, records as a carved list, progression, weekly volume and cardio
+    with the figure first on the shared charts, two columns from 1024 px, the segments
+    as the shared Segmented, the old progress chart files and rules deleted, the pinned
+    chart tests moved to app/ui and the eight Entreno lock entries removed
+  review_depends_on:
+  - ui-charts
+  - cuerpo
+  changes_data: false
+  paths:
+  - app/progress
+  - app/app/progreso/page.tsx
+  - app/ui/ui.css
+  - tests/trp.test.tsx
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  tests:
+  - tests/trp.test.tsx
+  - tests/progress-view.test.tsx
+  - tests/his.test.ts
+  - tests/bdy.test.tsx
+  - tests/nav.test.tsx
+  - tests/hoy.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: checks
+  goal: The chart and Progreso tests of DSN-015, DSN-016 and DSN-027 run over the
+    migrated screens, with the lock list confirmed free of T09 entries
+  review_depends_on:
+  - ui-charts
+  - cuerpo
+  - entreno
+  changes_data: false
+  paths:
+  - tests/ui-charts.test.tsx
+  - tests/progress-design.test.tsx
+  tests:
+  - tests/consistency.test.ts
+  - tests/ui-charts.test.tsx
+  - tests/progress-design.test.tsx
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: concept
+  goal: The Progreso concept (concept-03) in docs/design/concepts/nature-overhaul
+    from mockup 04 v2 with its manifest entry, states and deviations, checked by the
+    overhaul gates test
+  review_depends_on:
+  - cuerpo
+  - entreno
+  changes_data: false
+  paths:
+  - docs/design/concepts/nature-overhaul
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+verification_parts:
+- case: DSN-015
+  mode: automated
+  description: ui-charts.test.tsx renders Cuerpo with twelve weekly measurements and
+    the weekly volume with twelve weeks, with each chart's box mocked; a pointer move
+    over a point shows the raised chart tooltip with the value and its unit and the
+    point's date, a touch on another point moves it there, focusing the chart and
+    pressing ArrowLeft and ArrowRight moves it one point at a time and stops at the
+    first and the last, and Escape hides it; the same on the bars with the week.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ui-charts.test.tsx
+    name: a_point_shows_its_value_on_hover_touch_and_keys
+- case: DSN-016
+  mode: automated
+  description: ui-charts.test.tsx renders every chart of Progreso (weight with trend
+    and goal, waist, progression, weekly volume, cardio) and Hoy's Progreso card;
+    each Progreso chart is an svg image with a name and a non-empty text summary,
+    its card offers «Ver datos» with a table of its values, it draws at most four
+    series and labels the trend and the goal directly, its marks carry no colour attributes
+    and the ui.css chart rules colour only with tokens; Hoy's sparkline is checked
+    as decorative (aria-hidden with its figures in text) on the basis of finding fitos-web-T07-F287edaf2b4494917be1bcb545d9ee3e5
+    item (2), which scopes DSN-R07 to the framed charts, not as meeting the literal
+    Then; a scan of app finds no other chart (none in the assistant).
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ui-charts.test.tsx
+    name: every_chart_has_a_summary_and_a_table
+- case: DSN-017
+  mode: automated
+  description: Task contribution only; the reviewer's pass in the demo at 390, 768
+    and 1280 px belongs to delivery. ui-charts.test.tsx gives the line and bar charts
+    measured widths of 358, 704 and 560 px; each chart sits in a carved well (surface-card,
+    carved shadow), the viewBox follows the width, the first and last points sit at
+    the plot's ends with the first and last dates under them, the three ticks are
+    round numbers covering the values, the axis labels are HTML in the caption size
+    (no svg text) and the svg is width 100% with height auto.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/ui-charts.test.tsx
+    name: the_plot_fills_its_frame_at_every_width
+- case: BDY-018
+  mode: automated
+  description: 'progress-api.test.ts: setting 77.0 kg sends PUT /api/body/goal with
+    weight_kg 77 and the CSRF header and returns weight_kg 77, start_kg 81.9 and set_on
+    2026-09-14; the body summary returns that goal with remaining_kg, progress and
+    reached and another member''s summary has goal null; 409 no_measurements and 422
+    invalid_goal with its fields reject with their code, status and fields, and a
+    malformed answer is unexpected.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-api.test.ts
+    name: the_goal_is_set_and_read_from_the_body_summary
+- case: BDY-021
+  mode: automated
+  description: 'progress-api.test.ts: removing the goal sends DELETE /api/body/goal
+    with the CSRF header and resolves on 204 for a member with a goal and for one
+    without, and the next body summary has goal null.'
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-api.test.ts
+    name: the_goal_is_removed
+- case: BDY-023
+  mode: automated
+  description: bdy.test.tsx renders Cuerpo for a member with measurements and no goal,
+    the same member with a goal, a member in lb and a member without measurements;
+    «Fijar meta» opens the «Meta de peso» sheet with a decimal field and the latest
+    weight as the future start, «77,0» is saved as weight_kg 77 and the card shows
+    the goal; «Editar meta» says the start is kept and saves a change; «Quitar meta»
+    sends the delete and the card offers «Fijar meta» again; the lb member types «169,8»
+    in lb, 77 kg is sent and lb is shown; the member without measurements is not offered
+    a goal; the sheet is busy while the PUT or DELETE is pending, and focus lands
+    on «Editar meta» after saving or changing and on «Fijar meta» after removing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: the_goal_sheet_sets_changes_and_removes_the_goal
+- case: BDY-024
+  mode: automated
+  description: bdy.test.tsx renders Cuerpo with a goal of 77.0 kg from 81.9 kg with
+    2.3 kg remaining and progress 0.53, and with a reached goal; the weight chart
+    draws a dashed goal line inside the plot labelled «Meta 77,0 kg» and its summary
+    names the goal, the card shows «Faltan 2,3 kg», a goal meter at 0.53 and «Partida
+    81,9 kg» with its date; the reached goal shows «Meta alcanzada» with a full reached
+    meter.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_draws_the_goal_and_what_remains
+- case: BDY-017
+  mode: automated
+  description: Task contribution only; the reviewer's pass at 1280, 768 and 390 px
+    in light and dark belongs to delivery. bdy.test.tsx renders Cuerpo with a goal,
+    without a goal and without measurements; the weight card is in the first column
+    and the waist and history in the second of a grid that has two columns only from
+    1024 px; the data tables become stacked labelled rows below 768 px without horizontal
+    scrolling; the goal sheet is the shared Sheet, a bottom sheet below 768 px; body.css
+    keeps no fixed width over 390 px.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/bdy.test.tsx
+    name: cuerpo_works_at_three_widths
+- case: NAV-049
+  mode: automated
+  description: design-gates.test.ts reads docs/design/concepts/nature-overhaul with
+    three concepts; each meets the gates against its own states and records the acceptance
+    of 2026-12-12; the Progreso concept draws the states of mockup 04 v2 (Cuerpo with
+    the goal, Entreno, the goal sheet to set and to change or remove, the reached
+    goal, no goal, no measurements) plus the measurement sheet, the saved goal, loading
+    and error, with its frozen copy, one h1 «Progreso» and one segmented control per
+    panel, the dashed goal line labelled «Meta 77,0 kg» and charts as images with
+    a summary and «Ver datos».
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_overhaul_concepts_meet_the_design_gates
+- case: DSN-027
+  mode: automated
+  description: Task contribution only; the reviewer's pass at 390 and 1280 px in light
+    and dark belongs to delivery. progress-design.test.tsx renders Cuerpo with a goal
+    and the Entreno segment; every block is a carved ui Card, each card has at most
+    one primary action, the segments are the one shared Segmented of the screen, the
+    history actions are ui icon buttons, the record list is a carved list of ui rows,
+    Entreno has two columns from 1024 px, and body.css, training.css and progress.css
+    colour text only with text, action-text or attention-text roles, put no text on
+    surface-sunken and use no horizontal scroll.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/progress-design.test.tsx
+    name: progreso_follows_the_v3_recipes
+repo: fitos-web
+task: T09
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: 6fcdf1d9ac1e952a5aa3243ae0ce1a573ef62e7e
+agreement: b5a623548d2125bff3595bc85f938843055cb95e0db6a5b1c304e0a57f3183d1
+task_definition:
+  id: T09
+  repo: fitos-web
+  title: 'Progreso: chart family, two-column desktop and the weight goal'
+  priority: 12
+  depends_on:
+  - T08
+  cases:
+  - DSN-015
+  - DSN-016
+  - DSN-017
+  - BDY-018
+  - BDY-021
+  - BDY-023
+  - BDY-024
+  - BDY-017
+  - NAV-049
+  - DSN-027
+review: {}
+state: planned
+dependencies:
+  T08:
+    repo: fitos-web
+    commit: 666dd8c098668d0e5d83574733d16c8fc7afa873
+    tested: 5c1641726b5061b1a380b26fa53dffb3ac19a0da
+independent_review: &id001
+  examined:
+  - Request 7b37e8b2ba3929c297ed2020 and its plan.yaml/plan.md, diffed against the
+    artifacts of request 134451afc08b463e406f67ec
+  - The v2 finding on the progression span, decision 0 (Q3) and decision 16
+  evidence:
+  - plan.yaml is byte-identical to v2; entreno already owns app/progress (training-format.ts)
+    and tests/trp.test.tsx in its paths and runs trp.test.tsx.
+  - 'plan.md changes only: the revision-3 note; decision 16 defines the span as the
+    days between the first and the last point, under 7 days «en N días» with a minimum
+    of 1 and the singular «en 1 día», from 7 days whole weeks rounded to the nearest
+    with «en 1 semana» / «en M semanas», with worked cases 1, 3, 7, 10, 11 and 21
+    days (10/7 rounds to 1, 11/7 to 2), implemented by formatSpan(firstDate, lastDate)
+    in training-format.ts; a new owned test the_progression_change_names_its_span
+    in trp.test.tsx (phase entreno) covering those cases and the rendered pill; phase
+    entreno lists that test.'
+  - The zero-span case (two sessions on the same date) is covered by the minimum of
+    1 («en 1 día»); the new strings «en N días», «en 1 día», «en 1 semana» are declared
+    as new copy in decision 16 under the product owner's Q3 answer; no pinned assertion,
+    lock entry, phase dependency or other decision changed.
+  conclusion: The span finding is resolved and the rest of the plan is as approved
+    in the previous re-check; the plan covers the T09 scope and can close.
+phase_reviews:
+  goal-api:
+    fingerprint: ac1160d715f12315e2336d5cae9df1882cda521e7acb8dfe0ceab884f0989ef9
+    review: *id001
+  ui-charts:
+    fingerprint: 83b53c8c34808b7a268bce2128d68fd160c7f7396dc1c15b61e8124ba69c6e69
+    review: *id001
+  cuerpo:
+    fingerprint: 018e717bf9479dacf262fe0e61b3d5e92a31717be794652239391b57279d3d56
+    review: *id001
+  entreno:
+    fingerprint: 022624c7959e82b7e7c5f42795cbe02e6d90bf6f6770777131a8070c75ea218b
+    review: *id001
+  checks:
+    fingerprint: 91273610fcf3ad4419282a101ef91ca259855b3773792fdaea7f693b7f1a8092
+    review: *id001
+  concept:
+    fingerprint: be266928443cc9fcadccfea8546e1b16d4d16f930f213b7f4a7def9ed0e395f7
+    review: *id001
+markdown_sha256: 9febe0744e03148d375b194b13ca991d47df997e8aff7ed8368e775bfa89cd0a
+completed_phases: []
