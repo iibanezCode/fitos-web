@@ -225,7 +225,7 @@ task_definition:
   - DSN-014
   - AIA-045
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T04:
     repo: fitos-web
@@ -277,4 +277,180 @@ phase_reviews:
     fingerprint: ce77bba9d4d3430caceca2858d5cb7f85f23fcfd9de392e41bc054b748ee3318
     review: *id001
 markdown_sha256: f109f233624bd324d54210cc8f60e47db4551d5faa454a1985e56ed499a52392
-completed_phases: []
+completed_phases:
+- dialog-layer
+- confirmations
+- sheets
+- retired-dialog-css
+- dialog-lock
+plan_check:
+  tested: 477f72a7c1a44187a74633b3db93643152800037
+  markdown_sha256: f109f233624bd324d54210cc8f60e47db4551d5faa454a1985e56ed499a52392
+  review:
+    examined:
+    - request.json of operation fe80f41ed6f0441a, with changed_paths and suite attempt
+      0cdb8a6a13834166; the attached plan.md (sha256 f109f233…, identical to the plan
+      I reviewed in operation 1e5424d3e7b44843 and to docs/plans/nature-overhaul/T05/plan.md
+      at 477f72a)
+    - git log, authorship and messages of 6ae5f14..477f72a in the T05 worktree
+    - junit-0.xml of attempt 0cdb8a6a13834166
+    - the diff 6ae5f14..477f72a of every test file (ai-actions, ai-chat, bdy, consistency,
+      ui-catalog, ui, plus the new ui-dialog), with test names compared before and
+      after
+    - app/ui/Dialog.tsx, Button.tsx and Field.tsx; ui.css (new rules, motion gating,
+      D06); Messages.tsx; the diffs of the 8 retired stylesheets (routines.css in
+      detail)
+    - the new dialogCheck, DIALOG_SURFACES and one_dialog_implementation_remains in
+      tests/consistency.test.ts, and the EXCEPTIONS list
+    - docs/plans/nature-overhaul/T05/findings.yaml
+    evidence:
+    - 'Suite: 500 testcases, 0 failures or errors, 0 skipped. Each of the four frozen
+      tests appears exactly once, unparametrized, under the planned classname: tests/ui-dialog.test.tsx
+      the_shared_dialog_handles_focus_and_closing (DSN-012); tests/ui-dialog.test.tsx
+      every_dialog_is_a_bottom_sheet_below_768_and_centered_above (DSN-014 contribution);
+      tests/consistency.test.ts one_dialog_implementation_remains (DSN-013); tests/ai-chat.test.tsx
+      descartar_asks_with_a_confirmation_dialog (AIA-045). The new ui.test names (a_button_is_found_by_its_own_text,
+      a_radio_group_is_a_labelled_set_of_radios, a_confirm_dialog_orders_and_focuses_its_actions)
+      pass. So do the pinned the_catalog_shows_every_component, a_direct_control_outside_ui_fails_the_check,
+      every_exception_names_its_task, settings_forms_have_accessible_feedback and
+      the_delete_confirm_button_text_is_legible_in_both_themes.'
+    - 'Existing tests: no test name was removed or renamed in any modified file. The
+      only removed lines are import lists, the 18 T05 EXCEPTIONS entries, and the
+      two approved assertions. In bdy.test.tsx:172, ''body-sheet'' becomes ''ui-sheet''.
+      In ai-actions.test.tsx, the stubGlobal(''confirm'') line is replaced by a click
+      on «Descartar» found with within(getByRole(''dialog'', {name: ''¿Descartar esta
+      propuesta?''})); every other assertion is kept. ui-catalog.test.tsx only gains
+      the four rows (RadioGroup with the disabled state; Dialog, ConfirmDialog with
+      CONFIRM_TONES, and Sheet with their openers) and an opener branch that clicks
+      and checks the root class, the DIALOG tag and each variant class. The existing
+      checks are unchanged.'
+    - 'DSN-012: the test mounts a Dialog from «Abrir» with a data-autofocus Field.
+      In the fallback (it asserts showModal is undefined) it checks the DIALOG tag,
+      the open attribute, aria-modal, the name from the title, focus inside, Tab wrapping
+      both ways, Escape returning focus, a backdrop press closing it while a press
+      inside the surface or a drag from it does not, and aria-busy with Escape and
+      backdrop blocked until the action resolves. With showModal and close stubbed
+      it checks one showModal call, Tab left to the browser, a prevented cancel event
+      closing it but not while busy, and close being called. This matches the case.'
+    - Dialog.tsx implements Decisions 1–2. It renders one in-place <dialog aria-modal='true'>
+      with role alertdialog only when alert is set, aria-labelledby or aria-label,
+      aria-describedby and tabIndex -1. It calls showModal when available and otherwise
+      sets the open attribute. Focus goes to [data-autofocus], else the first focusable
+      control, else the dialog. Escape and cancel are deduplicated and ignored while
+      busy. The backdrop counts only when both the press and the release land on the
+      dialog element. An unexpected native close reopens the dialog while busy and
+      otherwise calls onClose. On unmount it closes, then returns focus to the opener
+      if that is still connected and focus was inside the dialog or on the body. The
+      Tab handling runs only when there is no native showModal, and it skips [inert]
+      controls and nested dialogs. Sheet wraps the content in a <form noValidate>
+      when it gets onSubmit. Button and ButtonLink render their children directly,
+      so the .ui-button-label span is gone. Field and Select accept a ref, and aria-invalid
+      is set only when there is an error, so a caller's own value stays.
+    - 'ui.css: the new rules give the backdrop var(--scrim) and the surface surface-raised
+      with shadow-raised. Below 768 px the dialog is a fixed bottom sheet (inset auto
+      0 0 0) with 2xl top corners, a visible handle and actions in column-reverse.
+      From 768 px it is centered. No z-index is set. The dialog-in and sheet-in animations
+      sit inside @media (prefers-reduced-motion: no-preference). No added line in
+      ui.css, hoy.css, routines.css or catalog.css holds more than one declaration
+      (D06). community.css is untouched, so .community-sheet::backdrop remains (D05).'
+    - 'Migrations: every one of the 21 files in DIALOG_SURFACES imports its Dialog,
+      ConfirmDialog or Sheet from the ui folder and renders it, which the lock checks
+      against the real app. community/Sheet.tsx is deleted and asserted absent. Messages.tsx
+      renders ConfirmDialog «¿Descartar esta propuesta?» with the Descartar button
+      as opener and no window.confirm. dialogCheck(appFiles()) returns [] at 477f72a.'
+    - 'Lock (revised Decision 13): dialogCheck covers dialog elements and createElement(''dialog''),
+      a dialog role read from every string in the role initializer and in setAttribute(''role''),
+      aria-modal and setAttribute(''aria-modal''), showModal calls, .key and .code
+      compared with ''Tab'' in either order and case ''Tab'', reads of confirm from
+      window, globalThis or self by property, element access or destructuring (including
+      renamed), and bare confirm(…) only when the file declares no confirm. In CSS
+      it covers ::backdrop, dialog type and role selectors outside ui/, except the
+      allowed community.css rule. It has one fixture per rule (all 24 from the plan,
+      self.confirm included), each also checked as unreported under ui/. Look-alikes
+      (role status, a conditional status role, Escape, error.code, sessions.confirm(),
+      a local async function confirm, the word diálogo in text) are checked as not
+      reported.'
+    - 'Exceptions: EXCEPTIONS lost exactly the 18 T05 entries (103 → 85, no other
+      entry removed), and every_exception_names_its_task passes, so no entry is stale.
+      The retired stylesheets lost only rules for dead dialog surfaces. In routines.css
+      the removed rules are the .exercise-picker .routine-list button, the .exercise-picker/.routine-discard
+      backdrop, .routine-discard, .routine-delete and its danger rule, and the base,
+      desktop, select and fieldset .exercise-sheet rules. The rules tests read are
+      kept: .exercise-picker, the mobile .exercise-sheet and .exercise-picker .picker-create.
+      The T08/T10/T12 follow-up is recorded in findings.yaml as fitos-web-T05-F90fb…,
+      with blocks: false, affected T08, T10 and T12, phase retired-dialog-css, as
+      the product owner decided.'
+    - Declared deviations. (1) In the jsdom fallback, Tab moves to the next or previous
+      control and wraps at both ends, rather than acting only at the ends. jsdom moves
+      no focus on Tab, and the pinned settings_forms_have_accessible_feedback needs
+      Tab to move inside the time zone confirmation. The behaviour stays limited to
+      the fallback, and with showModal there is no manual trap (asserted), so DESIGN.md
+      «No manual focus trap» and DSN-012 still hold. Acceptable. (2) A .picker-body
+      grid layout rule (one declaration per line, no control selector or token) in
+      routines.css, which is in the retired-dialog-css phase paths, for a non-control
+      wrapper in ExercisePicker. Acceptable. (3) The scanner's «unreadable» notice
+      stays a role=status paragraph. Decision 9 leaves the in-sheet failure states
+      of OFF-R10 to T08, and a paragraph is not a control. Acceptable. (4) The exercise
+      sheet's actions are now Cancelar then the primary. This follows Decision 1 (primary
+      last in DOM order) and DESIGN.md, and no pinned test reads that order (suite
+      green). Acceptable.
+    - Commits 34e8db7, a0ed226, de5a360 and 477f72a are all by Igor Ibañez <iibanez@baturamobile.com>,
+      and none of their messages mentions Claude, Anthropic, Co-Authored-By or 'Generated'.
+      The changed paths are all within the plan's phase paths plus docs/plans/nature-overhaul/T05.
+      No persisted data, contract or backend path changed.
+    conclusion: 'The tested commit 477f72a implements every reviewed phase of the
+      T05 plan and its tests. The shared Dialog, ConfirmDialog and Sheet are on native
+      dialog, every sheet and confirmation is migrated, community/Sheet.tsx is deleted
+      and window.confirm is gone. Only unused dialog CSS was removed, the DSN-013
+      lock includes every rule and fixture of the revised Decision 13, and the exceptions
+      went from 103 to 85 with none stale. The four frozen tests and the new ui tests
+      exist unparametrized, test what their cases say, and pass in the full suite.
+      Only the two pinned assertions the product owner approved changed. The four
+      declared deviations are justified and stay within scope. The T08/T10/T12 follow-up
+      is recorded as non-blocking and routed correctly. I found no missing or incomplete
+      work. Limits: this is a read-only review of the diff and the stored JUnit report;
+      I did not re-run the suite, tsc or the build.'
+tested: 477f72a7c1a44187a74633b3db93643152800037
+configuration_specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+local_attempts:
+- attempt: 0cdb8a6a13834166
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 477f72a7c1a44187a74633b3db93643152800037
+    contracts:
+      contracts: {}
+      points:
+        DSN-012/task-part: e217d5b4c3bf96c47fec3ee523f6e4235a4135db30fc790a4ff07020ef61fcee
+        DSN-013/task-part: 3274a5d065f66423a54c85d0016d08cf2a1ac8d377dd5c93574bd78885378f7c
+        DSN-014/task-part: 245b833377eb78f89a56cd469c918214a80135a427b19398c6782d6a3e30b803
+        AIA-045/task-part: 0c7d001fa2d6fc3d071271281bd16f68eb11f88f158ef3943b8b096de4bde37e
+    environment: {}
+  reports:
+    junit-0.xml: d91a0e8a7be5dc3ba78f432b49e229cd96053c0c30823ec1d381e5de451fcf63
+  log: 2f8541d8d008f75a27cdbb354cd9efaeed0c038638af7ed23ae90117fd94b539
+  specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T05-fitos-web/2c214ee5692fa8bf6a319919373ea645892fd14311530f8f1e44bb103f68d0ac/0cdb8a6a13834166
