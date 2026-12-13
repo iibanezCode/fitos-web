@@ -33,3 +33,7 @@ export type ChipVariant = (typeof CHIP_VARIANTS)[number];
 
 export const CALLOUT_TONES = ["info", "caution", "error", "estimate"] as const;
 export type CalloutTone = (typeof CALLOUT_TONES)[number];
+
+/** The confirming action of a ConfirmDialog: danger when destructive. */
+export const CONFIRM_TONES = ["danger", "primary"] as const;
+export type ConfirmTone = (typeof CONFIRM_TONES)[number];

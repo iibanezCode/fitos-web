@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, CircleAlert } from "lucide-react";
-import { useId, useLayoutEffect, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, useLayoutEffect, useRef, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cx } from "./classes";
 import { DecimalInput, DecimalNumberInput } from "./DecimalInput";
 import "./ui.css";
@@ -15,7 +15,7 @@ type Frame = {
 
 type Wiring = { id: string; "aria-describedby"?: string; "aria-invalid"?: true };
 
-/** Label above, control, hint and error below (DESIGN.md «Inputs and forms»). */
+/** Label above, control, hint and error below (DESIGN.md «Inputs and forms»). Without an error the caller's aria-invalid stays. */
 function FieldFrame({ kind, label, hint, error, disabled, children }: Frame & { kind: string; disabled?: boolean; children: (wiring: Wiring) => ReactNode }) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -24,7 +24,7 @@ function FieldFrame({ kind, label, hint, error, disabled, children }: Frame & { 
   return (
     <div className={cx("ui-field", `ui-${kind}`, error ? "ui-field--error" : null, disabled && "ui-field--disabled")}>
       <label className="ui-field-label" htmlFor={id}>{label}</label>
-      {children({ id, "aria-describedby": describedBy || undefined, "aria-invalid": error ? true : undefined })}
+      {children({ id, "aria-describedby": describedBy || undefined, ...(error ? { "aria-invalid": true as const } : {}) })}
       {hint && <p className="ui-field-hint" id={hintId}>{hint}</p>}
       {error && (
         <p className="ui-field-error" id={errorId} role="alert">
@@ -41,7 +41,7 @@ type Native<T> = Omit<T, "className" | "style" | "id">;
 export type FieldType = "text" | "email" | "password" | "search" | "tel" | "url" | "date" | "time";
 
 /** A labelled text input. */
-export function Field({ label, hint, error, type = "text", ...input }: Frame & Native<InputHTMLAttributes<HTMLInputElement>> & { type?: FieldType }) {
+export function Field({ label, hint, error, type = "text", ...input }: Frame & Native<InputHTMLAttributes<HTMLInputElement>> & { type?: FieldType; ref?: Ref<HTMLInputElement> }) {
   return (
     <FieldFrame kind="field" label={label} hint={hint} error={error} disabled={input.disabled}>
       {(wiring) => <input {...input} {...wiring} type={type} className="ui-control" />}
@@ -50,7 +50,7 @@ export function Field({ label, hint, error, type = "text", ...input }: Frame & N
 }
 
 /** A native select with its own arrow; options are its children. */
-export function Select({ label, hint, error, children, ...select }: Frame & Native<SelectHTMLAttributes<HTMLSelectElement>> & { children: ReactNode }) {
+export function Select({ label, hint, error, children, ...select }: Frame & Native<SelectHTMLAttributes<HTMLSelectElement>> & { children: ReactNode; ref?: Ref<HTMLSelectElement> }) {
   return (
     <FieldFrame kind="select" label={label} hint={hint} error={error} disabled={select.disabled}>
       {(wiring) => (

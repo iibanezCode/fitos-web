@@ -1,0 +1,33 @@
+findings:
+- id: fitos-web-T05-F90fb6dcb7a164735b5997d31bfcfbe69
+  summary: 'After T05 no element carries the old dialog classes, but existing tests
+    still read their CSS rules, so T05 leaves those rules in place (D05, product owner
+    2026-12-13). Each screen task revises its own tests and deletes the dead rules
+    when it migrates its screen: T12 for community.css and com.test.tsx 476, 525 and
+    648-655; T10 for routines.css, rtn.test.tsx 165-167 and 225, exc.test.tsx 391,
+    and the rtn-lifecycle contrast test the_delete_confirm_button_text_is_legible_in_both_themes
+    once .routines button goes (it must then inject ui.css); T08 for nutrition.css
+    and off.test.tsx 415. Only .community-sheet::backdrop (com.test.tsx 648) keeps
+    a stylesheet (community.css) on the consistency lock and blocks DSN-009 (T14);
+    routines.css and nutrition.css stay listed only for their own descendant control
+    rules.'
+  evidence: 'Plan T05 (fitos-web 34e8db7) Impact section and Decision 10; plan review
+    Q2 answered by the product owner on 2026-12-13. Tests at 6ae5f14: com.test.tsx:476,525
+    (.community-sheet h3), :648 (css.uses(''.community-sheet::backdrop'')), :649-650,655;
+    rtn.test.tsx:165-167 (.exercise-picker, .exercise-sheet mobile), :225 (.exercise-picker
+    .picker-create); exc.test.tsx:391 (.exercise-sheet mobile); off.test.tsx:415 (.nutrition-dialog);
+    rtn-lifecycle.test.tsx:214-226 (injects only tokens.css and routines.css). The
+    T04 consistency check flags every ::backdrop selector outside app/ui.'
+  repo: fitos-web
+  task: T05
+  source: 34e8db7fcf2a26cdefe65ac71095c3fcdc95e317
+  affected:
+  - - T08
+    - fitos-web
+  - - T10
+    - fitos-web
+  - - T12
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: retired-dialog-css

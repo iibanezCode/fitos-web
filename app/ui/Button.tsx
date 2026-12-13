@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactNode } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from "react";
 import { cx } from "./classes";
 import { Spinner } from "./Spinner";
 import "./ui.css";
@@ -16,9 +16,10 @@ export type ButtonProps = NativeButton & {
   /** Keeps the width, shows the spinner, sets aria-busy and ignores clicks. */
   busy?: boolean;
   icon?: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
 };
 
-/** The shared button (DESIGN.md «Buttons»): primary, secondary (default), tertiary or danger. */
+/** The shared button (DESIGN.md «Buttons»): primary, secondary (default), tertiary or danger. Its label is its own text. */
 export function Button({ variant = "secondary", wide, busy, icon, type = "button", onClick, children, ...rest }: ButtonProps) {
   function click(event: MouseEvent<HTMLButtonElement>) {
     if (busy) {
@@ -36,10 +37,8 @@ export function Button({ variant = "secondary", wide, busy, icon, type = "button
       aria-disabled={busy || rest["aria-disabled"] || undefined}
       onClick={click}
     >
-      <span className="ui-button-label">
-        {icon && <span className="ui-button-icon" aria-hidden="true">{icon}</span>}
-        {children}
-      </span>
+      {icon && <span className="ui-button-icon" aria-hidden="true">{icon}</span>}
+      {children}
       {busy && <Spinner />}
     </button>
   );
@@ -58,10 +57,8 @@ export type ButtonLinkProps = NativeLink & {
 export function ButtonLink({ href, variant = "secondary", wide, icon, children, ...rest }: ButtonLinkProps) {
   return (
     <Link {...rest} href={href} className={cx("ui-button", "ui-button-link", `ui-button--${variant}`, wide && "ui-button--wide")}>
-      <span className="ui-button-label">
-        {icon && <span className="ui-button-icon" aria-hidden="true">{icon}</span>}
-        {children}
-      </span>
+      {icon && <span className="ui-button-icon" aria-hidden="true">{icon}</span>}
+      {children}
     </Link>
   );
 }

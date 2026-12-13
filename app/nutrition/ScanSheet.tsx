@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Button, Field, Sheet } from '../ui';
 import { cleanCode, validCode } from './off';
 import { detectorClass, scanReasons, SCAN_FORMATS, validGtin } from './scan';
 
@@ -7,24 +8,9 @@ export const SCAN_NOTICE_MS = 20000, SCAN_INTERVAL_MS = 250;
 export type ScanError = 'denied' | 'missing' | 'failed';
 export function ScanSheet({ onCode, onTyped, onError, onClose }: { onCode: (code: string) => void; onTyped: (code: string) => void; onError: (kind: ScanError) => void; onClose: () => void }) {
   const [unreadable, setUnreadable] = useState(false), [typed, setTyped] = useState(''), [problem, setProblem] = useState('');
-  const dialog = useRef<HTMLDivElement>(null), close = useRef<HTMLButtonElement>(null), video = useRef<HTMLVideoElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const callbacks = useRef({ onCode, onError, onClose });
   callbacks.current = { onCode, onError, onClose };
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    close.current?.focus();
-    function key(event: KeyboardEvent) {
-      if (event.key === 'Escape') callbacks.current.onClose();
-      if (event.key === 'Tab') {
-        const nodes = Array.from(dialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input') || []);
-        const first = nodes[0], last = nodes[nodes.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-      }
-    }
-    document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('keydown', key); previous?.focus(); };
-  }, []);
   useEffect(() => {
     let alive = true, stream: MediaStream | null = null, loop: ReturnType<typeof setTimeout> | undefined, notice: ReturnType<typeof setTimeout> | undefined;
     function stop() {
@@ -76,13 +62,10 @@ export function ScanSheet({ onCode, onTyped, onError, onClose }: { onCode: (code
     if (!validCode(clean)) { setProblem('Escribe 8, 12, 13 o 14 dígitos'); return; }
     onTyped(clean);
   }
-  return <div className="nutrition-dialog-backdrop"><div role="dialog" aria-modal="true" aria-label="Escanear código de barras" className="nutrition-dialog nutrition-scan" ref={dialog}>
-    <h2>Escanear código de barras</h2>
+  return <Sheet title="Escanear código de barras" onClose={onClose} actions={<Button data-autofocus onClick={onClose}>Cerrar</Button>}>
     <video ref={video} className="nutrition-scan-video" playsInline muted aria-label="Vista previa de la cámara" />
     <p className="nutrition-muted">Apunta la cámara al código de barras</p>
     {unreadable && <p role="status" className="nutrition-off-error">{scanReasons.unreadable}</p>}
-    <form onSubmit={submit} className="nutrition-off-form"><label>Escribir código<input inputMode="numeric" value={typed} onChange={event => setTyped(event.target.value)} placeholder="8410000001013" /></label><button type="submit">Buscar código</button></form>
-    {problem && <p role="alert" className="nutrition-off-error">{problem}</p>}
-    <div><button type="button" ref={close} onClick={onClose}>Cerrar</button></div>
-  </div></div>;
+    <form onSubmit={submit} className="nutrition-off-form"><Field label="Escribir código" inputMode="numeric" value={typed} onChange={event => setTyped(event.target.value)} placeholder="8410000001013" error={problem || undefined} /><Button type="submit">Buscar código</Button></form>
+  </Sheet>;
 }

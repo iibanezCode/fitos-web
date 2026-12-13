@@ -1,8 +1,9 @@
 // Behaviour of the shared components that the catalog does not show (DSN-R04).
 import { createElement, useState } from "react";
 import { expect, test, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { Button, Field, Meter, NumberField, Ring, Tabs } from "../app/ui";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { Search } from "lucide-react";
+import { Button, ButtonLink, ConfirmDialog, Field, Meter, NumberField, RadioGroup, Ring, Tabs } from "../app/ui";
 import { DECIMAL_MESSAGE } from "../app/shared/decimal";
 
 test("a_busy_button_keeps_its_name_and_ignores_clicks", () => {
@@ -126,4 +127,72 @@ test("meters_expose_their_value_and_the_over_state", () => {
   const month = screen.getByRole("meter", { name: "Mes" });
   expect(month.className).toContain("ui-ring--empty");
   expect(month.querySelector(".ui-ring-arc")).toBeNull();
+});
+
+test("a_button_is_found_by_its_own_text", () => {
+  render(
+    createElement(
+      "div",
+      null,
+      createElement(Button, { icon: createElement(Search) }, "Buscar"),
+      createElement(Button, { variant: "primary", busy: true }, "Guardar"),
+      createElement(ButtonLink, { href: "/app/hoy" }, "Ir a Hoy"),
+    ),
+  );
+  expect(screen.getByText("Buscar")).toBe(screen.getByRole("button", { name: "Buscar" }));
+  expect(screen.getByText("Guardar")).toBe(screen.getByRole("button", { name: "Guardar" }));
+  expect(screen.getByText("Ir a Hoy")).toBe(screen.getByRole("link", { name: "Ir a Hoy" }));
+  expect(screen.getByRole("button", { name: "Buscar" }).querySelector(".ui-button-icon")!.getAttribute("aria-hidden")).toBe("true");
+});
+
+test("a_radio_group_is_a_labelled_set_of_radios", () => {
+  function Choice({ disabled }: { disabled?: boolean }) {
+    const [kind, setKind] = useState("strength");
+    return createElement(RadioGroup, { label: "Tipo", value: kind, onChange: setKind, disabled, hint: "El tipo no se puede cambiar después.", options: [{ value: "strength", label: "Fuerza" }, { value: "cardio", label: "Cardio" }] });
+  }
+  const view = render(createElement(Choice));
+  const group = screen.getByRole("group", { name: "Tipo" });
+  const strength = within(group).getByRole("radio", { name: "Fuerza" }) as HTMLInputElement;
+  const cardio = within(group).getByRole("radio", { name: "Cardio" }) as HTMLInputElement;
+  expect(strength.checked).toBe(true);
+  expect(strength.name).toBe(cardio.name);
+  expect(document.getElementById(group.getAttribute("aria-describedby")!)!.textContent).toBe("El tipo no se puede cambiar después.");
+  fireEvent.click(cardio);
+  expect(cardio.checked).toBe(true);
+  expect(strength.checked).toBe(false);
+  view.unmount();
+  render(createElement(Choice, { disabled: true }));
+  for (const radio of screen.getAllByRole("radio")) expect((radio as HTMLInputElement).disabled).toBe(true);
+});
+
+test("a_confirm_dialog_orders_and_focuses_its_actions", () => {
+  const confirm = vi.fn();
+  const cancel = vi.fn();
+  const view = render(createElement(ConfirmDialog, { title: "¿Eliminar registro?", confirmLabel: "Eliminar", onConfirm: confirm, onCancel: cancel }, "Dejará de aparecer en el historial."));
+  let dialog = screen.getByRole("dialog", { name: "¿Eliminar registro?" });
+  expect(dialog.className).toContain("ui-confirm-dialog--danger");
+  expect(document.getElementById(dialog.getAttribute("aria-describedby")!)!.textContent).toBe("Dejará de aparecer en el historial.");
+  expect([...dialog.querySelectorAll("button")].map((button) => button.textContent)).toEqual(["Cancelar", "Eliminar"]);
+  expect(dialog.querySelector("button:last-of-type")!.textContent).toBe("Eliminar");
+  expect(screen.getByRole("button", { name: "Eliminar" }).className).toContain("ui-button--danger");
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancelar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Eliminar" }));
+  expect(confirm).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  expect(cancel).toHaveBeenCalledTimes(1);
+  view.unmount();
+
+  render(createElement(ConfirmDialog, { title: "Cambiar zona horaria", confirmLabel: "Confirmar y guardar", tone: "primary", focus: "confirm", alert: true, error: "No se ha podido guardar.", onConfirm: confirm, onCancel: cancel }));
+  dialog = screen.getByRole("alertdialog", { name: "Cambiar zona horaria" });
+  expect(dialog.className).toContain("ui-confirm-dialog--primary");
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Confirmar y guardar" }));
+  expect(within(dialog).getByRole("alert").textContent).toContain("No se ha podido guardar.");
+  cleanup();
+
+  render(createElement(ConfirmDialog, { title: "Eliminar sesión", confirmLabel: "Eliminar sesión", canConfirm: false, busy: true, onConfirm: confirm, onCancel: cancel }));
+  dialog = screen.getByRole("dialog", { name: "Eliminar sesión" });
+  expect(within(dialog).getAllByRole("button").map((button) => button.textContent)).toEqual(["Cancelar"]);
+  expect((screen.getByRole("button", { name: "Cancelar" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.keyDown(dialog, { key: "Escape" });
+  expect(cancel).toHaveBeenCalledTimes(1);
 });

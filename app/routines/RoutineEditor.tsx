@@ -7,13 +7,14 @@ import {assistant,actionMessage} from '../assistant/api';
 import type {RoutineAction} from '../assistant/types';
 import {editorReducer,initialState,payload,signature,validTargets,cardioProblem,serverProblem} from './editor-state';
 import {ExercisePicker} from './ExercisePicker';
+import {ConfirmDialog} from '../ui';
 import './routines.css';
 export function RoutineEditor({id,actionId}:{id?:string;actionId?:string}){
  const [state,dispatch]=useReducer(editorReducer,initialState),[baseline,setBaseline]=useState(signature(initialState));
  const [loaded,setLoaded]=useState(!id&&!actionId),[loadError,setLoadError]=useState<unknown>(null),[attempt,setAttempt]=useState(0);
  const [action,setAction]=useState<RoutineAction|null>(null),[notificationError,setNotificationError]=useState(''),[notifying,setNotifying]=useState(false);
  const [attempted,setAttempted]=useState(false),[archivedRoutine,setArchivedRoutine]=useState(false),[savedId,setSavedId]=useState(id),[saved,setSaved]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState<unknown>(null),[picker,setPicker]=useState(false),[pending,setPending]=useState<HTMLElement|null>(null);
- const savingRef=useRef(false),bypass=useRef(false),addButton=useRef<HTMLButtonElement>(null),discard=useRef<HTMLDialogElement>(null),stay=useRef<HTMLButtonElement>(null),pendingRef=useRef<HTMLElement|null>(null);
+ const savingRef=useRef(false),bypass=useRef(false),addButton=useRef<HTMLButtonElement>(null),pendingRef=useRef<HTMLElement|null>(null);
  const dirty=signature(state)!==baseline,cardio=state.kind==='cardio',kindLocked=!!id||!!actionId||!!savedId;
  useEffect(()=>{if(!id)return;let active=true;setLoaded(false);setLoadError(null);setArchivedRoutine(false);routines.get(id).then(resolveNames).then(r=>{if(active){setArchivedRoutine(!!r.archived);dispatch({type:'load',value:r});setBaseline(signature(r));setSavedId(id);setLoaded(true);}},e=>{if(active)setLoadError(e);});return()=>{active=false;};},[id,attempt]);
  useEffect(()=>{if(!actionId||id)return;let active=true;setLoaded(false);setLoadError(null);assistant.getAction(actionId).then(value=>{if(!active)return;if(value.type!=='create_routine'){setLoadError(new Error('Esta acción no es una propuesta de rutina válida.'));return;}setAction(value);if(value.status==='pending'){const prefill={name:value.payload.name,notes:'',exercises:value.payload.exercises.map(item=>({exercise_id:item.exercise_id,name:item.name,target_sets:item.sets,target_reps:item.reps,notes:''}))};dispatch({type:'load',value:prefill});setBaseline(signature(prefill));}setLoaded(true);},e=>{if(active)setLoadError(e);});return()=>{active=false;};},[actionId,id,attempt]);
@@ -30,7 +31,6 @@ export function RoutineEditor({id,actionId}:{id?:string;actionId?:string}){
   window.addEventListener('beforeunload',unload);document.addEventListener('click',click,true);
   return()=>{window.removeEventListener('beforeunload',unload);document.removeEventListener('click',click,true);};
  },[dirty]);
- useEffect(()=>{if(!pending)return;const modal=discard.current;if(modal?.showModal)modal.showModal();else modal?.setAttribute('open','');stay.current?.focus();return()=>{modal?.close?.();pending.focus();};},[pending]);
  function cancelDiscard(){setPending(null);pendingRef.current=null;}
  function confirmDiscard(){const element=pendingRef.current;setPending(null);pendingRef.current=null;bypass.current=true;try{element?.click();}finally{bypass.current=false;}}
  async function save(){
@@ -55,6 +55,6 @@ export function RoutineEditor({id,actionId}:{id?:string;actionId?:string}){
  {state.step===3&&<><h2>{state.name}</h2><p>{state.notes}</p><ol className="routine-list">{state.exercises.map((item,i)=><li className="routine-card" key={i}><h3>{item.name}</h3>{item.archived&&<span className="routine-badge">Archivado</span>}<p>{item.target_sets} series · {item.target_reps} repeticiones</p><p>{item.notes}</p></li>)}</ol><p>Los cambios se aplican solo a las sesiones que empieces después.</p><button type="button" disabled={saving} onClick={()=>dispatch({type:'step',value:2})}>Volver a objetivos</button><button className="routine-primary" type="submit" disabled={saving}>{saving?'Guardando…':error?'Volver a guardar':'Guardar rutina'}</button></>}
  {!!error&&<div role="alert"><p>{routineMessage(error)}</p>{!savedId&&<p>Comprueba la lista de rutinas antes de volver a guardar: si se perdió la respuesta, la rutina podría haberse creado.</p>}{error instanceof RoutineError&&error.status===401&&<Link href="/login">Iniciar sesión</Link>}</div>}<p role="status" aria-live="polite">{saving?'Guardando rutina…':''}</p></form>}
  {picker&&<ExercisePicker kind={state.kind} onClose={()=>{setPicker(false);addButton.current?.focus();}} onSelect={exercise=>{dispatch({type:'add',item:cardio?{exercise_id:exercise.id,name:exercise.name,notes:'',duration_text:'',distance_text:''}:{exercise_id:exercise.id,name:exercise.name,target_sets:3,target_reps:10,notes:''}});setPicker(false);addButton.current?.focus();}}/>}
- {pending&&<dialog ref={discard} className="routine-discard" aria-modal="true" aria-labelledby="discard-title" onCancel={e=>{e.preventDefault();cancelDiscard();}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();cancelDiscard();}if(e.key==='Tab'){const buttons=discard.current?.querySelectorAll('button');if(!buttons)return;const index=document.activeElement===buttons[0]?0:1;const next=buttons[(index+1)%2];e.preventDefault();next.focus();}}}><h2 id="discard-title">¿Descartar los cambios?</h2><button onClick={confirmDiscard}>Descartar</button><button ref={stay} onClick={cancelDiscard}>Seguir editando</button></dialog>}
+ {pending&&<ConfirmDialog title="¿Descartar los cambios?" confirmLabel="Descartar" cancelLabel="Seguir editando" opener={pending} onConfirm={confirmDiscard} onCancel={cancelDiscard}/>}
  </section>;
 }

@@ -17,15 +17,28 @@
 .hoy :is(a,button):focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
 .hoy [role=alert] { color:var(--danger); }
 .hoy .hoy-streak-badge { margin-top:var(--space-sm); border-radius:999px; color:var(--text-primary); font-weight:600; }
-.streak-sheet { width:min(90vw,30rem); padding:var(--space-lg); border:1px solid var(--border-strong); border-radius:var(--radius-xl); background:var(--surface-raised); color:var(--text-primary); }
-.streak-sheet::backdrop { background:var(--bg-canvas-muted); opacity:.8; }
-.streak-sheet dl { display:grid; gap:var(--space-sm); margin:var(--space-md) 0; }
-.streak-sheet dl>div { display:flex; justify-content:space-between; gap:var(--space-md); }
-.streak-sheet dt { color:var(--text-secondary); }
-.streak-sheet dd { margin:0; font-weight:700; }
-.streak-sheet button { min-height:44px; padding:var(--space-sm) var(--space-md); border:1px solid var(--border-strong); border-radius:var(--radius-md); background:var(--surface-card); color:var(--text-primary); font:inherit; cursor:pointer; }
-.streak-sheet button:focus-visible { outline:3px solid var(--focus-ring); outline-offset:3px; }
 
 .hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a { min-height: 44px; }
 
 .hoy-tile, .hoy-tile-link { min-height: 44px; }
+
+.streak-figures {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.streak-figures > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.streak-figures dt {
+  color: var(--text-secondary);
+}
+
+.streak-figures dd {
+  margin: 0;
+  font-weight: 700;
+}

@@ -16,8 +16,6 @@
 .account [role="alert"] { color: var(--danger); }
 .account [aria-invalid="true"] { border-color: var(--danger); }
 .account .account-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md); padding: var(--space-md) 0; border-bottom: 1px solid var(--border-subtle); overflow-wrap: anywhere; }
-.account .account-overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--space-md); background: var(--bg-canvas-muted); }
-.account [role="dialog"] { max-width: 480px; max-height: 90dvh; overflow-y: auto; padding: var(--space-lg); background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); }
 .account .account-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
 .account .account-choice { display: flex; align-items: center; gap: var(--space-sm); min-height: 44px; }
 @media (min-width: 1024px) { .account h1 { font-size: 36px; } }
