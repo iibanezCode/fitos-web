@@ -1,0 +1,33 @@
+findings:
+- id: fitos-web-T09-F99420a0a200a4049b870bb2cbb255d6f
+  summary: 'DESIGN.md should reflect what T09 settles in Progreso: (a) generatedConcepts
+    needs its own line for fitos-web docs/design/concepts/nature-overhaul/concept-03.html
+    (Progreso: Cuerpo with the weight goal, Entreno, the goal sheet to set and to
+    change or remove, the reached goal, no goal, no measurements, the measurement
+    sheet, the saved goal, loading and error; 390 and 1280 px, light and dark; built
+    from mockup 04 v2 accepted 2026-12-12); (b) «Charts»: ChartFrame and ChartTooltip
+    are internal parts of LineChart and BarChart (app/ui/Chart.tsx), not separate
+    exports; the trend is smoothed while the progression and waist lines join real
+    values with straight segments; the Hoy Sparkline stays decorative as finding fitos-web-T07-F287edaf2b4494917be1bcb545d9ee3e5
+    item (2) asks, and DSN-016 is verified on that basis; (c) «4. Progress»: the Progreso
+    Entreno week block keeps its 08ab content (heading «Entreno», no buttons, no «Días
+    activos») and adds the weekly ring; (d) «Buttons»: «Quitar meta» removes the weight
+    goal from its sheet without a ConfirmDialog, as mockup 04 v2 draws it (product
+    owner, 2026-12-13). The lines live in fitos-docs, outside this task.'
+  evidence: 'Plan T09 (fitos-web docs/plans/nature-overhaul/T09/plan.md, planned commit
+    39a108b) decisions 0, 1, 5, 12, 15, 16 and 17; NAV-049 requires a generatedConcepts
+    line per overhaul concept; DESIGN.md «Charts» lists ChartFrame and ChartTooltip
+    as components and «LineChart: smoothed trend»; DESIGN.md «Buttons» asks a ConfirmDialog
+    after a danger action; pinned 08ab tests progress-view.test.tsx and trp.test.tsx
+    require a Progreso week block without buttons; product owner answers Q1–Q3 of
+    2026-12-13; independent plan reviews of operations a1ed220bbfcb4e3b, 4b943893be4f4f73
+    and e39f89cfbf1b453c.'
+  repo: fitos-web
+  task: T09
+  source: 39a108b9d7d3b3a46460593424131109241709c9
+  affected:
+  - - T09
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: concept
