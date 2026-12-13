@@ -288,7 +288,7 @@ task_definition:
   - NAV-049
   - DSN-027
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T08:
     repo: fitos-web
@@ -336,4 +336,96 @@ phase_reviews:
     fingerprint: be266928443cc9fcadccfea8546e1b16d4d16f930f213b7f4a7def9ed0e395f7
     review: *id001
 markdown_sha256: 9febe0744e03148d375b194b13ca991d47df997e8aff7ed8368e775bfa89cd0a
-completed_phases: []
+completed_phases:
+- goal-api
+- ui-charts
+- cuerpo
+- entreno
+- checks
+- concept
+plan_check:
+  tested: addd089f631b8e8f076017183fe3ac7600c57aa0
+  markdown_sha256: 9febe0744e03148d375b194b13ca991d47df997e8aff7ed8368e775bfa89cd0a
+  review:
+    examined:
+    - Request f0bbbb2652c4d65e1d4fa12c (assess_plan, tested addd089)
+    - git log and full diff c4a15fa..addd089 in the T09 worktree (HEAD addd089, clean)
+    - app/ui/Button.tsx busy semantics; the earlier full assessment of c4a15fa against
+      all six phases
+    evidence:
+    - c4a15fa..addd089 is one commit by Igor Ibañez with no AI attribution, changing
+      only app/progress/GoalSheet.tsx (+6 −2), app/ui/ui.css (+1 −1) and tests/bdy.test.tsx
+      (+16 −1).
+    - 'Finding resolved: the_goal_sheet_keeps_its_errors now saves a goal, reopens
+      «Editar meta», makes the DELETE fail with 500 and asserts the error Callout
+      in the sheet, last call DELETE, the same dialog still open and not aria-busy,
+      «Quitar meta» enabled again, and the card still showing the «Meta 77,0 kg» meter
+      without «Fijar meta». The following 409 step still runs from that open edit
+      sheet (PUT → no_measurements → close, reload, focus «Añadir peso»). The test''s
+      only other change is const → let sheet; no pinned or frozen assertion changed.'
+    - 'GoalSheet: «Quitar meta» uses Button busy={removing} (Spinner, aria-busy, ignores
+      clicks) while Cancelar and Guardar meta are disabled; «Guardando…» shows only
+      on save; the remove() guard against a second call and the Sheet busy state are
+      unchanged; the success path (focus on «Fijar meta») is still covered by the_goal_sheet_sets_changes_and_removes_the_goal.'
+    - 'ui.css: .ui-chart-svg:focus-visible outline-offset 2px → 3px, matching DESIGN.md
+      «Buttons» (2 px focus-ring at 3 px offset); no test reads the old value.'
+    - Helper attempt 7b126126afa64991 reported complete with 539 tests, 0 failures
+      (not rerun here). All other conclusions of the assessment of c4a15fa still hold,
+      since no other file changed.
+    conclusion: The tested commit addd089 implements every reviewed phase and its
+      frozen and owned tests, with the BDY-023 failure path now tested and two small
+      conformance fixes; no missing or incomplete work remains.
+tested: addd089f631b8e8f076017183fe3ac7600c57aa0
+configuration_specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+local_attempts:
+- attempt: 7b126126afa64991
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: addd089f631b8e8f076017183fe3ac7600c57aa0
+    contracts:
+      contracts:
+        progress-api:
+          path: progress-api.md
+          revision: d6e23f338abd58537958ccd7894082d8f334e851
+          sha256: 496c91eb5472e474aa1903c5a6cd68c1440b7e30a8e4f2dc8d28df2a89e7b394
+      points:
+        DSN-015/task-part: 6cf1d2a93ef2230aa288a3bed6cc2cf538aee49324bbdbc6afd400eb3bddb97a
+        DSN-016/task-part: 3eb92528749ad41843f6491b5c4ef7acb49961366b0a1b278848ff8f34b094ec
+        DSN-017/task-part: 2efa4cf94001e69d9e8d6a8eaabd587590cbd3e260c9472700e401210a04142f
+        BDY-018/task-part: 351e65b0d3714f0249f732c8766fab0216314e7e86ada24604fa04a3930e5ebf
+        BDY-021/task-part: aba8683b5f8adac5ce6523019591785c3fb5ff09053fa31c967b3837fc2d40ee
+        BDY-023/task-part: 3546117e58d2e69bbf4671df24c72adcc6627be21d84ad7874ffe502847b1a75
+        BDY-024/task-part: f5a86740eac12efc70c471a338b322b5d507a0915316db9f7a8d69fa9653bc12
+        BDY-017/task-part: 41839758422bddccf129876bcf7813a066cfd51f5cfb5b9a2041265cbf8995b1
+        NAV-049/task-part: 83779c6f0b230c4149e92887264cac2f8a6a8e97403ccbd5aa705cc799604c37
+        DSN-027/task-part: 2b97c524c66bba09a483f416cbf53471007380fa73aa78f1381f6287f78e6e50
+    environment: {}
+  reports:
+    junit-0.xml: 9591b9e1a9615917d8ea1c52cc29513c4606354342220dc676b45704b9814030
+  log: b8ea50d0ad63451aa6c46fcf7baa5422c7fffdac5d793aee5b7fd2a623fd5486
+  specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T09-fitos-web/10da17c8a780db03be79c1b064eda9a190ddef4e4670c9c1b94235291a4459e5/7b126126afa64991
