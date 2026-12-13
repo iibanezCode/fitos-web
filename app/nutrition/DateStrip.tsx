@@ -1,3 +1,19 @@
 'use client';
-import Link from 'next/link';import{useRouter}from'next/navigation';import{shiftDay,stripDays,todayIn}from'./date';
-export function DateStrip({selected,zone}:{selected:string;zone:string}){const router=useRouter(),today=todayIn(zone);return <div className="nutrition-date"><nav aria-label="Días" className="nutrition-strip">{stripDays(today,selected).map(date=><Link key={date} href={`/app/nutricion?fecha=${date}`} aria-current={date===selected?'date':undefined}><span>{new Intl.DateTimeFormat('es-ES',{weekday:'short',timeZone:'UTC'}).format(new Date(`${date}T12:00:00Z`))}</span><strong>{date.slice(8)}</strong></Link>)}</nav><label>Elegir fecha<input type="date" value={selected} onChange={event=>{if(event.target.value)router.push(`/app/nutricion?fecha=${event.target.value}`);}}/></label><div className="nutrition-date-arrows"><Link href={`/app/nutricion?fecha=${shiftDay(selected,-1)}`} aria-label="Día anterior">←</Link><Link href={`/app/nutricion?fecha=${shiftDay(selected,1)}`} aria-label="Día siguiente">→</Link></div></div>;}
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Field, IconFace } from '../ui';
+import { shiftDay, stripDays, todayIn } from './date';
+
+/** The days of the strip, the arrows and the date picker; the strip never scrolls sideways. */
+export function DateStrip({ selected, zone }: { selected: string; zone: string }) {
+  const router = useRouter(), today = todayIn(zone);
+  return <div className="nutrition-date">
+    <div className="nutrition-date-row">
+      <Link className="nutrition-date-arrow" href={`/app/nutricion?fecha=${shiftDay(selected, -1)}`} aria-label="Día anterior"><IconFace icon={<ChevronLeft />} /></Link>
+      <nav aria-label="Días" className="nutrition-strip">{stripDays(today, selected).map(date => <Link key={date} href={`/app/nutricion?fecha=${date}`} aria-current={date === selected ? 'date' : undefined}><span>{new Intl.DateTimeFormat('es-ES', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))}</span><strong>{date.slice(8)}</strong></Link>)}</nav>
+      <Link className="nutrition-date-arrow" href={`/app/nutricion?fecha=${shiftDay(selected, 1)}`} aria-label="Día siguiente"><IconFace icon={<ChevronRight />} /></Link>
+    </div>
+    <div className="nutrition-date-picker"><Field type="date" label="Elegir fecha" value={selected} onChange={event => { if (event.target.value) router.push(`/app/nutricion?fecha=${event.target.value}`); }} /></div>
+  </div>;
+}

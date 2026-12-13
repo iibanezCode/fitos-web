@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useProfile } from '../account/ProfileProvider';
 import { assistant, actionMessage } from '../assistant/api';
 import type { MealAction } from '../assistant/types';
+import { Button, Callout, Card, Segmented, Tabs } from '../ui';
 import { todayIn } from './date';
 import { nutrition, nutritionMessage } from './api';
 import { FoodSearch } from './FoodSearch';
@@ -21,11 +22,21 @@ import './nutrition.css';
 type Proposed = MealAction['payload']['entries'][number];
 type QueueItem = { proposed: Proposed; food: Food };
 type Match = { index: number; id: string; name: string };
+type Mode = 'search' | 'manual' | 'quick' | 'quantity';
+type Source = 'mine' | 'off';
+
+/** The ways to log: one segmented control (OFF-R08); choosing a quantity belongs to «Buscar alimento». */
+const MODES = [
+  { value: 'search', label: 'Buscar alimento' },
+  { value: 'manual', label: 'Crear alimento manual' },
+  { value: 'quick', label: 'Entrada rápida' },
+];
+
 export function AddFood({ selectedDate, initialMeal, actionId }: { selectedDate?: string; initialMeal?: string; actionId?: string }) {
   const profile = useProfile(), zone = profile.profile?.timezone || 'Europe/Madrid', router = useRouter();
   const [meals, setMeals] = useState<MealLabel[]>([]), [error, setError] = useState(''), [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState<'search' | 'manual' | 'quick' | 'quantity'>('search'), [food, setFood] = useState<Food | null>(null);
-  const [tab, setTab] = useState<'mine' | 'off'>('mine'), [offProduct, setOffProduct] = useState<OffProduct | null>(null);
+  const [mode, setMode] = useState<Mode>('search'), [food, setFood] = useState<Food | null>(null);
+  const [tab, setTab] = useState<Source>('mine'), [offProduct, setOffProduct] = useState<OffProduct | null>(null);
   const [offStep, setOffStep] = useState<'detail' | 'form' | 'saved' | 'copy'>('detail'), [offFood, setOffFood] = useState<Food | null>(null), [offNotice, setOffNotice] = useState('');
   const [future, setFuture] = useState(false), [attempt, setAttempt] = useState(0);
   const [action, setAction] = useState<MealAction | null>(null), [queue, setQueue] = useState<QueueItem[]>([]), [index, setIndex] = useState(0);
@@ -33,29 +44,33 @@ export function AddFood({ selectedDate, initialMeal, actionId }: { selectedDate?
   const [unmatched, setUnmatched] = useState<string[]>([]), [notice, setNotice] = useState(''), [acceptPending, setAcceptPending] = useState(false);
   const date = action?.payload.date || selectedDate || todayIn(zone), meal = action?.payload.meal_id || initialMeal;
   useEffect(() => { setFuture(date > todayIn(zone)); }, [date, zone]);
-  useEffect(() => { let active = true; setLoading(true); Promise.all([nutrition.meals(), actionId ? assistant.getAction(actionId) : Promise.resolve(null)]).then(async ([labels, result]) => {
-    if (!active) return; setMeals(labels); setError('');
-    if (actionId) {
-      if (!result || result.type !== 'log_meal') { setError('Esta acción no es una propuesta de comida válida.'); setLoading(false); return; }
-      setAction(result);
-      if (result.status === 'pending') {
-        try {
-          const [foods, day] = await Promise.all([nutrition.foods(), nutrition.day(result.payload.date)]);
-          if (!active) return;
-          const valid: QueueItem[] = [], missing: string[] = [...result.payload.unmatched], matchesFound: Match[] = [], used = new Set<string>();
-          for (const proposed of result.payload.entries) {
-            const found = foods.find(item => item.id === proposed.food_id);
-            if (!found || (proposed.unit !== found.basis && (proposed.unit !== 'serving' || found.serving_size === null))) { missing.push(proposed.name); continue; }
-            const position = valid.length; valid.push({ proposed, food: found });
-            const logged = day.meals.find(item => item.meal_id === result.payload.meal_id)?.entries.find(item => !used.has(item.id) && item.name === proposed.name && item.quantity === proposed.quantity && item.unit === proposed.unit);
-            if (logged) { used.add(logged.id); matchesFound.push({ index: position, id: logged.id, name: logged.name }); }
-          }
-          setQueue(valid); setUnmatched(missing); setMatches(matchesFound); setConfirmed([]); setIndex(0); setSavedIds([]); setNotice(''); setAcceptPending(false);
-        } catch { if (active) setError('No se pudo comprobar el día ni los alimentos. Vuelve a cargar antes de guardar.'); }
+  useEffect(() => {
+    let active = true; setLoading(true);
+    Promise.all([nutrition.meals(), actionId ? assistant.getAction(actionId) : Promise.resolve(null)]).then(async ([labels, result]) => {
+      if (!active) return; setMeals(labels); setError('');
+      if (actionId) {
+        if (!result || result.type !== 'log_meal') { setError('Esta acción no es una propuesta de comida válida.'); setLoading(false); return; }
+        setAction(result);
+        if (result.status === 'pending') {
+          try {
+            const [foods, day] = await Promise.all([nutrition.foods(), nutrition.day(result.payload.date)]);
+            if (!active) return;
+            const valid: QueueItem[] = [], missing: string[] = [...result.payload.unmatched], matchesFound: Match[] = [], used = new Set<string>();
+            for (const proposed of result.payload.entries) {
+              const found = foods.find(item => item.id === proposed.food_id);
+              if (!found || (proposed.unit !== found.basis && (proposed.unit !== 'serving' || found.serving_size === null))) { missing.push(proposed.name); continue; }
+              const position = valid.length; valid.push({ proposed, food: found });
+              const logged = day.meals.find(item => item.meal_id === result.payload.meal_id)?.entries.find(item => !used.has(item.id) && item.name === proposed.name && item.quantity === proposed.quantity && item.unit === proposed.unit);
+              if (logged) { used.add(logged.id); matchesFound.push({ index: position, id: logged.id, name: logged.name }); }
+            }
+            setQueue(valid); setUnmatched(missing); setMatches(matchesFound); setConfirmed([]); setIndex(0); setSavedIds([]); setNotice(''); setAcceptPending(false);
+          } catch { if (active) setError('No se pudo comprobar el día ni los alimentos. Vuelve a cargar antes de guardar.'); }
+        }
       }
-    }
-    setLoading(false);
-  }, cause => { if (active) { setError(actionId ? actionMessage(cause) : nutritionMessage(cause)); setLoading(false); } }); return () => { active = false; }; }, [actionId, attempt]);
+      setLoading(false);
+    }, cause => { if (active) { setError(actionId ? actionMessage(cause) : nutritionMessage(cause)); setLoading(false); } });
+    return () => { active = false; };
+  }, [actionId, attempt]);
   const saved = () => router.push(`/app/nutricion?fecha=${date}`);
   const choose = (item: Food) => { setFood(item); setMode('quantity'); };
   const openOff = (product: OffProduct | null) => { setOffProduct(product); setOffStep('detail'); setOffFood(null); setOffNotice(''); };
@@ -66,14 +81,29 @@ export function AddFood({ selectedDate, initialMeal, actionId }: { selectedDate?
   const onActionSaved = (entry: SavedEntry) => { const ids = [...savedIds, entry.id], next = nextUnconfirmed(index + 1, confirmed); setSavedIds(ids); setIndex(next); if (next >= queue.length) void accept(entry.id); else setNotice('Entrada guardada. Continúa con la siguiente; si sales, revisa el día antes de repetir.'); };
   const outstanding = matches.filter(item => !confirmed.includes(item.index));
   const current = queue[index];
-  return <section className="nutrition-add"><h1>Añadir alimento</h1><p>{date}{meal && meals.find(item => item.id === meal) && ` · ${meals.find(item => item.id === meal)?.name}`}</p>
-    {future ? <p className="nutrition-readonly">Día futuro · Solo lectura</p> : loading ? <p role="status">Cargando comidas…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => setAttempt(n => n + 1)}>Volver a cargar</button></div> : actionId ? <>
+  const offPanel = <><div hidden={offProduct !== null}><OffSearch onOpen={openOff} onManual={() => setMode('manual')} /></div>{offProduct && (offStep === 'copy' && offFood ? <FoodDetail food={offFood} onBack={() => setOffStep('detail')} onChoose={logOff} />
+    : offStep === 'saved' && offFood ? <Card as="section" aria-label="Copia guardada"><h2>Copia guardada</h2><p>{offFood.name}</p><div className="nutrition-food-actions"><Button variant="primary" onClick={() => logOff(offFood)}>Añadir al día</Button><Button onClick={() => setOffStep('copy')}>Ver mi copia</Button></div></Card>
+      : offStep === 'form' ? <OffCopyForm product={offProduct} onSaved={item => { setOffFood(item); setOffStep('saved'); setOffProduct(old => old && { ...old, saved_food_id: item.id }); }} onExists={id => void viewCopy(id)} onBack={() => setOffStep('detail')} />
+        : <>{offNotice && <Callout tone="error" alert title={offNotice} />}<OffProductDetail product={offProduct} onBack={() => openOff(null)} onLog={logOff} onCorrect={() => setOffStep('form')} onViewCopy={id => void viewCopy(id)} /></>)}</>;
+  return <section className="nutrition-add"><h1>Añadir alimento</h1><p className="nutrition-muted">{date}{meal && meals.find(item => item.id === meal) && ` · ${meals.find(item => item.id === meal)?.name}`}</p>
+    {future ? <Callout tone="info" title="Día futuro · Solo lectura" /> : loading ? <p role="status">Cargando comidas…</p> : error ? <Callout tone="error" alert title={error} actions={<Button onClick={() => setAttempt(n => n + 1)}>Volver a cargar</Button>} /> : actionId ? <>
       {action?.status !== 'pending' ? <p role="status">{action?.status === 'accepted' ? 'Esta propuesta ya está guardada.' : 'Esta propuesta está descartada.'}</p> : <>
         <h2>Revisar propuesta de comida</h2>{unmatched.length > 0 && <p>Sin identificar o no disponible: {unmatched.join(', ')}. Añádelos manualmente si lo deseas.</p>}
-        {outstanding.length > 0 ? <div role="alert"><p>Hay entradas que podrían estar guardadas. Confirma cada una antes de continuar para evitar duplicados.</p>{outstanding.map(item => <div key={item.id}><span>{item.name}</span><button type="button" onClick={() => { const done = [...confirmed, item.index]; setConfirmed(done); setSavedIds(old => [...old, item.id]); if (matches.every(match => done.includes(match.index))) setIndex(nextUnconfirmed(0, done)); }}>Ya está guardada</button><button type="button" onClick={async () => { await nutrition.deleteEntry(item.id); setMatches(old => old.filter(match => match.id !== item.id)); }}>Eliminar del día</button></div>)}</div> : current ? <QuantityStep key={`${action.id}-${index}`} food={current.food} meals={meals} initialMeal={meal} date={date} initialQuantity={current.proposed.quantity} initialUnit={current.proposed.unit} onSaved={onActionSaved} onFuture={() => setFuture(true)} onReload={() => setAttempt(n => n + 1)} /> : <p role="status">{savedIds.length > 0 ? 'Entradas guardadas.' : 'No hay alimentos disponibles para guardar.'}</p>}
-        {queue.length > 0 && index >= queue.length && savedIds.length > 0 && <button type="button" disabled={acceptPending} onClick={() => void accept(savedIds[savedIds.length - 1])}>Reintentar notificación</button>}
+        {outstanding.length > 0 ? <Callout tone="caution" alert title="Hay entradas que podrían estar guardadas. Confirma cada una antes de continuar para evitar duplicados.">{outstanding.map(item => <div key={item.id} className="nutrition-match"><span>{item.name}</span><Button onClick={() => { const done = [...confirmed, item.index]; setConfirmed(done); setSavedIds(old => [...old, item.id]); if (matches.every(match => done.includes(match.index))) setIndex(nextUnconfirmed(0, done)); }}>Ya está guardada</Button><Button variant="danger" onClick={async () => { await nutrition.deleteEntry(item.id); setMatches(old => old.filter(match => match.id !== item.id)); }}>Eliminar del día</Button></div>)}</Callout>
+          : current ? <QuantityStep key={`${action.id}-${index}`} food={current.food} meals={meals} initialMeal={meal} date={date} initialQuantity={current.proposed.quantity} initialUnit={current.proposed.unit} onSaved={onActionSaved} onFuture={() => setFuture(true)} onReload={() => setAttempt(n => n + 1)} />
+            : <p role="status">{savedIds.length > 0 ? 'Entradas guardadas.' : 'No hay alimentos disponibles para guardar.'}</p>}
+        {queue.length > 0 && index >= queue.length && savedIds.length > 0 && <Button disabled={acceptPending} onClick={() => void accept(savedIds[savedIds.length - 1])}>Reintentar notificación</Button>}
         {notice && <p role="status">{notice}</p>}
       </>}
-    </> : <><nav className="nutrition-modes" aria-label="Modo de registro"><button aria-current={mode === 'search' || mode === 'quantity' ? 'page' : undefined} onClick={() => setMode('search')}>Buscar alimento</button><button aria-current={mode === 'manual' ? 'page' : undefined} onClick={() => setMode('manual')}>Crear alimento manual</button><button aria-current={mode === 'quick' ? 'page' : undefined} onClick={() => setMode('quick')}>Entrada rápida</button></nav>{mode === 'search' ? <><div role="tablist" aria-label="Origen del alimento" className="nutrition-tabs"><button type="button" role="tab" aria-selected={tab === 'mine'} onClick={() => { setTab('mine'); openOff(null); }}>Mis alimentos</button><button type="button" role="tab" aria-selected={tab === 'off'} onClick={() => setTab('off')}>Open Food Facts</button></div><div role="tabpanel">{tab === 'mine' ? <FoodSearch onChoose={choose} /> : <><div hidden={offProduct !== null}><OffSearch onOpen={openOff} onManual={() => setMode('manual')} /></div>{offProduct && (offStep === 'copy' && offFood ? <FoodDetail food={offFood} onBack={() => setOffStep('detail')} onChoose={logOff} /> : offStep === 'saved' && offFood ? <section className="nutrition-off-detail" aria-label="Copia guardada"><h2>Copia guardada</h2><p>{offFood.name}</p><div className="nutrition-food-actions"><button type="button" onClick={() => logOff(offFood)}>Añadir al día</button><button type="button" onClick={() => setOffStep('copy')}>Ver mi copia</button></div></section> : offStep === 'form' ? <OffCopyForm product={offProduct} onSaved={item => { setOffFood(item); setOffStep('saved'); setOffProduct(old => old && { ...old, saved_food_id: item.id }); }} onExists={id => void viewCopy(id)} onBack={() => setOffStep('detail')} /> : <>{offNotice && <p role="alert">{offNotice}</p>}<OffProductDetail product={offProduct} onBack={() => openOff(null)} onLog={logOff} onCorrect={() => setOffStep('form')} onViewCopy={id => void viewCopy(id)} /></>)}</>}</div></> : mode === 'manual' ? <FoodForm onCreated={choose} /> : mode === 'quick' ? <QuickEntry date={date} meals={meals} initialMeal={meal} onSaved={saved} onFuture={() => setFuture(true)} /> : food && <QuantityStep food={food} meals={meals} initialMeal={meal} date={date} onSaved={saved} onFuture={() => setFuture(true)} onReload={() => { setMode('search'); setAttempt(n => n + 1); }} />}</>}
+    </> : <>
+      <Segmented label="Modo de registro" options={MODES} value={mode === 'quantity' ? 'search' : mode} onChange={value => setMode(value as Mode)} />
+      {mode === 'search' ? <Tabs label="Origen del alimento" value={tab} onChange={id => { setTab(id as Source); if (id === 'mine') openOff(null); }} items={[
+        { id: 'mine', label: 'Mis alimentos', content: tab === 'mine' ? <FoodSearch onChoose={choose} /> : null },
+        { id: 'off', label: 'Open Food Facts', content: tab === 'off' ? offPanel : null },
+      ]} />
+        : mode === 'manual' ? <FoodForm onCreated={choose} />
+          : mode === 'quick' ? <QuickEntry date={date} meals={meals} initialMeal={meal} onSaved={saved} onFuture={() => setFuture(true)} />
+            : food && <QuantityStep food={food} meals={meals} initialMeal={meal} date={date} onSaved={saved} onFuture={() => setFuture(true)} onReload={() => { setMode('search'); setAttempt(n => n + 1); }} />}
+    </>}
   </section>;
 }

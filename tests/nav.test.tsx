@@ -352,12 +352,12 @@ test("the_interactive_controls_reach_44_px", async () => {
     [readCss("app/routines/routines.css"), [".routines a", ".routines button"]],
     [readCss("app/sessions/sessions.css"), [".draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a"]],
     [readCss("app/history/history.css"), [".history a"]],
-    [readCss("app/nutrition/nutrition.css"), [".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"]],
+    [readCss("app/nutrition/nutrition.css"), [".nutrition-recipe-list a, .nutrition-attribution a", ".nutrition-strip a"]],
     [readCss("app/hoy/hoy.css"), [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a", ".hoy-tile, .hoy-tile-link"]],
     [readCss("app/assistant/assistant.css"), [".assistant-action-controls a"]],
     [readCss("app/progress/progress.css"), [".progress-segments a", ".week-progress :is(a,button)"]],
   ];
-  const textLinks = new Set([".account a", ".shell-content [role=alert] a, .body-dialog a, .shell-content section > a", ".progress-segments a", ".body-card a", ".history a", ".assistant-action-controls a", ".draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a", ".nutrition-day a, .nutrition-date a, .nutrition-recipes a, .nutrition-recipe a, .nutrition-primary", ".nutrition-summary-link, .nutrition-segments a, .nutrition-form a"]);
+  const textLinks = new Set([".account a", ".shell-content [role=alert] a, .body-dialog a, .shell-content section > a", ".progress-segments a", ".body-card a", ".history a", ".assistant-action-controls a", ".draft-banner a, .session-card a, .session-hero-actions a, .sessions a, .session-summary a", ".nutrition-recipe-list a, .nutrition-attribution a"]);
   expect(readCss("app/routines/routines.css").rules(".routines button, .routines a", { match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
   expect(readCss("app/community/community.css").rules(".community-button")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
   const account = readCss("app/account/account.css");
