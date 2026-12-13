@@ -1,0 +1,57 @@
+findings:
+- id: fitos-web-T03-Fa6f1fde7041a41c3bb0402b1ea3bb70e
+  summary: DESIGN.md «Theme and Dark Mode» says the pre-hydration script sets the
+    theme class (light or dark) on <html>; T03 sets data-theme instead and keeps the
+    classes for the member's saved theme. DESIGN.md (fitos-docs) should say data-theme.
+  evidence: Pinned tests clearing_profile_restores_system_scheme, profile_survives_route_changes_and_theme_resets_on_unmount
+    and clear_invalidates_pending_load_and_deduplicates_calls require clearing the
+    profile to remove both classes, and NAV-050 requires login after logout to stay
+    in the cookie theme; a class-based cookie theme cannot satisfy both. Plan T03
+    Decision 1; app/design/theme.ts, app/design/tokens.css :root[data-theme="dark"]:not(.light).
+  repo: fitos-web
+  task: T03
+  source: ffe9f1c1ad24eb5bab7dacaa39c353956b5d91ff
+  affected:
+  - - T03
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: theme-cookie
+- id: fitos-web-T03-Fcedb1a8d681e4c52939f7761e0167a01
+  summary: DESIGN.md generatedConcepts needs its own line for fitos-web docs/design/concepts/nature-overhaul/concept-01.html
+    (error, not-found, loading and proxy pages; 390 and 1280 px, light and dark; built
+    from mockup 06 accepted 2026-12-12). The line lives in fitos-docs, outside this
+    task.
+  evidence: NAV-049 requires DESIGN.md generatedConcepts to list each overhaul concept;
+    the manifest's first deviation states the registration (propose nature-overhaul,
+    aceptado por Igor el 2026-12-12) as earlier proposals do; DESIGN.md pendingConcepts
+    says each concept is added by the task that builds its screen, but this task is
+    fitos-web only.
+  repo: fitos-web
+  task: T03
+  source: 8db4a968066b5f83b0e58de4d6923216a96db4d0
+  affected:
+  - - T03
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: concept-errores
+- id: fitos-web-T03-Fd8bc5ef18ce84af6974e851c3ad5d1ee
+  summary: 'Under /app, notFound() from a page or a catch-all answers HTTP 200, not
+    404: the /app layout streams (SessionGuard renders a status before the page and
+    a Suspense wraps it), and Next keeps 200 once streaming starts. Unknown routes
+    must fall through to app/not-found.tsx, which renders the shell for /app paths;
+    later tasks adding routes or notFound() under /app should keep that.'
+  evidence: 'Plan T03 Decision 7. Prototype production build (next start, curl): app/app/[...slug]
+    calling notFound() gave /app/no-existe 200; the same page under a plain layout
+    gave 404; with the root not-found (connection() + usePathname) /no-existe, /app/no-existe
+    and /app/entreno/x/y answer 404 and / answers 200.'
+  repo: fitos-web
+  task: T03
+  source: 3ef22ff1801eff2bab0b2b1c54bb74d3723b97a1
+  affected:
+  - - T03
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
+  phase: status-pages

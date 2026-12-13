@@ -33,41 +33,40 @@
   --scrim: rgba(36, 24, 9, 0.48);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    color-scheme: dark;
-    --bg-canvas: #262723;
-    --bg-canvas-muted: #1F201D;
-    --surface-card: #1B1C19;
-    --surface-muted: #20211E;
-    --surface-raised: #33352F;
-    --surface-sunken: #151613;
-    --text-primary: #F0EADC;
-    --text-secondary: #B6B09E;
-    --text-tertiary: #A29C8C;
-    --border-subtle: #3A3B35;
-    --border-strong: #7E7F76;
-    --action-primary: #8DB087;
-    --action-hover: #9CC096;
-    --action-text: #A9CCA3;
-    --on-action: #16200F;
-    --action-soft: #2F3A2E;
-    --action-pill: #2A3529;
-    --attention: #E0916F;
-    --attention-text: #E6A88B;
-    --attention-soft: #3A2E25;
-    --caution: #D3B87A;
-    --caution-soft: #3A3327;
-    --danger: #FFB4AB;
-    --focus-ring: #A9CCA3;
-    --shadow-carved: inset 2px 3px 6px rgba(0, 0, 0, 0.62), inset -2px -3px 5px rgba(255, 248, 230, 0.07);
-    --shadow-carved-sm: inset 1px 2px 3px rgba(0, 0, 0, 0.62), inset -1px -1px 2px rgba(255, 248, 230, 0.07);
-    --shadow-raised: 0 8px 16px rgba(0, 0, 0, 0.6), 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 248, 230, 0.07);
-    --shadow-raised-sm: 0 6px 12px rgba(0, 0, 0, 0.6), 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 248, 230, 0.07);
-    --shadow-halo: 0 8px 18px rgba(0, 0, 0, 0.6), 0 0 14px color-mix(in srgb, var(--action-primary) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.25);
-    --shadow-pressed: 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 1px 3px rgba(0, 0, 0, 0.62);
-    --scrim: rgba(0, 0, 0, 0.6);
-  }
+/* The browser's last choice from the theme cookie, set on <html> before hydration (NAV-R05). */
+:root[data-theme="dark"]:not(.light) {
+  color-scheme: dark;
+  --bg-canvas: #262723;
+  --bg-canvas-muted: #1F201D;
+  --surface-card: #1B1C19;
+  --surface-muted: #20211E;
+  --surface-raised: #33352F;
+  --surface-sunken: #151613;
+  --text-primary: #F0EADC;
+  --text-secondary: #B6B09E;
+  --text-tertiary: #A29C8C;
+  --border-subtle: #3A3B35;
+  --border-strong: #7E7F76;
+  --action-primary: #8DB087;
+  --action-hover: #9CC096;
+  --action-text: #A9CCA3;
+  --on-action: #16200F;
+  --action-soft: #2F3A2E;
+  --action-pill: #2A3529;
+  --attention: #E0916F;
+  --attention-text: #E6A88B;
+  --attention-soft: #3A2E25;
+  --caution: #D3B87A;
+  --caution-soft: #3A3327;
+  --danger: #FFB4AB;
+  --focus-ring: #A9CCA3;
+  --shadow-carved: inset 2px 3px 6px rgba(0, 0, 0, 0.62), inset -2px -3px 5px rgba(255, 248, 230, 0.07);
+  --shadow-carved-sm: inset 1px 2px 3px rgba(0, 0, 0, 0.62), inset -1px -1px 2px rgba(255, 248, 230, 0.07);
+  --shadow-raised: 0 8px 16px rgba(0, 0, 0, 0.6), 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 248, 230, 0.07);
+  --shadow-raised-sm: 0 6px 12px rgba(0, 0, 0, 0.6), 0 2px 3px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 248, 230, 0.07);
+  --shadow-halo: 0 8px 18px rgba(0, 0, 0, 0.6), 0 0 14px color-mix(in srgb, var(--action-primary) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  --shadow-pressed: 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 1px 3px rgba(0, 0, 0, 0.62);
+  --scrim: rgba(0, 0, 0, 0.6);
 }
 
 .dark {

@@ -1,0 +1,368 @@
+schema: 1
+phases:
+- id: theme-cookie
+  goal: Light by default with no automatic mode; the last choice in a cookie painted
+    on html by an inline script of the root layout before hydration, the browser theme
+    color following it, and a member's saved theme taking precedence and updating
+    the cookie
+  review_depends_on:
+  - shell-kept
+  changes_data: false
+  paths:
+  - app/design/theme.ts
+  - app/design/tokens.css
+  - app/layout.tsx
+  - app/account/ProfileProvider.tsx
+  - tests/theme.test.tsx
+  - tests/design-gates.test.ts
+  tests:
+  - tests/theme.test.tsx
+  - tests/design-gates.test.ts
+  - tests/design-system.test.ts
+  - tests/tokens.test.ts
+  - tests/preferences.test.tsx
+  - tests/profile-provider.test.tsx
+- id: shell-kept
+  goal: The session guard hides the content only until the first confirmation; every
+    later move rechecks the session in the background with the shell and the screen
+    mounted, and only a 401 leaves to log in with the screen as next
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/auth/SessionGuard.tsx
+  - app/shell/tab-memory.ts
+  - tests/nav.test.tsx
+  tests:
+  - tests/nav.test.tsx
+  - tests/session.test.tsx
+  - tests/profile-provider.test.tsx
+  - tests/onboarding.test.tsx
+  - tests/tab-memory.test.ts
+  - tests/aut.test.ts
+- id: status-pages
+  goal: Spanish not-found (root and inside the shell under /app, both 404), screen
+    error with Reintentar and Ir a Hoy inside the shell, global error with its own
+    document, the mark and Recargar, and the carved loading skeleton with a hidden
+    Cargando status, from mockup 06
+  review_depends_on:
+  - theme-cookie
+  - shell-kept
+  changes_data: false
+  paths:
+  - app/not-found.tsx
+  - app/global-error.tsx
+  - app/app/error.tsx
+  - app/app/loading.tsx
+  - app/status/NotFound.tsx
+  - app/status/status.css
+  - app/shell/Logo.tsx
+  - app/shell/logo.css
+  - tests/error-pages.test.tsx
+  tests:
+  - tests/error-pages.test.tsx
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: concept-errores
+  goal: The gated concept of the error, not-found, loading and proxy pages in docs/design/concepts/nature-overhaul,
+    built from mockup 06, with its manifest and the design gates test
+  review_depends_on:
+  - status-pages
+  changes_data: false
+  paths:
+  - docs/design/concepts/nature-overhaul/manifest.json
+  - docs/design/concepts/nature-overhaul/concept-01.html
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+  - tests/nav.test.ts
+verification_parts:
+- case: NAV-011
+  mode: automated
+  description: theme.test.tsx, with the system stubbed to dark, runs the inline script
+    taken from the rendered root layout for a browser without cookie and one with
+    fitos_theme=dark, then renders LoginForm and RegisterForm; the tokens injected
+    from tokens.css paint light and dark respectively, the theme color the browser
+    picks follows and still follows after a simulated client navigation (Next remounting
+    its viewport metas and dropping any meta React would adopt), the script meta colour
+    never equals a viewport colour, the script never asks matchMedia, and tokens.css
+    has no prefers-color-scheme block.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/theme.test.tsx
+    name: public_screens_use_the_last_chosen_theme
+- case: NAV-050
+  mode: automated
+  description: theme.test.tsx, with the system stubbed to light and no cookie, mounts
+    the real app layout on Hoy with a dark saved profile and checks dark is painted
+    and stored once the profile arrives and the theme color stays dark after a simulated
+    client navigation; a new load runs the script and paints dark before any render;
+    Cerrar sesión clears the profile and login stays dark, also on a new load; choosing
+    Claro in Preferencias stores and paints light with a light theme color that survives
+    a simulated navigation, and the next load starts light.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/theme.test.tsx
+    name: the_chosen_theme_is_painted_first
+- case: NAV-046
+  mode: automated
+  description: nav.test.tsx mounts the real app layout on Hoy, moves to Entreno and
+    to Progreso with segmento=cuerpo, and checks the same top bar and navigation nodes
+    stay mounted, «Comprobando tu sesión…» never appears after the first confirmation,
+    auth.me runs on each move, and after a 401 the move ends on /login?next=%2Fapp%2Fprogreso%3Fsegmento%3Dcuerpo
+    with the profile cleared.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.tsx
+    name: moving_between_screens_keeps_the_shell
+- case: DSN-020
+  mode: automated
+  description: error-pages.test.tsx checks no catch-all route under app/ and a single
+    root not-found rendered per request (connection), then renders it on /no-existe
+    (lockup, «No encontramos esta página», Ir a Hoy, no shell) and on /app/no-existe
+    for a signed-in member («Esta página no existe» and Ir a Hoy inside the shell),
+    with no trace text; the 404 status is a technical check of the production build.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/error-pages.test.tsx
+    name: an_unknown_route_shows_the_spanish_not_found_page
+- case: DSN-021
+  mode: automated
+  description: error-pages.test.tsx throws from a screen inside the Shell under an
+    error boundary that renders app/app/error.tsx, checks the callout copy, Reintentar
+    and Ir a Hoy inside the shell with no message, stack or digest, and that Reintentar
+    calls reset and the screen comes back with the same top bar.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/error-pages.test.tsx
+    name: a_failing_screen_offers_reintentar
+- case: DSN-022
+  mode: automated
+  description: error-pages.test.tsx renders app/global-error.tsx with an error carrying
+    a message, stack and digest, and checks its own html lang es and body, the compact
+    mark named FitOS, «Algo ha fallado», a single Recargar button and none of the
+    error text.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/error-pages.test.tsx
+    name: the_global_error_offers_recargar
+- case: DSN-023
+  mode: automated
+  description: error-pages.test.tsx renders app/app/loading.tsx inside the Shell and
+    checks the carved skeleton blocks under aria-hidden, the sr-only status «Cargando…»,
+    the carved tokens of status.css and the pulse declared only under prefers-reduced-motion
+    no-preference with the motion tokens.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/error-pages.test.tsx
+    name: a_loading_route_shows_the_skeleton
+- case: NAV-049
+  mode: automated
+  description: design-gates.test.ts reads docs/design/concepts/nature-overhaul/manifest.json,
+    requires the acceptance line of each entry, runs the design gates on the errores
+    concept with the six states of mockup 06, and checks its copy, which states keep
+    the shell, the lockup and mark, the alert and the hidden loading status.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_overhaul_concepts_meet_the_design_gates
+repo: fitos-web
+task: T03
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: b65b52ea0793c135cb314085a92c1f33be955dd2
+agreement: 1046322a3689f3ce58ce9fcf9f347a09457450a24bc008822b0ac3811900ed26
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: Theme cookie before hydration, shell kept mounted and the error and loading
+    pages
+  priority: 18
+  depends_on:
+  - T02
+  cases:
+  - NAV-011
+  - NAV-050
+  - NAV-046
+  - DSN-020
+  - DSN-021
+  - DSN-022
+  - DSN-023
+  - NAV-049
+review: {}
+state: implemented
+dependencies:
+  T02:
+    repo: fitos-web
+    commit: 280de5c1194d49e12984de8ad56835589ba3e253
+    tested: 40851c05ad638c3e7059aa58589ba663a220ff7e
+independent_review: &id001
+  examined:
+  - diff of the revised plan.yaml/plan.md (sha256 3d8a451f..., 9ba0e785...) against
+    the artifacts reviewed in operation f20df12b09394948
+  - Decision 4 and the theme-cookie phase text, NAV-011 and NAV-050 verification_parts
+    descriptions
+  - the drafter's prototype app/design/theme.ts and tests/theme.test.tsx nextNavigates(),
+    and its production build served with next start on a spare port
+  evidence:
+  - The plan diff only touches Decision 4 (THEME_META_COLORS in rgb() and the reasoning),
+    one impact bullet, the theme-cookie phase text (nextNavigates) and the NAV-011/NAV-050
+    descriptions. No paths, tests, test names, review_depends_on or other phases changed.
+  - 'The rgb values match the hex canvas colours: #262723 = rgb(38, 39, 35) and #C8AC86
+    = rgb(200, 172, 134). React''s hoistable meta match compares content byte-for-byte,
+    and Next emits the hex strings, so the script meta can no longer be adopted.'
+  - Rerun of the nav.mjs browser check (headless Chrome against the rebuilt prototype,
+    with the served script carrying the rgb colours). With system light and cookie
+    dark, the script meta had 0 React keys and stayed picked (rgb(38, 39, 35)) after
+    /login -> /forgot-password -> /registro and /login -> /no-existe -> /registro
+    by client navigation. With system dark and cookie light it stayed picked (rgb(200,
+    172, 134)). No console messages. The server was stopped afterwards.
+  - nextNavigates() removes every theme-color meta whose content equals a viewport
+    colour, which is what happens to an adopted node when Next remounts its viewport
+    head, and then appends fresh per-scheme metas. A hex script meta, as in the first
+    draft, would be removed and the pick would fall to the system-scheme meta, so
+    the step reproduces the failure mode. The prototype tests/theme.test.tsx passes
+    (2/2).
+  conclusion: 'The finding is resolved: the chosen theme colour survives client navigations
+    and the automated tests now cover it, with the real-browser check left to the
+    manual NAV-011/NAV-050 delivery points. Nothing else in the plan changed; the
+    earlier review stands. No persisted-data change.'
+phase_reviews:
+  theme-cookie:
+    fingerprint: 5655d5f84c78e34d61d7b02aa01ed75fb70fca1c136e5992ae85988fe17c7c7c
+    review: *id001
+  shell-kept:
+    fingerprint: eebb2ccafa6a3fa78cf82b4eae259b5b5018486ec27727ad921eb4a3f23b13da
+    review: *id001
+  status-pages:
+    fingerprint: 4d09d33cfbdd3448587cf53955b2aa4923b07de55d9d4be879254501bc092a64
+    review: *id001
+  concept-errores:
+    fingerprint: f72f29f20898ef7076996ad281142ace23d27db656c8a7f212d6bdca41b73d66
+    review: *id001
+markdown_sha256: 9ba0e785a3aa8512478db912b77494707ac82aa961f81a920143ae85feea6c62
+completed_phases:
+- theme-cookie
+- shell-kept
+- status-pages
+- concept-errores
+plan_check:
+  tested: 297d67d0e2b48dff9aa3ee959088f42c4e089da1
+  markdown_sha256: 9ba0e785a3aa8512478db912b77494707ac82aa961f81a920143ae85feea6c62
+  review:
+    examined:
+    - reviewed plan.md (9ba0e785...) and the plan phases and verification_parts in
+      the request
+    - git log, diff --stat and diff of b65b52e..297d67d in the task worktree (commits
+      ffe9f1c, 8db4a96, 3ef22ff, 1dbd171, 297d67d), and docs/plans/nature-overhaul/T03/findings.yaml
+    - git archive of 297d67d compared file by file with the prototype I had verified
+      in the plan review (operation f20df12b09394948 and its re-verification 5e31ed3cb9164e9b)
+    - 'production build of 297d67d (next build, then next start on a spare port, stopped
+      afterwards): HTTP statuses, plus a headless-Chrome check of theme-color across
+      client navigation'
+    evidence:
+    - 'Only planned paths changed. Code: app/account/ProfileProvider.tsx, app/app/error.tsx,
+      app/app/loading.tsx, app/auth/SessionGuard.tsx, app/design/theme.ts, app/design/tokens.css,
+      app/global-error.tsx, app/layout.tsx, app/not-found.tsx, app/shell/Logo.tsx,
+      app/shell/logo.css, app/shell/tab-memory.ts, app/status/NotFound.tsx, app/status/status.css.
+      Concept: docs/design/concepts/nature-overhaul/{concept-01.html,manifest.json}.
+      Tests: tests/{design-gates.test.ts,error-pages.test.tsx,nav.test.tsx,theme.test.tsx}.
+      Records: docs/plans/nature-overhaul/T03/{plan.yaml state,findings.yaml}. Every
+      commit is authored by Igor Ibañez <iibanez@baturamobile.com>, with no AI trailer
+      or attribution.'
+    - 'The app, tests and docs of 297d67d are identical (diff -rq empty) to the prototype
+      I checked in the plan review and its rgb() revision. That covers: data-theme
+      set before hydration from fitos_theme with light as default and no matchMedia;
+      the rgb() theme-color meta prepended and repainted by paintTheme; ProfileProvider
+      writing class + cookie + data-theme on an applied theme and clearing only the
+      classes; the D23 media block replaced by :root[data-theme="dark"]:not(.light);
+      SessionGuard keeping ready across moves with only a 401 leaving to /login?next=;
+      the root not-found rendering AppLayout under /app; error.tsx with Reintentar
+      -> reset() and Ir a Hoy; global-error with its own html lang=es, mark and Recargar;
+      loading skeleton aria-hidden with an sr-only «Cargando…»; and the errores concept
+      with its six mockup-06 states.'
+    - 'Against b65b52e, the only removed test lines are the D23 media-block assertion
+      in the_color_scheme_follows_the_system_preference (replaced by the no-prefers-color-scheme
+      and data-theme block assertions) and the nav.test.tsx mock setup, now stable
+      objects. No other assertion or test name changed. Each of the 8 frozen names
+      exists exactly once as a plain test(...) and none is parametrized (no .each).
+      The tests check what the cases say: NAV-011/NAV-050 run the layout script, check
+      the painted tokens, the theme color after a simulated Next navigation and the
+      cookie; NAV-046 mounts the real app layout across three moves with a 401; DSN-020..023
+      check copy, shell, reset, Recargar and the skeleton; NAV-049 checks the manifest
+      acceptance line, the gates and the copy of each state. No test reads app files
+      outside the style helper; the T01 guard in style-helper.test.ts covers this,
+      and the suite attempt is complete with 484 tests and 0 failures.'
+    - 'Build of 297d67d: / 200, /login 200, /app/hoy 200, /no-existe 404, /app/no-existe
+      404, /app/entreno/x/y 404. With system light and cookie dark, the script meta
+      rgb(38, 39, 35) has no React keys and is still the one picked after client navigation
+      /login -> /forgot-password -> /registro. With system dark and no cookie, rgb(200,
+      172, 134) (light default) is picked on load and after /login -> /no-existe ->
+      /registro. No console messages. Server stopped.'
+    - 'The three recorded findings are non-blocking (blocks: false) and correctly
+      routed. Fa6f1fde... (DESIGN.md should say data-theme rather than the class)
+      and Fcedb1a8... (the DESIGN.md generatedConcepts line for concept-01) are fitos-docs
+      wording changes outside this fitos-web task. Fd8bc5ef... (notFound() under the
+      streamed /app layout answers 200, so unknown routes must fall through to app/not-found.tsx)
+      is guidance for later tasks. The code needs none of them to meet the T03 cases.'
+    conclusion: The tested commit 297d67d completes every reviewed phase (theme-cookie,
+      shell-kept, status-pages, concept-errores) and its intended tests, within the
+      planned paths and without weakening existing tests. The risky theme-color behaviour
+      holds on a real build after client navigation, and the 404 statuses are as planned.
+      No missing or incomplete work. Manual checks for NAV-011, NAV-050, DSN-020 and
+      NAV-049 (concept-errores) remain for delivery.
+tested: 297d67d0e2b48dff9aa3ee959088f42c4e089da1
+configuration_specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+local_attempts:
+- attempt: 2b569fce78a1436c
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 297d67d0e2b48dff9aa3ee959088f42c4e089da1
+    contracts:
+      contracts: {}
+      points:
+        NAV-011/task-part: f35674fd65a0c45d8308d3255d61096eb71c00bfb331d04351edbd5a45c6f27d
+        NAV-050/task-part: 88de14a10d85ad39c47251af0c7df84eb2bed8d292a6c3a887c56c378fd588a8
+        NAV-046/task-part: a1b2b96d87f8510d64c0d85fc6b31c79a11c8f6afafe7575bca60f66bb9a2a68
+        DSN-020/task-part: bf5150034b7fe84329a26a9c6553c7890f0eb696e4cddf39fdeb7c6d609db6b0
+        DSN-021/task-part: 131ba2b4d0b819c2f75c05211d1a8a14ff321c999bc5edae9d834a480024ee09
+        DSN-022/task-part: ff69be1f1875eeea90564bf46f0f12e66b7804ddb3552ab72612ef34988c97cc
+        DSN-023/task-part: 1c770f247a1514ba75a789f93c3653f56bdc41bb3b46e9e83c2aa3a979f5b180
+        NAV-049/task-part: 5b20006a97410c88775f54ae2e56adb7e0688f1799794120824b1f8608672f93
+    environment: {}
+  reports:
+    junit-0.xml: 86a3a0dcc3ef793a2629e4470849e430c244a75b8f7e4ce79611bbbfcb0b96c1
+  log: b76aad7c86700539e087baf7cab08413edcced6dd6ee1891fcbb79a6d2a60972
+  specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T03-fitos-web/c5a565e2d34f074630e1b5d331bad137dcd64fdcfe6bf8390cecc265148d5832/2b569fce78a1436c

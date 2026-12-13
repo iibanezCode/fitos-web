@@ -1,11 +1,14 @@
 'use client';
 import {createContext,useCallback,useContext,useEffect,useRef,useState,type ReactNode} from 'react';
 import {account,type Profile} from './api';
+import {rememberTheme} from '../design/theme';
 type State={profile:Profile|null;status:'idle'|'loading'|'ready'|'error';error?:unknown};
 type Store=State & {load:()=>Promise<void>;reload:()=>Promise<void>;update:(profile:Profile)=>void;clear:()=>void};
 const noop=async()=>{};
 const Context=createContext<Store>({profile:null,status:'idle',load:noop,reload:noop,update:()=>{},clear:()=>{}});
-function theme(value?:Profile['theme']){const root=document.documentElement.classList;root.toggle('dark',value==='dark');root.toggle('light',value==='light');}
+// The saved theme (ACC-R03) goes on <html> as a class and becomes the browser's last choice;
+// clearing it leaves the cookie theme painted by the root layout's script (NAV-R05).
+function theme(value?:Profile['theme']){const root=document.documentElement.classList;root.toggle('dark',value==='dark');root.toggle('light',value==='light');if(value)rememberTheme(value);}
 export function ProfileProvider({children}:{children:ReactNode}) {
  const [state,setState]=useState<State>({profile:null,status:'idle'});
  const current=useRef<Profile|null>(null),generation=useRef(0),pending=useRef<Promise<void>|null>(null);

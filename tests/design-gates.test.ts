@@ -123,9 +123,50 @@ test("the_color_scheme_follows_the_system_preference", () => {
   expect(root.words).not.toContain("light");
   expect(root.words).not.toContain("dark");
   const tokens = readCss("app/design/tokens.css");
-  expect(tokens.find(":root:not(.light)", { media: "@media (prefers-color-scheme: dark)" })).toHaveLength(1);
+  // D23: no automatic mode. The dark block that followed the system is gone; the cookie theme
+  // the root layout's script sets on <html> (data-theme) selects the dark values instead.
+  expect(tokens.atRules.filter((atRule) => atRule.includes("prefers-color-scheme"))).toEqual([]);
+  expect(tokens.find(':root[data-theme="dark"]:not(.light)', { media: null, match: "exact" })).toHaveLength(1);
   expect(tokens.find(".dark", { media: null, match: "exact" }).length).toBeGreaterThan(0);
   expect(tokens.find(".light", { media: null, match: "exact" }).length).toBeGreaterThan(0);
+});
+
+test("the_overhaul_concepts_meet_the_design_gates", () => {
+  const root = "docs/design/concepts/nature-overhaul/";
+  const manifest: { id: string; screen: string; file: string; states: string[]; deviations: string[] }[] = JSON.parse(readFileSync(root + "manifest.json", "utf8"));
+  // Each concept is built from a mockup the product owner accepted on 2026-12-12 and records it.
+  const accepted = /^DESIGN\.md generatedConcepts registra este concepto \(propose nature-overhaul, aceptado por Igor el 2026-12-12\)\.$/;
+  for (const item of manifest) {
+    expect(item.deviations[0], item.id).toMatch(accepted);
+    expect(item.deviations.filter((entry) => /pendiente/i.test(entry)), item.id).toEqual([]);
+  }
+  // The error, not-found, loading and proxy pages of mockup 06.
+  const errores = manifest.find((item) => item.screen === "errores")!;
+  expect(errores.states).toEqual(["not-found", "app-not-found", "error", "global-error", "loading", "proxy"]);
+  checkConcepts(root, manifest.map((item) => item.screen), errores.states);
+  const dom = new JSDOM(readFileSync(root + errores.file, "utf8"), { runScripts: "dangerously" });
+  const doc = dom.window.document;
+  const panel = (state: string) => doc.querySelector<HTMLElement>(`[data-state="${state}"]`)!;
+  const text = (state: string) => panel(state).textContent!.replace(/\s+/g, " ");
+  const copy: Record<string, string[]> = {
+    "not-found": ["404", "No encontramos esta página", "Puede que el enlace esté mal escrito o que la página ya no exista.", "Ir a Hoy"],
+    "app-not-found": ["404", "Esta página no existe", "Vuelve a Hoy o usa la navegación de abajo.", "Ir a Hoy"],
+    error: ["No se ha podido cargar esta pantalla", "Comprueba tu conexión y vuelve a intentarlo. Tus datos guardados no se han perdido.", "Reintentar", "Ir a Hoy"],
+    "global-error": ["Algo ha fallado", "FitOS no ha podido mostrar esta página. Recarga para volver a intentarlo.", "Recargar"],
+    loading: ["Cargando…"],
+    proxy: ["FitOS no responde ahora mismo", "Puede que se esté actualizando. Espera un momento y vuelve a intentarlo.", "Volver a intentarlo"],
+  };
+  for (const [state, lines] of Object.entries(copy)) for (const line of lines) expect(text(state), state).toContain(line);
+  // The shell stays around the screen error, the in-app 404 and the loading skeleton; the others stand alone.
+  for (const state of errores.states) {
+    expect(panel(state).dataset.shell, state).toBe(["app-not-found", "error", "loading"].includes(state) ? "yes" : "no");
+  }
+  expect(panel("not-found").querySelector('svg[aria-label="FitOS"]')!.getAttribute("viewBox")).toBe("0 0 184 64");
+  expect(panel("global-error").querySelector('svg[aria-label="FitOS"]')!.getAttribute("viewBox")).toBe("0 0 64 64");
+  expect(panel("error").querySelector('[role="alert"]')).not.toBeNull();
+  expect(panel("loading").querySelector('[role="status"]')!.textContent).toBe("Cargando…");
+  expect(panel("loading").querySelectorAll('[aria-hidden="true"] .sk').length).toBeGreaterThan(0);
+  dom.window.close();
 });
 
 test("the_01_concepts_use_the_new_font_variables", () => {

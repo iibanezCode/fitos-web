@@ -1,0 +1,32 @@
+.logo {
+  display: block;
+  height: auto;
+}
+
+.logo-track,
+.logo-arc {
+  fill: none;
+  stroke-width: 6;
+}
+
+.logo-track {
+  stroke: var(--text-primary);
+  stroke-opacity: 0.2;
+}
+
+.logo-arc {
+  stroke: var(--action-primary);
+  stroke-linecap: round;
+}
+
+.logo-dot {
+  fill: var(--attention);
+}
+
+.logo-ink {
+  fill: var(--text-primary);
+}
+
+.logo-os {
+  fill: var(--action-primary);
+}
