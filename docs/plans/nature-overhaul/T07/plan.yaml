@@ -1,0 +1,279 @@
+schema: 1
+phases:
+- id: progress-goal
+  goal: The web copy of progress-api moves to the frozen revision with the weight
+    goal, the body summary client reads and validates goal, and weights of the goal
+    format with one decimal in the member's unit
+  review_depends_on: []
+  changes_data: false
+  artifacts:
+  - repo: fitos-docs
+    path: contracts/progress-api.md
+    commit: d6e23f338abd58537958ccd7894082d8f334e851
+  paths:
+  - contracts/progress-api.md
+  - contracts.lock
+  - app/progress/body-types.ts
+  - app/progress/body-api.ts
+  - app/progress/body-format.ts
+  - tests/progress-api.test.ts
+  - tests/trp.test.tsx
+  tests:
+  - tests/progress-api.test.ts
+  - tests/trp.test.tsx
+  - tests/bdy.test.tsx
+  - tests/nav.test.ts
+- id: ui-meters-charts
+  goal: Meter and Ring learn goal meters (reached fills in the action color, never
+    attention), Stat reads its value and unit apart, and the shared layer gains the
+    own-SVG chart helpers, Sparkline (trend only, entry draw without reduced motion)
+    and MacroLine, each with ui.css, catalog specimens, catalog rows and unit tests
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/ui
+  - app/catalog
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  tests:
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+  - tests/consistency.test.ts
+- id: hoy
+  goal: Hoy on DESIGN.md v3.0 and mockup 01 v2 - header with the single h1 «Hoy» and
+    the greeting as its subtitle, three carved cards that navigate (Entreno with the
+    weekly ring, volume, target and streak badge; Nutrición from GET /nutrition/day
+    with ring, remaining kcal and macro meters or totals, Añadir comida and its own
+    error with retry; Progreso with the weight Stat, the 14-day change, the Sparkline,
+    the goal meter and its own error with retry), today's sessions as a carved list
+    always shown, no next-session card - built only from app/ui, with the two T07
+    lock exceptions removed
+  review_depends_on:
+  - progress-goal
+  - ui-meters-charts
+  changes_data: false
+  paths:
+  - app/hoy
+  - app/app/hoy/page.tsx
+  - tests/hoy.test.tsx
+  - tests/nav.test.ts
+  - tests/consistency.test.ts
+  tests:
+  - tests/hoy.test.tsx
+  - tests/nav.test.ts
+  - tests/nav.test.tsx
+  - tests/shell.test.tsx
+  - tests/consistency.test.ts
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+  - tests/ui-catalog.test.tsx
+- id: concept-hoy
+  goal: The Hoy concept (concept-02) in docs/design/concepts/nature-overhaul from
+    mockup 01 v2 with its manifest entry, states and deviations (the product owner's
+    single h1 «Hoy» with the greeting as subtitle among them), and the overhaul gates
+    test checking each concept against its own states
+  review_depends_on:
+  - hoy
+  changes_data: false
+  paths:
+  - docs/design/concepts/nature-overhaul
+  - tests/design-gates.test.ts
+  tests:
+  - tests/design-gates.test.ts
+verification_parts:
+- case: NAV-014
+  mode: automated
+  description: nav.test.ts renders Hoy for a member with measurements today and in
+    the last 14 days (latest 78,4 kg, waist 84 cm, delta −0,6 kg, four trend points)
+    and for a member with one measurement; the Progreso card is the link to /app/progreso;
+    the first shows 78,4 kg, the 14-day change, «Cintura 84,0 cm» and the trend as
+    an aria-hidden ui Sparkline whose line has one point per trend value; the second
+    shows 78,4 kg with «Sin tendencia todavía», no sparkline, no waist and no change.
+    The change keeps its copy «Cambio en 14 días» followed by «−0,6 kg».
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/nav.test.ts
+    name: hoy_shows_the_latest_weight_and_its_change
+- case: NAV-040
+  mode: automated
+  description: hoy.test.tsx renders Hoy for a member with a target of 3, 4 sessions
+    and 30589 kg this week, and for one with no sessions; the Entreno card shows a
+    ui Ring (role meter, name «Sesiones esta semana») read as «4 de 3 sesiones», full
+    (reached, action fill, not the attention over state) with «30.589 kg» of volume,
+    and for the second an empty ring (no arc) read as «0 de 3 sesiones».
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_shows_the_week_against_the_target_as_a_ring
+- case: NAV-041
+  mode: automated
+  description: hoy.test.tsx with GET /nutrition/day mocked with a 2180/140/240/70
+    target and 1480 kcal, 96, 148 and 34 g logged; the Nutrición card shows the Energía
+    ring read as «1.480 de 2.180 kcal» with the figure 1.480, «700 kcal restantes»,
+    «de 2.180 kcal», three meters (Proteína, Carbohidratos, Grasas) read and shown
+    as 96 / 140 g, 148 / 240 g and 34 / 70 g, and the card is the link to /app/nutricion.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_shows_todays_kcal_and_macros_against_the_target
+- case: NAV-042
+  mode: automated
+  description: hoy.test.tsx with a day without target and 1480 kcal logged; the Nutrición
+    card shows «1.480 kcal hoy» and the MacroLine «Proteína 96 g · Carbohidratos 148
+    g · Grasas 34 g», no ring and no meter, and a tertiary «Fijar un objetivo» link
+    to /app/nutricion/objetivo outside the card link.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: without_a_target_hoy_shows_the_totals
+- case: NAV-043
+  mode: automated
+  description: hoy.test.tsx with a target and totals null shows an empty Energía ring
+    read as «0 de 2.180 kcal», «Aún no has registrado comidas hoy» and an «Añadir
+    comida» link to /app/nutricion/anadir; with the day rejected the Nutrición card
+    keeps its title and link and shows an error Callout (role alert) with the message
+    and «Reintentar» while the Entreno and Progreso cards keep their figures; Reintentar
+    loads the day again and shows the ring.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: without_entries_hoy_offers_anadir_comida
+- case: NAV-044
+  mode: automated
+  description: hoy.test.tsx with a goal of 77.0 kg, 2.3 kg remaining and progress
+    0.5 shows «Meta 77,0 kg», «Faltan 2,3 kg» and a goal meter at half (aria-valuenow
+    0.5, fill 50 %); a reached goal shows «Meta alcanzada» with a full reached meter;
+    a member in lb sees «Meta 169,8 lb» and «Faltan 5,1 lb»; without a goal there
+    is no «Meta», no «Faltan» and no goal meter.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_shows_what_remains_to_the_weight_goal
+- case: NAV-045
+  mode: automated
+  description: hoy.test.tsx for a member with active routines, sessions this week
+    and a streak, no session today, a Nutrición day with a target and entries, a body
+    summary that loads and no failure (the only setup where the case's «only actions»
+    holds exactly, since «Ver sesión» rows, Añadir comida, Fijar un objetivo and retries
+    appear in other states); Hoy never asks for the routines, no text proposes a next
+    session or an estimated duration, and the only links and buttons are the three
+    card links and the streak badge. It also reads every source file of app/hoy through
+    the style helper and finds no mention of the routines client.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_shows_no_next_session_card
+- case: NAV-049
+  mode: automated
+  description: design-gates.test.ts reads docs/design/concepts/nature-overhaul; each
+    concept is checked against its own states (errores against the six of mockup 06,
+    hoy against the states of mockup 01 v2 plus empty, loading and error); every manifest
+    entry records the acceptance of 2026-12-12; the Hoy concept draws its frozen copy,
+    one h1 «Hoy» per panel followed by the greeting, no next-session card, the rings,
+    meters and sparkline, the streak dialog, and records the product owner's decision
+    of 2026-12-13 among its deviations.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/design-gates.test.ts
+    name: the_overhaul_concepts_meet_the_design_gates
+- case: DSN-025
+  mode: automated
+  description: Task contribution only; the reviewer's pass at 390 and 1280 px in light
+    and dark belongs to delivery. hoy.test.tsx renders Hoy for the demo-like member
+    and reads hoy.css; the header has the date, the single h1 «Hoy» and the greeting
+    right after it; the three cards are carved ui Cards in Entreno, Nutrición, Progreso
+    order, stacked and in one row of three from 1024 px, each with one card link;
+    the streak badge is a raised secondary ui Button; today's sessions are a carved
+    ui list; hoy.css colours text only with text, action-text or attention-text roles,
+    puts no text on surface-sunken and uses no horizontal scroll.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/hoy.test.tsx
+    name: hoy_follows_the_v3_recipes
+repo: fitos-web
+task: T07
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: 4d81463f1b538e0b190a444afa636bb3d5192126
+agreement: 80c18071a0f65c82f7fdb155b199c3c3f2dea5b20e9269181bb0e4bb847af256
+task_definition:
+  id: T07
+  repo: fitos-web
+  title: 'Hoy pilot: rings, Nutrición card, weight sparkline and goal'
+  priority: 14
+  depends_on:
+  - T06
+  cases:
+  - NAV-014
+  - NAV-040
+  - NAV-041
+  - NAV-042
+  - NAV-043
+  - NAV-044
+  - NAV-045
+  - NAV-049
+  - DSN-025
+review: {}
+state: planned
+dependencies:
+  T06:
+    repo: fitos-web
+    commit: 3ccd125fd3917892c979e3d81350b0adda5a67e7
+    tested: a7a5577fcabb1062b3e1309b36181a0609a7c01f
+independent_review: &id001
+  examined:
+  - 'Request 5d88f9a50234c6686814a413 (operation 964a7e0bb47743d3): plan.yaml and
+    plan.md revision 3, diffed against the revision 2 artifacts of request 326ea413449590796ee45aff'
+  - fitos-web 4d81463 tests/style-helper.test.ts violations() (app-path literal rule,
+    helper-call exemption, join/resolve rule, accepted sample) and tests/consistency.test.ts
+    appFiles() listing pattern
+  evidence:
+  - 'Finding resolved: decision 14 and «New and changed tests» now place the comunidad/community
+    check in hoy_sources_never_mention_comunidad (tests/hoy.test.tsx; non-empty list
+    that includes hoy/Hoy.tsx). The NAV-045 verification part in plan.yaml and the
+    NAV-045 source part now check only the routines client. hoy_carries_no_social_card
+    (NAV-019, nav.test.ts:114) is unchanged.'
+  - 'T01 guard: violations() reports a string literal starting with «app/» (more than
+    3 characters) only when it is not an argument of a helper call, and reports «app»
+    only when joined with join or resolve. readdirSync("app", { recursive: true })
+    uses the bare «app» outside join or resolve, and the guard''s own accepted sample
+    includes readdirSync(''app''). readSource(`app/${path}`) builds the path inside
+    a helper call, as consistency.test.ts:127-131 does. The literals «hoy/» and «hoy/Hoy.tsx»
+    do not start with app/. The new test is guard-clean as written; the implementer
+    must not compare against an «app/hoy/…» literal outside a helper call.'
+  - 'Scope: the plan.yaml diff is the NAV-045 description only (comunidad/community
+    removed). The plan.md diff is the revision note, decision 6a''s cross-reference
+    (now «see New and changed tests»), decision 14, the two test bullets and the hoy
+    phase''s test list. Phases, paths, tests, changes_data and the other verification
+    parts are unchanged.'
+  conclusion: 'Revision 3 resolves the remaining finding: NAV-045''s frozen test is
+    about its own case only, NAV-019''s coverage over the split Hoy files is kept
+    by a separate T07-owned test that passes the T01 guard, and nothing else changed.
+    The plan covers all four phases with no open findings or questions. No undeclared
+    persisted-data change.'
+phase_reviews:
+  progress-goal:
+    fingerprint: 92fcaf867abeb455c9ce959e6740a756e88a5aa69f6d7f5515f82a4bd1474f3c
+    review: *id001
+  ui-meters-charts:
+    fingerprint: ecb15e9ab54d80b30fb44f9575dd6dec36e420fea331c3472cbf1d1044d741dd
+    review: *id001
+  hoy:
+    fingerprint: a4e89257983be2444753f905a94f550b5c9df63a4647302534c51e4ac0959de7
+    review: *id001
+  concept-hoy:
+    fingerprint: 100c5ad42e1946ec265fea56e11f21ea5b0fea9b2285efdc1844ab4990480cd5
+    review: *id001
+markdown_sha256: 755fd5493036233f1351626940b9fcdcb8f2c30935ff713ec3d3c787ed108a58
+completed_phases: []
