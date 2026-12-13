@@ -1,15 +1,31 @@
+"use client";
+import { useId } from 'react';
+import { ChevronLeft, Trash2 } from 'lucide-react';
+import { Card, IconButton, ListRow } from '../ui';
 import type { ConversationSummary } from './types';
 import { formatTimestamp } from './format';
 
-export function Conversations({ rows, selected, busy, timezone, onSelect, onNew, onDelete }: {
-  rows: ConversationSummary[]; selected: string | null; busy: boolean; timezone: string;
-  onSelect: (id: string) => void; onNew: () => void; onDelete: (id: string, trigger: HTMLButtonElement) => void;
-}) {
-  return <aside className="assistant-conversations" aria-label="Conversaciones"><div className="assistant-list-head"><h2>Conversaciones</h2><button type="button" disabled={busy} onClick={onNew}>Nueva conversación</button></div>
-    {rows.length === 0 && <p>Aún no hay conversaciones.</p>}
-    <ul>{rows.map(row => <li key={row.id}>
-      <button type="button" className="assistant-conversation" aria-current={selected === row.id ? 'true' : undefined} disabled={busy} onClick={() => onSelect(row.id)}><span>{row.title}</span><small>{formatTimestamp(row.last_message_at, timezone)}</small></button>
-      <button type="button" disabled={busy} onClick={e => onDelete(row.id, e.currentTarget)}>Eliminar</button>
-    </li>)}</ul>
+type Props = {
+  id: string; backId: string; rows: ConversationSummary[]; selected: string | null; busy: boolean; timezone: string;
+  onSelect: (id: string) => void; onBack: () => void; onDelete: (id: string, trigger: HTMLButtonElement) => void;
+};
+
+function Row({ row, selected, busy, timezone, onSelect, onDelete }: { row: ConversationSummary } & Pick<Props, 'busy' | 'timezone' | 'onSelect' | 'onDelete'> & { selected: boolean }) {
+  const titleId = useId();
+  // The delete button keeps the name «Eliminar»; the title describes it (product owner, 2026-12-13).
+  return <ListRow title={<span id={titleId}>{row.title}</span>} detail={formatTimestamp(row.last_message_at, timezone)} selected={selected} disabled={busy} onSelect={() => onSelect(row.id)}
+    action={<IconButton variant="quiet" label="Eliminar" icon={<Trash2 />} aria-describedby={titleId} disabled={busy} onClick={event => onDelete(row.id, event.currentTarget)} />} />;
+}
+
+/** The conversation list: a carved list with the selected row raised; below 768 px its own view. */
+export function Conversations({ id, backId, rows, selected, busy, timezone, onSelect, onBack, onDelete }: Props) {
+  return <aside id={id} className="assistant-conversations" aria-label="Conversaciones">
+    <div className="assistant-list-head">
+      <span className="assistant-only-mobile"><IconButton id={backId} label="Volver" icon={<ChevronLeft />} onClick={onBack} /></span>
+      <h2>Conversaciones</h2>
+    </div>
+    {rows.length === 0 ? <p className="assistant-list-empty">Aún no hay conversaciones.</p> : <div className="assistant-list">
+      <Card as="ul">{rows.map(row => <Row key={row.id} row={row} selected={selected === row.id} busy={busy} timezone={timezone} onSelect={onSelect} onDelete={onDelete} />)}</Card>
+    </div>}
   </aside>;
 }

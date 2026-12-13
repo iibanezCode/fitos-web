@@ -350,9 +350,8 @@ test("the_interactive_controls_reach_44_px", async () => {
     [readCss("app/exercises/exercises.css"), [".exercise-row h2 a, .exercise-best a"]],
     [readCss("app/nutrition/nutrition.css"), [".nutrition-recipe-list a, .nutrition-attribution a", ".nutrition-strip a"]],
     [readCss("app/hoy/hoy.css"), [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a", ".hoy-tile, .hoy-tile-link"]],
-    [readCss("app/assistant/assistant.css"), [".assistant-action-controls a"]],
   ];
-  const textLinks = new Set([".account a", ":where(.shell-content [role=alert] a, .body-dialog a, .shell-content section > a)", ".assistant-action-controls a", ".nutrition-recipe-list a, .nutrition-attribution a"]);
+  const textLinks = new Set([".account a", ":where(.shell-content [role=alert] a, .body-dialog a, .shell-content section > a)", ".nutrition-recipe-list a, .nutrition-attribution a"]);
   expect(readCss("app/community/community.css").rules(".community-button")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
   const account = readCss("app/account/account.css");
   expect(account.rules(".account-menu a")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
@@ -365,18 +364,18 @@ test("the_interactive_controls_reach_44_px", async () => {
     }
   }
   expect(readCss("app/history/history.css").lengths(["width", "min-width"]).filter((length) => length.unit === "px")).toEqual([]);
-  // Progreso (nature-overhaul T09) and Entreno (T10): their stylesheets style no link or control;
+  // Progreso (nature-overhaul T09), Entreno (T10) and Asistente (T11): their stylesheets style no link or control;
   // every action is a shared control that reaches 44 px through --control-height. exercises.css
   // styles only its two plain text links (the entry above).
   const styled = (sheet: ReturnType<typeof readCss>) => sheet.list.flatMap((rule) => rule.selectors).filter((selector) => /(^|[\s>+~(,])(a|button|select)(?=$|[\s>+~),.:#[])/.test(selector));
-  for (const sheet of [readCss("app/progress/body.css"), readCss("app/progress/training.css"), readCss("app/progress/progress.css"), readCss("app/sessions/sessions.css"), readCss("app/routines/routines.css"), readCss("app/history/history.css")]) {
+  for (const sheet of [readCss("app/progress/body.css"), readCss("app/progress/training.css"), readCss("app/progress/progress.css"), readCss("app/sessions/sessions.css"), readCss("app/routines/routines.css"), readCss("app/history/history.css"), readCss("app/assistant/assistant.css")]) {
     expect(styled(sheet), sheet.source[0]).toEqual([]);
   }
   const exercises = styled(readCss("app/exercises/exercises.css"));
   expect(exercises.length).toBeGreaterThan(0);
   expect(exercises.filter((selector) => ![".exercise-row h2 a", ".exercise-best a"].includes(selector))).toEqual([]);
   const shared = readCss("app/ui/ui.css");
-  for (const selector of [".ui-button", ".ui-segmented-option", ".ui-control", ".ui-data-table summary", ".ui-chip--selectable"]) {
+  for (const selector of [".ui-button", ".ui-segmented-option", ".ui-control", ".ui-data-table summary", ".ui-chip--selectable", ".ui-list-row-button"]) {
     expect(shared.rules(selector, { media: null }).some((props) => props["min-height"] === "var(--control-height)"), selector).toBe(true);
   }
   expect(shared.rules(".ui-icon-button", { media: null })).toContainEqual(expect.objectContaining({ width: "var(--control-height)", height: "var(--control-height)" }));

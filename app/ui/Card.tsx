@@ -27,7 +27,10 @@ export function Card({
   );
 }
 
-/** A row of a carved list: plain, with an action, a whole-row link with a chevron, or selected (raised). */
+/**
+ * A row of a carved list: plain, with an action, a whole-row link with a chevron, a whole-row button
+ * (onSelect; the title is its first span) with an optional action beside it, or selected (raised).
+ */
 export function ListRow({
   title,
   detail,
@@ -35,6 +38,8 @@ export function ListRow({
   action,
   href,
   selected,
+  onSelect,
+  disabled,
 }: {
   title: ReactNode;
   detail?: ReactNode;
@@ -42,8 +47,25 @@ export function ListRow({
   action?: ReactNode;
   href?: string;
   selected?: boolean;
+  /** The whole row is a button that selects it; a selected button row is aria-current. */
+  onSelect?: () => void;
+  disabled?: boolean;
 }) {
-  const variant: ListRowVariant = selected ? "selected" : href ? "link" : action ? "action" : "plain";
+  const variant: ListRowVariant = selected ? "selected" : href ? "link" : onSelect ? "button" : action ? "action" : "plain";
+  if (onSelect) {
+    return (
+      <li className={cx("ui-list-row", `ui-list-row--${variant}`)}>
+        <div className="ui-list-row-body">
+          <button type="button" className="ui-list-row-button" aria-current={selected ? "true" : undefined} disabled={disabled} onClick={onSelect}>
+            <span className="ui-list-row-title">{title}</span>
+            {detail && <span className="ui-list-row-detail">{detail}</span>}
+            {value !== undefined && <span className="ui-list-row-value">{value}</span>}
+          </button>
+          {action && <span className="ui-list-row-action">{action}</span>}
+        </div>
+      </li>
+    );
+  }
   const body = (
     <>
       <span className="ui-list-row-text">

@@ -1,9 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { List, Plus } from 'lucide-react';
 import { useProfile } from '../account/ProfileProvider';
+import { Button, Callout, Card, IconButton } from '../ui';
+import { Mark } from '../shell/Logo';
 import { assistant, AssistantError } from './api';
-import { Messages } from './Messages';
+import { Messages, Speaker } from './Messages';
 import { Conversations } from './Conversations';
+import { Composer } from './Composer';
 import { DeleteSheet } from './DeleteSheet';
 import type { AssistantMessage, ConversationSummary } from './types';
 import './assistant.css';
@@ -29,6 +33,15 @@ export function Assistant() {
   const [notice, setNotice] = useState('');
   const [degraded, setDegraded] = useState('');
   const [deleting, setDeleting] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
+  const [sending, setSending] = useState(false);
+  // Below 768 px the conversation list is its own view (mockup 05, product owner 2026-12-13).
+  const [view, setView] = useState<'chat' | 'list'>('chat');
+  const headingId = useId(), listId = useId(), toggleId = useId(), backId = useId();
+  const log = useRef<HTMLDivElement>(null), focusAfterView = useRef<string | null>(null);
+  const showView = (next: 'chat' | 'list') => { focusAfterView.current = next === 'list' ? backId : toggleId; setView(next); };
+  useEffect(() => { const id = focusAfterView.current; focusAfterView.current = null; if (id) document.getElementById(id)?.focus(); }, [view]);
+  // The log opens at the latest message and follows the dots and each new reply (AIA-R10).
+  useLayoutEffect(() => { const element = log.current; if (element) element.scrollTop = element.scrollHeight; }, [messages, sending, selected, view, state]);
   const generation = useRef(0), pending = useRef(false), selectedRef = useRef<string | null>(null);
   const choose = (id: string | null) => { selectedRef.current = id; setSelected(id); };
   const failed = (error: unknown) => {
@@ -62,12 +75,12 @@ export function Assistant() {
       else failed(error);
     }
   };
-  const startNew = () => { if (pending.current) return; generation.current++; choose(null); setMessages([]); setNotice(''); setDegraded(''); };
+  const startNew = () => { if (pending.current) return; generation.current++; choose(null); setMessages([]); setNotice(''); setDegraded(''); if (view === 'list') showView('chat'); };
   const send = async () => {
     if (pending.current || state !== 'ready') return;
     const text = draft.trim();
     if (!text || text.length > 2000) { setNotice('El mensaje debe tener entre 1 y 2000 caracteres'); return; }
-    pending.current = true; setBusy(true); setNotice(''); setDegraded('');
+    pending.current = true; setBusy(true); setSending(true); setNotice(''); setDegraded('');
     const token = generation.current;
     let id = selectedRef.current;
     try {
@@ -81,7 +94,7 @@ export function Assistant() {
     } catch (error) {
       if (error instanceof AssistantError && error.status === 404) { setRows(prev => prev.filter(row => row.id !== id)); choose(null); setMessages([]); setNotice('Esa conversación ya no existe'); }
       else failed(error);
-    } finally { pending.current = false; setBusy(false); }
+    } finally { pending.current = false; setBusy(false); setSending(false); }
   };
   const remove = async () => {
     if (!deleting) return;
@@ -96,18 +109,27 @@ export function Assistant() {
       else failed(error);
     } finally { setBusy(false); }
   };
-  return <section className="assistant-screen" aria-label="Asistente">
+  const ready = state === 'ready';
+  return <section className="assistant-screen shell-fill" aria-label="Asistente">
+    <div className="assistant-head">
+      {ready && <span className="assistant-only-mobile"><IconButton id={toggleId} label="Conversaciones" icon={<List />} aria-expanded={view === 'list'} aria-controls={listId} onClick={() => showView('list')} /></span>}
+      <h1 id={headingId}>Asistente</h1>
+      {ready && <IconButton label="Nueva conversación" icon={<Plus />} disabled={busy} onClick={startNew} />}
+    </div>
     {state === 'loading' && <p role="status">Cargando Asistente…</p>}
-    {state === 'error' && <div role="alert"><p>{notice}</p><button type="button" onClick={() => void reload()}>Reintentar</button></div>}
-    {state === 'off' && <div className="assistant-off"><h2>Asistente desactivado</h2><p>El asistente está desactivado en este entorno. Cuando esté activado podrás iniciar una conversación desde aquí.</p></div>}
-    {state === 'ready' && <div className="assistant-layout"><Conversations rows={rows} selected={selected} busy={busy} timezone={profile?.timezone || 'Europe/Madrid'} onSelect={id => void open(id)} onNew={startNew} onDelete={(id, trigger) => setDeleting({ id, trigger })} />
-      <div className="assistant-chat">{messages.length === 0 && <div className="assistant-empty"><h2>¿En qué puedo ayudarte?</h2><p>Pregunta por tus entrenos o tu nutrición.</p></div>}<Messages messages={messages} /></div></div>}
-    {(state === 'ready' || state === 'off') && <div className="assistant-composer">
-      {degraded && <div role="alert" className="assistant-alert"><p>{degraded}</p><button type="button" disabled={busy} onClick={() => void send()}>Reintentar</button></div>}
-      {notice && <p role="alert">{notice}</p>}
-      {busy && <p role="status">Estoy preparando una respuesta…</p>}
-      <label htmlFor="assistant-draft">Tu mensaje</label><textarea id="assistant-draft" value={draft} disabled={state === 'off'} maxLength={2000} onChange={event => setDraft(event.target.value)} />
-      <button type="button" disabled={state === 'off' || busy || !draft.trim()} onClick={() => void send()}>Enviar</button>
+    {state === 'error' && <Callout tone="error" alert title={notice} actions={<Button onClick={() => void reload()}>Reintentar</Button>} />}
+    {(ready || state === 'off') && <div className="assistant-layout" data-view={ready ? view : 'chat'}>
+      {ready && <Conversations id={listId} backId={backId} rows={rows} selected={selected} busy={busy} timezone={profile?.timezone || 'Europe/Madrid'} onSelect={id => { showView('chat'); void open(id); }} onBack={() => showView('chat')} onDelete={(id, trigger) => setDeleting({ id, trigger })} />}
+      <div className="assistant-chat">
+        {ready ? <div className="assistant-log" ref={log} role="log" aria-live="polite" aria-labelledby={headingId} tabIndex={0}>
+          {messages.length === 0 && !sending && <div className="assistant-empty"><span className="assistant-empty-mark" aria-hidden="true"><Mark /></span><h2>¿En qué puedo ayudarte?</h2><p>Pregunta por tus entrenos o tu nutrición.</p></div>}
+          <Messages messages={messages} />
+          {sending && <article className="assistant-message assistant"><Speaker /><div className="assistant-bubble" role="status"><span className="assistant-dots" aria-hidden="true"><span /><span /><span /></span><span className="sr-only">Estoy preparando una respuesta…</span></div></article>}
+        </div> : <div className="assistant-off"><Card><h2>Asistente desactivado</h2><p>El asistente está desactivado en este entorno. Cuando esté activado podrás iniciar una conversación desde aquí.</p></Card></div>}
+        {degraded && <Callout tone="caution" alert title={degraded} actions={<Button disabled={busy} onClick={() => void send()}>Reintentar</Button>} />}
+        {notice && <Callout tone="error" alert title={notice} />}
+        <Composer draft={draft} disabled={state === 'off'} busy={busy} onDraft={setDraft} onSend={() => void send()} />
+      </div>
     </div>}
     {deleting && <DeleteSheet busy={busy} error={notice} restoreFocusTo={deleting.trigger} onClose={() => setDeleting(null)} onConfirm={() => void remove()} />}
   </section>;

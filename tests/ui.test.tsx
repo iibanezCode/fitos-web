@@ -1,9 +1,9 @@
 // Behaviour of the shared components that the catalog does not show (DSN-R04).
-import { createElement, useState } from "react";
+import { Fragment, createElement, useState } from "react";
 import { expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Search } from "lucide-react";
-import { AVATAR_TONES, ActionBar, Avatar, Button, ButtonLink, Callout, Checkbox, ConfirmDialog, Field, Figure, IconFace, MacroLine, Meter, NumberField, RadioGroup, Ring, Select, Sparkline, Stat, Tabs, Textarea, Tooltip } from "../app/ui";
+import { AVATAR_TONES, ActionBar, Avatar, Button, ButtonLink, Callout, Card, Checkbox, ConfirmDialog, Field, Figure, IconButton, IconFace, ListRow, MacroLine, Meter, NumberField, RadioGroup, Ring, Select, Sparkline, Stat, Tabs, Textarea, Tooltip } from "../app/ui";
 import { linearScale, smoothPath } from "../app/ui/chart";
 import { avatarTone, initials } from "../app/ui/Avatar";
 import { readCss } from "./style-helper";
@@ -516,4 +516,61 @@ test("a_field_keeps_the_callers_description", () => {
   expect(texts("Distancia")).toEqual(["Horas y minutos", "km", "Coma decimal"]);
   view.rerender(createElement(Field, { label: "Horas" }));
   expect(screen.getByLabelText("Horas").hasAttribute("aria-describedby")).toBe(false);
+});
+
+// ---- nature-overhaul T11: the pieces of the chat ----
+
+test("a_list_row_can_select_with_a_button", () => {
+  const select = vi.fn();
+  render(createElement(Card, { as: "ul", "aria-label": "Conversaciones", children: createElement(Fragment, null,
+    createElement(ListRow, { title: "Tres", detail: "09/12/2026", onSelect: select, selected: true, action: createElement(IconButton, { variant: "quiet", label: "Eliminar", icon: createElement(Search) }) }),
+    createElement(ListRow, { title: "Dos", detail: "08/12/2026", onSelect: select, disabled: true })) }));
+  const [first, second] = screen.getAllByRole("button", { name: /Tres|Dos/ });
+  // The whole row is the button; its first span is the title, then the detail.
+  expect(first.className).toBe("ui-list-row-button");
+  expect(first.querySelector("span")!.textContent).toBe("Tres");
+  expect(first.querySelector(".ui-list-row-detail")!.textContent).toBe("09/12/2026");
+  expect(first.getAttribute("aria-current")).toBe("true");
+  expect(first.closest("li")!.className).toContain("ui-list-row--selected");
+  expect(second.getAttribute("aria-current")).toBeNull();
+  expect(second.closest("li")!.className).toContain("ui-list-row--button");
+  // The action sits beside the button, not inside it.
+  const remove = screen.getByRole("button", { name: "Eliminar" });
+  expect(first.contains(remove)).toBe(false);
+  expect(remove.closest(".ui-list-row-action")).not.toBeNull();
+  fireEvent.click(first);
+  expect(select).toHaveBeenCalledTimes(1);
+  fireEvent.click(second);
+  expect(select).toHaveBeenCalledTimes(1);
+  expect((second as HTMLButtonElement).disabled).toBe(true);
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-list-row-button", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "var(--control-height)", "text-align": "left" }));
+  expect(css.rules(".ui-icon-button--primary", { media: null, match: "exact" })).toContainEqual({ background: "var(--action-primary)", color: "var(--on-action)" });
+  cleanup();
+});
+
+test("a_textarea_can_hide_its_label_and_count", () => {
+  function Message() {
+    const [text, setText] = useState("");
+    return createElement(Textarea, { label: "Tu mensaje", hideLabel: true, grow: true, counter: true, rows: 1, maxLength: 2000, "aria-describedby": "fuera", value: text, onChange: (event: { target: HTMLTextAreaElement }) => setText(event.target.value) });
+  }
+  render(createElement("div", null, createElement("p", { id: "fuera" }, "Nota"), createElement(Message)));
+  const field = screen.getByLabelText("Tu mensaje") as HTMLTextAreaElement;
+  const label = document.querySelector(`label[for="${field.id}"]`)!;
+  expect(label.className).toContain("sr-only");
+  const count = field.parentElement!.querySelector(".ui-textarea-count")!;
+  expect(count.textContent).toBe("0/2000");
+  expect(field.getAttribute("aria-describedby")!.split(" ")).toEqual(["fuera", count.id]);
+  fireEvent.change(field, { target: { value: "Hola" } });
+  expect(count.textContent).toBe("4/2000");
+  // Without counter or hideLabel nothing changes for existing callers.
+  cleanup();
+  render(createElement(Textarea, { label: "Notas", defaultValue: "x" }));
+  const plain = screen.getByLabelText("Notas");
+  expect(plain.parentElement!.className).toContain("ui-field");
+  expect(document.querySelector(".ui-textarea-count")).toBeNull();
+  expect(document.querySelector("label")!.className).not.toContain("sr-only");
+  const css = readCss("app/ui/ui.css");
+  expect(css.rules(".ui-textarea .ui-control--grow", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "var(--control-height-lg)", "max-height": "12rem", "overflow-y": "auto" }));
+  cleanup();
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, CircleAlert } from "lucide-react";
-import { useId, useLayoutEffect, useRef, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cx } from "./classes";
 import { DecimalInput, DecimalNumberInput } from "./DecimalInput";
 import "./ui.css";
@@ -20,14 +20,14 @@ type Frame = {
 type Wiring = { id: string; "aria-describedby"?: string; "aria-invalid"?: true };
 
 /** Label above, control, hint and error below (DESIGN.md «Inputs and forms»). Without an error the caller's aria-invalid stays. */
-function FieldFrame({ kind, label, hint, error, errorId: fixedErrorId, "aria-describedby": described, unitId, disabled, children }: Frame & { kind: string; unitId?: string; disabled?: boolean; children: (wiring: Wiring) => ReactNode }) {
+function FieldFrame({ kind, label, hideLabel, hint, error, errorId: fixedErrorId, "aria-describedby": described, unitId, disabled, children }: Frame & { kind: string; hideLabel?: boolean; unitId?: string; disabled?: boolean; children: (wiring: Wiring) => ReactNode }) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = fixedErrorId ?? `${id}-error`;
   const describedBy = [described, unitId, hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ");
   return (
     <div className={cx("ui-field", `ui-${kind}`, error ? "ui-field--error" : null, disabled && "ui-field--disabled")}>
-      <label className="ui-field-label" htmlFor={id}>{label}</label>
+      <label className={cx("ui-field-label", hideLabel && "sr-only")} htmlFor={id}>{label}</label>
       {children({ id, "aria-describedby": describedBy || undefined, ...(error ? { "aria-invalid": true as const } : {}) })}
       {hint && <p className="ui-field-hint" id={hintId}>{hint}</p>}
       {error && (
@@ -69,30 +69,52 @@ export function Select({ label, hint, error, errorId, "aria-describedby": descri
   );
 }
 
-/** A multi-line field; with grow its height follows the content up to the CSS maximum. */
-export function Textarea({ label, hint, error, errorId, "aria-describedby": described, grow, onInput, ...textarea }: Frame & Native<TextareaHTMLAttributes<HTMLTextAreaElement>> & { grow?: boolean }) {
+/**
+ * A multi-line field; with grow it starts at one line and its height follows the content up to the
+ * CSS maximum, then scrolls. hideLabel keeps the label for assistive technology only (the chat
+ * composer); counter shows «length/maxLength» inside the box and adds it to the description.
+ */
+export function Textarea({ label, hideLabel, hint, error, errorId, "aria-describedby": described, grow, counter, onInput, ...textarea }: Frame & Native<TextareaHTMLAttributes<HTMLTextAreaElement>> & { grow?: boolean; hideLabel?: boolean; counter?: boolean }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const countId = useId();
+  const [typed, setTyped] = useState(String(textarea.defaultValue ?? "").length);
+  const length = textarea.value !== undefined ? String(textarea.value).length : typed;
   const fit = () => {
     const element = ref.current;
     if (!grow || !element) return;
     element.style.height = "auto";
-    element.style.height = `${element.scrollHeight}px`;
+    // scrollHeight leaves out the borders that border-box sizing counts.
+    element.style.height = `${element.scrollHeight + element.offsetHeight - element.clientHeight}px`;
   };
   useLayoutEffect(fit);
+  const showCount = counter && textarea.maxLength !== undefined;
+  const descriptions = [described, showCount ? countId : null].filter(Boolean).join(" ") || undefined;
   return (
-    <FieldFrame kind="textarea" label={label} hint={hint} error={error} errorId={errorId} aria-describedby={described} disabled={textarea.disabled}>
-      {(wiring) => (
-        <textarea
-          {...textarea}
-          {...wiring}
-          ref={ref}
-          className={cx("ui-control", grow && "ui-control--grow")}
-          onInput={(event) => {
-            fit();
-            onInput?.(event);
-          }}
-        />
-      )}
+    <FieldFrame kind="textarea" label={label} hideLabel={hideLabel} hint={hint} error={error} errorId={errorId} aria-describedby={descriptions} disabled={textarea.disabled}>
+      {(wiring) => {
+        const control = (
+          <textarea
+            {...textarea}
+            {...wiring}
+            ref={ref}
+            className={cx("ui-control", grow && "ui-control--grow")}
+            onInput={(event) => {
+              fit();
+              setTyped(event.currentTarget.value.length);
+              onInput?.(event);
+            }}
+          />
+        );
+        if (!showCount) return control;
+        return (
+          <span className="ui-textarea-box">
+            {control}
+            <span className="ui-textarea-count" id={countId}>
+              {length}/{textarea.maxLength}
+            </span>
+          </span>
+        );
+      }}
     </FieldFrame>
   );
 }

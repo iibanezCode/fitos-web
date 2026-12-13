@@ -4,13 +4,15 @@
 export const BUTTON_VARIANTS = ["primary", "secondary", "tertiary", "danger"] as const;
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
 
-export const ICON_BUTTON_VARIANTS = ["raised", "quiet"] as const;
+/** Raised by default, quiet in list rows, primary (the solid action colour) for the one main icon action, such as sending. */
+export const ICON_BUTTON_VARIANTS = ["raised", "quiet", "primary"] as const;
 export type IconButtonVariant = (typeof ICON_BUTTON_VARIANTS)[number];
 
 export const CARD_VARIANTS = ["carved", "raised", "flat"] as const;
 export type CardVariant = (typeof CARD_VARIANTS)[number];
 
-export const LIST_ROW_VARIANTS = ["plain", "action", "link", "selected"] as const;
+/** A button row selects (its title and detail are the button); a selected row is raised. */
+export const LIST_ROW_VARIANTS = ["plain", "action", "link", "button", "selected"] as const;
 export type ListRowVariant = (typeof LIST_ROW_VARIANTS)[number];
 
 export const STAT_SIZES = ["hero", "compact"] as const;

@@ -1,0 +1,35 @@
+findings:
+- id: fitos-web-T11-F29850c2fd0404af685915de7bdf62e99
+  summary: 'DESIGN.md should reflect what T11 settles in Asistente; update it in a
+    later docs change: (a) generatedConcepts needs its own line for fitos-web docs/design/concepts/nature-overhaul/concept-04.html
+    (Asistente: the chat with facts, sources and the proposal card, the conversation
+    list as its own mobile view, empty, loading, error, pending reply, degraded reply,
+    the Descartar dialog, the resolved proposals and the off state; 390 and 1280 px,
+    light and dark; built from mockup 05 accepted 2026-12-12); (b) «Assistant»: server-calculated
+    facts are compact Stats whose value carries its unit as one text («8 sesiones»,
+    «1.234,5 kcal»), not a separate smaller unit, because the AIA tests find the figures
+    whole (orchestrator, accepting the recommendation, 2026-12-13); the delete buttons
+    of the conversation list are named «Eliminar» with the conversation title as their
+    accessible description, not «Eliminar «título»» as mockup 05 draws (product owner
+    Q2, 2026-12-13); «Nueva conversación» is one round IconButton in the screen''s
+    head row at every width instead of the mockup''s desktop «Nueva» text button (orchestrator
+    Q3); there are no day separators because messages carry no date (orchestrator
+    Q6); the question stays in the composer while the reply is pending and enters
+    the log with its answer (product owner Q4). The lines live in fitos-docs, outside
+    this task.'
+  evidence: 'Plan T11 (fitos-web docs/plans/nature-overhaul/T11/plan.md, planned commit
+    d37836c) decisions 1, 5, 7, 9, 14 and 15 and the product owner''s answers Q1-Q7
+    of 2026-12-13; NAV-049 requires a generatedConcepts line per overhaul concept;
+    DESIGN.md «Assistant» (facts as compact Stats with the unit in Figtree, the composer,
+    the proposal card) and mockup 05 (assets/design-overhaul-inventario/maquetas/05-chat-asistente.html:
+    «Eliminar «título»», the desktop «Nueva» button, «Hoy» separators); pinned tests
+    ai-chat.test.tsx (getByText «8 sesiones», «1.234,5 kcal») and ai-assistant.test.tsx
+    (getByRole button «Eliminar», one «Nueva conversación»).'
+  repo: fitos-web
+  task: T11
+  source: d37836c2b107340e525a6fa5e4b8fa604fa49be8
+  affected:
+  - - T11
+    - fitos-web
+  blocks: false
+  actor: Igor Ibañez
