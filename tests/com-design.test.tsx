@@ -143,7 +143,7 @@ test("comunidad_follows_the_v3_recipes", async () => {
   // The stylesheet: layout only.
   const css = readCss("app/community/community.css");
   for (const declaration of css.declarations.filter((item) => item.prop === "color")) expect(TEXT_COLORS.has(declaration.value), declaration.value).toBe(true);
-  expect(css.list.filter((rule) => rule.declarations.some((item) => item.value.includes("--surface-sunken"))).map((rule) => rule.selector)).toEqual([".community-skeleton"]);
+  expect(css.list.filter((rule) => rule.declarations.some((item) => item.value.includes("--surface-sunken"))).map((rule) => rule.selector)).toEqual([]);
   expect(css.declarations.filter((item) => item.prop === "z-index")).toEqual([]);
   expect(css.declarations.filter((item) => item.prop.startsWith("outline"))).toEqual([]);
   expect(css.list.flatMap((rule) => rule.selectors).filter((selector) => /\.ui-|(^|[\s>+~(,])(a|button|input|select|textarea)(?=$|[\s>+~),.:#[])/.test(selector))).toEqual([]);

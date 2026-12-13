@@ -497,3 +497,14 @@ test("one_dialog_implementation_remains", () => {
   }
   expect(files.map((file) => file.path)).not.toContain("community/Sheet.tsx");
 });
+
+// ---------------------------------------------------------------- the end state (DSN-009)
+
+test("no_exception_remains", () => {
+  // The web at the end of the propose: nothing is excepted, and no file outside app/ui has a direct
+  // control element, a button, field or dialog style, or a dialog implementation of its own.
+  expect(EXCEPTIONS).toEqual({});
+  const files = appFiles();
+  expect(check(files)).toEqual([]);
+  expect(dialogCheck(files)).toEqual([]);
+});

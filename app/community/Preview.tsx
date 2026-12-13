@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { Avatar, Button, Callout, Card, Segmented } from '../ui';
+import { Avatar, Button, Callout, Card, Segmented, Skeleton} from '../ui';
 import { community, type Preview as Data } from './api';
 import { ProfileFigures } from './ProfileFigures';
 
@@ -29,7 +29,7 @@ export function Preview({ version, enabled }: { version: number; enabled: boolea
     <p>Esto es exactamente lo que ve {who}.</p>
     <Segmented label="Ver como" value={as} onChange={value => setAs(value as 'friend' | 'public')} options={[{ value: 'friend', label: 'Como amigo' }, { value: 'public', label: 'Como visitante' }]} />
     {!enabled && <p className="community-muted">Elige primero tu nombre de usuario para ver la vista previa. Hasta entonces nadie ve nada de tu perfil.</p>}
-    {enabled && !data && !failed && <p role="status" className="community-muted">Cargando la vista previa…</p>}
+    {enabled && !data && !failed && <Skeleton variant="lines" label="Cargando la vista previa…"/>}
     {failed && <Callout tone="error" alert title="No se ha podido cargar la vista previa." actions={<Button onClick={() => setAttempt(n => n + 1)}>Reintentar</Button>} />}
     {data && !data.visible && <Callout title="Nadie ve nada todavía." actions={<Button onClick={showPrivacy}>Cambiar la visibilidad</Button>}>
       <p>Para {as === 'friend' ? 'tus amigos' : 'un visitante'} tu perfil no existe. Para que se muestre algo, cambia la visibilidad de un campo.</p>

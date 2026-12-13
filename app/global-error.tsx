@@ -2,7 +2,7 @@
 
 import { Mark } from "./shell/Logo";
 import { THEME_COOKIE, type Theme } from "./design/theme";
-import { Button } from "./ui";
+import { Button, PageHeader } from "./ui";
 import "./styles.css";
 import "./status/status.css";
 
@@ -23,7 +23,7 @@ export default function GlobalError(_: { error: unknown }) {
       <body>
         <main className="status-page">
           <Mark />
-          <h1>Algo ha fallado</h1>
+          <PageHeader title="Algo ha fallado" />
           <p>FitOS no ha podido mostrar esta página. Recarga para volver a intentarlo.</p>
           <Button variant="primary" onClick={() => window.location.reload()}>Recargar</Button>
         </main>

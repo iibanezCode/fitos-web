@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Button, Callout, Card, Chip, Badge, Field, ListRow } from '../ui';
+import { Button, Callout, Card, Chip, Badge, Field, ListRow, EmptyState } from '../ui';
 import { kcal } from './format';
 import { cleanCode, off, OffError, servingText, validCode } from './off';
 import type { OffProduct } from './off';
@@ -65,7 +65,7 @@ export function OffSearch({ onOpen, onManual }: { onOpen: (product: OffProduct) 
     {problem?.kind === 'unavailable' && <Callout tone="error" alert title="Open Food Facts no está disponible ahora. Tus alimentos siguen funcionando." actions={<Button disabled={waiting || loading} onClick={() => last && void run(last)}>Reintentar</Button>}>{waiting && <p role="status">Puedes reintentar en {problem.wait} s</p>}</Callout>}
     {problem?.kind === 'error' && <Callout tone="error" alert title="No se ha podido consultar Open Food Facts. Inténtalo de nuevo." actions={<Button disabled={loading} onClick={() => last && void run(last)}>Reintentar</Button>} />}
     {problem?.kind === 'not_found' && <Callout tone="error" alert title="No hemos encontrado ese código" actions={<Button onClick={onManual}>Crear alimento manual</Button>}><p>Código {problem.code}</p></Callout>}
-    {!loading && !problem && shown === 'search' && items.length === 0 && total === 0 && <Card><p className="nutrition-empty-text">Sin resultados</p><p className="nutrition-muted">Revisa la ortografía, prueba con el código de barras o crea un alimento manual.</p></Card>}
+    {!loading && !problem && shown === 'search' && items.length === 0 && total === 0 && <Card><EmptyState title="Sin resultados">Revisa la ortografía, prueba con el código de barras o crea un alimento manual.</EmptyState></Card>}
     {items.length > 0 && <Card as="ul">{items.map((product, index) => <Row key={`${product.code}-${index}`} product={product} onOpen={onOpen} />)}</Card>}
     {shown === 'search' && hasMore && !loading && <Button onClick={() => last && void run({ kind: 'search', q: last.kind === 'search' ? last.q : '', page: page + 1 })}>Ver más</Button>}
   </div>;

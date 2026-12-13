@@ -178,8 +178,8 @@ test("entreno_follows_the_v3_recipes", async () => {
     const declarations = sheet.declarations;
     // Text is coloured only with text roles.
     expect(declarations.filter((d) => d.prop === "color" && !/^var\(--(text-[a-z]+|action-text|attention-text)\)$/.test(d.value)).map((d) => `${d.selectors} ${d.value}`), where).toEqual([]);
-    // Nothing sits on surface-sunken but the empty skeleton.
-    expect(declarations.filter((d) => d.value.includes("--surface-sunken")).flatMap((d) => d.selectors), where).toEqual(where.includes("sessions") ? [".cardio-skeleton"] : []);
+    // Nothing sits on surface-sunken (the shared Skeleton owns it).
+    expect(declarations.filter((d) => d.value.includes("--surface-sunken")).flatMap((d) => d.selectors), where).toEqual([]);
     // No sideways scroll.
     expect(declarations.filter((d) => d.prop === "overflow-x" || (["overflow", "overflow-y"].includes(d.prop) && /auto|scroll/.test(d.value))).map((d) => `${d.selectors} ${d.prop}`), where).toEqual([]);
     expect(declarations.filter((d) => d.prop === "white-space" && d.value === "nowrap").flatMap((d) => d.selectors), where).toEqual(where.includes("sessions") ? [".session-set > span"] : []);

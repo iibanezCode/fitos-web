@@ -2,7 +2,7 @@ import {cardioFigures, formatDuration, isCardio, routineName, sessionName} from 
 import {progressMessage} from '../progress/api';
 import {formatTime} from '../progress/format';
 import type {TodaySession} from '../progress/types';
-import {ButtonLink, Card, ListRow} from '../ui';
+import {ButtonLink, Card, ListRow, Skeleton} from '../ui';
 import {CardError} from './CardError';
 
 /** Today's sessions below the cards (NAV-R03): always shown, as a carved list with «Ver sesión» on each row. */
@@ -18,7 +18,7 @@ export function TodaySessions({loading, items, error, expired, history, timeZone
   return (
     <section className="hoy-timeline" aria-label="Sesiones de hoy">
       <h2>Sesiones de hoy</h2>
-      {loading ? <p role="status">Cargando resumen…</p> : error ? (
+      {loading ? <Skeleton variant="card" label="Cargando resumen…"/> : error ? (
         <CardError message={progressMessage(error)} expired={expired} retryLabel="Actualizar resumen" onRetry={onRetry} />
       ) : items && items.length > 0 ? (
         <Card as="ul">

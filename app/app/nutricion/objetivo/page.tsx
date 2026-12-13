@@ -1,2 +1,3 @@
+import { PageHeader } from "../../../ui";
 import{Objetivo}from'../../../nutrition/Objetivo';import{NutritionSegments}from'../../../nutrition/NutritionSegments';
-export default function ObjetivoPage(){return <><h1>Nutrición</h1><NutritionSegments segment="objetivo"/><Objetivo/></>;}
+export default function ObjetivoPage(){return <><PageHeader title="Nutrición" /><NutritionSegments segment="objetivo"/><Objetivo/></>;}

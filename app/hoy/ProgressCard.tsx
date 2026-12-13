@@ -3,7 +3,7 @@ import {formatNumber, fromKg} from '../account/units';
 import {bodyMessage} from '../progress/body-api';
 import {formatChange, formatGoalWeight, formatWaist} from '../progress/body-format';
 import type {BodySummary} from '../progress/body-types';
-import {Meter, Sparkline, Stat} from '../ui';
+import {Meter, Sparkline, Stat, Skeleton} from '../ui';
 import {CardError} from './CardError';
 import {HoyCard} from './HoyCard';
 
@@ -16,7 +16,7 @@ export function ProgressCard({loading, body, error, expired, units, onRetry}: {l
       href="/app/progreso"
       actions={failed && Boolean(error) && <CardError message={bodyMessage(error)} expired={expired} retryLabel="Reintentar" onRetry={onRetry} />}
     >
-      {loading ? <p className="hoy-note">Cargando…</p> : failed || !body ? <p className="hoy-note">No disponible</p> : !body.latest ? <p className="hoy-note">Sin mediciones</p> : (
+      {loading ? <Skeleton variant="lines" label="Cargando…" status={false} /> : failed || !body ? <p className="hoy-note">No disponible</p> : !body.latest ? <p className="hoy-note">Sin mediciones</p> : (
         <Figures body={body} latest={body.latest} units={units} />
       )}
     </HoyCard>

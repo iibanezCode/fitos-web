@@ -1,6 +1,7 @@
 'use client';
+import { Utensils } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Button, Callout, Card, Field, ListRow } from '../ui';
+import { Button, Callout, Card, Field, ListRow, EmptyState } from '../ui';
 import { nutrition, NutritionError, nutritionMessage } from './api';
 import { FoodDetail } from './FoodDetail';
 import { kcal } from './format';
@@ -22,7 +23,7 @@ export function FoodSearch({ onChoose }: { onChoose: (food: Food) => void }) {
     {actionError && <Callout tone="error" alert title={actionError} />}
     {loading ? <p role="status">Buscando alimentos…</p>
       : error ? <Callout tone="error" alert title={error} actions={<Button onClick={() => setRetry(n => n + 1)}>Reintentar búsqueda</Button>} />
-        : foods.length === 0 ? <p className="nutrition-muted">No hay resultados todavía</p>
+        : foods.length === 0 ? <EmptyState icon={Utensils} title="No hay resultados todavía" />
           : <Card as="ul">{foods.map(food => <ListRow key={food.id} title={<strong>{food.name}</strong>} detail={`${kcal(food.kcal)} kcal / 100 ${food.basis}`} action={<span className="nutrition-food-actions">
             <Button onClick={() => onChoose(food)}>Elegir alimento</Button>
             <Button onClick={() => setDetail(food)} aria-label={`Ver detalle de ${food.name}`}>Ver detalle</Button>

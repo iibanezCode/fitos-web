@@ -1,7 +1,8 @@
 'use client';
+import { Bell } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useProfile } from '../account/ProfileProvider';
-import { Badge, Button, Callout, Card, ListRow } from '../ui';
+import { Badge, Button, Callout, Card, ListRow, PageHeader, Skeleton, EmptyState} from '../ui';
 import { notifications, type Notification } from './notifications';
 import { useUnreadCount } from './UnreadCount';
 import './community.css';
@@ -60,10 +61,10 @@ export function NotificationsPage() {
 
   const groups = items.reduce<Map<string, Notification[]>>((map, n) => map.set(n.group, [...(map.get(n.group) ?? []), n]), new Map());
   return <section className="community-notifications">
-    <h1>Notificaciones</h1>
-    {status === 'loading' && <div role="status" aria-label="Cargando notificaciones"><p>Cargando tus notificaciones sociales: solicitudes de amistad recibidas y aceptadas. Un momento, por favor.</p></div>}
+    <PageHeader title="Notificaciones" />
+    {status === 'loading' && <><p>Cargando tus notificaciones sociales: solicitudes de amistad recibidas y aceptadas. Un momento, por favor.</p><Skeleton variant="list" label="Cargando notificaciones" /></>}
     {status === 'error' && <Callout tone="error" alert level={2} title="No se han podido cargar las notificaciones" actions={<Button onClick={() => load(null)}>Reintentar</Button>}>Hubo un problema de conexión. No se ha cambiado nada. Inténtalo de nuevo.</Callout>}
-    {status === 'ready' && items.length === 0 && <Card><h2>No tienes notificaciones</h2><p>Aquí verás las solicitudes de amistad que recibas y las que te acepten.</p></Card>}
+    {status === 'ready' && items.length === 0 && <Card><EmptyState icon={Bell} title="No tienes notificaciones" level={2}>Aquí verás las solicitudes de amistad que recibas y las que te acepten.</EmptyState></Card>}
     {status === 'ready' && items.length > 0 && <>
       <div className="community-live" role="status">{done && unread === 0 && <Callout title="Todas las notificaciones están marcadas como leídas." />}</div>
       {markError && <Callout tone="error" alert level={2} title="No se ha podido marcar como leída" actions={<Button onClick={() => void markAll()}>Reintentar</Button>}>Las notificaciones siguen sin leer. Puedes volver a intentarlo.</Callout>}

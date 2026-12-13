@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Badge,Button,Card,Field,ListRow} from '../ui';
+import {Badge,Button,Card,Field,ListRow, Skeleton} from '../ui';
 import {account,AccountError,type Session} from './api';
 import {SettingsFrame,AccountFeedback} from './SettingsFrame';
 export function Security(){
@@ -14,6 +14,6 @@ export function Security(){
  <Field label="Contraseña actual" type="password" autoComplete="current-password" value={current} required disabled={pending} onChange={e=>setCurrent(e.target.value)} error={currentError||undefined}/>
  <Field label="Nueva contraseña" type="password" autoComplete="new-password" value={password} required disabled={pending} onChange={e=>setPassword(e.target.value)} error={newError||undefined}/>
  <Button type="submit" variant="primary" disabled={pending}>{pending?'Cambiando…':'Cambiar contraseña'}</Button></form></Card>
- <section className="account-section" aria-labelledby="account-sessions"><h2 id="account-sessions">Sesiones abiertas</h2>{loading&&<p role="status">Cargando sesiones…</p>}<AccountFeedback error={listError} retryLabel="Volver a cargar sesiones" onRetry={()=>void load()}/>
+ <section className="account-section" aria-labelledby="account-sessions"><h2 id="account-sessions">Sesiones abiertas</h2>{loading&&<Skeleton variant="card" label="Cargando sesiones…"/>}<AccountFeedback error={listError} retryLabel="Volver a cargar sesiones" onRetry={()=>void load()}/>
  {sessions.length>0&&<Card as="ul">{sessions.map(session=><ListRow key={session.id} title={session.device} detail={new Date(session.created_at).toLocaleString('es-ES')} action={session.current?<Badge tone="positive">Esta sesión</Badge>:<Button disabled={revoking!==null||pending} onClick={async()=>{if(revokeBusy.current)return;revokeBusy.current=true;setRevoking(session.id);setListError(null);try{await account.revoke(session.id);setSaved('Sesión cerrada');await load();}catch(e){if(e instanceof AccountError&&e.status===404){setSaved('La sesión ya había terminado.');await load();}else setListError(e);}finally{revokeBusy.current=false;setRevoking(null);}}}>{revoking===session.id?'Cerrando…':'Cerrar sesión'}</Button>}/>)}</Card>}</section></SettingsFrame>;
 }

@@ -1,7 +1,7 @@
 'use client';
 import type {ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
-import {Button,ButtonLink,Callout} from '../ui';
+import {Button,ButtonLink,Callout, PageHeader, Skeleton} from '../ui';
 import {accountMessage,AccountError} from './api';
 import {useProfile} from './ProfileProvider';
 // An account error as a Callout (never inside a Card: screens place it above their cards), with
@@ -16,9 +16,9 @@ export function AccountFeedback({error,retryLabel,onRetry}:{error:unknown;retryL
 export function ProfileGate({children}:{children:ReactNode}){
  const {profile,status,error,reload}=useProfile();
  if(status==='error')return <AccountFeedback error={error} retryLabel="Volver a cargar ajustes" onRetry={()=>void reload()}/>;
- if(!profile)return <p role="status">Cargando tu cuenta…</p>;
+ if(!profile)return <Skeleton variant="card" label="Cargando tu cuenta…"/>;
  return <>{children}</>;
 }
 export function SettingsFrame({title,saved,children}:{title:string;saved?:string;children:ReactNode}){
- return <section className="account-section"><h1>{title}</h1>{children}<div role="status" aria-live="polite">{saved?<Callout tone="info" title={saved}/>:null}</div></section>;
+ return <section className="account-section"><PageHeader title={title} />{children}<div role="status" aria-live="polite">{saved?<Callout tone="info" title={saved}/>:null}</div></section>;
 }

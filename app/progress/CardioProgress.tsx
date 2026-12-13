@@ -2,7 +2,7 @@
 import {useProfile} from '../account/ProfileProvider';
 import {formatDuration} from '../exercises/format';
 import {cardioRoute} from '../sessions/cardio-form';
-import {BarChart,ButtonLink,Card,DataTable,Stat} from '../ui';
+import {BarChart,ButtonLink,Card,DataTable,Stat, Skeleton, EmptyState} from '../ui';
 import {formatShort} from './body-format';
 import {progress,ProgressError,progressMessage} from './api';
 import {cardioDistance,cardioDuration,cardioSummary,cardioWeeksWithSessions,hasCardio} from './cardio-format';
@@ -16,7 +16,7 @@ export function CardioProgress(){
  const {data,error,loading,retry}=useRemote(()=>progress.cardio(),ready,'cardio');
  const unauthorized=error instanceof ProgressError&&error.status===401;
  return <Card as="section" aria-labelledby="training-cardio-title"><h3 id="training-cardio-title" className="training-eyebrow">Cardio</h3>
-  {loading?<p role="status">Cargando el cardio de las últimas 12 semanas…</p>:error||!data?<LoadError title="No se ha podido cargar el cardio" detail={`${progressMessage(error)} El resto de Progreso sigue disponible.`} expired={unauthorized} retryLabel="Reintentar" onRetry={retry}/>:!hasCardio(data)?<div className="training-explain"><p>Aún no has registrado cardio</p><p>Cuando registres una sesión, verás aquí las sesiones, la duración y la distancia por semana.</p><div><ButtonLink href={cardioRoute}>Registrar cardio</ButtonLink></div></div>:<>
+  {loading?<Skeleton variant="lines" label="Cargando el cardio de las últimas 12 semanas…"/>:error||!data?<LoadError title="No se ha podido cargar el cardio" detail={`${progressMessage(error)} El resto de Progreso sigue disponible.`} expired={unauthorized} retryLabel="Reintentar" onRetry={retry}/>:!hasCardio(data)?<EmptyState title="Aún no has registrado cardio" action={<ButtonLink variant="primary" href={cardioRoute}>Registrar cardio</ButtonLink>}>Cuando registres una sesión, verás aquí las sesiones, la duración y la distancia por semana.</EmptyState>:<>
    <div className="training-figures">
     <Stat label="Sesiones" value={String(data.sessions)}/>
     <Stat label="Duración" value={data.duration_s===null?null:cardioDuration(data.duration_s)}/>

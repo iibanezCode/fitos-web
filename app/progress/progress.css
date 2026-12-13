@@ -49,17 +49,12 @@
   font-variant-numeric: tabular-nums;
 }
 
-.progress-empty,
 .progress-target {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
-}
-
-.progress-empty p {
-  margin: 0;
 }
 
 .target-readout {

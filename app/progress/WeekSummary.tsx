@@ -1,8 +1,9 @@
 'use client';
+import { ChartNoAxesColumn } from 'lucide-react';
 import {useEffect,useRef,useState} from 'react';
 import {useProfile,useUnits} from '../account/ProfileProvider';
 import {formatVolume} from '../history/format';
-import {Button,Card} from '../ui';
+import {Button,Card, Skeleton, EmptyState} from '../ui';
 import {progress,ProgressError,progressMessage} from './api';
 import {formatRange} from './format';
 import {hasHistory} from './history';
@@ -34,7 +35,7 @@ export function WeekSummary(){
  }
  const {data}=state,unauthorized=state.error instanceof ProgressError&&state.error.status===401;
  return <div className="week-summary"><Card as="section" aria-labelledby="week-summary-title"><h2 id="week-summary-title" className="progress-eyebrow">Resumen semanal</h2>
- {profile.status!=='ready'&&profile.status!=='error'||state.loading?<p role="status">Cargando resumen…</p>:state.error?<LoadError title={progressMessage(state.error)} expired={unauthorized} retryLabel="Actualizar resumen" onRetry={()=>setAttempt(n=>n+1)}/>:data&&(!state.history?<p>Aún no hay sesiones esta semana</p>:<>
+ {profile.status!=='ready'&&profile.status!=='error'||state.loading?<Skeleton variant="lines" label="Cargando resumen…"/>:state.error?<LoadError title={progressMessage(state.error)} expired={unauthorized} retryLabel="Actualizar resumen" onRetry={()=>setAttempt(n=>n+1)}/>:data&&(!state.history?<EmptyState icon={ChartNoAxesColumn} title="Aún no hay sesiones esta semana" />:<>
   <p className="progress-muted">Semana del {formatRange(data.week_start,data.week_end)}</p>
   <dl className="progress-facts"><div><dt>Sesiones</dt><dd>{data.sessions}</dd></div><div><dt>Volumen</dt><dd>{formatVolume(data.volume_kg,units)}</dd></div><div><dt>Días activos</dt><dd>{data.active_days}</dd></div></dl>
   <div className="progress-target"><TargetReadout target={data.target}/><Button variant="tertiary" ref={trigger} onClick={()=>setOpen(true)}>Editar objetivo</Button></div>

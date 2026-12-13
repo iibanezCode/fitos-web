@@ -1,8 +1,9 @@
 'use client';
+import { ChartNoAxesColumn } from 'lucide-react';
 import {useState} from 'react';
 import {useProfile,useUnits} from '../account/ProfileProvider';
 import {formatNumber,formatWeight,fromKg} from '../account/units';
-import {Card,DataTable,LineChart,Select,Stat} from '../ui';
+import {Card,DataTable,LineChart,Select,Stat, Skeleton, EmptyState} from '../ui';
 import {formatDay,formatShort} from './body-format';
 import {progress,ProgressError,progressMessage} from './api';
 import {LoadError} from './LoadError';
@@ -22,12 +23,12 @@ export function ExerciseProgression(){
  const points=detail.data?[...detail.data.points].sort((a,b)=>a.date<b.date?-1:1):[];
  const last=points[points.length-1];
  let content;
- if(list.loading)content=<p role="status">Cargando ejercicios…</p>;
+ if(list.loading)content=<Skeleton variant="list" label="Cargando ejercicios…"/>;
  else if(list.error||!list.data)content=<Failure error={list.error} retry={list.retry}/>;
- else if(list.data.length===0)content=<p>Aún no hay ejercicios con series completadas en las últimas 12 semanas.</p>;
+ else if(list.data.length===0)content=<EmptyState icon={ChartNoAxesColumn} title="Aún no hay ejercicios con series completadas en las últimas 12 semanas." />;
  else content=<>
   <Select label="Ejercicio" value={selected||''} onChange={event=>setChoice(event.target.value)}>{list.data.map(item=><option key={item.exercise_id} value={item.exercise_id}>{item.name}</option>)}</Select>
-  {detail.loading?<p role="status">Cargando progresión…</p>:detail.error||!detail.data?<Failure error={detail.error} retry={detail.retry}/>:<>
+  {detail.loading?<Skeleton variant="list" label="Cargando progresión…"/>:detail.error||!detail.data?<Failure error={detail.error} retry={detail.retry}/>:<>
    {last&&<Stat label={formatDay(last.date)} value={formatNumber(fromKg(last.top_weight_kg,unit))} unit={`${unit} × ${last.top_reps}`} change={progressionChange(points,unit)??undefined}/>}
    {points.length>=2?<LineChart points={points.map(p=>({date:p.date,value:fromKg(p.top_weight_kg,unit)}))} label={`Gráfica del peso máximo por sesión de ${detail.data.name} en ${unit}`} describedBy="training-progression-summary" format={v=>formatCount(v)} unit={unit} connect height={160}/>
     :<p className="training-explain">Aún no hay datos suficientes para dibujar la gráfica. Se necesitan al menos 2 sesiones de este ejercicio en las últimas 12 semanas; la tabla muestra lo registrado.</p>}

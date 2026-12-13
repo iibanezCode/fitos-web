@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import AppLayout from "../app/layout";
 import { Lockup } from "../shell/Logo";
-import { ButtonLink } from "../ui";
+import { ButtonLink, PageHeader } from "../ui";
 import "./status.css";
 
 // The not-found page of DSN-R09. Every unknown route reaches app/not-found.tsx with a 404;
@@ -15,7 +15,7 @@ export function NotFound() {
       <AppLayout>
         <div className="status-page">
           <span className="status-code">404</span>
-          <h1>Esta página no existe</h1>
+          <PageHeader title="Esta página no existe" />
           <p>Vuelve a Hoy o usa la navegación de abajo.</p>
           <ButtonLink variant="primary" href="/app/hoy">Ir a Hoy</ButtonLink>
         </div>
@@ -26,7 +26,7 @@ export function NotFound() {
     <main className="status-page">
       <Lockup />
       <span className="status-code">404</span>
-      <h1>No encontramos esta página</h1>
+      <PageHeader title="No encontramos esta página" />
       <p>Puede que el enlace esté mal escrito o que la página ya no exista.</p>
       <ButtonLink variant="primary" href="/app/hoy">Ir a Hoy</ButtonLink>
     </main>

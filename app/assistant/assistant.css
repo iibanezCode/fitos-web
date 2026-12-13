@@ -58,11 +58,6 @@
   margin: 0;
 }
 
-.assistant-list-empty {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
 .assistant-list {
   flex: 1;
   min-height: 0;

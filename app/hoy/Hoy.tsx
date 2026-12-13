@@ -10,7 +10,7 @@ import type {BodySummary} from '../progress/body-types';
 import {formatToday, localHour} from '../progress/format';
 import {hasHistory} from '../progress/history';
 import type {TodaySession, TrainingProgress, WeekProgress} from '../progress/types';
-import {ButtonLink} from '../ui';
+import {ButtonLink, PageHeader} from '../ui';
 import {CardError} from './CardError';
 import {EntrenoCard} from './EntrenoCard';
 import {NutritionCard} from './NutritionCard';
@@ -84,7 +84,7 @@ export function Hoy() {
     <div className="hoy">
       <header className="hoy-header">
         <p className="hoy-date">{formatToday(now, timeZone)}</p>
-        <h1>Hoy</h1>
+        <PageHeader title="Hoy" />
         <p className="hoy-greeting">{greeting(now, timeZone)}{profile.profile?.display_name ? `, ${profile.profile.display_name}` : ''}</p>
         {todayCount > 0 && <p className="hoy-count">{sessions(todayCount)} hoy</p>}
       </header>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, House, Search, Sparkles, Trash2 } from "lucide-react";
+import { Bell, Dumbbell, House, Search, Sparkles, Trash2 } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import {
   AVATAR_TONES,
@@ -10,6 +10,7 @@ import {
   CARD_VARIANTS,
   CONFIRM_TONES,
   ICON_BUTTON_VARIANTS,
+  SKELETON_VARIANTS,
   STAT_SIZES,
   TIMER_STATES,
   ActionBar,
@@ -25,6 +26,7 @@ import {
   ConfirmDialog,
   DataTable,
   Dialog,
+  EmptyState,
   Field,
   Figure,
   IconButton,
@@ -34,11 +36,13 @@ import {
   MacroLine,
   Meter,
   NumberField,
+  PageHeader,
   RadioGroup,
   Ring,
   Segmented,
   Select,
   Sheet,
+  Skeleton,
   Sparkline,
   Spinner,
   Stat,
@@ -96,6 +100,10 @@ const VARIANT_NAMES: Record<string, string> = {
   running: "En marcha",
   paused: "En pausa",
   idle: "Sin iniciar",
+  page: "Página",
+  card: "Tarjeta",
+  list: "Lista",
+  lines: "Líneas",
 };
 
 // Clock examples of the cardio logger, one per timer state.
@@ -498,6 +506,38 @@ function Specimens() {
         )}
       </Specimen>
 
+      <Specimen name="Skeleton">
+        {SKELETON_VARIANTS.map((variant) => (
+          <Item key={variant} label={VARIANT_NAMES[variant]}>
+            <Skeleton variant={variant} label="Cargando…" status={false} />
+          </Item>
+        ))}
+      </Specimen>
+
+      <Specimen name="EmptyState">
+        <Item label="Con título, frase y acción">
+          <EmptyState
+            icon={Dumbbell}
+            title="Crea tu primera rutina"
+            level={3}
+            action={<ButtonLink variant="primary" href="/app/design">Crear rutina</ButtonLink>}
+          >
+            Reúne tus ejercicios en una rutina para poder empezar una sesión cuando quieras.
+          </EmptyState>
+        </Item>
+      </Specimen>
+
+      <Specimen name="PageHeader">
+        <Item label="Solo el título">
+          <PageHeader title="Progreso" />
+        </Item>
+        <Item label="Con subtítulo y acción">
+          <PageHeader title="Entreno" subtitle="Objetivo: 3 sesiones por semana">
+            <Button variant="tertiary">Editar objetivo</Button>
+          </PageHeader>
+        </Item>
+      </Specimen>
+
       <Specimen name="Timer">
         {TIMER_STATES.map((state) => (
           <Item key={state} label={VARIANT_NAMES[state]}>
@@ -552,7 +592,7 @@ function Specimens() {
 export function Catalog() {
   return (
     <div className="catalog">
-      <h1>Catálogo de componentes</h1>
+      <PageHeader title="Catálogo de componentes" />
       <div className="catalog-panels">
         <section className="catalog-panel light" aria-label="Claro">
           <h2>Claro</h2>

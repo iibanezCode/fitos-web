@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { Mark } from '../shell/Logo';
-import { Callout, Card } from '../ui';
+import { Callout, Card, PageHeader } from '../ui';
 import './auth.css';
 
 // The auth screens: the mark, the title and a carved card. Errors and notices go in `feedback`,
 // right after the card (a Callout is never inside a Card). A screen with no children shows no card.
 export function AuthFrame({title, description, children, feedback}:{title:string;description:string;children?:ReactNode;feedback?:ReactNode}) {
- return <div className="auth-page"><header className="auth-brand"><Mark /></header><main className="auth-main"><span className="auth-eyebrow">Tu espacio personal</span><h1>{title}</h1><p className="auth-intro">{description}</p>{children!=null&&<div className="auth-card"><Card>{children}</Card></div>}{feedback}</main></div>;
+ return <div className="auth-page"><header className="auth-brand"><Mark /></header><main className="auth-main"><span className="auth-eyebrow">Tu espacio personal</span><PageHeader title={title} /><p className="auth-intro">{description}</p>{children!=null&&<div className="auth-card"><Card>{children}</Card></div>}{feedback}</main></div>;
 }
 
 // The alert region of a form: always present (assistive technology announces what it receives),

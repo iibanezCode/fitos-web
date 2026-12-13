@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useProfile } from '../account/ProfileProvider';
-import { Badge, Button, Callout } from '../ui';
+import { Badge, Button, Callout, PageHeader, Skeleton} from '../ui';
 import { community, type Blocked as BlockedItem, type Friend, type OwnProfile, type Requests as RequestLists } from './api';
 import { AddFriend } from './AddFriend';
 import { Blocked } from './Blocked';
@@ -43,8 +43,8 @@ export function Comunidad() {
   const failure = (title: string, retry: () => void) => <Callout tone="error" alert level={2} title={title} actions={<Button onClick={retry}>Reintentar</Button>}>{CONNECTION}</Callout>;
 
   return <section className="community-screen">
-    <h1>Comunidad</h1>
-    {status === 'loading' && <div role="status" aria-label="Cargando tu perfil"><p className="community-muted">Cargando tu perfil de Comunidad: nombre de usuario, privacidad y vista previa. Un momento, por favor.</p><div className="community-skeleton" /><div className="community-skeleton tall" /></div>}
+    <PageHeader title="Comunidad" />
+    {status === 'loading' && <><p className="community-muted">Cargando tu perfil de Comunidad: nombre de usuario, privacidad y vista previa. Un momento, por favor.</p><Skeleton variant="card" label="Cargando tu perfil" /></>}
     {status === 'error' && failure('No se ha podido cargar tu perfil', loadAll)}
     {status === 'ready' && own && <div className="community-grid">
       <div className="community-column">
@@ -56,7 +56,7 @@ export function Comunidad() {
       </div>
       <div className="community-column">
         <AddFriend onSent={() => void loadRequests()} />
-        {friends.status === 'loading' && <p role="status" className="community-muted">Cargando tus amigos…</p>}
+        {friends.status === 'loading' && <Skeleton variant="lines" label="Cargando tus amigos…"/>}
         {friends.status === 'error' && failure('No se han podido cargar tus amigos', () => void loadFriends())}
         {friends.status === 'ready' && <Friends friends={friends.data} onChanged={refresh} />}
         {requests.status === 'error' && failure('No se han podido cargar las solicitudes', () => void loadRequests())}
