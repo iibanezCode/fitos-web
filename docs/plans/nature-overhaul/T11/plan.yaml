@@ -174,7 +174,7 @@ task_definition:
   - NAV-049
   - DSN-029
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T10:
     repo: fitos-web
@@ -259,4 +259,162 @@ phase_reviews:
     fingerprint: 6085663b6623601e1f33ba68aea5a153a63b683eba41665a86b2a075acac00f2
     review: *id001
 markdown_sha256: 6b5c348dd441e9d500e77ddc0c8d37008a01f21677b186db110a3ccebc1ecdbc
-completed_phases: []
+completed_phases:
+- ui-pieces
+- chat
+- concept
+plan_check:
+  tested: f53b089dd1ade11d5491e918be05faffab49e3e7
+  markdown_sha256: 6b5c348dd441e9d500e77ddc0c8d37008a01f21677b186db110a3ccebc1ecdbc
+  review:
+    examined:
+    - 'Request 77c2518cb7acb827d4fd9bbb: reviewed plan.md (revision 2) phases and
+      tests; suite attempt 987e996885034147 (junit-0.xml)'
+    - 'git log, git diff and git show between c703d1b and f53b089 in the T11 task
+      worktree: 24 files'
+    - app/ui/Card.tsx (ListRow), Field.tsx (Textarea), variants.ts, the ui.css diff;
+      app/shell/shell.css fill mode; app/assistant Assistant.tsx, Composer.tsx, Conversations.tsx,
+      Messages.tsx, assistant.css; app/app/asistente/page.tsx
+    - Test diffs (ai-assistant, ai-chat, ai-design, design-gates, nav, ui, consistency);
+      concept-04.html, manifest.json and findings.yaml
+    evidence:
+    - 'Suite: junit `tests="557" failures="0" errors="0"`, including every new frozen
+      and owned test. I ran no tests locally, as asked.'
+    - 'ui-pieces, ListRow: onSelect renders li > div.ui-list-row-body > button.ui-list-row-button
+      with the title span first, then detail and value. aria-current sits on the button
+      when selected, disabled is forwarded, and the action is placed beside it. Variant
+      precedence is selected, link, button, action, plain, and LIST_ROW_VARIANTS gains
+      ''button''. Callers that do not pass onSelect are unchanged.'
+    - 'ui-pieces, IconButton and Textarea: ICON_BUTTON_VARIANTS gains ''primary''.
+      Textarea gains hideLabel (label in .sr-only) and counter («length/maxLength»
+      in span.ui-textarea-count, its id after the caller''s ids in aria-describedby).
+      Both are opt-in, and the catalog has specimens.'
+    - 'Chat, page: page.tsx renders only <Assistant/>. The head row is IconButton
+      «Conversaciones» (mobile only, aria-expanded and aria-controls), h1 «Asistente»
+      and IconButton «Nueva conversación». The h1 renders in every state.'
+    - 'Chat, fill mode: section.assistant-screen carries shell-fill. shell.css adds
+      `.shell-body:has(.shell-fill)` (flex column, `height: max(100dvh, 36rem)`),
+      the flex `.shell-content` with `width: 100%` and `min-height: 0`, and `.shell-fill
+      { flex: 1; min-height: 0 }`. Existing rules are untouched, and assistant.css
+      has no viewport unit, safe-area env or 64px (asserted by the_chat_fills_the_screen_between_the_shell_bars).'
+    - 'Chat, the log: div.assistant-log has role log, aria-live polite, aria-labelledby
+      on the h1 and tabIndex 0, with a focus-ring outline on :focus-visible. A layout
+      effect scrolls it to the end on messages, sending, selected, view and state.
+      While sending it ends with an assistant article whose bubble is role=status,
+      with three aria-hidden dots and the sr-only «Estoy preparando una respuesta…».'
+    - 'Chat, Composer: Enter without Shift is ignored while composing (nativeEvent.isComposing
+      or keyCode 229). Otherwise it is prevented and sends only when not disabled,
+      not busy and not blank. Shift+Enter is left alone. The Textarea is hideLabel,
+      grow, counter, rows 1, maxLength 2000, with the mockup placeholder. The send
+      control is a primary IconButton «Enviar» with the same disabled rule as before.'
+    - 'Chat, messages: answers are carved bubbles under Speaker (aria-hidden mark
+      plus «Asistente»); member messages are sr-only «Tú» in an action-primary/on-action
+      bubble. Facts are Stats with the whole formatFigure text, and sources are static
+      Chips with dumbbell and utensils icons in role=group «Fuentes».'
+    - 'Chat, proposal card: a raised Card section «Acción propuesta» with the «Propuesta»
+      eyebrow (attention-text), the h3, a carved ListRow list, the caution Callout
+      «Sin identificar: …», ButtonLink primary «Revisar» and Button «Descartar». The
+      resolved state shows a Badge.'
+    - 'Chat, Descartar dialog: rendered with createPortal(…, document.body), with
+      opener set to the Descartar button. DIALOG_SURFACES still matches because the
+      ConfirmDialog import and JSX stay in Messages.tsx.'
+    - 'Chat, conversation list: a carved Card list of button ListRows plus a quiet
+      IconButton «Eliminar» described by the title span; «Volver» appears only on
+      mobile; data-view drives the panes below 768 px.'
+    - 'Chat, other states: the error state and notices are error Callouts, and the
+      degraded reply is a caution Callout with «Reintentar». The off state is a Card
+      with a disabled composer. Loading keeps «Cargando Asistente…».'
+    - 'Frozen tests: AIA-043 stubs scrollHeight to grow with the children and resets
+      scrollTop to 0 before opening, sending, the reply, switching conversation and
+      «Conversaciones»/«Volver». AIA-044 asserts rows 1, `.ui-textarea .ui-control--grow`
+      with min-height var(--control-height-lg), max-height 12rem and overflow-y auto,
+      heights of 44px and then 22px, keyDown return values (prevented or not), and
+      IME, empty, blank and pending cases.'
+    - 'Owned tests: the contrast test walks up to the nearest painting ancestor and
+      asserts it is not transparent. The dialog test asserts no [aria-live]/role=log
+      ancestor and focus back on Descartar. The keyboard test checks tabIndex 0, the
+      focus-visible outline and focus on the log. ai-design covers the recipes and
+      the member bubble, and the fill test covers shell-fill. The ui tests are a_list_row_can_select_with_a_button
+      and a_textarea_can_hide_its_label_and_count.'
+    - 'Pinned changes: in nav.test.tsx only the_interactive_controls_reach_44_px changes.
+      The `.assistant-action-controls a` entry and its textLinks member are removed,
+      assistant.css joins the no-a/button/select block, and `.ui-list-row-button`
+      joins the --control-height list. consistency.test.ts removes exactly the four
+      T11 entries.'
+    - 'Other test diffs: ai-assistant, ai-chat, design-gates and ui only add tests
+      and checks (the ui.test import line was only extended).'
+    - 'Concept: concept-04.html has the states conversacion, conversaciones, empty,
+      loading, error, respondiendo, degradado, descartar, saved and off. The manifest
+      adds concept-04 with the acceptance line and the deviations; the only change
+      to the concept-03 line is an added trailing comma. findings.yaml records fitos-web-T11-F29850c2fd0404af685915de7bdf62e99
+      with `blocks: false`.'
+    - 'Departure, Textarea fit adds border width: `scrollHeight + offsetHeight − clientHeight`.
+      scrollHeight excludes borders under border-box sizing, so this removes a scrollbar
+      at the exact height. In jsdom the extra term is 0, so the frozen heights hold.
+      Only grow callers are affected: the catalog and the composer.'
+    - 'Departure, proposal-card load failure: shown as an error Callout with alert.
+      No pinned test reads that `<p role="alert">` (ai-actions and ai-chat have no
+      alert query), and the role and text are kept.'
+    - 'Departure, Badge tones: «Guardada» is positive and «Descartada» neutral. Both
+      texts exist at c703d1b, and both tones are in BADGE_TONES.'
+    - 'Departure, Speaker exported from Messages.tsx: reused for the pending bubble;
+      the lock is unaffected.'
+    - 'Departure, extra NAV-049 checks: additive only.'
+    - 'Departure, `.assistant-list` and `.assistant-off` scroll vertically: at most
+      one scroller shows per mobile view (the list view or the log), and on desktop
+      each pane scrolls in its own well. `.assistant-list` contains only buttons,
+      which keyboard focus scrolls into view. `.assistant-off` holds a short card
+      and only scrolls under very short heights. Neither creates horizontal or nested
+      scrolling at 390 px.'
+    - 'Authorship: commits d37836c, dd0f19a, 0647b5a and f53b089 are by Igor Ibañez
+      <iibanez@baturamobile.com>, with no Claude, Co-Authored-By or Generated lines.'
+    - 'Limits: I did not run tsc or the build, and I did no visual pass at 390 and
+      1280 px; DSN-029 and NAV-049 have their manual parts at delivery.'
+    conclusion: The tested commit f53b089 implements every reviewed phase of plan
+      T11 and its tests. The full suite is green (557/557), the only pinned change
+      is the declared nav.test.tsx revision, the four lock entries are gone, and the
+      departures are justified and safe. No missing or incomplete work found.
+tested: f53b089dd1ade11d5491e918be05faffab49e3e7
+configuration_specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+local_attempts:
+- attempt: 987e996885034147
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: f53b089dd1ade11d5491e918be05faffab49e3e7
+    contracts:
+      contracts: {}
+      points:
+        AIA-043/task-part: 86b05fa2eb13df8b7510e700e6e0ede3618076a3852049ff7bb433bd4778941f
+        AIA-044/task-part: 940542f2733702c6ce39c98f56b32aa3f2458eac071bd38618635f4de2267aae
+        NAV-049/task-part: 2efc8fdc4627b5ce2733fe33d3c45906a6a00641a92b93f9b26488e826bb08b5
+        DSN-029/task-part: db0fffc8cfba52b50102157aaca296bf57288f5d5c4cdf46fb3fbdc313f0ece0
+    environment: {}
+  reports:
+    junit-0.xml: 7e63166165f5d5232b0fd27c5995439a2067c7e06b8de6846cdfc740793a2b29
+  log: 17b461ba4ba2af60ab2e84998f9789b6410f0f6977ac8dd6c26944cf58d2c7bb
+  specs_sha: 57e70bb9ef20c6040eb433c33e976a953e1d8b83
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T11-fitos-web/c1deb4428d57dc937949d03d520aa907fb263e753ec6af08a09fc7ee6d8f0038/987e996885034147
