@@ -1,11 +1,11 @@
 'use client';
 import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {useRouter} from 'next/navigation';
+import {Button,ButtonLink,Callout,Field} from '../ui';
 import {auth} from '../auth/api';
 import {AuthFrame} from '../auth/AuthFrame';
 import {account,AccountError,accountMessage} from './api';
 import {browserZone} from './timezone';
-import './onboarding.css';
 export function Onboarding(){
  const router=useRouter(),generation=useRef(0),busy=useRef(false);
  const [state,setState]=useState<'loading'|'ready'|'error'|'saved'>('loading');
@@ -19,12 +19,13 @@ export function Onboarding(){
    setState('saved');router.replace('/app/hoy');
   }catch(e){if(e instanceof AccountError&&e.status===422)setFieldError('Revisa tu nombre visible.');else setError(e);}finally{busy.current=false;setPending(false);}
  }
- return <AuthFrame title="Bienvenida" description="Un último paso antes de empezar."><div className="onboarding">
- {state==='loading'?<p role="status">Comprobando tu sesión…</p>:state==='error'?<div role="alert"><p>No se ha podido comprobar tu sesión.</p><button onClick={()=>void check()}>Volver a intentar</button></div>:state==='saved'?<div role="status"><h2>Todo listo</h2><p>Tu nombre se ha guardado.</p><a href="/app/hoy">Ir a Hoy</a></div>:<form onSubmit={save}>
+ const feedback=state==='error'?<div className="auth-feedback" role="alert"><Callout tone="error" title="No se ha podido comprobar tu sesión." actions={<Button onClick={()=>void check()}>Volver a intentar</Button>}/></div>
+  :state==='saved'?<div className="auth-feedback" role="status"><Callout tone="info" title="Todo listo" actions={<ButtonLink href="/app/hoy" variant="primary">Ir a Hoy</ButtonLink>}>Tu nombre se ha guardado.</Callout></div>
+  :error!=null?<div className="auth-feedback" role="alert"><Callout tone="error" title={accountMessage(error)} actions={error instanceof AccountError&&error.status===401?<ButtonLink href="/login?next=/onboarding">Iniciar sesión</ButtonLink>:undefined}/></div>:null;
+ return <AuthFrame title="Bienvenida" description="Un último paso antes de empezar." feedback={feedback}>
+ {state==='loading'?<p role="status">Comprobando tu sesión…</p>:state==='ready'?<form className="auth-form" onSubmit={save}>
  <h2>¿Cómo quieres que te llamemos?</h2><p>Podrás cambiarlo más adelante en Ajustes.</p>
- <label htmlFor="onboarding-name">Nombre visible</label><input id="onboarding-name" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} aria-invalid={!!fieldError} aria-describedby={fieldError?'onboarding-error':undefined} disabled={pending}/>
- {fieldError&&<p id="onboarding-error" role="alert">{fieldError}</p>}
- {error!=null&&<div role="alert">{accountMessage(error)}{error instanceof AccountError&&error.status===401&&<a href="/login?next=/onboarding">Iniciar sesión</a>}</div>}
- <button disabled={pending}>{pending?'Guardando…':'Continuar a Hoy'}</button><p role="status">{pending?'Preparando tu espacio…':''}</p></form>}
- </div></AuthFrame>;
+ <Field label="Nombre visible" autoComplete="name" value={name} onChange={e=>setName(e.target.value)} error={fieldError||undefined} disabled={pending}/>
+ <Button type="submit" variant="primary" wide disabled={pending}>{pending?'Guardando…':'Continuar a Hoy'}</Button><p role="status">{pending?'Preparando tu espacio…':''}</p></form>:undefined}
+ </AuthFrame>;
 }

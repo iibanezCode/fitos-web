@@ -3,6 +3,8 @@ import {createContext,useCallback,useContext,useEffect,useRef,useState,type Reac
 import {useRouter,usePathname,useSearchParams} from 'next/navigation';
 import {auth,type Member} from './api';
 import {useProfile} from '../account/ProfileProvider';
+import {Button,Callout} from '../ui';
+import './auth.css';
 const MemberContext=createContext<Member|null>(null);
 export const useMember=()=>useContext(MemberContext);
 // The first check hides the content until the session is confirmed. After that, every move
@@ -23,6 +25,6 @@ export function SessionGuard({children}:{children:ReactNode}){
  },[router,key,load,clear]);
  useEffect(()=>{void check();return()=>{generation.current++;};},[check]);
  if(state.status==='loading')return <p role="status">Comprobando tu sesión…</p>;
- if(state.status==='error')return <div role="alert"><p>No se ha podido comprobar tu sesión.</p><button onClick={()=>void check()}>Volver a intentar</button></div>;
+ if(state.status==='error')return <div className="auth-guard"><Callout tone="error" alert title="No se ha podido comprobar tu sesión." actions={<Button variant="primary" onClick={()=>void check()}>Volver a intentar</Button>}/></div>;
  return <MemberContext.Provider value={state.member ?? null}>{children}</MemberContext.Provider>;
 }

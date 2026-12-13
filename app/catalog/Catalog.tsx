@@ -327,6 +327,9 @@ function Specimens() {
         <Item label="Desactivado">
           <Field label="Campo" defaultValue="Texto" disabled />
         </Item>
+        <Item label="Solo lectura">
+          <Field label="Campo" defaultValue="Texto" readOnly />
+        </Item>
       </Specimen>
 
       <Specimen name="Select">

@@ -1,19 +1,24 @@
 'use client';
-import Link from 'next/link';
 import type {ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
+import {Button,ButtonLink,Callout} from '../ui';
 import {accountMessage,AccountError} from './api';
 import {useProfile} from './ProfileProvider';
-export function AccountFeedback({error}:{error:unknown}){
+// An account error as a Callout (never inside a Card: screens place it above their cards), with
+// a secondary retry when the caller offers one and the way back to login after a 401.
+export function AccountFeedback({error,retryLabel,onRetry}:{error:unknown;retryLabel?:string;onRetry?:()=>void}){
  const path=usePathname();
- return error!=null?<div role="alert"><p>{accountMessage(error)}</p>{error instanceof AccountError&&error.status===401&&<a href={'/login?next='+encodeURIComponent(path)}>Iniciar sesión</a>}</div>:null;
+ if(error==null)return null;
+ const expired=error instanceof AccountError&&error.status===401;
+ const actions=expired||(retryLabel&&onRetry)?<>{expired&&<ButtonLink href={'/login?next='+encodeURIComponent(path)}>Iniciar sesión</ButtonLink>}{retryLabel&&onRetry&&<Button onClick={onRetry}>{retryLabel}</Button>}</>:undefined;
+ return <Callout tone="error" alert title={accountMessage(error)} actions={actions}/>;
 }
 export function ProfileGate({children}:{children:ReactNode}){
  const {profile,status,error,reload}=useProfile();
- if(status==='error')return <><AccountFeedback error={error}/><button onClick={()=>void reload()}>Volver a cargar ajustes</button></>;
+ if(status==='error')return <AccountFeedback error={error} retryLabel="Volver a cargar ajustes" onRetry={()=>void reload()}/>;
  if(!profile)return <p role="status">Cargando tu cuenta…</p>;
  return <>{children}</>;
 }
 export function SettingsFrame({title,saved,children}:{title:string;saved?:string;children:ReactNode}){
- return <section className="account-section"><h1>{title}</h1>{children}<p role="status" aria-live="polite">{saved || ''}</p></section>;
+ return <section className="account-section"><h1>{title}</h1>{children}<div role="status" aria-live="polite">{saved?<Callout tone="info" title={saved}/>:null}</div></section>;
 }

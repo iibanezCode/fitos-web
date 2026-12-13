@@ -346,14 +346,17 @@ test("cerrar_sesi_n_is_a_styled_secondary_button", async () => {
 test("the_interactive_controls_reach_44_px", async () => {
   const rules: [ReturnType<typeof readCss>, string[]][] = [
     [readCss("app/shell/shell.css"), [".back-link", ":where(.shell-content [role=alert] a, .body-dialog a, .shell-content section > a)"]],
-    [readCss("app/account/account.css"), [".account a"]],
+    [readCss("app/account/account.css"), [".account .account-attribution-links a"]],
     [readCss("app/exercises/exercises.css"), [".exercise-row h2 a, .exercise-best a"]],
     [readCss("app/nutrition/nutrition.css"), [".nutrition-recipe-list a, .nutrition-attribution a", ".nutrition-strip a"]],
     [readCss("app/hoy/hoy.css"), [".hoy-timeline li a, .hoy-empty a, .hoy [role=alert] a", ".hoy-tile, .hoy-tile-link"]],
   ];
-  const textLinks = new Set([".account a", ":where(.shell-content [role=alert] a, .body-dialog a, .shell-content section > a)", ".nutrition-recipe-list a, .nutrition-attribution a"]);
+  const textLinks = new Set([".account .account-attribution-links a", ":where(.shell-content [role=alert] a, .body-dialog a, .shell-content section > a)", ".nutrition-recipe-list a, .nutrition-attribution a"]);
   const account = readCss("app/account/account.css");
-  expect(account.rules(".account-menu a")).toContainEqual(expect.objectContaining({ "min-height": "44px" }));
+  // The Ajustes menu rows are shared list rows (T13): account.css styles no other link or control.
+  expect(account.find(".account-menu", { match: "mentions" })).toEqual([]);
+  expect(account.list.flatMap((rule) => rule.selectors).filter((selector) => /(^|[\s>+~(,])(a|button|select|input|textarea)(?=$|[\s>+~),.:#[])/.test(selector) && !selector.endsWith(".account-attribution-links a"))).toEqual([]);
+  expect(readCss("app/ui/ui.css").rules(".ui-list-row-body, .ui-list-row-link", { media: null, match: "exact" })).toContainEqual(expect.objectContaining({ "min-height": "52px" }));
   expect(account.rules(".account .account-attribution-links a", { media: null, match: "exact" })).toContainEqual({ display: "inline-flex", "align-items": "center", "min-height": "44px" });
   for (const [css, selectors] of rules) {
     for (const selector of selectors) {
@@ -615,14 +618,18 @@ test("cerrar_sesion_lives_at_the_end_of_ajustes", async () => {
     color: "var(--text-primary)",
   }));
   expect(readCss("app/design/scale.css").rules(":root")).toContainEqual(expect.objectContaining({ "--control-height": "44px" }));
-  // No account.css rule reaches the shared button or its error callout inside .account.
-  for (const rule of readCss("app/account/account.css").list) {
-    for (const selector of rule.selectors) {
-      if (/(^|[\s>+~])button\b/.test(selector)) expect(selector).toContain(":not(.ui-button)");
-      if (/\[role=["']?alert["']?\]/.test(selector)) expect(selector).toContain(":not(.ui-callout)");
-    }
-  }
-
+  // No account.css rule reaches the shared button or its error callout inside .account (T13: it styles
+  // no control and no alert at all), so they keep their shared recipe there.
+  const accountCss = readCss("app/account/account.css");
+  expect(accountCss.list.flatMap((rule) => rule.selectors).filter((selector) => /(^|[\s>+~(,])(button|input|select|textarea)(?=$|[\s>+~),.:#[])|\[role=["']?alert["']?\]|\[aria-invalid|:focus-visible/.test(selector))).toEqual([]);
+  // The rendered button and the failure callout sit inside .account and keep the shared classes, which
+  // nothing in account.css restyles.
+  nav.path = "/app/ajustes";
+  const inAccount = render(createElement("div", { className: "account" }, createElement(AjustesPage)));
+  const signOut = screen.getByRole("button", { name: "Cerrar sesión" });
+  expect(signOut.closest(".account")).not.toBeNull();
+  expect(signOut.className).toBe("ui-button ui-button--secondary");
+  inAccount.unmount();
   // Pressing it ends the session; a failure shows why and leaves the button usable.
   const logout = vi.spyOn(auth, "logout").mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined as never);
   profileStore.clear.mockClear();

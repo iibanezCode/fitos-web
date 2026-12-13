@@ -629,6 +629,12 @@
   cursor: not-allowed;
 }
 
+.ui-control[readonly] {
+  background: var(--surface-muted);
+  box-shadow: none;
+  color: var(--text-primary);
+}
+
 .ui-field-hint {
   margin: 0;
   color: var(--text-secondary);
