@@ -1,0 +1,166 @@
+schema: 1
+phases:
+- id: avatar
+  goal: The shared Avatar gains the 64 px profile size and the initials given by the
+    caller (DESIGN.md «Page structure», the community contract's initials), with its
+    catalog specimen and an owned ui test
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/ui/Avatar.tsx
+  - app/ui/variants.ts
+  - app/ui/ui.css
+  - app/catalog/Catalog.tsx
+  - tests/ui.test.tsx
+  tests:
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/shell.test.tsx
+  - tests/nav.test.tsx
+  - tests/design-system.test.ts
+- id: community
+  goal: Comunidad, Notificaciones and the public profile on app/ui - secondary by
+    default with one primary per card, danger Quitar amigo and Bloquear, carved cards
+    without nesting, Field, Textarea and Select, Callouts for errors and notices,
+    Badges, Avatars, shared Figures and ListRows (a ListRow's text column can shrink,
+    so long handles shorten; friend and request rows kept raw by the pinned tests,
+    a declared DSN-R04 deviation), the Segmented preview with the public page's layout,
+    ButtonLinks, community.css lock-clean with one declaration per line and the dead
+    sheet, button, field and link rules deleted with the tests that read them (product
+    owner, 2026-12-13), and the 11 T12 lock entries removed
+  review_depends_on:
+  - avatar
+  changes_data: false
+  paths:
+  - app/community/AddFriend.tsx
+  - app/community/Blocked.tsx
+  - app/community/Comunidad.tsx
+  - app/community/Friends.tsx
+  - app/community/HandleForm.tsx
+  - app/community/NotificationsPage.tsx
+  - app/community/Preview.tsx
+  - app/community/Privacy.tsx
+  - app/community/PublicProfile.tsx
+  - app/community/Requests.tsx
+  - app/community/ReportSheet.tsx
+  - app/community/ProfileFigures.tsx
+  - app/community/community.css
+  - app/ui/ui.css
+  - tests/com.test.tsx
+  - tests/nav.test.tsx
+  - tests/consistency.test.ts
+  tests:
+  - tests/com.test.tsx
+  - tests/nav.test.tsx
+  - tests/nav.test.ts
+  - tests/consistency.test.ts
+  - tests/ui-dialog.test.tsx
+  - tests/ui.test.tsx
+  - tests/ui-catalog.test.tsx
+  - tests/ai-assistant.test.tsx
+  - tests/design-system.test.ts
+  - tests/style-helper.test.ts
+- id: design
+  goal: The DSN-030 task contribution - an owned test that renders Comunidad, Notificaciones
+    and the public profile and checks the v3.0 recipes on the markup and on community.css
+  review_depends_on:
+  - avatar
+  - community
+  changes_data: false
+  paths:
+  - tests/com-design.test.tsx
+  tests:
+  - tests/com-design.test.tsx
+verification_parts:
+- case: DSN-030
+  mode: automated
+  description: Task contribution only; the reviewer's pass at 390 and 1280 px in light
+    and dark belongs to delivery. com-design.test.tsx renders Comunidad with a profile,
+    a friend, an incoming and an outgoing request, a blocked member and a handle error,
+    Notificaciones with read and unread rows and the public profile signed in and
+    out; it checks that every button is a shared control, each card has at most one
+    primary and the named primaries, Quitar amigo and Bloquear are danger, Reportar
+    and Comunidad's Reintentar secondary, Aceptar secondary and Rechazar tertiary,
+    cards are carved with no Callout or carved card inside them, the preview is a
+    flat card with a Segmented, blocked and notification rows are ListRows whose text
+    column (minmax(0, 1fr) in ui.css) lets a long blocked handle shorten with an ellipsis,
+    the public figures are shared Figures in a dl, avatars are the shared Avatar with
+    the server initials (64 px on profiles), the summary and the notifications use
+    Badges, the invalid handle is an aria-invalid ui-control, and that community.css
+    colours text only with text roles and action-text, keeps surface-sunken for skeletons,
+    has no literal z-index, no .ui- selector, no outline, no px width over 390 and
+    a 320 px floor for its two columns.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/com-design.test.tsx
+    name: comunidad_follows_the_v3_recipes
+repo: fitos-web
+task: T12
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: 188dd68bb99b7140f96046f82073d33c43b1120d
+agreement: 52df8fb9268f761c760b2d78d5458a883c80d8cee1de08fbb7481cc2f7d46d22
+task_definition:
+  id: T12
+  repo: fitos-web
+  title: Comunidad on the shared components
+  priority: 9
+  depends_on:
+  - T11
+  cases:
+  - DSN-030
+review: {}
+state: planned
+dependencies:
+  T11:
+    repo: fitos-web
+    commit: 8bc3ed765b2d7c537ce17d000081caf04cad49c2
+    tested: f53b089dd1ade11d5491e918be05faffab49e3e7
+independent_review: &id001
+  examined:
+  - diff of plan.yaml and plan.md v2 (request 577ca247) and v3 (request e29436cb)
+  - fitos-web 188dd68 app/ui/ui.css ListRow rules (294-360) and the ListRow users
+    in app (assistant, nutrition, progress, hoy, sessions, catalog)
+  - 'every test that reads ui-list-row classes or rules: ai-design, hoy, nav.test.tsx,
+    progress-design, trp, ui.test.tsx; com.test.tsx 654 and 688 (the pinned .community-list
+    .community-handle rule)'
+  evidence:
+  - 'Resolved: `.ui-list-row-text` gets `grid-template-columns: minmax(0, 1fr)`. Its
+    one track now has a 0 minimum, so there is no content-based minimum. The title
+    span stretches to the track, and the handle, now `display: block` with nowrap,
+    overflow hidden and ellipsis, is cut inside the row. The full handle stays in
+    `title`. The owned test renders a 30-character blocked handle and reads both rules
+    (jsdom does not lay out), and it fails at base.'
+  - 'Other ListRows: the change only removes the content minimum of a column that
+    is already the flex: 1, min-width: 0 text area. Rows whose text fits keep their
+    layout. Wrapping titles (overflow-wrap: anywhere) wrap as before. The intrinsic
+    (max-content) size of a 1fr track is unchanged, so flex sizing is unchanged. `.ui-list-row-button`
+    (button mode) is a separate rule and is not touched. No test reads `.ui-list-row-text`.
+    The tests that read ListRow classes or rules (trp 161/163, progress-design 69,
+    hoy 240, ai-design 80, nav.test.tsx 378, ui.test.tsx 530-547) check other selectors.'
+  - 'Pinned handle rule: adding `display: block` keeps com.test 654 (objectContaining)
+    and 688 (toMatchObject) green. Friend and request handles were already block at
+    base (`.community-list strong, .community-list li span`), so their rows look the
+    same.'
+  - 'Phases: community now lists app/ui/ui.css (shared with phase avatar, on which
+    it already depends) and runs ui, ui-catalog and ai-assistant. implement --full-suite
+    was already planned because app/ui changes, so the other ListRow suites run too.
+    Nothing else changed: the only differences from v2 are the revision note, decision
+    8''s added paragraph, the phase goal and path list, the verification description
+    and the owned-test line.'
+  - 'No persisted-data change: changes_data stays false.'
+  conclusion: The plan covers T12's scope, and every finding from the three reviews
+    is resolved. No open findings or questions; the plan can close.
+phase_reviews:
+  avatar:
+    fingerprint: 17e3f3af7d4dd8dc8d619ad08ef7efaa10958b09413b8303a37532602be98331
+    review: *id001
+  community:
+    fingerprint: 7c07c602215d394f922594ead72273aaf419621bbc3f860063aa63ccc1f973d6
+    review: *id001
+  design:
+    fingerprint: ee2a9f870dd7d307784b46758c783b53a4c5d4227256d49b943d38ce53fadd0a
+    review: *id001
+markdown_sha256: f23040485529c4a4c3e9d3b9b658add6e8e681360f038017bd1978e4db3e2ac1
+completed_phases: []
