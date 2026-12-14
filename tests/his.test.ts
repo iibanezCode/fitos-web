@@ -8,8 +8,9 @@ import {WeekProgress} from '../app/progress/WeekProgress';
 import {progress} from '../app/progress/api';
 const replace=vi.fn();vi.mock('next/navigation',()=>({useRouter:()=>({replace})}));
 vi.mock('../app/account/ProfileProvider',()=>({useProfile:()=>({status:'ready',profile:{timezone:'Europe/Madrid',units:'kg'}}),useUnits:()=> 'kg'}));
-afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();replace.mockClear();document.cookie='fitos_csrf=; Max-Age=0';cleanup();});
+afterEach(()=>{vi.useRealTimers();vi.restoreAllMocks();vi.unstubAllGlobals();replace.mockClear();document.cookie='fitos_csrf=; Max-Age=0';cleanup();});
 test('finished_sessions_are_listed_newest_first',async()=>{
+ vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-12-09T10:00:00Z'));
  const first={id:'new',started_at:'2026-12-07T10:00:00Z',routine_name:'Nueva',duration_s:90,sets:4,volume_kg:300};
  const second={id:'old',started_at:'2026-11-30T10:00:00Z',routine_name:'Vieja',duration_s:60,sets:2,volume_kg:100};
  const list=vi.spyOn(history,'list').mockResolvedValueOnce({items:[first],next_cursor:'page 2'}).mockResolvedValueOnce({items:[second],next_cursor:null});
