@@ -5,6 +5,10 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import Ajustes from "../app/app/ajustes/page";
 import { Collaboration } from "../app/collaboration/Collaboration";
+import { ProGuard } from "../app/professional/ProGuard";
+import { ProShell } from "../app/professional/ProShell";
+import { Clients } from "../app/professional/Clients";
+import { ReceivedInvitations } from "../app/professional/ReceivedInvitations";
 import { InvitationPage } from "../app/collaboration/InvitationPage";
 import { collaboration, CollaborationError } from "../app/collaboration/api";
 import { colorLiterals } from "./style-helper";
@@ -94,7 +98,8 @@ test("the_concept_files_are_complete", () => {
 
 // ---------------------------------------------------------------- T02: consent section and invitation page
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/app/ajustes", useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
+const nav = vi.hoisted(() => { const replace = vi.fn(), refresh = vi.fn(), push = vi.fn(); return { path: "/app/ajustes", replace, refresh, router: { push, replace, refresh } }; });
+vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => nav.router }));
 
 type Reply = { status?: number; body: unknown } | ((body: unknown) => { status?: number; body: unknown });
 type Call = { method: string; path: string; body: unknown; csrf: string | null };
@@ -111,7 +116,7 @@ function api(routes: Record<string, Reply>) {
     return new Response(JSON.stringify(reply.body), { status: reply.status ?? 200 });
   }));
 }
-afterEach(() => { vi.unstubAllGlobals(); cleanup(); });
+afterEach(() => { vi.unstubAllGlobals(); cleanup(); nav.path = "/app/ajustes"; nav.replace.mockClear(); });
 
 const at = (day: number) => `2026-12-${String(day).padStart(2, "0")}T12:00:00Z`;
 const invitation = (over: Record<string, unknown> = {}) => ({ id: "i1", email: "ana.coach@example.com", scopes: ["training", "progress"], status: "pending", expires_at: at(21), created_at: at(14), ...over });
@@ -309,4 +314,155 @@ test("the_invitation_page_signs_up_and_accepts", async () => {
   expect(await screen.findByText("Invitación aceptada")).toBeTruthy();
   expect(calls.find((c) => c.path === "/api/pro/signup")?.body).toEqual({ token: "t", name: "Coach", password: "a-long-password-1", specialty: "nutritionist" });
   expect(screen.getByRole("link", { name: "Ir a Clientes" }).getAttribute("href")).toBe("/pro/clientes");
+});
+
+// ---------------------------------------------------------------- T03: professional shell
+
+const client = (name: string, over: Record<string, unknown> = {}) => ({ id: name.toLowerCase().replace(/\W+/g, "-"), name, scopes: ["training", "progress"], status: "active", started_at: at(3), ended_at: null, ...over });
+const ana = client("Ana Ruiz"), luis = client("Luis Gil", { scopes: ["nutrition"] }), eva = client("Eva Mora", { status: "ended", ended_at: at(9) });
+// One handler answers both statuses and the name filter like the backend does.
+function proClients(rows: Record<string, unknown>[], activeCount?: number) {
+  const base = { "GET /api/pro/me": { body: { name: "Pablo Mena", email: "pablo@example.com", specialty: "trainer" } } };
+  vi.stubGlobal("fetch", vi.fn(async (input: string, init: RequestInit = {}) => {
+    const url = new URL(input, "http://x");
+    calls.push({ method: init.method ?? "GET", path: input, body: undefined, csrf: null });
+    if (url.pathname === "/api/pro/me") return new Response(JSON.stringify(base["GET /api/pro/me"].body));
+    if (url.pathname === "/api/pro/clients") {
+      const status = url.searchParams.get("status"), q = (url.searchParams.get("q") ?? "").toLowerCase();
+      const items = rows.filter((r) => r.status === status && String(r.name).toLowerCase().includes(q));
+      return new Response(JSON.stringify({ items, active_count: activeCount ?? rows.filter((r) => r.status === "active").length, limit: 20 }));
+    }
+    return new Response(JSON.stringify({ error: { code: "not_found" } }), { status: 404 });
+  }));
+  calls = [];
+}
+
+test("the_professional_lists_clients_and_searches_by_name", async () => {
+  proClients([ana, luis, eva]);
+  const names = async (status: "active" | "ended", q = "") => (await collaboration.clients(status, q)).items.map((c) => c.name);
+  expect(await names("active")).toEqual(["Ana Ruiz", "Luis Gil"]);
+  expect(await names("active", "ana")).toEqual(["Ana Ruiz"]);
+  expect(await names("ended")).toEqual(["Eva Mora"]);
+  expect(calls.map((c) => c.path)).toEqual(["/api/pro/clients?status=active", "/api/pro/clients?status=active&q=ana", "/api/pro/clients?status=ended"]);
+  const row = (await collaboration.clients("active")).items[0];
+  expect(Object.keys(row).sort()).toEqual(["ended_at", "id", "name", "scopes", "started_at", "status"]);
+  // A row that leaks an email, a handle or a health value is refused.
+  for (const leak of [{ email: "ana@example.com" }, { handle: "ana_r" }, { weight: 61 }]) {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ items: [{ ...ana, ...leak }], active_count: 1, limit: 20 }))));
+    await expect(collaboration.clients("active")).rejects.toMatchObject({ code: "unexpected_error" });
+  }
+  // Rendered: each row shows the name, the scopes and the start, and no email.
+  proClients([ana, luis, eva]);
+  render(<Clients />);
+  const ananRow = (await screen.findByText("Ana Ruiz")).closest("li")!;
+  expect(within(ananRow).getByText("Entreno")).toBeTruthy();
+  expect(within(ananRow).getByText("Progreso")).toBeTruthy();
+  expect(ananRow.textContent).toContain("03/12/2026");
+  expect(document.body.textContent).not.toContain("@");
+});
+
+test("the_professional_shell_has_three_tabs_and_no_member_navigation", async () => {
+  nav.path = "/pro/clientes";
+  proClients([]);
+  render(<ProGuard><ProShell><p>Contenido</p></ProShell></ProGuard>);
+  expect(await screen.findByText("Contenido")).toBeTruthy();
+  for (const label of ["Navegación profesional lateral", "Navegación profesional compacta", "Navegación profesional inferior"]) {
+    const links = within(screen.getByRole("navigation", { name: label })).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("aria-label") ?? a.textContent)).toEqual(["Clientes", "Invitaciones", "Perfil"]);
+    expect(links[0].getAttribute("aria-current")).toBe("page");
+  }
+  for (const member of ["Hoy", "Entreno", "Progreso", "Nutrición", "Asistente", "Comunidad"]) expect(screen.queryByRole("link", { name: member })).toBeNull();
+  expect(screen.queryByRole("navigation", { name: "Navegación lateral" })).toBeNull();
+  expect(screen.queryByRole("navigation", { name: "Navegación inferior" })).toBeNull();
+  expect(nav.replace).not.toHaveBeenCalled();
+  // A member session is redirected to the app and sees no professional content.
+  cleanup();
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: { code: "not_a_professional" } }), { status: 403 })));
+  render(<ProGuard><ProShell><p>Contenido</p></ProShell></ProGuard>);
+  await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/app/hoy"));
+  expect(screen.queryByText("Contenido")).toBeNull();
+  // No session goes to the login with the screen as next.
+  cleanup();
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: { code: "unauthenticated" } }), { status: 401 })));
+  render(<ProGuard><ProShell><p>Contenido</p></ProShell></ProGuard>);
+  await waitFor(() => expect(nav.replace).toHaveBeenCalledWith("/login?next=%2Fpro%2Fclientes"));
+});
+
+test("the_clients_tab_lists_searches_and_explains_empty_and_full_states", async () => {
+  proClients([ana, luis, eva]);
+  render(<Clients />);
+  expect(await screen.findByRole("heading", { name: "Clientes activos" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Clientes finalizados" })).toBeTruthy();
+  expect(screen.getByText("2 de 20 clientes")).toBeTruthy();
+  expect(screen.getByText("Eva Mora")).toBeTruthy();
+  expect(screen.queryByText("Límite de clientes alcanzado")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Buscar por nombre"), { target: { value: "ana" } });
+  await waitFor(() => expect(screen.queryByText("Luis Gil")).toBeNull());
+  expect(screen.getByText("Ana Ruiz")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Buscar por nombre"), { target: { value: "zzz" } });
+  expect(await screen.findByText("Ningún cliente activo coincide con «zzz».")).toBeTruthy();
+  cleanup();
+  proClients([]);
+  render(<Clients />);
+  expect(await screen.findByRole("heading", { name: "Aún no tienes clientes" })).toBeTruthy();
+  expect(screen.getByText(/llegan a través de las invitaciones que te envían los miembros/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Ver invitaciones" }).getAttribute("href")).toBe("/pro/invitaciones");
+  cleanup();
+  proClients(Array.from({ length: 20 }, (_, i) => client(`Cliente ${i + 1}`)));
+  render(<Clients />);
+  expect(await screen.findByRole("heading", { name: "Límite de clientes alcanzado" })).toBeTruthy();
+  expect(screen.getByText("20 de 20 clientes")).toBeTruthy();
+});
+
+test("the_invitations_tab_accepts_and_declines", async () => {
+  const received = (id: string, name: string, status: string, scopes = ["training", "progress"]) => ({ id, member_name: name, scopes, status, expires_at: at(status === "pending" ? 21 : 1) });
+  let list = [received("i1", "Marta Soler", "pending"), received("i2", "Pedro Gil", "pending", ["nutrition"]), received("i3", "Daniel Ortiz", "expired", ["nutrition"])];
+  let accept: { status?: number; body: unknown } = { body: relation({ id: "r5" }) };
+  let rows: Record<string, unknown>[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (input: string, init: RequestInit = {}) => {
+    const method = init.method ?? "GET";
+    calls.push({ method, path: input, body: init.body ? JSON.parse(String(init.body)) : undefined, csrf: null });
+    const url = new URL(input, "http://x");
+    if (url.pathname === "/api/pro/invitations" && method === "GET") return new Response(JSON.stringify({ items: list }));
+    if (/\/accept$/.test(url.pathname)) return new Response(JSON.stringify(accept.body), { status: accept.status ?? 200 });
+    if (/\/decline$/.test(url.pathname)) return new Response(JSON.stringify({ id: "i2", status: "declined" }));
+    if (url.pathname === "/api/pro/clients") return new Response(JSON.stringify({ items: rows.filter((r) => r.status === url.searchParams.get("status")), active_count: rows.length, limit: 20 }));
+    return new Response(JSON.stringify({ error: { code: "not_found" } }), { status: 404 });
+  }));
+  calls = [];
+  render(<ReceivedInvitations />);
+  expect(await screen.findByText(/Marta Soler te invita a ver: Entreno, Progreso/)).toBeTruthy();
+  expect(screen.getAllByText("Caduca el 21/12/2026").length).toBe(2);
+  const expired = screen.getByText("Daniel Ortiz").closest("li")!;
+  expect(within(expired).getByText("Caducada")).toBeTruthy();
+  expect(within(expired).queryByRole("button")).toBeNull();
+  // The cap refuses the first acceptance and leaves the invitation pending.
+  accept = { status: 409, body: { error: { code: "client_limit" } } };
+  fireEvent.click(screen.getByRole("button", { name: "Aceptar la invitación de Marta Soler" }));
+  expect(await screen.findByText("Has alcanzado el límite de clientes")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Aceptar la invitación de Marta Soler" })).toBeTruthy();
+  // Accepting adds the client to Clientes.
+  accept = { body: relation({ id: "r5" }) };
+  rows = [client("Marta Soler")];
+  fireEvent.click(screen.getByRole("button", { name: "Aceptar la invitación de Marta Soler" }));
+  expect(await screen.findByText("Has aceptado la invitación de Marta Soler. Ya aparece en Clientes.")).toBeTruthy();
+  expect(calls.filter((c) => c.path === "/api/pro/invitations/i1/accept").at(-1)?.body).toEqual({});
+  expect(screen.queryByRole("button", { name: "Aceptar la invitación de Marta Soler" })).toBeNull();
+  // A different-email account must confirm the link.
+  accept = { status: 409, body: { error: { code: "email_mismatch" } } };
+  fireEvent.click(screen.getByRole("button", { name: "Aceptar la invitación de Pedro Gil" }));
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+  accept = { body: relation({ id: "r6" }) };
+  fireEvent.click(screen.getByRole("button", { name: "Vincular y aceptar" }));
+  await waitFor(() => expect(calls.filter((c) => c.path === "/api/pro/invitations/i2/accept").at(-1)?.body).toEqual({ link_account: true }));
+  cleanup();
+  render(<Clients />);
+  expect(await screen.findByText("Marta Soler")).toBeTruthy();
+  // Declining posts decline and moves the invitation to the previous ones.
+  cleanup();
+  list = [received("i2", "Pedro Gil", "pending", ["nutrition"])];
+  render(<ReceivedInvitations />);
+  fireEvent.click(await screen.findByRole("button", { name: "Rechazar la invitación de Pedro Gil" }));
+  expect(await screen.findByText("Rechazada")).toBeTruthy();
+  expect(calls.some((c) => c.method === "POST" && c.path === "/api/pro/invitations/i2/decline")).toBe(true);
 });
