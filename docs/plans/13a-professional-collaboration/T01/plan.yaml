@@ -1,0 +1,194 @@
+regression:
+- SYS-003
+phases:
+- id: concepts
+  goal: Draw and register the four professional collaboration concepts (clientes,
+    ficha-cliente, consentimiento, invitaciones).
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/13a/manifest.json
+  - docs/design/concepts/13a/concept-01.html
+  - docs/design/concepts/13a/concept-02.html
+  - docs/design/concepts/13a/concept-03.html
+  - docs/design/concepts/13a/concept-04.html
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_concept_files_are_complete
+- id: gate-test
+  goal: Add the professional design gate test with the exact identity fixed by the
+    proposal.
+  review_depends_on:
+  - concepts
+  changes_data: false
+  paths:
+  - tests/pro.test.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_concept_files_are_complete
+verification_parts:
+- case: PRO-044
+  mode: automated
+  description: The manifest lists the four concepts at 390 and 1280, light and dark,
+    with the four states, Spanish copy, token stylesheets and no color literals; each
+    concept exposes one panel per state, the review controls and the surfaces the
+    case names.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_concept_files_are_complete
+- case: PRO-045
+  mode: automated
+  description: Supplementary to the manual acceptance, which stays open for delivery.
+    The same test checks that each manifest entry records the pre-approved acceptance
+    of 2026-12-14 and that the surfaces PRO-R13 names are drawn. The DESIGN.md generatedConcepts
+    lines belong to fitos-docs.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_concept_files_are_complete
+schema: 1
+repo: fitos-web
+task: T01
+proposal: 13a-professional-collaboration
+revision: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+base: 25c818a87e3e0885d7bf5ea6c839795ab7cdd817
+agreement: 8dcdc8918d4b6bc84f4b1e916889ad9ebfc77842562fcc749492ac3f2aa47dd5
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: 'Professional collaboration concepts: four screens, states, 390 and 1280,
+    light and dark'
+  cases:
+  - PRO-044
+  - PRO-045
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (both phases)
+  - frozen cases PRO-044 and PRO-045 via show.py, propose.yaml and delta_PRO.md (PRO-R13)
+  - 'pinned fitos-web at 25c818a: tests/com.test.tsx, docs/design/concepts/14/manifest.json,
+    app/design/'
+  evidence:
+  - Test link in both phases and both verification_parts is repo fitos-web, suite
+    default, classname tests/pro.test.tsx, name the_concept_files_are_complete, identical
+    to propose.yaml PRO-044 link; PRO-045 is manual with tests [] in the proposal
+    and the plan reuses the same test only as supplementary evidence
+  - 'Phases acyclic: concepts has review_depends_on [], gate-test depends on concepts;
+    paths are new files only (docs/design/concepts/13a/*, tests/pro.test.tsx), none
+    exist at the base (git ls-tree)'
+  - plan.md has '## Phase concepts' and '## Phase gate-test' sections matching the
+    yaml ids
+  - Both phases changes_data false; plan declares no storage/migration; paths are
+    static HTML/JSON and a test, no persisted data
+  - 'Pinned code supports approach: concepts/14 has concept-01..04.html plus manifest.json
+    with fields id, screen, file, viewports, themes, states, copy, deviations; tests/com.test.tsx
+    the_concept_files_are_complete uses readFileSync, jsdom, colorLiterals from tests/style-helper,
+    data-state panels, data-select-state, data-theme controls; app/design/tokens.css
+    and scale.css exist; docs/professional-tabs.md exists in the docs repo'
+  - 'Observation, not a finding: the concepts phase lists tests/pro.test.tsx, which
+    is only created in gate-test, so the test can only run at the gate-test phase;
+    acceptable because gate-test depends on concepts and both carry the same link'
+  conclusion: The plan covers PRO-044 (automated) and the supplementary part of PRO-045
+    with the exact frozen test identity, coherent acyclic phases, no persisted data,
+    and a precedent-backed approach.
+  data_changes: []
+phase_reviews:
+  concepts:
+    fingerprint: e230a6cc640e3f40d2ce64ad7a717f50f1f8df6e403c166b5a29ceafb46d3f22
+    review: *id001
+  gate-test:
+    fingerprint: 5f813703a4aad0833ef4d9624c4fa6879d6f9b307c933528f2b705fbac580ea4
+    review: *id001
+markdown_sha256: 3e14cf06a91fbe868ec07739c38826a6fafd58c2caaf80865a5babbed1aaf01c
+completed_phases:
+- concepts
+- gate-test
+plan_check:
+  tested: e23a45e5b90962486cb5885bc36a4eae5def9654
+  markdown_sha256: 3e14cf06a91fbe868ec07739c38826a6fafd58c2caaf80865a5babbed1aaf01c
+  review:
+    examined:
+    - Reviewed plan.md and phases concepts and gate-test
+    - Changed paths of tested commit e23a45e (manifest.json, four concept HTML files,
+      tests/pro.test.tsx)
+    - Suite attempt 60058c3ca5824658 and its JUnit report
+    evidence:
+    - The manifest lists four concepts (clientes, ficha-cliente, consentimiento, invitaciones)
+      at 390 and 1280, light and dark, states empty, loading, error, saved, copy es;
+      every deviation contains DESIGN.md and records 'propose 13a, aceptado por Igor
+      el 2026-12-14' with no pending entry.
+    - tests/pro.test.tsx holds the single test the_concept_files_are_complete, which
+      checks manifest fields, token links, no hex/rgb/hsl, one distinct panel per
+      state, state and theme controls, the professional navigation (Clientes, Invitaciones,
+      Perfil, no member entries), the member shell for Ajustes, the read-only client
+      file tabs without Entreno, three unchecked scopes, dialogs and the Spanish copy
+      of each surface.
+    - 'JUnit report: 1 test, 0 failures, 0 errors for tests/pro.test.tsx the_concept_files_are_complete
+      (selective run); only paths declared in the plan changed (plus plan docs). DESIGN.md
+      generatedConcepts lines are left to fitos-docs.'
+    conclusion: Both phases are implemented within declared paths and the linked test
+      passes. PRO-045 acceptance stays manual for delivery (recorded as pre-approved
+      on 2026-12-14); rendering in a browser at both viewports was not checked.
+    data_changes: []
+tested: e23a45e5b90962486cb5885bc36a4eae5def9654
+configuration_specs_sha: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+local_attempts:
+- attempt: 60058c3ca5824658
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: e23a45e5b90962486cb5885bc36a4eae5def9654
+    contracts:
+      contracts: {}
+      points:
+        PRO-044/task-part: 67f9a76ca4254d6a3c829899634c361bc59a30a87f3123a6821034b14d964a7d
+        PRO-045/task-part: 3e751e27564fcca63f461cf7d6a05805dcc5ac6ee8ca009f59a26a9d011d37ca
+        TASK/phase-concepts: a957430f3b516fd1e2ab628f2eb8f051536e75ab52cbd05dd4c5e1caf8977c0d
+        TASK/phase-gate-test: f439621dd47f29caefca22078c6d49eca506bd07cb2c57d7652cec3c9bb8d3cd
+    environment: {}
+    selection:
+      mode: linked
+      files:
+      - tests/pro.test.tsx
+      guard: []
+  reports:
+    junit-0.xml: ad142ce4762552da2fcca46ce3f2ec2e59e4c1bfc7615b90f45a7217ff2d46e8
+  log: e096084737a51d65962582f3136b2468c1dbf4f195fb40c645b0aeb7fc57af80
+  specs_sha: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-13a-professional-collaboration-T01-fitos-web/7a41b9ab3444fdd4a5dd598d53be5183a33fe84e146f89c3bbf97b5084db402f/60058c3ca5824658
