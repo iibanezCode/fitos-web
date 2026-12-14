@@ -2,6 +2,7 @@
    and controls, cards, rows and badges from app/ui. */
 .pro-guard {
   display: grid;
+  min-width: 0;
   padding: var(--space-lg);
 }
 
@@ -22,13 +23,15 @@
 
 .pro-list {
   display: grid;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .pro-chips {
-  display: flex;
+  display: inline-flex;
+  min-width: 0;
   flex-wrap: wrap;
   gap: var(--space-xs);
 }
@@ -43,6 +46,7 @@
 
 .pro-actions {
   display: flex;
+  min-width: 0;
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
