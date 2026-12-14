@@ -1,0 +1,116 @@
+regression:
+- SYS-003
+phases:
+- id: concepts
+  goal: Draw and register the four professional collaboration concepts (clientes,
+    ficha-cliente, consentimiento, invitaciones).
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - docs/design/concepts/13a/manifest.json
+  - docs/design/concepts/13a/concept-01.html
+  - docs/design/concepts/13a/concept-02.html
+  - docs/design/concepts/13a/concept-03.html
+  - docs/design/concepts/13a/concept-04.html
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_concept_files_are_complete
+- id: gate-test
+  goal: Add the professional design gate test with the exact identity fixed by the
+    proposal.
+  review_depends_on:
+  - concepts
+  changes_data: false
+  paths:
+  - tests/pro.test.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_concept_files_are_complete
+verification_parts:
+- case: PRO-044
+  mode: automated
+  description: The manifest lists the four concepts at 390 and 1280, light and dark,
+    with the four states, Spanish copy, token stylesheets and no color literals; each
+    concept exposes one panel per state, the review controls and the surfaces the
+    case names.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_concept_files_are_complete
+- case: PRO-045
+  mode: automated
+  description: Supplementary to the manual acceptance, which stays open for delivery.
+    The same test checks that each manifest entry records the pre-approved acceptance
+    of 2026-12-14 and that the surfaces PRO-R13 names are drawn. The DESIGN.md generatedConcepts
+    lines belong to fitos-docs.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_concept_files_are_complete
+schema: 1
+repo: fitos-web
+task: T01
+proposal: 13a-professional-collaboration
+revision: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+base: 25c818a87e3e0885d7bf5ea6c839795ab7cdd817
+agreement: 8dcdc8918d4b6bc84f4b1e916889ad9ebfc77842562fcc749492ac3f2aa47dd5
+task_definition:
+  id: T01
+  repo: fitos-web
+  title: 'Professional collaboration concepts: four screens, states, 390 and 1280,
+    light and dark'
+  cases:
+  - PRO-044
+  - PRO-045
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (both phases)
+  - frozen cases PRO-044 and PRO-045 via show.py, propose.yaml and delta_PRO.md (PRO-R13)
+  - 'pinned fitos-web at 25c818a: tests/com.test.tsx, docs/design/concepts/14/manifest.json,
+    app/design/'
+  evidence:
+  - Test link in both phases and both verification_parts is repo fitos-web, suite
+    default, classname tests/pro.test.tsx, name the_concept_files_are_complete, identical
+    to propose.yaml PRO-044 link; PRO-045 is manual with tests [] in the proposal
+    and the plan reuses the same test only as supplementary evidence
+  - 'Phases acyclic: concepts has review_depends_on [], gate-test depends on concepts;
+    paths are new files only (docs/design/concepts/13a/*, tests/pro.test.tsx), none
+    exist at the base (git ls-tree)'
+  - plan.md has '## Phase concepts' and '## Phase gate-test' sections matching the
+    yaml ids
+  - Both phases changes_data false; plan declares no storage/migration; paths are
+    static HTML/JSON and a test, no persisted data
+  - 'Pinned code supports approach: concepts/14 has concept-01..04.html plus manifest.json
+    with fields id, screen, file, viewports, themes, states, copy, deviations; tests/com.test.tsx
+    the_concept_files_are_complete uses readFileSync, jsdom, colorLiterals from tests/style-helper,
+    data-state panels, data-select-state, data-theme controls; app/design/tokens.css
+    and scale.css exist; docs/professional-tabs.md exists in the docs repo'
+  - 'Observation, not a finding: the concepts phase lists tests/pro.test.tsx, which
+    is only created in gate-test, so the test can only run at the gate-test phase;
+    acceptable because gate-test depends on concepts and both carry the same link'
+  conclusion: The plan covers PRO-044 (automated) and the supplementary part of PRO-045
+    with the exact frozen test identity, coherent acyclic phases, no persisted data,
+    and a precedent-backed approach.
+  data_changes: []
+phase_reviews:
+  concepts:
+    fingerprint: e230a6cc640e3f40d2ce64ad7a717f50f1f8df6e403c166b5a29ceafb46d3f22
+    review: *id001
+  gate-test:
+    fingerprint: 5f813703a4aad0833ef4d9624c4fa6879d6f9b307c933528f2b705fbac580ea4
+    review: *id001
+markdown_sha256: 3e14cf06a91fbe868ec07739c38826a6fafd58c2caaf80865a5babbed1aaf01c
+completed_phases: []
