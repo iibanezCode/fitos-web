@@ -140,7 +140,7 @@ task_definition:
   - PRO-037
   - PRO-046
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T03:
     repo: fitos-web
@@ -186,4 +186,82 @@ phase_reviews:
     fingerprint: 24fe04a021fab4d9028e8a94da99fed7099b096c3529ff10ad394af476d61d88
     review: *id001
 markdown_sha256: 4eac339abac658b95a0a5efb9d9e682a13f518ba44a2c15f8ebd103876e13fb1
-completed_phases: []
+completed_phases:
+- client
+- file
+- tests
+plan_check:
+  tested: 203da587ad0a198e61213cfa80a21a97333ef0e6
+  markdown_sha256: 4eac339abac658b95a0a5efb9d9e682a13f518ba44a2c15f8ebd103876e13fb1
+  review:
+    examined:
+    - Reviewed plan.md and the phases client, file, tests
+    - Changed paths of tested commit 203da58 against base 55879a8
+    - Linked suite attempt
+    evidence:
+    - 'client: collaboration.summary/training/nutrition/progress added with validators
+      that reject an ungranted scope key and any email, handle, community, recipe
+      or note key; copy and number helpers added in format.ts'
+    - 'file: ClientFile loads the summary on every tab change, builds tabs only from
+      granted scopes, shows Acceso no concedido without calling the scope route and
+      Acceso retirado with a Volver a Clientes link on 404 after dropping all data;
+      ClientScopes holds the four read-only views; four route pages and clientfile.css
+      exist; professional.css hardened with min-width 0'
+    - 'tests: tests/pro.test.tsx holds the four frozen or planned names; full local
+      suite (84 files, 586 tests) and tsc passed before the run'
+    conclusion: The implementation matches every phase and test link of the reviewed
+      plan; no missing work. The browser review at 390, 768 and 1280 px, both themes
+      and 200% zoom (PRO-046) belongs to delivery. A finding records the unfrozen
+      inner body shapes.
+    data_changes: []
+tested: 203da587ad0a198e61213cfa80a21a97333ef0e6
+configuration_specs_sha: 85e533ab0355d9bc707d5a44fde610af973e4e80
+local_attempts:
+- attempt: 4fceeed319f54121
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 203da587ad0a198e61213cfa80a21a97333ef0e6
+    contracts:
+      contracts:
+        professional-api:
+          path: professional-api.md
+          revision: 0153e45028cd06ca91dd3faa0d20187c9ac0e0d0
+          sha256: bf390a1efdedcfef7f2de47c1b7503ab80639bcd4cec34fb1096b2e24a1d6590
+      points:
+        PRO-024/task-part: 072347ca07a87bed06236c2e9cae615cc22115355cfc90dc575ec483b985a13b
+        PRO-036/task-part: c8aa899ddd974dfe7d8772541b7a7a6d705c3918a6f39b9fef27b50988b5e451
+        PRO-037/task-part: 461cbe74f145e2c8b60420dd24234d9887a996573adeef91d0fc7c61822df741
+        PRO-046/task-part: b56c73bc1cdc91a60d2a593a38d53397af196415ffd9b586205ba23597cb9566
+        TASK/phase-client: e78ff532c09a71fe7299d65902cd5c0e95c018cb43f9135baf3480dbc2c7ca63
+        TASK/phase-file: adeeb96c52f3de3271e7efcff85489460d52e77a08deaf2df9ccef5ec408e005
+        TASK/phase-tests: ea54f32815bae963d81bf2f5885d12c9d0b66a80ac3416f658d452dd9133f6e4
+    environment: {}
+  reports:
+    junit-0.xml: 5d63facd76149d2b8b6ca5b1df59c1105b10106f4767ebf25d8b5d3d0ae3c259
+  log: 8540209916cf2a19c488ea283c563eed5f6012c2d33c727c0a79b3889388db92
+  specs_sha: 85e533ab0355d9bc707d5a44fde610af973e4e80
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-13a-professional-collaboration-T04-fitos-web/efabab2b91bca248f2ef5889ee3f678636e0f0a9abbd113fb13eb00f01f6f29e/4fceeed319f54121
