@@ -16,3 +16,16 @@ findings:
   blocks: false
   actor: Igor Ibañez
   phase: invitation-page
+- id: fitos-web-T02-F00584d74b5a2417abf96d2ddeb909414
+  summary: The invitation link URL is not frozen; the web serves the public page at
+    /invitacion/{token}. Backend T03 invitation email must link to {base}/invitacion/{token}.
+  evidence: No frozen case or contract names the link path; web route app/invitacion/[token]/page.tsx.
+  repo: fitos-web
+  task: T02
+  source: 46fb4f0329feb0df37b559705a594ec81197996a
+  affected:
+  - - T03
+    - fitos-backend
+  blocks: false
+  actor: Igor Ibañez
+  phase: invitation-page
