@@ -1,0 +1,189 @@
+regression:
+- SYS-003
+- ACC-001
+phases:
+- id: client
+  goal: Add the typed read calls of the client file (summary and the three scopes)
+    with validators that reject any key outside the granted scopes and any leaked
+    identity or private field, and the Spanish copy helpers.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/collaboration/api.ts
+  - app/collaboration/format.ts
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_client_summary_shows_only_the_granted_scopes
+- id: file
+  goal: Build the read-only client file with its scope tabs, the access-not-granted
+    and access-withdrawn states, the routes and the width-safe styles.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/professional/ClientFile.tsx
+  - app/professional/ClientScopes.tsx
+  - app/professional/clientfile.css
+  - app/professional/professional.css
+  - app/pro/clientes/[id]/page.tsx
+  - app/pro/clientes/[id]/entreno/page.tsx
+  - app/pro/clientes/[id]/nutricion/page.tsx
+  - app/pro/clientes/[id]/progreso/page.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_client_file_shows_tabs_only_for_granted_scopes
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: a_revoked_client_file_closes_without_data
+- id: tests
+  goal: Add the four web tests with the frozen identities and mocked professional
+    API.
+  review_depends_on:
+  - client
+  - file
+  changes_data: false
+  paths:
+  - tests/pro.test.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_client_summary_shows_only_the_granted_scopes
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_client_file_shows_tabs_only_for_granted_scopes
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: a_revoked_client_file_closes_without_data
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_client_file_layout_holds_at_every_width_and_theme
+verification_parts:
+- case: PRO-024
+  mode: automated
+  description: The web half of the contract case. The summary call is mocked with
+    the contract body of a client granted training and progress; the Resumen shows
+    the last session date, the sessions of the last 30 days, the latest weight and
+    the streak, no Nutrición block exists, and the response validator rejects a summary
+    that holds a nutrition key without the grant or a client email or handle.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_client_summary_shows_only_the_granted_scopes
+- case: PRO-036
+  mode: automated
+  description: The web half of the contract case. For a client granted nutrition and
+    progress the tabs are Resumen, Nutrición and Progreso with no Entreno link, the
+    Nutrición and Progreso tabs show their data with no input, textarea, select or
+    form, and a direct visit to the Entreno path shows the access-not-granted state
+    without calling the training route.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_client_file_shows_tabs_only_for_granted_scopes
+- case: PRO-037
+  mode: automated
+  description: With a client file open and its data on screen, the mocked relation
+    turns 404 and the professional changes tab; the screen shows the access-withdrawn
+    state with a link to /pro/clientes and neither the client name nor any previously
+    shown value stays in the document.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: a_revoked_client_file_closes_without_data
+- case: PRO-046
+  mode: automated
+  description: The manual width, theme and zoom review belongs to delivery. The automated
+    contribution reads the stylesheets of the client file and the /pro shell and asserts
+    that every layout rule wraps long names and values, lets grid children shrink,
+    stacks columns on narrow screens, uses only design tokens with no color literal,
+    and that the file renders no positive tabindex and keeps its landmarks in reading
+    order.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_client_file_layout_holds_at_every_width_and_theme
+schema: 1
+repo: fitos-web
+task: T04
+proposal: 13a-professional-collaboration
+revision: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+base: 55879a8bd150a56c71e2895bd8dc6625ebf6e439
+agreement: 5e8073cf6e3688205f22c3c1c98f04fffa177fc2c0f8daaad0112bb811e1ee6f
+task_definition:
+  id: T04
+  repo: fitos-web
+  title: Client file with scope tabs and the width review
+  depends_on:
+  - T03
+  cases:
+  - PRO-024
+  - PRO-036
+  - PRO-037
+  - PRO-046
+review: {}
+state: planned
+dependencies:
+  T03:
+    repo: fitos-web
+    commit: 480c74e89c9dd539dda095ddb60680b1b4c21550
+    tested: 83ae8232a467b6d9183307d56e35f6003c86971b
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phases client, file, tests, verification_parts, changes_data,
+    paths)
+  - propose.yaml frozen points for PRO-024, PRO-036, PRO-037, PRO-046 and the T04
+    task definition
+  - delta_PRO.md PRO-R06, PRO-R09, PRO-R13 and cases PRO-024, PRO-036, PRO-037, PRO-046
+  - contracts/professional-api.md client routes, errors and leak rules
+  - 'fitos-web base 55879a8: app/collaboration/api.ts, app/ui/Segmented.tsx, app/professional/*,
+    app/pro/*, tests/pro.test.tsx, docs/design/concepts/13a'
+  evidence:
+  - Test names and classname tests/pro.test.tsx for the_client_summary_shows_only_the_granted_scopes,
+    the_client_file_shows_tabs_only_for_granted_scopes and a_revoked_client_file_closes_without_data
+    match the frozen web points exactly; PRO-046 is manual with tests [] in propose.yaml
+    and the plan adds its own automated link the_client_file_layout_holds_at_every_width_and_theme,
+    which is allowed
+  - 'Plan decisions match the contract: summary keys training/nutrition/progress only
+    when granted, 404 not_found for no relation, 403 scope_not_granted for scope routes,
+    summary writes no audit, leak keys email/handle/recipes/notes rejected'
+  - Phase graph client -> file -> tests is acyclic; all changes_data false is correct
+    since screens only read through the API; professional.css is in the file phase
+    paths; app/pro/clientes/[id] routes do not exist at base and Segmented supports
+    href links, so the tab design is feasible
+  - Base has ProGuard, ProShell, Clients rows, collaboration api.ts with CollaborationError
+    and tests/pro.test.tsx with the existing test layout, and concept-02 exists; professional.css
+    currently has a single min-width rule so the planned hardening is meaningful
+  conclusion: The plan covers all four cases with consistent verification parts, correct
+    test identities, a sound phase graph and feasible paths; no findings.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: 81e832731387274f64ce9cdfa220e1edc3861778bb3ab6de54eeb89cab87821b
+    review: *id001
+  file:
+    fingerprint: 5ce097baa561bc57c570a23ef709bf3d597456e19d2e7036b9d788c4c6b15b42
+    review: *id001
+  tests:
+    fingerprint: 24fe04a021fab4d9028e8a94da99fed7099b096c3529ff10ad394af476d61d88
+    review: *id001
+markdown_sha256: 4eac339abac658b95a0a5efb9d9e682a13f518ba44a2c15f8ebd103876e13fb1
+completed_phases: []
