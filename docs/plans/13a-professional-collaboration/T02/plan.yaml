@@ -213,7 +213,7 @@ task_definition:
   - PRO-032
   - PRO-010
 review: {}
-state: implementing
+state: implemented
 dependencies:
   T01:
     repo: fitos-web
@@ -275,4 +275,95 @@ phase_reviews:
     fingerprint: f1ccdd7a1f271a9d0f94c6b711a4813fa4c42c542cb00c53968c886e26846915
     review: *id001
 markdown_sha256: c2b05a9132d25a86d7c2213a9cda9956b6f1bf78aab04a8dadd4dfdb6dc934d7
-completed_phases: []
+completed_phases:
+- client
+- member-section
+- invitation-page
+- tests
+plan_check:
+  tested: 5af28fe8388fc5b84f61ad542f9609c94ef9c496
+  markdown_sha256: c2b05a9132d25a86d7c2213a9cda9956b6f1bf78aab04a8dadd4dfdb6dc934d7
+  review:
+    examined:
+    - Reviewed plan.md and the four phases client, member-section, invitation-page,
+      tests
+    - Changed paths of tested commit 5af28fe against base 8e37cdb
+    - Suite attempt and its JUnit report for the linked tests
+    evidence:
+    - Contract professional-api.md vendored with the pinned sha256 and lock entry;
+      api.ts validates every response and rejects audit events with extra keys
+    - Collaboration, InviteForm, Invitations, Relations, Audit, the ajustes/colaboracion
+      page and the conditional Ajustes row exist; the probe uses the audit route so
+      the section is hidden while the flag is off
+    - InvitationPage at /invitacion/[token] handles valid, expired, revoked, declined,
+      accepted, unknown, different-email (link_account) and signup then accept
+    - tests/pro.test.tsx holds every linked test with the exact frozen names, mocking
+      fetch with contract bodies; the full local suite (84 files, 578 tests) and tsc
+      passed before the run
+    - 'Two findings recorded: lookup lacks the invitation id, and the invitation link
+      path is not frozen'
+    conclusion: The implementation matches every phase and test link of the reviewed
+      plan; no missing work. Browser rendering at 390 and 1280 was not exercised and
+      belongs to delivery.
+    data_changes: []
+tested: 5af28fe8388fc5b84f61ad542f9609c94ef9c496
+configuration_specs_sha: 85e533ab0355d9bc707d5a44fde610af973e4e80
+local_attempts:
+- attempt: f29f90ab69da4733
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 5af28fe8388fc5b84f61ad542f9609c94ef9c496
+    contracts:
+      contracts:
+        professional-api:
+          path: professional-api.md
+          revision: 0153e45028cd06ca91dd3faa0d20187c9ac0e0d0
+          sha256: bf390a1efdedcfef7f2de47c1b7503ab80639bcd4cec34fb1096b2e24a1d6590
+      points:
+        PRO-002/task-part: fe061faafe184abd7121c5d248c242ef2f3545bab81f190da7c906b7f929ad5f
+        PRO-007/task-part: 8410dc4941c3a4228ce5a2c76ac6edf4dde4bbc0bf86ccfcff0b7afc99c1b10f
+        PRO-011/task-part: d0c6787c791554b96efdadbc463440e4640a3b035e1eae215405f8067f9f6cc6
+        PRO-029/task-part: 0c44f025b68b7b916a0d8f4a4eaeecd3a25ead1fa68dc3b2c178b1a62f834d19
+        PRO-030/task-part: b0754f2477766ce5a229ff14ae9740858c7cdc0f6bae6390782ac608d0fc8ab9
+        PRO-031/task-part: adfdc8a9adf825e2c451f99ec59f95c7245c5f15a7f32d60ee280c5aa2dd564b
+        PRO-032/task-part: 970bfcd9eafbf4fad400a639e5f18dc5c6951378d081471b69e7b7f7056e7620
+        PRO-010/task-part: 623150ed55acc0a07b36ff5a730e4b1d7afb76af788d9a406d2c4702d0d30bd9
+        TASK/phase-client: e8cd766e64401d080b5f5706851387ee679cea1ca85ef924b4cae4c1067cd2c2
+        TASK/phase-member-section: ee7ce61b70bd67ecd615b80f98e1f0b2d6cc9320992610b857cd281038f42668
+        TASK/phase-invitation-page: 976d85ceb2a1f26bcf7257c4cbfdaa09dd57e9634322fdcb82cf4735148c0a82
+        TASK/phase-tests: 8e24476d137d72d167af44c3a270f9a7ad16f515333f1f58a01ff3dfba147395
+    environment: {}
+    selection:
+      mode: linked
+      files:
+      - tests/pro.test.tsx
+      guard: []
+  reports:
+    junit-0.xml: c052ce241ae3a2fc299fb4bc60c63d8f01c7517cb6d9f49a7ca2b61613688a15
+  log: 2587d23d831379449eaf0e81225f7abb669c05e8c864f888865a5ba365c2267a
+  specs_sha: 85e533ab0355d9bc707d5a44fde610af973e4e80
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-13a-professional-collaboration-T02-fitos-web/2f54e5390bcaf5bf2e961a862be679dd313aa5de0b770e8e3b83e71628368efe/f29f90ab69da4733
