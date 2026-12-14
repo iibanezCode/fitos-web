@@ -1,0 +1,28 @@
+/* Client file (propose 13a). Layout only: text wraps, children shrink and the columns stack on
+   narrow screens; controls, cards and rows come from app/ui and every value from the tokens. */
+.pro-file {
+  min-width: 0;
+}
+
+.pro-file-head {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pro-file-head p {
+  margin: 0 0 var(--space-xs);
+  overflow-wrap: anywhere;
+}
+
+.pro-stats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .pro-stats {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+}

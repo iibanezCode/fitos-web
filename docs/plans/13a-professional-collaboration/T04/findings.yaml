@@ -1,0 +1,21 @@
+findings:
+- id: fitos-web-T04-F86496036cf03406c9837247951348997
+  summary: 'The inner shapes of the professional read bodies are not frozen: web reads
+    session rows (started_at, routine_name, kind, duration_s, distance_km, sets),
+    routines, weekly_volume rows, nutrition target (number or {calories}), latest_weight
+    (number or {weight_kg}), trends ({date, weight_kg|waist_cm}) and records (array
+    or {exercises}) defensively and shows only the fields present. Backend T02 should
+    align with the member API shapes; the web also rejects any email, handle, community,
+    recipe or note key and a scope key that was not granted.'
+  evidence: contracts/professional-api.md lists only top-level keys for summary, training,
+    nutrition and progress; app/professional/ClientScopes.tsx and app/collaboration/api.ts
+    implement the tolerant readers.
+  repo: fitos-web
+  task: T04
+  source: 46202f04ac2e92c67e0f36abc4ae676c2a7c23f1
+  affected:
+  - - T02
+    - fitos-backend
+  blocks: false
+  actor: Igor Ibañez
+  phase: file

@@ -466,3 +466,120 @@ test("the_invitations_tab_accepts_and_declines", async () => {
   expect(await screen.findByText("Rechazada")).toBeTruthy();
   expect(calls.some((c) => c.method === "POST" && c.path === "/api/pro/invitations/i2/decline")).toBe(true);
 });
+
+// ---------------------------------------------------------------- T04: client file with scope tabs
+
+import { ClientFile, type FileTab } from "../app/professional/ClientFile";
+import { readCss } from "./style-helper";
+
+const luisClient = { id: "luis", name: "Luis Prieto", started_at: at(3) };
+const summaryBody = (scopes: string[], extra: Record<string, unknown> = {}) => ({ client: luisClient, scopes, ...extra });
+const nutritionBody = { days: [{ date: "2026-12-11", calories: 2080, protein: 132, carbs: 240, fat: 70 }], target: { calories: 2150 } };
+const progressBody = { weight_trend: [{ date: "2026-12-01", weight_kg: 78.9 }, { date: "2026-12-11", weight_kg: 78.4 }], waist_trend: [{ date: "2026-12-11", waist_cm: 84 }], records: [{ exercise_id: "e1", name: "Press banca", weight_kg: 80, reps: 5, date: "2026-12-05" }], streak_weeks: 3 };
+type FileRoutes = Record<string, { status?: number; body: unknown }>;
+function fileApi(routes: FileRoutes) {
+  calls = [];
+  vi.stubGlobal("fetch", vi.fn(async (input: string, init: RequestInit = {}) => {
+    calls.push({ method: init.method ?? "GET", path: input, body: undefined, csrf: null });
+    const route = routes[input];
+    if (!route) return new Response(JSON.stringify({ error: { code: "not_found" } }), { status: 404 });
+    return new Response(JSON.stringify(route.body), { status: route.status ?? 200 });
+  }));
+}
+const tabNames = () => within(screen.getByRole("navigation", { name: "Secciones de la ficha" })).getAllByRole("link").map((a) => a.textContent);
+
+test("the_client_summary_shows_only_the_granted_scopes", async () => {
+  const training = { last_session_at: "2026-12-11T18:00:00Z", sessions_last_30_days: 9 };
+  const progress = { latest_weight: 78.4, latest_waist: 84, streak_weeks: 3 };
+  fileApi({ "/api/pro/clients/luis/summary": { body: summaryBody(["training", "progress"], { training, progress }) } });
+  render(<ClientFile id="luis" tab="resumen" />);
+  expect(await screen.findByRole("heading", { name: "Luis Prieto" })).toBeTruthy();
+  expect(screen.getByText("11/12/2026")).toBeTruthy();
+  expect(screen.getByText("Sesiones en 30 días")).toBeTruthy();
+  expect(screen.getByText("9")).toBeTruthy();
+  expect(screen.getByText("78,4")).toBeTruthy();
+  expect(screen.getByText("3 semanas")).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Nutrición" })).toBeNull();
+  expect(screen.queryByText("Objetivo diario activo")).toBeNull();
+  // The summary reads one route only and no scope route.
+  expect(calls.map((c) => c.path)).toEqual(["/api/pro/clients/luis/summary"]);
+  // The client refuses a nutrition key that was not granted and any identity or private field.
+  const reply = (body: unknown) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body))));
+  reply(summaryBody(["training"], { training, nutrition: { target: null, days_logged_last_7: 0 } }));
+  await expect(collaboration.summary("luis")).rejects.toMatchObject({ code: "unexpected_error" });
+  reply({ client: { ...luisClient, email: "luis@example.com" }, scopes: ["training"], training });
+  await expect(collaboration.summary("luis")).rejects.toMatchObject({ code: "unexpected_error" });
+  reply({ client: { ...luisClient, handle: "luis_fit" }, scopes: ["training"], training });
+  await expect(collaboration.summary("luis")).rejects.toMatchObject({ code: "unexpected_error" });
+  reply(summaryBody(["training"], { training }));
+  await expect(collaboration.summary("luis")).resolves.toMatchObject({ scopes: ["training"] });
+});
+
+test("the_client_file_shows_tabs_only_for_granted_scopes", async () => {
+  fileApi({ "/api/pro/clients/luis/summary": { body: summaryBody(["nutrition", "progress"], { nutrition: { target: { calories: 2150 }, days_logged_last_7: 5 }, progress: { latest_weight: 78.4, latest_waist: 84, streak_weeks: 3 } }) },
+    "/api/pro/clients/luis/nutrition": { body: nutritionBody }, "/api/pro/clients/luis/progress": { body: progressBody } });
+  const view = render(<ClientFile id="luis" tab="nutricion" />);
+  expect(await screen.findByText(/2080 kcal/)).toBeTruthy();
+  expect(tabNames()).toEqual(["Resumen", "Nutrición", "Progreso"]);
+  expect(screen.queryByRole("link", { name: "Entreno" })).toBeNull();
+  expect(screen.getByRole("link", { name: "Nutrición" }).getAttribute("aria-current")).toBe("page");
+  expect(view.container.querySelectorAll("input, textarea, select, form")).toHaveLength(0);
+  view.rerender(<ClientFile id="luis" tab="progreso" />);
+  expect(await screen.findByText("Press banca")).toBeTruthy();
+  expect(view.container.querySelectorAll("input, textarea, select, form")).toHaveLength(0);
+  expect(screen.queryByRole("button")).toBeNull();
+  // A direct visit to the Entreno path shows the access-not-granted state and never calls the route.
+  calls = [];
+  view.rerender(<ClientFile id="luis" tab="entreno" />);
+  expect(await screen.findByRole("heading", { name: "Acceso no concedido" })).toBeTruthy();
+  expect(screen.getByText(/no comparte Entreno contigo/)).toBeTruthy();
+  expect(calls.some((c) => c.path.endsWith("/training"))).toBe(false);
+  expect(tabNames()).toEqual(["Resumen", "Nutrición", "Progreso"]);
+  expect(screen.queryByText("Press banca")).toBeNull();
+});
+
+test("a_revoked_client_file_closes_without_data", async () => {
+  const routes: FileRoutes = { "/api/pro/clients/luis/summary": { body: summaryBody(["nutrition", "progress"]) }, "/api/pro/clients/luis/nutrition": { body: nutritionBody }, "/api/pro/clients/luis/progress": { body: progressBody } };
+  fileApi(routes);
+  const view = render(<ClientFile id="luis" tab="nutricion" />);
+  expect(await screen.findByText(/2080 kcal/)).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Luis Prieto" })).toBeTruthy();
+  // The member revokes: every route answers 404 and the professional changes tab.
+  fileApi({});
+  view.rerender(<ClientFile id="luis" tab="progreso" />);
+  expect(await screen.findByRole("heading", { name: "Acceso retirado" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Volver a Clientes" }).getAttribute("href")).toBe("/pro/clientes");
+  const text = view.container.textContent ?? "";
+  for (const stale of ["Luis Prieto", "2080", "2150", "Press banca", "78,4", "Nutrición"]) expect(text).not.toContain(stale);
+  expect(screen.queryByRole("navigation", { name: "Secciones de la ficha" })).toBeNull();
+  // A scope route that answers 404 while the summary still answered also closes the file.
+  fileApi({ "/api/pro/clients/luis/summary": { body: summaryBody(["nutrition"]) } });
+  view.rerender(<ClientFile id="luis" tab="nutricion" />);
+  expect(await screen.findByRole("heading", { name: "Acceso retirado" })).toBeTruthy();
+  expect(view.container.textContent).not.toContain("Luis Prieto");
+});
+
+test("the_client_file_layout_holds_at_every_width_and_theme", async () => {
+  const sheets = readCss("app/professional/professional.css", "app/professional/clientfile.css");
+  // Every grid or flex container shrinks inside its parent, and no rule fixes a width wider than the screen.
+  const containers = sheets.list.filter((rule) => /grid|flex/.test(rule.props.display ?? ""));
+  expect(containers.length).toBeGreaterThan(3);
+  for (const rule of containers) expect(rule.props["min-width"] ?? rule.props["grid-template-columns"], rule.selector).toBeTruthy();
+  expect(sheets.list.every((rule) => !("width" in rule.props) || !/px$/.test(rule.props.width))).toBe(true);
+  // Long names and values wrap.
+  for (const selector of [".pro-file-head", ".pro-wrap", ".pro-section h2"]) expect(sheets.rules(selector), selector).toContainEqual(expect.objectContaining({ "overflow-wrap": "anywhere" }));
+  // Columns are one shrinkable track on narrow screens and several from 768 px.
+  expect(sheets.rules(".pro-stats", { media: null })).toContainEqual(expect.objectContaining({ "grid-template-columns": "minmax(0, 1fr)" }));
+  expect(sheets.lengths(["min-width"], { places: ["media"] }).some((l) => l.number === 768 && l.unit === "px")).toBe(true);
+  // Design tokens only, so light and dark both apply: no colour literal.
+  expect(sheets.colors("hex", "rgb", "hsl")).toEqual([]);
+  expect(sheets.declarations.every((d) => !/\b(color|background)/.test(d.prop) || /var\(--/.test(d.value))).toBe(true);
+  // The rendered file keeps the natural focus order: no positive tabindex, header before tabs before content.
+  fileApi({ "/api/pro/clients/luis/summary": { body: summaryBody(["nutrition"], { nutrition: { target: null, days_logged_last_7: 2 } }) }, "/api/pro/clients/luis/nutrition": { body: nutritionBody } });
+  const view = render(<ClientFile id="luis" tab="resumen" />);
+  await screen.findByRole("heading", { name: "Luis Prieto" });
+  expect(view.container.querySelectorAll("[tabindex]:not([tabindex='0']):not([tabindex='-1'])")).toHaveLength(0);
+  const order = [...view.container.querySelectorAll("h1, nav, section")].map((el) => el.tagName);
+  expect(order.indexOf("H1")).toBeLessThan(order.indexOf("NAV"));
+  expect(order.indexOf("NAV")).toBeLessThan(order.indexOf("SECTION", order.indexOf("NAV")));
+});

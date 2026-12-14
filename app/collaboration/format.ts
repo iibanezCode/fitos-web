@@ -53,3 +53,23 @@ export function clientsMessage(code: string) {
   if (code === 'network_error') return 'Hubo un problema de conexión. No se ha cambiado nada. Inténtalo de nuevo.';
   return 'No se han podido cargar tus clientes. No se ha cambiado nada. Inténtalo de nuevo.';
 }
+
+export function fileMessage(code: string) {
+  if (code === 'network_error') return 'Hubo un problema de conexión. No se ha cambiado nada. Inténtalo de nuevo.';
+  return 'No se ha podido cargar la ficha. No se ha cambiado nada. Inténtalo de nuevo.';
+}
+
+const number = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
+/** A number or the value of a measure object ({value}, {weight_kg}, ...); null when absent. */
+export function pick(v: unknown, ...keys: string[]): number | null {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (v && typeof v === 'object') for (const k of keys) { const x = (v as Record<string, unknown>)[k]; if (typeof x === 'number' && Number.isFinite(x)) return x; }
+  return null;
+}
+export const quantity = (value: number | null, unit: string) => value === null ? null : `${number.format(value)} ${unit}`;
+export function duration(seconds: number) {
+  const minutes = Math.round(seconds / 60);
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
+}
+export const weeks = (n: number) => `${n} ${n === 1 ? 'semana' : 'semanas'}`;
+export const decimal = (n: number) => number.format(n);

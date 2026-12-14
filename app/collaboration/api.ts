@@ -12,6 +12,11 @@ export type AuditEvent = { id: string; at: string; kind: EventKind; professional
 export type Lookup = { id?: string; status: InvitationStatus; member_name: string; scopes: Scope[]; expires_at: string; invited_email: string; account_exists: boolean };
 export type ProClient = { id: string; name: string; scopes: Scope[]; status: 'active' | 'ended'; started_at: string; ended_at: string | null };
 export type ProClients = { items: ProClient[]; active_count: number; limit: number };
+export type Row = Record<string, unknown>;
+export type ClientSummary = { client: Row & { name: string }; scopes: Scope[]; training?: Row; nutrition?: Row; progress?: Row };
+export type TrainingData = { sessions: Row[]; routines: Row[]; weekly_volume: Row[] };
+export type NutritionData = { days: Row[]; target: unknown };
+export type ProgressData = { weight_trend: Row[]; waist_trend: Row[]; records: unknown; streak_weeks: unknown };
 export type ReceivedInvitation = { id: string; member_name: string; scopes: Scope[]; status: InvitationStatus; expires_at: string };
 
 export class CollaborationError extends Error {
@@ -38,6 +43,20 @@ const received = (v: unknown): v is ReceivedInvitation => object(v) && text(v.id
 const CLIENT_KEYS = ['id', 'name', 'scopes', 'status', 'started_at', 'ended_at'];
 const client = (v: unknown): v is ProClient => object(v) && Object.keys(v).every((k) => CLIENT_KEYS.includes(k)) && text(v.id) && text(v.name) && scopes(v.scopes) && (v.status === 'active' || v.status === 'ended') && instant(v.started_at) && maybeInstant(v.ended_at);
 const clients = (v: unknown): v is ProClients => list(client)(v) && Number.isInteger((v as Obj).active_count) && Number.isInteger((v as Obj).limit);
+// The client file never holds an identity or a private field: any such key, at any depth, makes
+// the response invalid (PRO-R06). The inner shape of each scope is read defensively by the screens.
+const FORBIDDEN_KEYS = ['email', 'handle', 'community', 'recipe', 'recipes', 'note', 'notes'];
+const clean = (v: unknown): boolean => Array.isArray(v) ? v.every(clean) : object(v) ? Object.entries(v).every(([k, x]) => !FORBIDDEN_KEYS.includes(k.toLowerCase()) && clean(x)) : true;
+const rows = (v: unknown): v is Row[] => Array.isArray(v) && v.every(object);
+const summary = (v: unknown): v is ClientSummary => {
+  if (!object(v) || !clean(v) || !object(v.client) || !text(v.client.name) || !scopes(v.scopes)) return false;
+  // Each scope key appears only when granted.
+  const granted = v.scopes as Scope[];
+  return SCOPES.every((s) => v[s] === undefined ? true : granted.includes(s) && object(v[s]));
+};
+const trainingData = (v: unknown): v is TrainingData => object(v) && clean(v) && rows(v.sessions) && rows(v.routines) && rows(v.weekly_volume);
+const nutritionData = (v: unknown): v is NutritionData => object(v) && clean(v) && rows(v.days);
+const progressData = (v: unknown): v is ProgressData => object(v) && clean(v) && rows(v.weight_trend) && rows(v.waist_trend);
 const anyObject = (v: unknown): v is Obj => object(v);
 
 function csrf() {
@@ -75,6 +94,10 @@ export const collaboration = {
   me: () => call('/pro/me', 'GET', (v): v is { name: string; email: string; specialty: Specialty } => object(v) && text(v.name) && text(v.email)),
   received: async () => (await call('/pro/invitations', 'GET', list(received))).items,
   clients: (status: 'active' | 'ended', q = '') => call('/pro/clients?status=' + status + (q ? '&q=' + seg(q) : ''), 'GET', clients),
+  summary: (id: string) => call(`/pro/clients/${seg(id)}/summary`, 'GET', summary),
+  training: (id: string) => call(`/pro/clients/${seg(id)}/training`, 'GET', trainingData),
+  nutrition: (id: string) => call(`/pro/clients/${seg(id)}/nutrition`, 'GET', nutritionData),
+  progress: (id: string) => call(`/pro/clients/${seg(id)}/progress`, 'GET', progressData),
   decline: (id: string) => call(`/pro/invitations/${seg(id)}/decline`, 'POST', anyObject),
   accept: (id: string, linkAccount = false) => call(`/pro/invitations/${seg(id)}/accept`, 'POST', anyObject, linkAccount ? { link_account: true } : {}),
 };
