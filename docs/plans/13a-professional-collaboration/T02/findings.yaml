@@ -1,0 +1,18 @@
+findings:
+- id: fitos-web-T02-Fdb3c1bc7fba34a4ca352ac396887e1dc
+  summary: GET /pro/invitations/by-token/{token} carries no invitation id, but accept
+    needs {id}; web uses id when present, else matches GET /pro/invitations by member_name
+    and expires_at (fails for a link_account email mismatch). Backend should return
+    id in the lookup.
+  evidence: contracts/professional-api.md lookup response is {status, member_name,
+    scopes, expires_at, invited_email, account_exists}; accept is POST /pro/invitations/{id}/accept;
+    GET /pro/invitations lists only invitations addressed to the professional email.
+  repo: fitos-web
+  task: T02
+  source: 8831b9f6a92607e648bddf7500ce60375d2f528d
+  affected:
+  - - T02
+    - fitos-backend
+  blocks: false
+  actor: Igor Ibañez
+  phase: invitation-page
