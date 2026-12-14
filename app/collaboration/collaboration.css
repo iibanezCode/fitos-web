@@ -1,0 +1,58 @@
+/* Colaboración profesional (propose 13a). Layout only: controls, cards, rows, badges and
+   dialogs are shared components of app/ui. */
+.collab {
+  gap: var(--space-lg);
+}
+
+.collab h2 {
+  margin: 0 0 var(--space-sm);
+  overflow-wrap: anywhere;
+}
+
+.collab p {
+  margin: 0 0 var(--space-sm);
+}
+
+.collab-form {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.collab-scopes {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.collab-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.collab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.collab-muted {
+  color: var(--text-secondary);
+}
+
+.collab-wrap {
+  overflow-wrap: anywhere;
+}
+
+.invite-page-scopes {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

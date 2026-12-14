@@ -1,0 +1,369 @@
+regression:
+- SYS-003
+- ACC-001
+phases:
+- id: client
+  goal: Vendor the professional-api contract and add the typed member and invitation
+    client with Spanish formatting and the flag probe.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - contracts/professional-api.md
+  - contracts.lock
+  - app/collaboration/api.ts
+  - app/collaboration/format.ts
+  - app/collaboration/enabled.ts
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_vendored_professional_contract_matches_its_lock_entry
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_member_invites_a_professional_with_scopes
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: a_professional_account_is_created_from_an_invitation_link
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: accepting_creates_an_active_relation_with_the_invited_grants
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_member_lists_their_audit_events
+- id: member-section
+  goal: Colaboración section of Ajustes at /app/ajustes/colaboracion with the invite
+    form, invitations, relations with scope change and confirmed revoke, and the audit
+    list, shown only while the flag is on.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/collaboration/Collaboration.tsx
+  - app/collaboration/InviteForm.tsx
+  - app/collaboration/Invitations.tsx
+  - app/collaboration/Relations.tsx
+  - app/collaboration/Audit.tsx
+  - app/collaboration/collaboration.css
+  - app/app/ajustes/colaboracion/page.tsx
+  - app/app/ajustes/page.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: ajustes_offers_the_invite_form_and_the_relations
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_member_invites_from_ajustes
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: revoking_asks_for_confirmation_and_says_what_happens
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_collaboration_section_is_hidden_while_the_flag_is_off
+- id: invitation-page
+  goal: Public invitation page at /invitacion/[token] that handles valid, expired,
+    revoked, unknown and different-email invitations, creates the professional account
+    and accepts.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/collaboration/InvitationPage.tsx
+  - app/invitacion/[token]/page.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_invitation_page_handles_every_state
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_invitation_page_signs_up_and_accepts
+- id: tests
+  goal: Add the web tests of the task to tests/pro.test.tsx with the frozen identities
+    and mocked professional API.
+  review_depends_on:
+  - client
+  - member-section
+  - invitation-page
+  changes_data: false
+  paths:
+  - tests/pro.test.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_member_invites_a_professional_with_scopes
+verification_parts:
+- case: PRO-002
+  mode: automated
+  description: The client posts the email and the scopes training and progress with
+    the CSRF header to /api/collaboration/invitations, accepts the 201 pending invitation
+    with expires_at 7 days after creation and the invitation appears in the list call.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_member_invites_a_professional_with_scopes
+- case: PRO-007
+  mode: automated
+  description: The client posts token, name, password and specialty trainer to /api/pro/signup
+    and receives the 201 professional account with a verified email and specialty
+    trainer; the invitation stays pending.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: a_professional_account_is_created_from_an_invitation_link
+- case: PRO-011
+  mode: automated
+  description: The client posts accept for a pending invitation and receives the 200
+    active relation with the grants training and progress, the invitation reads accepted
+    and the member relations list holds it.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: accepting_creates_an_active_relation_with_the_invited_grants
+- case: PRO-029
+  mode: automated
+  description: The client lists the audit with the cursor, keeps the events newest
+    first with professional name and scope, and rejects any event holding a health
+    value.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_member_lists_their_audit_events
+- case: PRO-030
+  mode: automated
+  description: With the flag on the Colaboración section shows the invite form with
+    three unchecked scopes, the pending, accepted and expired invitations with Spanish
+    status and expiry, and the audit list.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: ajustes_offers_the_invite_form_and_the_relations
+- case: PRO-031
+  mode: automated
+  description: Sending with Entreno and Progreso checked posts those scopes, lists
+    the pending invitation with its expiry and clears the form; sending with no scope
+    is blocked with an inline message and posts nothing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_member_invites_from_ajustes
+- case: PRO-032
+  mode: automated
+  description: Revoking opens a confirmation saying the professional loses access
+    at once and keeps no copy; confirming shows the relation as ended and cancelling
+    posts nothing.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: revoking_asks_for_confirmation_and_says_what_happens
+- case: PRO-010
+  mode: automated
+  description: The invitation page for a valid, an expired, a revoked and a different-email
+    invitation shows respectively the member name with the scopes and the signup action,
+    a closed state, a closed state and the explicit link confirmation.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_invitation_page_handles_every_state
+schema: 1
+repo: fitos-web
+task: T02
+proposal: 13a-professional-collaboration
+revision: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+base: 8e37cdb749c115eb916cdd76c9ccd13252fa6068
+agreement: dc3cd1c62f7182d869bd46f639df8a580a92a1085835627b6fd823f8636c9114
+task_definition:
+  id: T02
+  repo: fitos-web
+  title: Member consent section in Ajustes and the invitation and signup page
+  depends_on:
+  - T01
+  cases:
+  - PRO-002
+  - PRO-007
+  - PRO-011
+  - PRO-029
+  - PRO-030
+  - PRO-031
+  - PRO-032
+  - PRO-010
+review: {}
+state: implemented
+dependencies:
+  T01:
+    repo: fitos-web
+    commit: c06446bfcae48e0dc66f911d5e303faea25fd665
+    tested: e23a45e5b90962486cb5885bc36a4eae5def9654
+independent_review: &id001
+  examined:
+  - plan.yaml phases client, member-section, invitation-page, tests with paths, review_depends_on,
+    test_links and changes_data
+  - plan.md sections (Audit, Decisions, Persisted data, Phase client, Phase member-section,
+    Phase invitation-page, Phase tests, Verification parts)
+  - frozen points of PRO-002, 007, 010, 011, 029, 030, 031, 032 for fitos-web in propose.yaml
+    and show.py output
+  - contracts/professional-api.md and spec-deltas/delta_PRO.md (PRO-R02, R03, R04,
+    R07, R08)
+  - 'fitos-web pinned base 8e37cdb: contracts.lock, app/ui exports, app/app/ajustes,
+    app/community/api.ts, tests/pro.test.tsx, consistency test'
+  evidence:
+  - 'Compared verification_parts to propose.yaml: PRO-002 the_member_invites_a_professional_with_scopes,
+    PRO-007 a_professional_account_is_created_from_an_invitation_link, PRO-011 accepting_creates_an_active_relation_with_the_invited_grants,
+    PRO-029 the_member_lists_their_audit_events, PRO-030 ajustes_offers_the_invite_form_and_the_relations,
+    PRO-031 the_member_invites_from_ajustes, PRO-032 revoking_asks_for_confirmation_and_says_what_happens,
+    PRO-010 the_invitation_page_handles_every_state; all classname tests/pro.test.tsx,
+    suite default, repo fitos-web, identical names; each also appears in a phase test_links'
+  - 'Phase graph: client has no deps; member-section and invitation-page depend on
+    client; tests depends on all three; no cycle'
+  - At the base commit app/collaboration, app/invitacion and app/app/ajustes/colaboracion
+    do not exist (new files); app/app/ajustes/page.tsx exists with the four-row menu
+    the plan edits; contracts.lock and contracts/ exist without professional-api.md
+    so vendoring is coherent; app/ui exports Field, Checkbox, Card, ListRow, Callout,
+    ConfirmDialog, Sheet, Skeleton, EmptyState, Chip as the md uses; tests/pro.test.tsx
+    exists with the T01 concept test only
+  - 'Contract cross-check: routes /collaboration/invitations, relations, scopes PUT,
+    revoke, audit?cursor, /pro/invitations/by-token/{token}, /pro/signup, /pro/invitations/{id}/accept
+    with link_account, 404 not_found while flag off, 7-day expiry, statuses and Spanish
+    copy in the plan match the contract and the PRO-R08 and PRO-010 deltas'
+  - The plan declares changes_data false on all phases and the md says it only calls
+    the API with no storage or migration; the work is client UI with no persisted
+    web data, so none is needed
+  - 'Limits: I did not run the tests; the md says the by-token response has no invitation
+    id and uses a fallback lookup from GET /api/pro/invitations, which is consistent
+    with the contract and recorded as a backend finding, not blocking'
+  conclusion: 'The plan covers the reviewed scope: all eight assigned cases are mapped
+    to exactly matching frozen test links, phases and paths are coherent with the
+    pinned code, and it is consistent with the frozen contract and deltas with no
+    persisted data change.'
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: 700c9d86f50e350a480a02b76d2eb001a6ebce94aa578c526d6a6c79fdb5211f
+    review: *id001
+  member-section:
+    fingerprint: f2ee4d074ab4e4b1ed7c86cf9050f0810f631346479c6ef4be35259054607ef1
+    review: *id001
+  invitation-page:
+    fingerprint: 0732f5307c0628892f078aadf276da1be6ca7125b8c0f91835350dc840a1db4c
+    review: *id001
+  tests:
+    fingerprint: f1ccdd7a1f271a9d0f94c6b711a4813fa4c42c542cb00c53968c886e26846915
+    review: *id001
+markdown_sha256: c2b05a9132d25a86d7c2213a9cda9956b6f1bf78aab04a8dadd4dfdb6dc934d7
+completed_phases:
+- client
+- member-section
+- invitation-page
+- tests
+plan_check:
+  tested: 5af28fe8388fc5b84f61ad542f9609c94ef9c496
+  markdown_sha256: c2b05a9132d25a86d7c2213a9cda9956b6f1bf78aab04a8dadd4dfdb6dc934d7
+  review:
+    examined:
+    - Reviewed plan.md and the four phases client, member-section, invitation-page,
+      tests
+    - Changed paths of tested commit 5af28fe against base 8e37cdb
+    - Suite attempt and its JUnit report for the linked tests
+    evidence:
+    - Contract professional-api.md vendored with the pinned sha256 and lock entry;
+      api.ts validates every response and rejects audit events with extra keys
+    - Collaboration, InviteForm, Invitations, Relations, Audit, the ajustes/colaboracion
+      page and the conditional Ajustes row exist; the probe uses the audit route so
+      the section is hidden while the flag is off
+    - InvitationPage at /invitacion/[token] handles valid, expired, revoked, declined,
+      accepted, unknown, different-email (link_account) and signup then accept
+    - tests/pro.test.tsx holds every linked test with the exact frozen names, mocking
+      fetch with contract bodies; the full local suite (84 files, 578 tests) and tsc
+      passed before the run
+    - 'Two findings recorded: lookup lacks the invitation id, and the invitation link
+      path is not frozen'
+    conclusion: The implementation matches every phase and test link of the reviewed
+      plan; no missing work. Browser rendering at 390 and 1280 was not exercised and
+      belongs to delivery.
+    data_changes: []
+tested: 5af28fe8388fc5b84f61ad542f9609c94ef9c496
+configuration_specs_sha: 85e533ab0355d9bc707d5a44fde610af973e4e80
+local_attempts:
+- attempt: f29f90ab69da4733
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 5af28fe8388fc5b84f61ad542f9609c94ef9c496
+    contracts:
+      contracts:
+        professional-api:
+          path: professional-api.md
+          revision: 0153e45028cd06ca91dd3faa0d20187c9ac0e0d0
+          sha256: bf390a1efdedcfef7f2de47c1b7503ab80639bcd4cec34fb1096b2e24a1d6590
+      points:
+        PRO-002/task-part: fe061faafe184abd7121c5d248c242ef2f3545bab81f190da7c906b7f929ad5f
+        PRO-007/task-part: 8410dc4941c3a4228ce5a2c76ac6edf4dde4bbc0bf86ccfcff0b7afc99c1b10f
+        PRO-011/task-part: d0c6787c791554b96efdadbc463440e4640a3b035e1eae215405f8067f9f6cc6
+        PRO-029/task-part: 0c44f025b68b7b916a0d8f4a4eaeecd3a25ead1fa68dc3b2c178b1a62f834d19
+        PRO-030/task-part: b0754f2477766ce5a229ff14ae9740858c7cdc0f6bae6390782ac608d0fc8ab9
+        PRO-031/task-part: adfdc8a9adf825e2c451f99ec59f95c7245c5f15a7f32d60ee280c5aa2dd564b
+        PRO-032/task-part: 970bfcd9eafbf4fad400a639e5f18dc5c6951378d081471b69e7b7f7056e7620
+        PRO-010/task-part: 623150ed55acc0a07b36ff5a730e4b1d7afb76af788d9a406d2c4702d0d30bd9
+        TASK/phase-client: e8cd766e64401d080b5f5706851387ee679cea1ca85ef924b4cae4c1067cd2c2
+        TASK/phase-member-section: ee7ce61b70bd67ecd615b80f98e1f0b2d6cc9320992610b857cd281038f42668
+        TASK/phase-invitation-page: 976d85ceb2a1f26bcf7257c4cbfdaa09dd57e9634322fdcb82cf4735148c0a82
+        TASK/phase-tests: 8e24476d137d72d167af44c3a270f9a7ad16f515333f1f58a01ff3dfba147395
+    environment: {}
+    selection:
+      mode: linked
+      files:
+      - tests/pro.test.tsx
+      guard: []
+  reports:
+    junit-0.xml: c052ce241ae3a2fc299fb4bc60c63d8f01c7517cb6d9f49a7ca2b61613688a15
+  log: 2587d23d831379449eaf0e81225f7abb669c05e8c864f888865a5ba365c2267a
+  specs_sha: 85e533ab0355d9bc707d5a44fde610af973e4e80
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-13a-professional-collaboration-T02-fitos-web/2f54e5390bcaf5bf2e961a862be679dd313aa5de0b770e8e3b83e71628368efe/f29f90ab69da4733
