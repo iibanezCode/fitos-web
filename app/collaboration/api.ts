@@ -10,6 +10,8 @@ export const EVENT_KINDS = ['invitation_created', 'invitation_accepted', 'invita
 export type EventKind = typeof EVENT_KINDS[number];
 export type AuditEvent = { id: string; at: string; kind: EventKind; professional: { name: string }; scope: Scope | null };
 export type Lookup = { id?: string; status: InvitationStatus; member_name: string; scopes: Scope[]; expires_at: string; invited_email: string; account_exists: boolean };
+export type ProClient = { id: string; name: string; scopes: Scope[]; status: 'active' | 'ended'; started_at: string; ended_at: string | null };
+export type ProClients = { items: ProClient[]; active_count: number; limit: number };
 export type ReceivedInvitation = { id: string; member_name: string; scopes: Scope[]; status: InvitationStatus; expires_at: string };
 
 export class CollaborationError extends Error {
@@ -32,6 +34,10 @@ const event = (v: unknown): v is AuditEvent => object(v) && Object.keys(v).every
 const audit = (v: unknown): v is { items: AuditEvent[]; next: string | null } => list(event)(v) && ((v as Obj).next === null || text((v as Obj).next));
 const lookup = (v: unknown): v is Lookup => object(v) && (v.id === undefined || text(v.id)) && status(v.status) && text(v.member_name) && scopes(v.scopes) && instant(v.expires_at) && text(v.invited_email) && typeof v.account_exists === 'boolean';
 const received = (v: unknown): v is ReceivedInvitation => object(v) && text(v.id) && text(v.member_name) && scopes(v.scopes) && status(v.status) && instant(v.expires_at);
+// A client row holds only what the contract lists: an email, handle or health value makes it invalid.
+const CLIENT_KEYS = ['id', 'name', 'scopes', 'status', 'started_at', 'ended_at'];
+const client = (v: unknown): v is ProClient => object(v) && Object.keys(v).every((k) => CLIENT_KEYS.includes(k)) && text(v.id) && text(v.name) && scopes(v.scopes) && (v.status === 'active' || v.status === 'ended') && instant(v.started_at) && maybeInstant(v.ended_at);
+const clients = (v: unknown): v is ProClients => list(client)(v) && Number.isInteger((v as Obj).active_count) && Number.isInteger((v as Obj).limit);
 const anyObject = (v: unknown): v is Obj => object(v);
 
 function csrf() {
@@ -68,5 +74,7 @@ export const collaboration = {
   signup: (data: { token: string; name: string; password: string; specialty: Specialty }) => call('/pro/signup', 'POST', anyObject, data),
   me: () => call('/pro/me', 'GET', (v): v is { name: string; email: string; specialty: Specialty } => object(v) && text(v.name) && text(v.email)),
   received: async () => (await call('/pro/invitations', 'GET', list(received))).items,
+  clients: (status: 'active' | 'ended', q = '') => call('/pro/clients?status=' + status + (q ? '&q=' + seg(q) : ''), 'GET', clients),
+  decline: (id: string) => call(`/pro/invitations/${seg(id)}/decline`, 'POST', anyObject),
   accept: (id: string, linkAccount = false) => call(`/pro/invitations/${seg(id)}/accept`, 'POST', anyObject, linkAccount ? { link_account: true } : {}),
 };

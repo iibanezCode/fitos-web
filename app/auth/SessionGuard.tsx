@@ -21,7 +21,7 @@ export function SessionGuard({children}:{children:ReactNode}){
    if(member.onboarded===false){clear();router.replace('/onboarding');return;}
    if(member.onboarded===true)void load();
    setState({status:'ready',member});
-  }catch(e){if(id!==generation.current)return;if((e as {status?:number})?.status===401){clear();router.replace('/login?next='+encodeURIComponent(key));}else setState(current=>current.status==='ready'?current:{status:'error'});}
+  }catch(e){if(id!==generation.current)return;if((e as {status?:number})?.status===401){clear();router.replace('/login?next='+encodeURIComponent(key));}else if((e as {code?:string})?.code==='not_a_member'){clear();router.replace('/pro/clientes');}else setState(current=>current.status==='ready'?current:{status:'error'});}
  },[router,key,load,clear]);
  useEffect(()=>{void check();return()=>{generation.current++;};},[check]);
  if(state.status==='loading')return <Skeleton variant="page" label="Comprobando tu sesión…"/>;

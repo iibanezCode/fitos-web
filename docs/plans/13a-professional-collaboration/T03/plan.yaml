@@ -1,0 +1,313 @@
+regression:
+- SYS-003
+- ACC-001
+phases:
+- id: client
+  goal: Extend the typed collaboration client with the professional clients list and
+    the decline action and add the professional copy helpers.
+  review_depends_on: []
+  changes_data: false
+  paths:
+  - app/collaboration/api.ts
+  - app/collaboration/format.ts
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_professional_lists_clients_and_searches_by_name
+- id: shell
+  goal: Add the separate /pro shell with its session guard, three tabs and routes,
+    and send a professional who opens the member app to /pro.
+  review_depends_on:
+  - client
+  changes_data: false
+  paths:
+  - app/professional/ProGuard.tsx
+  - app/professional/ProShell.tsx
+  - app/professional/professional.css
+  - app/pro/layout.tsx
+  - app/pro/page.tsx
+  - app/pro/perfil/page.tsx
+  - app/professional/Perfil.tsx
+  - app/auth/SessionGuard.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_professional_shell_has_three_tabs_and_no_member_navigation
+- id: clients
+  goal: Clientes tab with active and ended lists, search by name, empty and full states.
+  review_depends_on:
+  - client
+  - shell
+  changes_data: false
+  paths:
+  - app/professional/Clients.tsx
+  - app/pro/clientes/page.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_professional_lists_clients_and_searches_by_name
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_clients_tab_lists_searches_and_explains_empty_and_full_states
+- id: invitations
+  goal: Invitaciones tab with accept, decline, linking confirmation and the limit
+    and unavailable states.
+  review_depends_on:
+  - client
+  - shell
+  changes_data: false
+  paths:
+  - app/professional/ReceivedInvitations.tsx
+  - app/pro/invitaciones/page.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_invitations_tab_accepts_and_declines
+- id: tests
+  goal: Add the four web tests with the frozen identities and mocked professional
+    API.
+  review_depends_on:
+  - client
+  - shell
+  - clients
+  - invitations
+  changes_data: false
+  paths:
+  - tests/pro.test.tsx
+  tests:
+  - tests/pro.test.tsx
+  test_links:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_professional_lists_clients_and_searches_by_name
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_professional_shell_has_three_tabs_and_no_member_navigation
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_clients_tab_lists_searches_and_explains_empty_and_full_states
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_invitations_tab_accepts_and_declines
+verification_parts:
+- case: PRO-023
+  mode: automated
+  description: The professional client calls GET /api/pro/clients with status=active
+    and status=ended and q=ana; the list holds Ana and Luis active, the ana filter
+    holds Ana only, the ended filter holds Eva, each row shows name, scopes and start,
+    and the response validator rejects any row with email, handle or extra keys.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_professional_lists_clients_and_searches_by_name
+- case: PRO-033
+  mode: automated
+  description: With a professional session the shell renders Clientes, Invitaciones
+    and Perfil in the side, compact and bottom navigation and none of the member destinations;
+    a member session answering 403 not_a_professional is redirected to the app.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_professional_shell_has_three_tabs_and_no_member_navigation
+- case: PRO-034
+  mode: automated
+  description: Clientes with clients shows Activos and Finalizados sections and filters
+    by name; with none shows the invitations explanation; with 20 active shows the
+    limit message.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_clients_tab_lists_searches_and_explains_empty_and_full_states
+- case: PRO-035
+  mode: automated
+  description: Invitaciones shows a pending and an expired invitation with member
+    name and scopes; accepting posts accept and Clientes then lists the client; the
+    expired one has no actions; a 409 client_limit shows the limit message and leaves
+    the invitation pending.
+  tests:
+  - repo: fitos-web
+    suite: default
+    classname: tests/pro.test.tsx
+    name: the_invitations_tab_accepts_and_declines
+schema: 1
+repo: fitos-web
+task: T03
+proposal: 13a-professional-collaboration
+revision: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+base: 85ecc9778df7c0bb8a10e65d1e5bf21cf5eda23c
+agreement: 57ec42c950ad0f29c6f7cdd1624c8faaf07075d2dc0a8999ea9130d3d3d275a2
+task_definition:
+  id: T03
+  repo: fitos-web
+  title: 'Professional shell: clients list, invitations and profile'
+  depends_on:
+  - T02
+  cases:
+  - PRO-023
+  - PRO-033
+  - PRO-034
+  - PRO-035
+review: {}
+state: implemented
+dependencies:
+  T02:
+    repo: fitos-web
+    commit: ed183c51f4382176a267db5551a56c0baf0adc77
+    tested: 5af28fe8388fc5b84f61ad542f9609c94ef9c496
+independent_review: &id001
+  examined:
+  - plan.yaml phases, review_depends_on, paths, changes_data and test_links
+  - plan.md decisions and verification parts
+  - propose.yaml frozen points for PRO-023/033/034/035
+  - contracts/professional-api.md
+  - spec-deltas/delta_PRO.md PRO-R06, PRO-R09 and the four cases
+  - 'pinned base 85ecc97 of fitos-web: SessionGuard, app/app/layout, Shell, collaboration/api.ts,
+    auth/api.ts, tests/pro.test.tsx'
+  evidence:
+  - 'verification_parts names compared one by one with propose.yaml web tests: the_professional_lists_clients_and_searches_by_name,
+    the_professional_shell_has_three_tabs_and_no_member_navigation, the_clients_tab_lists_searches_and_explains_empty_and_full_states,
+    the_invitations_tab_accepts_and_declines, all repo fitos-web, suite default, classname
+    tests/pro.test.tsx'
+  - 'Contract: GET /pro/clients {items, active_count, limit:20}, /pro/me, accept/decline
+    routes, 409 client_limit/email_mismatch, 410 invitation_unavailable, 403 not_a_professional
+    all match plan decisions 2, 5, 6'
+  - 'Base code: api.ts at base has me, received, accept but no clients or decline
+    (plan phase client adds them); SessionGuard uses auth.me and AuthError carries
+    status, so the not_a_member branch is feasible; the member Shell lives only in
+    app/app/layout so /pro stays outside; auth.logout exists'
+  - Phase graph client -> shell -> clients/invitations -> tests is acyclic; paths
+    are under app/ and tests/ and tests/pro.test.tsx already exists at base so the
+    tests phase extends it; all changes_data false is correct (no storage touched)
+  - 'Minor non-blocking notes: logout through /api/auth/logout for a professional
+    session is not named in the contract; PATCH /pro/me is unused, acceptable as Perfil
+    is read-only'
+  conclusion: The plan covers the assigned scope and cases, with no real problems
+    found.
+  data_changes: []
+phase_reviews:
+  client:
+    fingerprint: e0d88dd67fd63ed485303889d9cdb2a34b836f77fff1c0fcff34ba8653bbd2fe
+    review: *id001
+  shell:
+    fingerprint: 538a1e72d9e7e680f948dfd453969555235839914e53b64a556f97dcd834d694
+    review: *id001
+  clients:
+    fingerprint: f76e07661dc24c4280844ad23436398161a22f0040b813609072a02a89f8fd7e
+    review: *id001
+  invitations:
+    fingerprint: 53f1feba94356e43dd5c3be3ef8ef1714164fe10225712cd87ed0f9308db1f02
+    review: *id001
+  tests:
+    fingerprint: ec77b2275be4835d1b18f7060107abe4b8bebc6a2e622481a356676609073507
+    review: *id001
+markdown_sha256: 645255a9950d37353aa9e0ab993e267797b951ff2d294702b2605107b84b5418
+completed_phases:
+- client
+- shell
+- clients
+- invitations
+- tests
+plan_check:
+  tested: 83ae8232a467b6d9183307d56e35f6003c86971b
+  markdown_sha256: 645255a9950d37353aa9e0ab993e267797b951ff2d294702b2605107b84b5418
+  review:
+    examined:
+    - Reviewed plan.md and the five phases client, shell, clients, invitations, tests
+    - Changed paths of tested commit 83ae823 against base 85ecc97
+    - Linked suite attempt and its JUnit report
+    evidence:
+    - 'client: collaboration.clients validates {items, active_count, limit} and rejects
+      client rows with extra keys (email, handle, health values); decline added; copy
+      helper added'
+    - 'shell: ProGuard uses GET /api/pro/me (401 to login, 403 not_a_professional
+      to /app/hoy, 404 unavailable), ProShell has three tabs in side, compact and
+      bottom navigation with no member destination, /pro layout and pages and Perfil
+      exist, SessionGuard sends not_a_member to /pro/clientes'
+    - 'clients: Clients shows active and ended sections, name search, the empty explanation,
+      the 20 limit card'
+    - 'invitations: ReceivedInvitations accepts, declines, handles client_limit, email_mismatch
+      link confirmation and 410'
+    - tests/pro.test.tsx holds the four frozen names with mocked contract bodies;
+      full local suite (84 files, 582 tests) and tsc passed before the run
+    conclusion: The implementation matches every phase and test link of the reviewed
+      plan; no missing work. Browser rendering at 390, 768 and 1280 and the client
+      file route (T04) were not exercised and belong to delivery and T04.
+    data_changes: []
+tested: 83ae8232a467b6d9183307d56e35f6003c86971b
+configuration_specs_sha: 85e533ab0355d9bc707d5a44fde610af973e4e80
+local_attempts:
+- attempt: 05e1d95995004467
+  inputs:
+    definition:
+      repo: fitos-web
+      name: default
+      command:
+      - sh
+      - -c
+      - npm ci --no-audit --no-fund && npx vitest run --reporter=junit --outputFile=artifacts/web-tests.xml
+        ${DSDD_SELECTED_FILES:-}
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/web-tests.xml
+      requires:
+      - sh
+      - node
+      - npm
+      - npx
+      resources: []
+      environment: []
+      regression: true
+      select:
+        mapper: path
+        guard: []
+    candidates:
+      fitos-web: 83ae8232a467b6d9183307d56e35f6003c86971b
+    contracts:
+      contracts:
+        professional-api:
+          path: professional-api.md
+          revision: 0153e45028cd06ca91dd3faa0d20187c9ac0e0d0
+          sha256: bf390a1efdedcfef7f2de47c1b7503ab80639bcd4cec34fb1096b2e24a1d6590
+      points:
+        PRO-023/task-part: 6550f9bbf0ceec4873444b476060c8f0d969b83a6068e1fea5da315826f9ba44
+        PRO-033/task-part: e759c9d3690b4a88d7eb1687bc877daaadfac6c72b95dc54e00716e1cb2eac80
+        PRO-034/task-part: 4ac29064a3b1e18b628ba719e35be0071a1b442abf3f077d6f6558fe81b28bbb
+        PRO-035/task-part: ac9dc8814f753feac5147570c56e74b1361ac34f77d1d6befcd32ffaaeadb8d0
+        TASK/phase-client: 61df23dc79145dcfbfcd7542dc73f77e0717e5146630e56ff53ebc8d1c9fb4fe
+        TASK/phase-shell: a6ccc69bb36cfc5fa98853f7494822bd5a89477461abf32294b40641395dfd69
+        TASK/phase-clients: f96847f393023fe3cff48b79a1c20421266dab2976b5bbc80506929d2b83fbe7
+        TASK/phase-invitations: 6240d96d030ebe3d04cf4147781119b483fa7f3f579992bba05ab5fb9ab21ad0
+        TASK/phase-tests: e01b6486903a967f014c2405177d71efb0a36698c0ada79a94ecd61d50ccd012
+    environment: {}
+    selection:
+      mode: linked
+      files:
+      - tests/pro.test.tsx
+      guard: []
+  reports:
+    junit-0.xml: 710753ec1d50e9002320dc739c5c83c69d6f3f86ff89315e1aaa4678cc681525
+  log: f6b387b893bfee5e804962a0809bc692236cea2365aa23a1e65423350e84c7f4
+  specs_sha: 85e533ab0355d9bc707d5a44fde610af973e4e80
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-13a-professional-collaboration-T03-fitos-web/9c34f8fb9050e54543001ef22c8bb116b54797ecdbf278a60c3415740a267491/05e1d95995004467

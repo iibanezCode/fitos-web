@@ -48,3 +48,8 @@ export function inviteMessage(code: string, field?: string) {
   if (code === 'network_error') return 'Hubo un problema de conexión. No se ha cambiado nada. Inténtalo de nuevo.';
   return 'No se ha podido completar la acción. No se ha cambiado nada. Inténtalo de nuevo.';
 }
+
+export function clientsMessage(code: string) {
+  if (code === 'network_error') return 'Hubo un problema de conexión. No se ha cambiado nada. Inténtalo de nuevo.';
+  return 'No se han podido cargar tus clientes. No se ha cambiado nada. Inténtalo de nuevo.';
+}
